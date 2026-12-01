@@ -1,6 +1,7 @@
 ---
 import Section from '../components/Section.astro';
 import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
 import SkillIcon, { type SkillIconName } from '../components/SkillIcon.astro';
 import { Picture } from 'astro:assets';
 import { SITE } from '../lib/site';
@@ -52,20 +53,26 @@ const skills: { label: string; icon: SkillIconName }[] = [
   <div class="gen">
     <div class="gen-copy">
       <h3 class="gen-title">Today's users. Tomorrow's builders.</h3>
-      <ul class="rows">
-        <li>
-          <strong>Right now, they're the data.</strong>
-          <p>
-            Young people are the heaviest users of AI tutors, wellness apps and study tools. That everyday use trains
-            the systems built around them, in the categories with the least mature data rules.
-          </p>
+      <ul class="rows gen-rows">
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="data" /></span>
+          <span>
+            <strong class="icon-item-title">Right now, they're the data.</strong>
+            <span class="icon-item-text">
+              Young people are the heaviest users of AI tutors, wellness apps and study tools, the categories with the
+              least mature data rules. That use trains the systems built around them.
+            </span>
+          </span>
         </li>
-        <li>
-          <strong>Next, they're the builders.</strong>
-          <p>
-            High schoolers and undergrads already build machine learning models. In a few years they'll ship what
-            comes next, and the habits they learn now become tomorrow's defaults.
-          </p>
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="code" /></span>
+          <span>
+            <strong class="icon-item-title">Next, they're the builders.</strong>
+            <span class="icon-item-text">
+              High schoolers and undergrads already build machine learning models. In a few years they'll ship what comes
+              next.
+            </span>
+          </span>
         </li>
       </ul>
       <blockquote class="pull">
@@ -200,6 +207,12 @@ const skills: { label: string; icon: SkillIconName }[] = [
   .rows strong {
     display: block;
     margin-bottom: 0.25rem;
+  }
+  .gen-rows > li {
+    padding: var(--s-2) 0;
+  }
+  .gen-rows .icon-item-text {
+    font-size: var(--fs-body);
   }
   .pull {
     margin: var(--s-2) 0 0;

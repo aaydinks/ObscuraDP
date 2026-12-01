@@ -5,11 +5,41 @@ import PrivacySlider from '../components/visuals/PrivacySlider.astro';
 import Pipeline from '../components/visuals/Pipeline.astro';
 import Icon from '../components/Icon.astro';
 
+import { SITE } from '../lib/site';
+
+const blob = `${SITE.github}/blob/main`;
+
+// "hide": the tool can hide each participant's update from the server, by a secure sum or by
+// encryption. For Obscura DP the default is the secure sum (docs/adr/0003-secure-sum-default.md).
 const compare = [
-  { tool: 'Opacus', dp: true, fl: false, he: false, oss: true },
-  { tool: 'TenSEAL', dp: false, fl: false, he: true, oss: true },
-  { tool: 'PySyft', dp: false, fl: true, he: false, oss: true },
-  { tool: 'Obscura DP (in development)', dp: true, fl: true, he: true, oss: true, us: true },
+  { tool: 'Opacus', dp: true, fl: false, hide: false, oss: true },
+  { tool: 'TenSEAL', dp: false, fl: false, hide: true, oss: true },
+  { tool: 'PySyft', dp: false, fl: true, hide: false, oss: true },
+  { tool: 'Obscura DP (in development)', dp: true, fl: true, hide: true, oss: true, us: true },
+];
+
+const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string; detail: string }[] = [
+  {
+    icon: 'network',
+    title: 'Federated learning',
+    text: 'The model goes to the data. Only model updates leave each site; raw data never does.',
+    detail:
+      "Whoever runs the training never receives raw data, so it can't be stolen from them or intercepted on the way.",
+  },
+  {
+    icon: 'noise',
+    title: 'DP-SGD with calibrated noise',
+    text: "Each record's influence on every training step is capped, then measured random noise is added.",
+    detail:
+      'DP-SGD is the standard way to train a model with differential privacy. Privacy accounting tracks how much of the budget the whole run spends.',
+  },
+  {
+    icon: 'sum',
+    title: 'Secure sum',
+    text: "The server learns only the combined total of all updates, never one participant's update.",
+    detail:
+      'The default is pairwise masking: random masks that cancel only in the sum. Encryption (CKKS) stays available as a research-only option for comparison, and it makes uploads larger. In the original research code one program held the key and also did the adding; the library keeps these roles apart.',
+  },
 ];
 ---
 
@@ -18,17 +48,27 @@ const compare = [
 
   <div class="guarantee">
     <div class="guarantee-copy">
-      <p class="label">A. The guarantee</p>
-      <p>
-        Imagine running the same training job twice: once on a dataset that includes you, and once on an identical
-        dataset without you. Differential privacy guarantees the two results are almost indistinguishable. So nobody
-        looking at the output, including an attacker, can tell whether you were in the data, let alone what your
-        record said.
+      <p class="kicker">A. The guarantee</p>
+      <p class="guarantee-lead">
+        Run the same training twice: once with your record, once without. Differential privacy makes the two results
+        almost impossible to tell apart.
       </p>
-      <p class="bounded">
-        This is a bounded guarantee, not an absolute one: the bound is a mathematical limit on how much any single
-        person can change the result, and ε says exactly how tight it is.
-      </p>
+      <ul class="check-list">
+        <li>
+          <Icon name="check" size={20} />
+          <span>
+            Nobody looking at the output, an attacker included, can tell much about whether you were in the data, let
+            alone what your record said.
+          </span>
+        </li>
+        <li>
+          <Icon name="check" size={20} />
+          <span>
+            Bounded, not absolute: it limits how much any one record can change the result, and ε says exactly how tight
+            that limit is.
+          </span>
+        </li>
+      </ul>
     </div>
     <div class="guarantee-math">
       <Math display tex={String.raw`\Pr[M(D_1) \in S] \;\le\; e^{\varepsilon}\,\Pr[M(D_2) \in S] + \delta`} />
@@ -39,7 +79,7 @@ const compare = [
         </div>
         <div>
           <dt><Math tex="D_1" /> and <Math tex="D_2" /></dt>
-          <dd>are any two datasets that differ by one person.</dd>
+          <dd>are any two datasets that differ by one record (for example, one patient visit).</dd>
         </div>
         <div>
           <dt><Math tex="S" /></dt>
@@ -48,8 +88,8 @@ const compare = [
         <div>
           <dt>ε (epsilon), the privacy budget</dt>
           <dd>
-            how far apart the two results are allowed to be. Lower ε means stronger privacy and more noise. Higher ε
-            means less privacy and better accuracy.
+            how far apart the two results may be. Lower ε: stronger privacy, more noise. Higher ε: less privacy, better
+            accuracy.
           </dd>
         </div>
         <div>
@@ -61,66 +101,66 @@ const compare = [
   </div>
 
   <div class="dial-block">
-    <p class="label">B. The privacy dial</p>
+    <p class="kicker">B. The privacy dial</p>
     <PrivacySlider />
-    <p class="dial-text">
-      One dial, set per use case. Hospital records can run below ε = 1 while lower-risk work, like training a
-      language model, can allow more. With personalized ε, the most sensitive users get ε &lt; 1 and others can allow
-      more for higher accuracy.
-    </p>
+    <div class="dial-text">
+      <p>
+        One dial, set per use case: lower for health records, higher for lower-risk work. Each participant can set its
+        own budget.
+      </p>
+      <p class="caption">
+        A total budget below 1 is possible. What it costs depends on the data: almost nothing on our loan table (AUC
+        0.96), a clear drop on our small stroke table (0.74 against 0.85 without protection; logistic regression, budget
+        0.5).{' '}
+        <a href={`${blob}/docs/GATE_PHASE2.md`} rel="noopener">Source</a>
+      </p>
+    </div>
   </div>
 
   <div class="protections">
-    <p class="label">C. The three protections</p>
+    <p class="kicker">C. The three protections</p>
     <ul class="rows protection-rows">
-      <li>
-        <span class="icon-tile"><Icon name="network" /></span>
-        <div>
-          <h3>Federated learning</h3>
-          <p>
-            The model goes to the data. Training happens on each device or at each site, and only model updates come
-            back. Whoever runs the training never receives raw data, so it can't be stolen from them or intercepted on
-            the way.
-          </p>
-        </div>
-      </li>
-      <li>
-        <span class="icon-tile"><Icon name="noise" /></span>
-        <div>
-          <h3>DP-SGD with calibrated noise</h3>
-          <p>
-            DP-SGD is the standard way to train a model with differential privacy. Each person's influence on every
-            training step is capped, then precisely measured random noise is added. Privacy accounting tracks how much
-            of the budget each training run spends.
-          </p>
-        </div>
-      </li>
-      <li>
-        <span class="icon-tile"><Icon name="lock" /></span>
-        <div>
-          <h3>Homomorphic encryption (CKKS)</h3>
-          <p>
-            CKKS is an encryption scheme that can do arithmetic on encrypted decimal numbers. Updates are encrypted on
-            the device. The server adds them together while they stay encrypted. In our design, the key that turns the
-            total back into readable numbers is kept away from the server. That separation is still being built: in
-            today's research code, one program holds the key and also does the adding.
-          </p>
-        </div>
-      </li>
+      {
+        protections.map((pr) => (
+          <li>
+            <span class="icon-tile">
+              <Icon name={pr.icon} />
+            </span>
+            <div>
+              <h3>{pr.title}</h3>
+              <p class="prot-text">{pr.text}</p>
+              <p class="prot-detail">{pr.detail}</p>
+            </div>
+          </li>
+        ))
+      }
     </ul>
-    <p class="together">
-      <strong>Together:</strong> the updates can't be read in transit, the raw data never sits on a central server, and the
-      trained model reveals almost nothing about any one person, with ε setting exactly how little.
-    </p>
+    <div class="together">
+      <p><strong>Together</strong></p>
+      <ul class="check-list">
+        <li>
+          <Icon name="check" size={20} />
+          <span>With the secure sum on, no single update can be read, in transit or on the server.</span>
+        </li>
+        <li>
+          <Icon name="check" size={20} />
+          <span>Raw data never sits on a central server.</span>
+        </li>
+        <li>
+          <Icon name="check" size={20} />
+          <span>The trained model reveals almost nothing about any one record, with ε setting exactly how little.</span>
+        </li>
+      </ul>
+    </div>
   </div>
 
   <div class="pipeline-block">
-    <p class="label">D. The pipeline</p>
+    <p class="kicker">D. The pipeline</p>
     <Pipeline />
   </div>
 
   <div class="compare">
-    <p class="label">E. How it compares</p>
+    <p class="kicker">E. How it compares</p>
     <div class="table-wrap">
       <table>
         <caption class="visually-hidden">Capabilities referenced for each tool</caption>
@@ -129,7 +169,7 @@ const compare = [
             <th scope="col">Tool</th>
             <th scope="col" class="center">Differential privacy</th>
             <th scope="col" class="center">Federated learning</th>
-            <th scope="col" class="center">Homomorphic encryption</th>
+            <th scope="col" class="center">Secure sum or encryption</th>
             <th scope="col" class="center">Open source</th>
           </tr>
         </thead>
@@ -138,7 +178,7 @@ const compare = [
             compare.map((r) => (
               <tr class:list={{ us: r.us }}>
                 <th scope="row">{r.tool}</th>
-                {[r.dp, r.fl, r.he, r.oss].map((v) => (
+                {[r.dp, r.fl, r.hide, r.oss].map((v) => (
                   <td class="center">
                     {v ? (
                       <Icon name="check" size={20} label="yes" class="yes" />
@@ -154,8 +194,9 @@ const compare = [
       </table>
     </div>
     <p class="source">
-      Check marks show each tool's referenced capabilities; a blank is not a claim that a tool lacks it. Obscura DP's
-      integrated stack is in development.
+      Check marks show each tool's referenced capabilities; a blank is not a claim that a tool lacks it. Obscura DP
+      hides each update with a secure sum by default, with CKKS encryption as a research-only option. Its integrated
+      stack is in development.
     </p>
   </div>
 </Section>
@@ -164,7 +205,7 @@ const compare = [
   h2 {
     max-width: 20ch;
   }
-  .label {
+  .kicker {
     margin-bottom: var(--s-3);
   }
   .guarantee {
@@ -177,12 +218,12 @@ const compare = [
     gap: var(--s-2);
     align-content: start;
   }
-  .guarantee-copy .label {
+  .guarantee-copy .kicker {
     margin-bottom: 0;
   }
-  .bounded {
-    color: var(--muted);
-    font-size: var(--fs-body);
+  .guarantee-lead {
+    color: var(--ink);
+    font-size: calc(var(--fs-body) * 1.08);
   }
   .guarantee-math {
     background: var(--bg);
@@ -222,6 +263,14 @@ const compare = [
   }
   .dial-text {
     margin-top: var(--s-3);
+    display: grid;
+    gap: var(--s-1);
+  }
+  .dial-text p + p {
+    margin-top: 0;
+  }
+  .dial-text .caption {
+    font-size: var(--fs-small);
   }
   .protection-rows li {
     display: grid;
@@ -232,10 +281,20 @@ const compare = [
     margin-top: -0.125rem;
   }
   .protection-rows h3 {
-    margin-bottom: 0.375rem;
+    margin-bottom: 0.25rem;
+  }
+  .prot-text {
+    color: var(--ink);
+  }
+  .prot-detail {
+    margin-top: 0.375rem;
+    font-size: var(--fs-small);
+    color: var(--muted);
   }
   .together {
     margin-top: var(--s-4);
+    display: grid;
+    gap: var(--s-1);
   }
   .table-wrap {
     overflow-x: auto;

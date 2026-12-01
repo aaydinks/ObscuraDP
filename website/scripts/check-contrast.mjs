@@ -71,6 +71,11 @@ const pairs = [
   // Icon tiles: blue icon on its tint, and the soft-blue icon on the dark section.
   ['blue', 'blueTint', 3, 'icon on icon tile (non-text)'],
   ['blueSoft', 'ink', 3, 'icon on dark section (non-text)'],
+  // Caveat marks (warning triangle, half circle) on the blue-tint "Where it stands" box, and the
+  // "More detail" disclosure label, which is blue text on white and surface (covered above).
+  ['statusProgress', 'blueTint', 3, 'caveat mark on the open-source status box (non-text)'],
+  // Uppercase blue kickers above blocks: blue text on white and surface is covered above; the
+  // soft-blue kicker on the dark section is covered by 'numbers on dark section'.
 ];
 
 let failed = 0;
