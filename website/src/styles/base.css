@@ -338,6 +338,62 @@ figcaption a:hover {
   transform: translateX(2px) rotate(45deg);
 }
 
+/* Icons (src/components/Icon.astro): one 24px grid, a 1.5px stroke at every size. */
+.icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.icon * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* A soft square behind an icon that labels a row or a step. */
+.icon-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--r-control);
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+/* Status pill: text plus its own mark, on a tint of the status color. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem 0.125rem 0.4375rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.status-pill.is-done {
+  color: var(--status-done);
+  background: var(--status-done-tint);
+  border-color: var(--status-done-accent);
+}
+
+.status-pill.is-progress {
+  color: var(--status-progress);
+  background: var(--status-progress-tint);
+  border-color: var(--status-progress-accent);
+}
+
+.status-pill.is-planned {
+  color: var(--status-planned);
+  background: var(--status-planned-tint);
+  border-color: var(--status-planned-accent);
+}
+
 /* Hairline-divided rows instead of cards */
 .rows {
   list-style: none;

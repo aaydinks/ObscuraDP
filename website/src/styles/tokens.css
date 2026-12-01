@@ -19,6 +19,20 @@
   /* Light gray for non-text chart marks only (lines, dots), never for words */
   --chart-gray: #98a2b3;
 
+  /* Status: green for done, yellow for in progress, light pink for planned.
+     The plain token is the text and icon color, `-tint` is the pill background,
+     `-accent` is for borders and fills only, never for words. Each status also
+     has its own mark (check, half circle, open circle), so color is never the only cue. */
+  --status-done: #067647;
+  --status-done-tint: #dcfae6;
+  --status-done-accent: #17b26a;
+  --status-progress: #93370d;
+  --status-progress-tint: #fef0c7;
+  --status-progress-accent: #fdb022;
+  --status-planned: #a11043;
+  --status-planned-tint: #fde7ef;
+  --status-planned-accent: #f49ac1;
+
   /* Type */
   --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
