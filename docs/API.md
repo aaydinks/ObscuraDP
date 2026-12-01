@@ -301,7 +301,7 @@ Installed as `obscuradp`; `python -m obscuradp` does the same.
 |---|---|
 | `obscuradp report verify FILE` | Recomputes a saved report. Exit status 0 if consistent, 1 if not, 2 if the file cannot be read. |
 | `obscuradp report show FILE` | Prints the stored figures without checking them. |
-| `obscuradp audit self-test [--trials N]` | Shows the attack-based auditor a correct and a broken pipeline; it must tell them apart. Takes a few minutes. |
+| `obscuradp audit self-test [--trials N]` | Shows the attack-based auditor a correct and a broken pipeline; it must tell them apart. Exit status 0 if it does. Takes under a minute on an ordinary computer. |
 | `obscuradp --version` | Prints the installed version. |
 
 ## 11. For researchers: accounting and attack tests
