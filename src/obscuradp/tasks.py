@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+__all__ = ["ManyClasses", "Task", "YesNo"]
+
 
 @dataclass(frozen=True)
 class YesNo:

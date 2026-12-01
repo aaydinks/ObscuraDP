@@ -24,11 +24,30 @@ _BUDGET_SLACK = 1e-9
 
 
 class BudgetExceeded(RuntimeError):
-    """A release was refused because it would exceed the privacy budget."""
+    """A release was refused because it would exceed the privacy budget.
+
+    Raised by ``PrivacyLedger.plan`` and ``PrivacyLedger.charge``, and so by
+    ``Simulation.run`` when a run cannot fit its policy. When it is raised nothing has been
+    recorded and, in a simulation, nothing has been trained: the refused release never
+    happened.
+    """
 
 
 class PrivacyLedger:
-    """Records releases per scope and refuses any that would exceed the policy."""
+    """Records releases per scope and refuses any that would exceed the policy.
+
+    A ``Simulation`` keeps its own ledger, so most programs never make one. Use it directly
+    only in code that makes its own noisy releases: describe each release as an event from
+    ``obscuradp.accounting`` and ``charge`` it before the release happens. A finished ledger
+    becomes a report with ``PrivacyReport.from_ledger``.
+
+    What it protects: the budget can only be overspent by code that releases without
+    charging first. What it does not: it cannot see releases it is not told about, and it
+    trusts that each event describes the noise that was really added.
+
+    Args:
+        policy: The total budget and what it protects.
+    """
 
     def __init__(self, policy: PrivacyPolicy) -> None:
         self.policy = policy
@@ -133,6 +152,7 @@ class PrivacyLedger:
     # ------------------------------------------------------------------ storing
 
     def to_dict(self) -> dict[str, Any]:
+        """The policy and every recorded release, as plain data that ``from_dict`` reads."""
         return {
             "policy": self.policy.to_dict(),
             "scopes": {

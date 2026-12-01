@@ -25,6 +25,15 @@ from torch.nn import functional
 
 from obscuradp.unsafe import UnsafeConfiguration
 
+__all__ = [
+    "ClassWeighted",
+    "Imbalance",
+    "LossFunction",
+    "NoRebalancing",
+    "Resampler",
+    "UnsafeOversampling",
+]
+
 LossFunction = Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
 Resampler = Callable[[npt.NDArray[Any], npt.NDArray[Any], int], tuple[Any, Any]]
 
@@ -37,7 +46,12 @@ def _cross_entropy(output: torch.Tensor, target: torch.Tensor, from_logits: bool
 
 @dataclass(frozen=True)
 class NoRebalancing:
-    """Plain cross-entropy: every row counts the same."""
+    """Plain cross-entropy: every row counts the same. The default of ``Plan``.
+
+    Nothing is learned about the label counts and nothing extra is charged. With a rare
+    outcome, choose the decision threshold on validation rows afterwards
+    (``Simulation(choose_threshold=True)``), or use ``ClassWeighted``.
+    """
 
     unsafe_code: str | None = None
 
