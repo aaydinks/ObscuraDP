@@ -20,6 +20,8 @@ The public website for Obscura DP. Built with Astro (static HTML, TypeScript isl
 | `npm run og` | Re-render `public/og.png` (1200×630) from `scripts/og/template.html` with Playwright. |
 | `npm run lint:copy` | Fail on em dashes and banned marketing words in site copy and built HTML. |
 | `npm run check:contrast` | Check every text/background pair for WCAG AA. |
+| `npm run screens` | Run the README's first example with the library from `../src` and render its privacy report and `obscuradp report verify` output as terminal images in `src/assets/screens/` (Python from `$OBSCURADP_PYTHON` or `../.venv`). `-- --tests` also captures the fast test suite. |
+| `npm run pdf` | Build `public/downloads/obscuradp-technical-overview.pdf` from `scripts/pdf/template.html` with Playwright, and record its page count and size in `src/data/technical-overview.json`. Run `npm run screens` first. |
 | `npm run screenshots` | Playwright screenshots of every section at 1440×900 and 390×844 (needs a running preview). |
 | `npm run test:e2e` | Behaviour checks: navigation, mobile menu, keyboard, slider, tabs, form states (needs a running preview). |
 

@@ -1,0 +1,8 @@
+$ obscuradp report verify privacy_report.json
+privacy_report.json: consistent. epsilon = 0.999574 recomputed from the recorded releases of 3 scope(s).
+
+# The same report, with its stated total changed to 0.5 by hand:
+
+$ obscuradp report verify edited_report.json
+edited_report.json: NOT CONSISTENT
+  - the report states a total of epsilon = 0.5, but its recorded releases give 0.99957393

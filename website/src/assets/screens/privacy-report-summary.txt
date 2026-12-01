@@ -1,0 +1,30 @@
+>>> print(result.report.summary())
+PRIVACY REPORT
+
+Privacy unit: one record (one row of one participant's training table).
+Neighbouring datasets differ by adding or removing one such unit; the sizes participants declare are treated as public.
+Total budget for the whole run: epsilon = 1, delta = 1e-05.
+
+Budget spent by the run as a whole: epsilon = 0.9996 (within budget; the largest spend of any scope).
+Cross-checks of that number: lower estimate 0.9961, older RDP method 1.108 (an upper limit, always looser).
+Worst case for an attacker guessing whether a record was used (true-positive rate minus false-positive rate): at most 9.8% against these releases; 46.2% for any method with this budget.
+
+Per scope:
+  north: epsilon = 0.9995 of 1 (100 noisy releases in 1 group(s))
+  south: epsilon = 0.9996 of 1 (70 noisy releases in 1 group(s))
+  east: epsilon = 0.9994 of 1 (45 noisy releases in 1 group(s))
+
+Who is protected from whom:
+  - Each participant adds its own noise before anything leaves its machine. Its training records are protected, at the stated budget, from the server, from the other participants and from anyone who sees a model.
+  - The updates themselves travel in the clear: the server sees each participant's noisy update.
+
+Not covered by this report:
+  - Anything computed from private data outside this library, such as statistics used for preprocessing or settings chosen by looking at private results.
+  - The evaluation data and the numbers computed on it.
+  - Side channels: timing, message sizes, and which participants were online.
+  - The facts the protocol treats as public: declared dataset sizes, the feature layout and the model architecture.
+  - A participant or server that does not follow the protocol.
+  - Validation and test rows are not protected by this budget; only training rows are.
+  - The noise was drawn from the run's seed so that the experiment can be repeated. Anyone who knows the seed can remove it. Real data needs secure_noise=True.
+
+Check these numbers yourself: obscuradp report verify <this file>
