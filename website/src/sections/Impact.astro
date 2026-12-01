@@ -1,35 +1,51 @@
 ---
 import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
 import { SITE } from '../lib/site';
 
 const blob = `${SITE.github}/blob/main`;
 const partnerNote = 'Counted from what partners choose to report. The software sends nothing back.';
 // Targets are goals. Where a measured value is recorded in the repository it
 // is shown beside the target, with a link to the document that holds it.
+// Attacker figures are all in the advantage form (true-positive rate minus
+// false-positive rate, 0 = a coin flip); the one accuracy figure (52.5%) is named as such.
+type State = 'done' | 'progress' | 'planned';
 const targets: {
   value: string;
   text: string;
+  state: { key: State; label: string };
   explain?: string;
   note?: string;
   measured?: { value: string; text: string; source: string };
 }[] = [
-  { value: '1M', text: 'records protected under mathematical privacy guarantees.', note: partnerNote },
+  {
+    value: '1M',
+    text: 'records protected under mathematical privacy guarantees.',
+    state: { key: 'planned', label: 'Not counted yet' },
+    note: partnerNote,
+  },
   {
     value: '≤ 5%',
-    text: 'attacker advantage at ε = 1 for the whole training run, measured per record.',
+    text: 'attacker advantage over a coin flip at ε = 1, for the whole training run, measured per record.',
+    state: { key: 'progress', label: 'Measured, not yet met' },
     measured: {
       value: '0–9%',
-      text: 'for the strongest attack we ran, depending on the table and on the kind of row. Not yet met for any table as a whole.',
+      text: 'advantage for the strongest attack we ran, depending on the table and on the kind of row. Not yet met for any table as a whole.',
       source: 'docs/KPI_MAPPING.md',
     },
     explain:
-      'Advantage 0 is a coin flip. At 5%, an attacker trying to tell whether your record was used is right 52.5% of the time. The proven worst case for the noise added at this setting is 10.6% to 10.7%.',
-    note: 'Advantage = true-positive rate minus false-positive rate.',
+      'Advantage is the true-positive rate minus the false-positive rate; 0 is a coin flip. An advantage of 5% means the attacker is right 52.5% of the time. Proven limits at ε = 1, also as advantage: 46.2% for any method, 10.6% to 10.7% for the noise we add.',
   },
-  { value: '25–50', text: 'organizations or institutions onboarded and running the framework.', note: partnerNote },
+  {
+    value: '25–50',
+    text: 'organizations or institutions onboarded and running the framework.',
+    state: { key: 'planned', label: 'Not counted yet' },
+    note: partnerNote,
+  },
   {
     value: '≥ 50%',
     text: 'fewer upload bytes per participant per round than sending the same model as 32-bit numbers.',
+    state: { key: 'done', label: 'Met for the default' },
     measured: {
       value: '52–53%',
       text: 'fewer with the default secure sum (five participants), so the target is met there. The research-only encryption option makes uploads larger, not smaller.',
@@ -41,7 +57,7 @@ const targets: {
 
 <Section id="impact" tone="ink" labelledBy="impact-title">
   <h2 id="impact-title">Measure impact. Then make it the baseline.</h2>
-  <p class="label targets-label">Targets. Where we have measured, the result is shown beside the target.</p>
+  <p class="label targets-label">Our targets, with the measured result beside each one we have measured.</p>
 
   <dl class="targets">
     {
@@ -49,6 +65,10 @@ const targets: {
         <div class="target">
           <dt class="stat target-value">{t.value}</dt>
           <dd>
+            <span class:list={['status-pill', `is-${t.state.key}`]}>
+              <Icon name={`status-${t.state.key}`} size={16} />
+              {t.state.label}
+            </span>
             <p class="target-text">{t.text}</p>
             {t.measured && (
               <div class="target-measured">
@@ -68,7 +88,7 @@ const targets: {
                 </p>
               </div>
             )}
-            {t.explain && <p class="target-explain">{t.explain}</p>}
+            {t.explain && <p class="target-explain caption">{t.explain}</p>}
             {t.note && <p class="caption">{t.note}</p>}
           </dd>
         </div>
@@ -79,9 +99,21 @@ const targets: {
   <div class="lower">
     <div>
       <h3>Expected outcomes</h3>
-      <ul class="rows">
-        <li>The first reproducible benchmark of the full stack under non-IID conditions, a reference point the field doesn't have yet.</li>
-        <li>A working library any developer can install, free to use across borders.</li>
+      <ul class="rows outcomes">
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="chart" /></span>
+          <span>
+            <span class="icon-item-title">A reproducible benchmark</span>
+            <span class="icon-item-text">The first for the full stack under non-IID conditions, a reference point the field doesn't have yet.</span>
+          </span>
+        </li>
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="code" /></span>
+          <span>
+            <span class="icon-item-title">A working library</span>
+            <span class="icon-item-text">Any developer can install it, free to use across borders.</span>
+          </span>
+        </li>
       </ul>
     </div>
     <div>
@@ -127,7 +159,17 @@ const targets: {
     color: #fff;
     font-weight: 500;
   }
+  .target dd > .status-pill {
+    justify-self: start;
+    margin-bottom: var(--s-1);
+  }
   .target-explain {
+    font-size: var(--fs-small);
+  }
+  .target .caption {
+    font-size: var(--fs-small);
+  }
+  .outcomes .icon-item-text {
     font-size: var(--fs-body);
   }
   .target-measured {

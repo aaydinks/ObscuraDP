@@ -56,10 +56,10 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
   },
 ];
 
-const workstreams: { name: string; what: string; status: Status }[] = [
+const workstreams: { name: string; what: string; detail?: string; status: Status }[] = [
   {
     name: 'Research and benchmarking',
-    what: 'Privacy versus accuracy on FEMNIST, Shakespeare and synthetic health data under non-IID conditions, giving the first ε-versus-accuracy curve for DP + FL + HE.',
+    what: 'Privacy against accuracy on FEMNIST, Shakespeare and synthetic health data under non-IID conditions: the first ε-versus-accuracy curve for the full stack.',
     status: 'In progress',
   },
   {
@@ -69,12 +69,14 @@ const workstreams: { name: string; what: string; status: Status }[] = [
   },
   {
     name: 'Security layer',
-    what: 'A secure sum that hides each update from the server, with CKKS encryption kept for research comparisons. Empirical privacy audits against three kinds of attack: membership inference (guessing whether a person\'s record was used), attribute inference (guessing a hidden detail about a person) and gradient inversion (rebuilding training data from model updates). Target: at most 5% attacker advantage at ε = 1. Attack tests run; not yet met for every table.',
+    what: 'A secure sum that hides each update from the server, and attack tests of three kinds. Target: attacker advantage over a coin flip of at most 5% at ε = 1. Tests run; not yet met for every table.',
+    detail:
+      "CKKS encryption is kept for research comparisons. The three attacks: membership inference (guessing whether a person's record was used), attribute inference (guessing a hidden detail about a person) and gradient inversion (rebuilding training data from model updates).",
     status: 'In progress',
   },
   {
     name: 'Release and deployment',
-    what: 'API packaging, documentation, open-source release, partner onboarding, and a pilot with a health or education organization in a country without comprehensive data law.',
+    what: 'Packaging, documentation, open-source release, partner onboarding, and a pilot with a health or education organization in a country without comprehensive data law.',
     status: 'Planned',
   },
 ];
@@ -145,7 +147,15 @@ const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 
                 <th scope="row">
                   <span class="ws-num">{String(i + 1).padStart(2, '0')}</span> {w.name}
                 </th>
-                <td class="ws-what">{w.what}</td>
+                <td class="ws-what">
+                  {w.what}
+                  {w.detail && (
+                    <details class="more">
+                      <summary>More detail</summary>
+                      <p>{w.detail}</p>
+                    </details>
+                  )}
+                </td>
                 <td class="ws-status">
                   <span class:list={['status-pill', `is-${statusKey(w.status)}`]}>
                     <Icon name={`status-${statusKey(w.status)}`} size={16} />
