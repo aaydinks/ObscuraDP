@@ -7,6 +7,13 @@ with the `LICENSE` file. The final wording differs slightly from the proposals b
 the layout required it; the pull request lists old and new wording for each item. Items 13 to 28 wait for
 session S22, once the library and audits exist.
 
+**Status (2026-12-01):** the owner chose to apply the items below that have measured values before S22,
+in aaydinks/ObscuraDP#43. Applied there: 6 (the pipeline now says the server sees only the total), 13, 14,
+15, 31 and 33 (a "Measured so far" section near the top and measured values beside each target), 21 (one
+wording, "at ε = 1", in Impact, Roadmap and the privacy dial), 27 (the two missing spaces) and 28 (the
+Workstreams table stacks on phones). Item 34 below is being fixed in the same pull request. Items 16 to 20,
+22 to 26, 29, 30 and 32 still wait for S22.
+
 Proposed wording follows the site's own rules: no em dashes, everyday words, and it must pass
 `npm run lint:copy`.
 
@@ -72,6 +79,12 @@ that items 13 and 14 waited for. This waits for S22 with the items above; it has
 | # | Where | Current wording | Problem | Proposed change |
 |---|---|---|---|---|
 | 33 | `website/src/sections/Impact.astro:7-10` (extends items 13 and 14) | "≤ 5% attacker advantage at ε = 1.0." and "Our goal: in our own attack tests, an attacker ... should be right no more than 52.5% of the time ... We have not run these tests yet." | The tests have been run. At a total budget of 1 the strongest attacker's measured advantage is 4.3% and 5.3% on the loan table (upper ends of the intervals 5.6% and 6.3%). On the stroke table it is -1.1% and 0.5% for the average row, but 5.4% and 9.0% for the rows of the rare class, the stroke cases themselves. So the target is met for no table as a whole, and "We have not run these tests yet" is no longer true | "In our attack tests the strongest attacker's advantage at a total budget of 1 was 0% to 9%, depending on the table and on the kind of row (proven worst case: 10.7%). An outsider who only gets the finished model learned nothing we could measure." Show the table of measured values beside both proven limits, and say that the tests cannot confirm a budget, only catch a broken one |
+
+## Added at the review of the math PDF (2026-12-01)
+
+| # | Where | Current wording | Problem | Proposed change |
+|---|---|---|---|---|
+| 34 | `website/src/components/visuals/PrivacySlider.astro`, `website/src/sections/Impact.astro`, `website/src/sections/Results.astro` | The 73% ceiling and the 5% target appear side by side | 73% is how often an attacker can be right, $e^{\varepsilon}/(1+e^{\varepsilon})$ at $\varepsilon = 1$. The 5% target and the measured 0% to 9% are an advantage, true-positive rate minus false-positive rate, whose ceiling at $\varepsilon = 1$ is about 46.2%. Each is correct, but a reader can compare numbers of different kinds | Say which kind each number is, in plain words ("right at most 73% of the time" against "an advantage over a coin flip of at most 5%"). No value changes |
 
 ## Checks to run after any edit
 
