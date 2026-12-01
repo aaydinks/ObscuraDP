@@ -96,6 +96,7 @@ class PrivacyPolicy:
         return "\n".join(lines)
 
     def to_dict(self) -> dict[str, Any]:
+        """The policy as plain data, as stored in a privacy report."""
         return {
             "epsilon": self.epsilon,
             "delta": self.delta,
@@ -108,6 +109,7 @@ class PrivacyPolicy:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> PrivacyPolicy:
+        """Rebuild a policy from ``to_dict`` output; missing optional keys take their defaults."""
         return cls(
             epsilon=float(data["epsilon"]),
             delta=float(data["delta"]),

@@ -51,7 +51,15 @@ _ABSOLUTE_TOLERANCE = 1e-9
 
 @dataclass(frozen=True)
 class ScopeReport:
-    """One scope's releases and the budget they spent."""
+    """One scope's releases and the budget they spent.
+
+    Attributes:
+        scope: The scope's name (a participant's name for record-level privacy).
+        budget: The budget the policy gives this scope.
+        events: The recorded releases, merged by settings.
+        check: The spend computed three ways (see ``obscuradp.accounting.crosscheck``).
+        advantage_ceiling: The largest advantage an attacker can have against these releases.
+    """
 
     scope: str
     budget: float
@@ -61,6 +69,7 @@ class ScopeReport:
 
     @property
     def epsilon(self) -> float:
+        """The budget this scope spent: ``check.epsilon``, the figure the report states."""
         return self.check.epsilon
 
     def to_dict(self) -> dict[str, Any]:
@@ -306,7 +315,28 @@ class ModeReport:
 
 @dataclass(frozen=True)
 class PrivacyReport:
-    """The privacy outcome of one run."""
+    """The privacy outcome of one run.
+
+    ``Simulation.run`` builds one for every private run (``SimulationResult.report``). Read
+    it with ``summary()`` (plain words), save it with ``to_json(path)`` and check a saved
+    one with ``verify_report`` or ``obscuradp report verify FILE``.
+
+    What it states: the promise (the policy), the budget each scope spent with the releases
+    that spent it, who is protected from whom in this configuration, any unsafe setting that
+    weakens the guarantee, and what no report can cover (``NOT_COVERED`` plus the run's own
+    caveats). What it cannot state: releases made outside the library, and whether the
+    software that wrote it behaved as described.
+
+    Attributes:
+        policy: The promise the run had to keep.
+        scopes: One ``ScopeReport`` per scope (per participant, or one for the whole group
+            when whole participants are protected).
+        protection: Who is protected from whom, in plain words.
+        unsafe_flags: Reasons the stated guarantee is weakened or void; empty for a safe run.
+        caveats: Further limits that apply to this run.
+        library_version: The version of ``obscuradp`` that wrote the report.
+        mode: How the noise was added, for the modes that share it or leave it to the server.
+    """
 
     policy: PrivacyPolicy
     scopes: tuple[ScopeReport, ...]
@@ -456,6 +486,7 @@ class PrivacyReport:
     # ------------------------------------------------------------------ storing
 
     def to_dict(self) -> dict[str, Any]:
+        """The report as plain data (the content of the JSON file), for ``verify_report``."""
         data = {
             "schema": SCHEMA,
             "library_version": self.library_version,
@@ -483,7 +514,14 @@ class PrivacyReport:
 
 
 def load_report(path: str | os.PathLike[str]) -> dict[str, Any]:
-    """Read a report file as a plain dictionary (use ``verify_report`` to check it)."""
+    """Read a report file written by ``PrivacyReport.to_json`` as a plain dictionary.
+
+    Reading checks nothing; pass the result to ``verify_report`` to recompute it.
+
+    Raises:
+        OSError: If the file cannot be read.
+        json.JSONDecodeError: If it is not JSON.
+    """
     data: dict[str, Any] = json.loads(Path(path).read_text(encoding="utf-8"))
     return data
 

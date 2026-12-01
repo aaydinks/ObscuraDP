@@ -218,6 +218,18 @@ class SimulationResult:
 class Simulation:
     """A federation of participants and a server, run in one process.
 
+    Build it with the data, a ``Plan`` and a ``PrivacyPolicy``, then call ``run(seed)``,
+    which returns a ``SimulationResult`` with the final model, its scores and the privacy
+    report. The noise for the whole run is worked out from the policy's total budget and
+    reserved before any data is touched, so a run that cannot fit its budget never starts.
+
+    What it protects: the participants' training rows, at the policy's budget, against
+    whoever the plan's ``protection`` text names (it is copied into the report). What it
+    does not: validation and test rows, anything computed from the data outside the
+    library, and, unless ``secure_noise=True``, anyone who knows the seed (the noise is then
+    repeatable on purpose, for experiments). It plays every role on one machine, so it is
+    for research and for trying a configuration, not a deployment.
+
     Args:
         model_fn: Builds a fresh model. It is called once per run; every participant starts
             each round from the shared weights.

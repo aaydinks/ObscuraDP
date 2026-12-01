@@ -26,6 +26,16 @@ class NumericFeature:
 
     Values are cut off at the range and mapped linearly to [-1, 1]. A missing or unreadable
     value becomes ``missing`` (by default the middle of the range).
+
+    The range must come from public knowledge (a form's allowed values, a medical reference
+    range), never from the private rows themselves: a range read off the rows leaks
+    something about them that no budget pays for.
+
+    Args:
+        name: The column's name in the raw table.
+        lower: The smallest value expected; smaller values are cut off.
+        upper: The largest value expected; larger values are cut off.
+        missing: The value used for a missing or unreadable entry, inside the range.
     """
 
     name: str
@@ -41,9 +51,11 @@ class NumericFeature:
 
     @property
     def columns(self) -> tuple[str, ...]:
+        """The one encoded column: the feature's own name."""
         return (self.name,)
 
     def encode(self, values: Sequence[Any] | npt.NDArray[Any]) -> FloatTable:
+        """One column of numbers in [-1, 1], one row per value."""
         numbers = _as_numbers(values)
         fill = (self.lower + self.upper) / 2.0 if self.missing is None else self.missing
         numbers = np.where(np.isfinite(numbers), numbers, fill)
@@ -57,6 +69,12 @@ class CategoricalFeature:
     """A label from a declared list. Encoded as one 0/1 column per listed category.
 
     A value that is not on the list (including a missing one) gets zeros in every column.
+    As with ``NumericFeature``, the list must be public (a form's choices), not collected
+    from the private rows.
+
+    Args:
+        name: The column's name in the raw table.
+        categories: Every allowed label, in the order of the encoded columns.
     """
 
     name: str
@@ -71,9 +89,11 @@ class CategoricalFeature:
 
     @property
     def columns(self) -> tuple[str, ...]:
+        """The encoded columns, named ``name=category``."""
         return tuple(f"{self.name}={category}" for category in self.categories)
 
     def encode(self, values: Sequence[Any] | npt.NDArray[Any]) -> FloatTable:
+        """One 0/1 column per category, one row per value."""
         labels = np.asarray([str(value) for value in np.asarray(values, dtype=object).ravel()])
         out = np.zeros((labels.size, len(self.categories)), dtype=np.float32)
         for index, category in enumerate(self.categories):
@@ -86,7 +106,22 @@ Feature = NumericFeature | CategoricalFeature
 
 @dataclass(frozen=True)
 class TableSchema:
-    """The declared columns of a table, in the order they are encoded."""
+    """The declared columns of a table, in the order they are encoded.
+
+    Example::
+
+        schema = TableSchema(
+            (NumericFeature("age", 18, 95), CategoricalFeature("sex", ("female", "male")))
+        )
+        features = schema.encode({"age": [40, 71], "sex": ["female", "male"]})  # 2 rows, 3 columns
+
+    Preparing a table this way costs no privacy budget, because every row is encoded on its
+    own from what was declared. Whether the declaration itself is public knowledge is for
+    the caller to make sure of; the library cannot check it.
+
+    Args:
+        features: The ``NumericFeature`` and ``CategoricalFeature`` declarations, in order.
+    """
 
     features: tuple[Feature, ...]
 
