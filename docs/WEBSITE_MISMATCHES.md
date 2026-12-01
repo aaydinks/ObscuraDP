@@ -11,8 +11,12 @@ session S22, once the library and audits exist.
 in aaydinks/ObscuraDP#43. Applied there: 6 (the pipeline now says the server sees only the total), 13, 14,
 15, 31 and 33 (a "Measured so far" section near the top and measured values beside each target), 21 (one
 wording, "at ε = 1", in Impact, Roadmap and the privacy dial), 27 (the two missing spaces) and 28 (the
-Workstreams table stacks on phones). Item 34 below is being fixed in the same pull request. Items 16 to 20,
-22 to 26, 29, 30 and 32 still wait for S22.
+Workstreams table stacks on phones). The same pull request also applied 16 and 32 (per-participant budgets and the measured
+cost of a budget of 0.5), 17 ("one record (for example, one patient visit)"), 26 (a code comment on the
+omitted δ term) and 34 below (every attacker figure says whether it is how often an attacker is right or an
+advantage over a coin flip). Item 18 is partly applied: the headline keeps "Mathematically guaranteed" and
+the line under it now says "Research stage, not yet independently audited". Items 19, 20, 22 to 25, 29 and
+30 still wait for S22.
 
 Proposed wording follows the site's own rules: no em dashes, everyday words, and it must pass
 `npm run lint:copy`.
