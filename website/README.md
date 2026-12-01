@@ -30,10 +30,10 @@ The Playwright scripts use the globally installed Playwright when the package ha
 ```
 src/
   data/            JSON copied from the experiments (committed)
-  assets/brand/    logo.png, mark.png, founder.png (add these; text fallbacks render until then)
+  assets/brand/    logo.png, mark.png, founder.jpg (add these; fallbacks render until then)
   assets/photos/   photo-a.jpg, photo-b.jpg (add these; placeholders render until then)
   styles/          tokens.css (design tokens), base.css, fonts.css
-  lib/             site.ts (constants and placeholders), chart.ts (SVG helpers), rng.ts, laplace.ts
+  lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), rng.ts, laplace.ts
   layouts/         Base.astro (head, header, footer, JSON-LD, Open Graph)
   components/      Header, Footer, Figure, Tabs, Math, Photo, Logo, ContactForm, visuals/, charts/
   sections/        One file per home-page section
@@ -53,7 +53,23 @@ python3 scripts/extract-brand.py path/to/deck.pdf          # writes src/assets/b
 npm run og
 ```
 
-The script needs `pdfimages` (poppler-utils) and Pillow. Until the files exist, the header shows a text wordmark, the diagrams use a simple placeholder mark, and the About section shows a portrait placeholder. If the raster logo looks soft at 28 to 32 px, replace `src/assets/brand/logo.png` with an SVG export and update `Logo.astro`.
+The script needs `pdfimages` (poppler-utils) and Pillow. Until the files exist, the header shows a text wordmark and the diagrams use a simple placeholder mark. If the raster logo looks soft at 28 to 32 px, replace `src/assets/brand/logo.png` with an SVG export and update `Logo.astro`.
+
+### Founder photo
+
+The portrait in the About section is read from `src/assets/brand/founder.jpg`. No code change is needed to add or replace it.
+
+- **File:** `src/assets/brand/founder.jpg`. `.webp` also works; `.jpeg`, `.avif` and `.png` are accepted. If several exist, the first of jpg, jpeg, webp, avif, png wins.
+- **Shape:** portrait, 4:5 (for example 1000x1250, 1200x1500 or 1600x2000).
+- **Size:** at least 1000x1250 px. The build prints a warning if the 4:5 crop is under 800 px wide.
+- **Format:** JPG (quality 85 to 95) or WebP. Use PNG only if nothing else is available.
+- **Framing:** head and shoulders, face in the upper half, plain or soft background, even light.
+
+To replace it: delete the old file in `src/assets/brand/`, save the new one there as `founder.jpg`, run `npm run build` and check the About section. At build time the photo is cropped to 4:5 (sharp's "attention" crop keeps the face in frame if the source has another shape) and served as AVIF and WebP at 360 to 1080 px wide, so it stays sharp on high-density screens. It shows at 340 px wide on tablets and desktops and up to 300 px on phones, with the site's 8 px rounded corners. While no file exists, the section shows an "AD" monogram card in the same spot. Update the founder entry in `src/lib/credits.ts` if the photographer should be credited.
+
+### Founder statement
+
+The 3 to 4 sentence statement goes in `src/lib/founder.ts`: paste it between the two backticks of `founderStatement`. Write it in the first person, in plain words, with no em dashes (`npm run lint:copy` checks). It shows under the founder's name as a large serif quote. While the string is empty, nothing is shown.
 
 ## Photos
 
