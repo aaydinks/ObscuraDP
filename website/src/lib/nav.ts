@@ -54,7 +54,7 @@ export function initNav(): void {
         }
       }
     });
-    window.matchMedia('(min-width: 1024px)').addEventListener('change', (ev) => {
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', (ev) => {
       if (ev.matches && !menu.hidden) close(false);
     });
   }

@@ -115,6 +115,7 @@ const prefix = home ? '' : '/';
     list-style: none;
   }
   .primary-nav a {
+    white-space: nowrap;
     color: var(--text);
     font-size: var(--fs-small);
     font-weight: 500;
@@ -243,7 +244,12 @@ const prefix = home ? '' : '/';
     width: 100%;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) and (max-width: 1439px) {
+    .primary-nav ul {
+      gap: var(--s-2);
+    }
+  }
+  @media (min-width: 1280px) {
     .primary-nav {
       display: block;
     }

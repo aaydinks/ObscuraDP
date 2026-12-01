@@ -20,13 +20,15 @@ export const SITE = {
 };
 
 export const NAV = [
+  { id: 'results', label: 'Results' },
   { id: 'problem', label: 'Problem' },
   { id: 'framework', label: 'Framework' },
   { id: 'research', label: 'Research' },
   { id: 'roadmap', label: 'Roadmap' },
   { id: 'impact', label: 'Impact' },
+  { id: 'community', label: 'Community' },
   { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'open-source', label: 'Open source' },
 ];
 
 export const EXPERIMENT_FOLDERS = {
