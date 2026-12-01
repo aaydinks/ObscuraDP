@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Obscura DP technical overview</title>
+    <style>
+      /* Fonts are the site's own (Fontsource files in node_modules), filled in by render.mjs. */
+      @font-face { font-family: 'Plex Sans'; font-weight: 400; src: url('{{FONT_SANS_400}}') format('woff2'); }
+      @font-face { font-family: 'Plex Sans'; font-weight: 400; src: url('{{FONT_SANS_400_GREEK}}') format('woff2'); unicode-range: U+0370-03FF; }
+      @font-face { font-family: 'Plex Sans'; font-weight: 600; src: url('{{FONT_SANS_600}}') format('woff2'); }
+      @font-face { font-family: 'Plex Sans'; font-weight: 600; src: url('{{FONT_SANS_600_GREEK}}') format('woff2'); unicode-range: U+0370-03FF; }
+      @font-face { font-family: 'Plex Sans'; font-style: italic; font-weight: 400; src: url('{{FONT_SANS_400_ITALIC}}') format('woff2'); }
+      @font-face { font-family: 'Serif 4'; font-weight: 200 900; src: url('{{FONT_SERIF}}') format('woff2'); }
+      @font-face { font-family: 'Serif 4'; font-weight: 200 900; src: url('{{FONT_SERIF_GREEK}}') format('woff2'); unicode-range: U+0370-03FF; }
+      @font-face { font-family: 'Plex Mono'; font-weight: 400; src: url('{{FONT_MONO_400}}') format('woff2'); }
+      @font-face { font-family: 'Plex Mono'; font-weight: 600; src: url('{{FONT_MONO_600}}') format('woff2'); }
+
+      @page {
+        size: A4;
+        margin: 18mm 18mm 20mm;
+      }
+      :root {
+        --ink: #101828;
+        --text: #344054;
+        --line: #d0d5dd;
+        --surface: #f6f8fb;
+        --blue: #1a5cf4;
+        --blue-tint: #eef4ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body {
+        margin: 0;
+        font-family: 'Plex Sans', sans-serif;
+        font-size: 9.3pt;
+        line-height: 1.5;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3 {
+        color: var(--ink);
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font-family: 'Serif 4', serif;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      h2 {
+        font-size: 18pt;
+        line-height: 1.15;
+        margin: 0 0 10pt;
+        padding-top: 2pt;
+        break-after: avoid;
+      }
+      .lead-in {
+        break-after: avoid;
+      }
+      h2 .num {
+        color: var(--blue);
+        margin-right: 6pt;
+      }
+      h3 {
+        font-size: 11pt;
+        font-weight: 600;
+        margin: 14pt 0 5pt;
+        break-after: avoid;
+      }
+      p {
+        margin: 0 0 7pt;
+      }
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+      strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      ul,
+      ol {
+        margin: 0 0 8pt;
+        padding-left: 14pt;
+      }
+      li {
+        margin-bottom: 3pt;
+      }
+      li::marker {
+        color: var(--blue);
+      }
+      code,
+      pre {
+        font-family: 'Plex Mono', monospace;
+      }
+      code {
+        font-size: 0.9em;
+        color: var(--ink);
+      }
+      pre {
+        margin: 0 0 9pt;
+        padding: 7pt 9pt;
+        background: var(--surface);
+        border: 0.75pt solid var(--line);
+        border-radius: 4pt;
+        font-size: 8pt;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+        break-inside: avoid;
+      }
+      pre.term {
+        background: #101828;
+        border-color: #101828;
+        color: #e4e7ec;
+        font-size: 7.1pt;
+      }
+      pre.term .ln {
+        display: block;
+      }
+      pre.term .ln.blank {
+        height: 0.7em;
+      }
+      pre.term .cmd {
+        color: #8fc0f8;
+      }
+      pre.term .alert {
+        color: #fda29b;
+        font-weight: 600;
+      }
+      pre.term .head {
+        color: #ffffff;
+        font-weight: 600;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 2pt 0 9pt;
+        font-size: 8.2pt;
+        line-height: 1.4;
+        break-inside: avoid;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 3.5pt 5pt;
+        border-bottom: 0.75pt solid var(--line);
+      }
+      thead th {
+        color: var(--ink);
+        font-weight: 600;
+        border-bottom: 1.2pt solid var(--ink);
+      }
+      tbody th {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      td.n,
+      th.n {
+        text-align: right;
+        white-space: nowrap;
+      }
+      tr.sub td,
+      tr.sub th {
+        border-bottom-color: #eaecf0;
+      }
+      .caption {
+        font-size: 8.2pt;
+        color: var(--text);
+        margin: -4pt 0 10pt;
+      }
+      .note {
+        border-left: 2.5pt solid var(--blue);
+        background: var(--blue-tint);
+        padding: 7pt 10pt;
+        margin: 4pt 0 10pt;
+        break-inside: avoid;
+      }
+      .note p:last-child,
+      .note ul:last-child {
+        margin-bottom: 0;
+      }
+      .section {
+        margin-top: 22pt;
+      }
+      .cover + .section,
+      .section.newpage {
+        margin-top: 0;
+        break-before: page;
+      }
+      h2 + p,
+      h3 + p,
+      h3 + table,
+      h3 + ul {
+        break-before: avoid;
+      }
+      .keep {
+        break-inside: avoid;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12pt;
+      }
+
+      /* Cover */
+      .cover {
+        height: 256mm;
+        break-after: page;
+        display: flex;
+        flex-direction: column;
+      }
+      .cover .label {
+        font-size: 10pt;
+        color: var(--blue);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin-bottom: 10pt;
+      }
+      .cover h1 {
+        font-size: 40pt;
+        line-height: 1;
+        margin-bottom: 12pt;
+      }
+      .cover .sub {
+        font-family: 'Serif 4', serif;
+        font-size: 15pt;
+        line-height: 1.3;
+        color: var(--ink);
+        max-width: 135mm;
+        margin-bottom: 18pt;
+      }
+      .cover dl {
+        display: grid;
+        grid-template-columns: 34mm 1fr;
+        gap: 3pt 10pt;
+        margin: 0 0 16pt;
+        font-size: 9pt;
+      }
+      .cover dt {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .cover dd {
+        margin: 0;
+      }
+      .toc {
+        margin-top: auto;
+        border-top: 1.2pt solid var(--ink);
+        padding-top: 8pt;
+      }
+      .toc ol {
+        list-style: none;
+        padding: 0;
+        columns: 2;
+        column-gap: 12pt;
+        margin: 0;
+      }
+      .toc li {
+        padding: 3pt 0;
+        border-bottom: 0.75pt solid var(--line);
+        margin: 0;
+        break-inside: avoid;
+      }
+      .toc li span {
+        color: var(--blue);
+        font-weight: 600;
+        margin-right: 6pt;
+      }
+      .diagram {
+        margin: 6pt 0 4pt;
+        break-inside: avoid;
+      }
+      .diagram svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .tight li {
+        margin-bottom: 2pt;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ====================================================== Cover -->
+    <div class="cover">
+      <p class="label">TECHNICAL OVERVIEW</p>
+      <h1>Obscura DP</h1>
+      <p class="sub">
+        Federated learning with one total privacy budget for the whole run, and a privacy report that anyone can
+        recompute.
+      </p>
+      <dl>
+        <dt>Library</dt>
+        <dd><code>obscuradp</code> 0.1.0.dev0, Python 3.11 or newer. Not released; install from source.</dd>
+        <dt>Repository</dt>
+        <dd><a href="https://github.com/aaydinks/ObscuraDP">github.com/aaydinks/ObscuraDP</a>, Apache License 2.0</dd>
+        <dt>State described</dt>
+        <dd>12 November 2026: roadmap steps S1 and S3 to S17 done; the benchmark runs (S18) are next.</dd>
+        <dt>Generated</dt>
+        <dd>{{GENERATED}}</dd>
+        <dt>Website</dt>
+        <dd><a href="https://obscuradp.org">obscuradp.org</a></dd>
+      </dl>
+
+      <div class="note">
+        <p><strong>Read this first.</strong></p>
+        <ul class="tight">
+          <li>
+            The project is at the research stage ("Prerun + novel research action"). The library is under construction
+            and is <strong>not on PyPI yet</strong>.
+          </li>
+          <li>The code has <strong>not been independently audited</strong>.</li>
+          <li>
+            The research folders (<code>Experiment 1</code> to <code>3</code>, <code>Trial 07/27</code>) are
+            replications. An internal audit found that their privacy numbers do not mean what a reader would assume: for
+            example, some budgets are counted per training round and not for the whole run. Do not reuse those folders
+            for real data.
+          </li>
+          <li>
+            Every measured result in this document is copied from a file in the repository, named next to it. Nothing
+            here is new; where this overview and the repository differ, the repository is right.
+          </li>
+        </ul>
+      </div>
+
+      <div class="toc">
+        <ol>
+          <li><span>1</span>What Obscura DP does</li>
+          <li><span>2</span>Three ideas</li>
+          <li><span>3</span>Five plans for adding the noise</li>
+          <li><span>4</span>Threat model in short</li>
+          <li><span>5</span>The privacy report and how to check it</li>
+          <li><span>6</span>Measured results so far</li>
+          <li><span>7</span>Limits and status</li>
+          <li><span>8</span>Install and run</li>
+          <li><span>9</span>Cite and read further</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- ====================================================== 1 -->
+    <section class="section">
+      <h2><span class="num">1</span>What Obscura DP does</h2>
+      <p>
+        Several organizations, say hospitals or lenders, want to train one shared machine-learning model on data that
+        none of them may hand over. Obscura DP is a Python library, <code>obscuradp</code>, for running that training so
+        that:
+      </p>
+      <ol>
+        <li><strong>Raw data stays with its owner.</strong> Only model updates leave a participant's machine.</li>
+        <li>
+          <strong>One number caps what the result can reveal about any single record.</strong> The user sets one privacy
+          budget, ε with δ, for the whole training run. The library adds the noise that budget needs and refuses to
+          go over it.
+        </li>
+        <li>
+          <strong>Every run prints a privacy report whose total anyone can recompute.</strong> The report lists every
+          noisy release that was made, so the stated total can be checked without trusting the person who ran the
+          training.
+        </li>
+      </ol>
+
+      <h3>Rules the library is built on</h3>
+      <p>Decided at the project's first review (<code>docs/adr/0002-privacy-unit-and-budget.md</code>):</p>
+      <ul>
+        <li>One total (ε, δ) for the whole run. No per-round budgets appear in the interface or in any new result.</li>
+        <li>
+          The default unit is <strong>one record</strong>: one row of one participant's table. Two datasets are
+          neighbours if one has a single record added or removed. Protecting one whole participant is a second unit,
+          for large groups, and is always named in the report.
+        </li>
+        <li>The number of records each participant declares is treated as public.</li>
+        <li>If one person can own up to k rows, the report states that the protection for that person is weaker by a factor of k.</li>
+        <li>
+          Every release that depends on private data is charged to one ledger <strong>before</strong> it happens.
+          Anything that cannot be charged is refused, or allowed only with <code>allow_unsafe=True</code> and then named
+          in the report.
+        </li>
+        <li>The tighter PLD accountant sets the noise; the older RDP accountant runs as a cross-check.</li>
+      </ul>
+
+      <h3>What changed from the research code</h3>
+      <p>
+        The project started as three paper replications and one combined pipeline. An internal audit
+        (<code>docs/AUDIT.md</code>) found that their privacy numbers did not hold as labelled, and the corrected
+        re-runs (<code>docs/GATE_PHASE2.md</code>) changed several earlier claims:
+      </p>
+      <table>
+        <thead>
+          <tr><th style="width: 34%">Earlier claim</th><th>What the corrected runs show</th><th style="width: 13%">Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>"ε = 9", "ε = 0.5" and so on as the privacy level of a run</td>
+            <td>Those were budgets for one round. The old code's own whole-run figure was 45.4 for "9" and 2.5 for "0.5", and even those did not hold for real records</td>
+            <td><strong>Withdrawn</strong></td>
+          </tr>
+          <tr>
+            <td>Stroke recall rises as the privacy budget gets stricter</td>
+            <td>With one honest total budget, quality falls as the budget gets stricter (AUC 0.82 at 8, 0.78 at 1, 0.74 at 0.5, logistic regression)</td>
+            <td><strong>Reversed</strong></td>
+          </tr>
+          <tr>
+            <td>Loan: the private model is close to the unprotected one</td>
+            <td>Still true, now at a real total budget: AUC 0.960 at 1 against 0.976 without protection</td>
+            <td>Holds</td>
+          </tr>
+          <tr>
+            <td>Messages are smaller than plain federated learning</td>
+            <td>True for the default secure sum only: 47% to 48% of plain size with five participants. CKKS encryption messages are 10 to 40 times larger</td>
+            <td>Holds for the default only</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        No telemetry: the library never contacts a server of the project, and its tests run with network access
+        switched off. A test fails if any code tries to open a connection.
+      </p>
+    </section>
+
+    <!-- ====================================================== 2 -->
+    <section class="section">
+      <h2><span class="num">2</span>Three ideas</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 640 200" role="img" aria-label="Three participants each train on their own rows, clip each row's pull and add noise, then send a masked update into a secure sum. The server opens only the total and updates the shared model.">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#344054" />
+            </marker>
+          </defs>
+          <style>
+            .b { fill: #f6f8fb; stroke: #d0d5dd; stroke-width: 1; }
+            .k { fill: #eef4ff; stroke: #1a5cf4; stroke-width: 1.2; }
+            .s { fill: #101828; }
+            .t { font: 600 11px 'Plex Sans', sans-serif; fill: #101828; }
+            .u { font: 400 9.5px 'Plex Sans', sans-serif; fill: #344054; }
+            .w { font: 600 11px 'Plex Sans', sans-serif; fill: #ffffff; }
+            .wu { font: 400 9.5px 'Plex Sans', sans-serif; fill: #e4e7ec; }
+            .l { stroke: #344054; stroke-width: 1.1; fill: none; }
+          </style>
+          <g>
+            <rect class="b" x="4" y="8" width="168" height="54" rx="5" />
+            <text class="t" x="14" y="28">Participant "north"</text>
+            <text class="u" x="14" y="44">trains on its own rows, clips</text>
+            <text class="u" x="14" y="56">each row's pull, adds noise</text>
+            <rect class="b" x="4" y="73" width="168" height="54" rx="5" />
+            <text class="t" x="14" y="93">Participant "south"</text>
+            <text class="u" x="14" y="109">same steps, own rows</text>
+            <rect class="b" x="4" y="138" width="168" height="54" rx="5" />
+            <text class="t" x="14" y="158">Participant "east"</text>
+            <text class="u" x="14" y="174">same steps, own rows</text>
+          </g>
+          <path class="l" d="M172,35 C 210,35 210,100 250,100" marker-end="url(#arr)" />
+          <path class="l" d="M172,100 L 250,100" marker-end="url(#arr)" />
+          <path class="l" d="M172,165 C 210,165 210,100 250,100" marker-end="url(#arr)" />
+          <text class="u" x="186" y="90">masked</text>
+          <text class="u" x="186" y="122">update</text>
+          <rect class="k" x="252" y="58" width="150" height="84" rx="5" />
+          <text class="t" x="264" y="80">Secure sum</text>
+          <text class="u" x="264" y="97">masks cancel in the total;</text>
+          <text class="u" x="264" y="110">no single update can be</text>
+          <text class="u" x="264" y="123">read on its own</text>
+          <path class="l" d="M402,100 L 450,100" marker-end="url(#arr)" />
+          <text class="u" x="410" y="92">total</text>
+          <rect class="s" x="452" y="58" width="184" height="84" rx="5" />
+          <text class="w" x="464" y="80">Server</text>
+          <text class="wu" x="464" y="97">sees only the noisy total,</text>
+          <text class="wu" x="464" y="110">updates the shared model,</text>
+          <text class="wu" x="464" y="123">sends it back each round</text>
+          <text class="u" x="452" y="166">Every noisy release is charged to the ledger</text>
+          <text class="u" x="452" y="179">before it happens; the report lists them all.</text>
+        </svg>
+      </div>
+      <p class="caption">
+        One round with the default plan routed through the secure sum. With the plain default, updates travel without
+        masks and the server sees each noisy update.
+      </p>
+
+      <h3>Federated learning</h3>
+      <p>
+        Each participant trains on its own data and sends only a model update. The server combines the updates into a
+        shared model and sends it back, round after round. On its own this protects little: in the project's own tests,
+        a record that stands alone in an unprotected update can be read back exactly from it
+        (<code>docs/PHASE4_MORE_ATTACKS.md</code>).
+      </p>
+
+      <h3>Differential privacy</h3>
+      <p>
+        Each record's pull on a training step is capped (clipped to a length C), and random noise is added. The result
+        then changes very little whether or not any single record was used. The privacy budget ε, with a small δ, says how
+        little: smaller ε means stronger protection and more noise. The budget also puts a proven limit on how well an
+        attacker can guess whether a given record was used. For any method with budget ε, the attacker's advantage
+        (share of used records it calls used, minus share of unused records it calls used) is at most
+      </p>
+      <pre>(e^ε − 1 + 2δ) / (e^ε + 1)       46.2% at ε = 1, δ = 10^-5</pre>
+      <p>
+        The noise that was actually added often gives a tighter limit, about 10.6% at a total budget of 1 in the
+        project's attack tests. Each run's report prints both.
+      </p>
+
+      <h3>A secure sum</h3>
+      <p>
+        The server should learn the combined update of all participants and nothing about any single one. The default
+        way (<code>docs/adr/0003-secure-sum-default.md</code>) is <strong>pairwise masking over integers</strong>: every
+        pair of participants agrees on a random mask that one adds and the other subtracts, so the masks cancel in the
+        total. Updates are rounded to 12-bit values first, which also makes each message about half the size of the same
+        update as 32-bit numbers.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Backend</th><th>What the server learns</th><th>Exact?</th><th>Weak point</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pairwise masking over integers</td><td>Only the sum</td><td>Exact</td><td>A missing participant stalls the round; it is repeated with fresh masks</td><td><strong>Default</strong></td></tr>
+          <tr><td>BFV encryption on integers</td><td>Only the sum, if it does not hold the key</td><td>Exact</td><td>The key holder must refuse to decrypt anything but the final sum</td><td>Optional</td></tr>
+          <tr><td>CKKS encryption</td><td>Only the sum, if it does not hold the key</td><td>Approximate</td><td>Publishing decrypted values can expose the key</td><td>Research only, behind an unsafe flag</td></tr>
+        </tbody>
+      </table>
+      <p>
+        The secure sum adds no privacy budget of its own. It hides individual messages; what the total reveals about a
+        record is limited only by the noise the participants added.
+      </p>
+    </section>
+
+    <!-- ====================================================== 3 -->
+    <section class="section">
+      <h2><span class="num">3</span>Five plans for adding the noise</h2>
+      <p>
+        A <code>Plan</code> says by which means a run stays inside its budget. Its <code>dp</code> setting chooses who
+        adds the noise (from the repository's <code>README.md</code>):
+      </p>
+      <table>
+        <thead>
+          <tr><th style="width: 24%">Setting</th><th>Who adds the noise</th><th>What must be trusted</th><th style="width: 26%">Use</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>LocalDPSGD()</code></td>
+            <td>Every participant adds all the noise its own rows need</td>
+            <td>Nothing beyond the participant itself</td>
+            <td><strong>The default.</strong> The safe choice</td>
+          </tr>
+          <tr>
+            <td><code>DistributedDPSGD(max_colluding=t)</code> with <code>secure_sum=PairwiseMasking()</code></td>
+            <td>Every participant adds a slice; the slices add up inside the secure sum</td>
+            <td>The secure sum, and that at most t participants pool what they know with the server</td>
+            <td>Less noise in total. The report prints the budget for every other number of colluders</td>
+          </tr>
+          <tr>
+            <td>The same with <code>noise="skellam"</code></td>
+            <td>As above, with whole-number noise and every row in every round</td>
+            <td>As above</td>
+            <td>No floating-point number carries the noise and no rounding has to be argued away. Needs somewhat more noise and larger messages</td>
+          </tr>
+          <tr>
+            <td><code>ClientLevelDP(sampling_rate=q, max_colluding=t)</code> with <code>PrivacyPolicy(unit="client")</code> and the secure sum</td>
+            <td>Every participant adds a slice, every round</td>
+            <td>As for <code>DistributedDPSGD</code></td>
+            <td>Protects a whole participant, not one row. Only useful with a thousand participants or more; the library warns below that</td>
+          </tr>
+          <tr>
+            <td><code>CentralDPSGD()</code> with <code>allow_unsafe=True</code></td>
+            <td>The server, which sees every participant's clean sums</td>
+            <td>The server, completely</td>
+            <td>A baseline for comparisons only</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <code>DistributedDPSGD</code> is refused without a secure sum, because a single message would carry only a slice
+        of the noise. Each slice has standard deviation σC / √(N − t − d) for N participants, of which at most t collude
+        and at most d drop out. The argument for its budget, and the one step that is argued and not yet machine-proven
+        (rounding before the secure sum), are in <code>docs/SHARED_NOISE.md</code>. With <code>noise="skellam"</code> that
+        gap does not exist.
+      </p>
+
+      <h3>Which plan is the default, and why</h3>
+      <p>
+        Accepted by the owner on 11 November 2026 (<code>docs/adr/0005-default-plan.md</code>), after comparing the
+        plans at equal total budgets in 960 runs:
+      </p>
+      <ul>
+        <li>
+          <strong><code>Plan()</code> keeps <code>LocalDPSGD</code>.</strong> A default should hold with the fewest
+          assumptions, and local noise is the only plan whose guarantee does not depend on a secure sum, on public keys
+          being passed on unchanged, or on how many participants work with the server.
+        </li>
+        <li>
+          <strong>For groups of few, small participants, the documentation recommends <code>DistributedDPSGD</code>
+          with the secure sum</strong>, and says what must be trusted in exchange. The caller has to choose t; there is
+          no default for it.
+        </li>
+        <li>Updates through the secure sum keep 12-bit values. Eight bits cost accuracy in one of eight measured cells.</li>
+        <li><code>CentralDPSGD</code> stays a baseline behind <code>allow_unsafe=True</code>.</li>
+        <li><code>ClientLevelDP</code> is documented as a plan for a thousand participants or more.</li>
+      </ul>
+      <table>
+        <thead>
+          <tr><th>Plan</th><th>Measured against local noise</th><th class="n">Messages per round</th><th>Messages in total</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>LocalDPSGD</code></td><td>The yardstick</td><td class="n">1.00 plain, 0.47 secure sum</td><td>Smallest</td></tr>
+          <tr><td><code>DistributedDPSGD</code>, ordinary noise</td><td>Stroke: better by 0.01 to 0.05 AUC from a budget of 1 (logistic regression) or 2 (network). Loan: no difference that matters</td><td class="n">0.38 to 0.41</td><td>4 to 14 times the local plan</td></tr>
+          <tr><td><code>DistributedDPSGD</code>, whole-number noise</td><td>Stroke: better from a budget of 1 (logistic regression) or 4 (network). Loan: no difference that matters</td><td class="n">0.57 to 0.69</td><td>2 to 7 times the local plan</td></tr>
+          <tr><td><code>CentralDPSGD</code></td><td>Not clearly ahead of shared noise</td><td class="n">1.00</td><td>Largest</td></tr>
+          <tr><td><code>ClientLevelDP</code></td><td>No use with five participants (AUC near 0.5 at a budget of 1)</td><td class="n">0.31</td><td>Small</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">Messages are measured against the same update sent as 32-bit numbers.</p>
+    </section>
+
+    <!-- ====================================================== 4 -->
+    <section class="section">
+      <h2><span class="num">4</span>Threat model in short</h2>
+      <p>
+        From <code>docs/THREAT_MODEL.md</code>, which every privacy report quotes. It is still marked as a draft and is
+        rechecked whenever a plan or backend is added.
+      </p>
+      <h3>What is protected</h3>
+      <p>
+        One <strong>record</strong>: one row of one participant's local training table (one patient visit, one loan
+        application). If one person can have several rows, the promise weakens in proportion. The optional second unit
+        is one whole <strong>participant</strong>, which only makes sense with thousands of participants.
+      </p>
+      <h3>Who might attack</h3>
+      <table>
+        <thead><tr><th style="width: 22%">Actor</th><th>What they can see</th><th style="width: 36%">Assumed behaviour</th></tr></thead>
+        <tbody>
+          <tr><td>Model observer</td><td>The final model and every published global model along the way</td><td>Anyone, unlimited computing power</td></tr>
+          <tr><td>Aggregation server</td><td>Every message a participant sends it, plus what a model observer sees</td><td>Follows the protocol but tries to learn from what it sees ("honest but curious")</td></tr>
+          <tr><td>Other participants</td><td>The global model each round, their own data and randomness</td><td>Up to t of them may pool what they know with each other and the server</td></tr>
+          <tr><td>Network eavesdropper</td><td>Messages in transit</td><td>Passive; transport encryption (TLS) is assumed and outside the library</td></tr>
+          <tr><td>Key holder</td><td>The decryption key, where an encryption backend is used</td><td>Must not be the aggregation server</td></tr>
+        </tbody>
+      </table>
+      <h3>Who is protected from whom, by plan</h3>
+      <table>
+        <thead><tr><th style="width: 22%">Plan</th><th>Model observer</th><th>Aggregation server</th><th>Other participants</th></tr></thead>
+        <tbody>
+          <tr><td><code>LocalDPSGD</code></td><td>Yes, total budget</td><td>Yes, same budget</td><td>Yes, same budget</td></tr>
+          <tr><td><code>LocalDPSGD</code> + secure sum</td><td>Yes</td><td>Yes, and the server cannot see individual updates</td><td>Yes</td></tr>
+          <tr><td><code>DistributedDPSGD(t, d)</code> + secure sum</td><td>Yes, total budget</td><td>Yes, if at most t collude</td><td>Yes, if at most t collude and t ≥ 1; the budget degrades in a stated way beyond that</td></tr>
+          <tr><td><code>CentralDPSGD</code></td><td>Yes</td><td><strong>No</strong>: the server sees clean updates and adds the noise</td><td>Yes</td></tr>
+          <tr><td><code>ClientLevelDP</code></td><td>Yes</td><td>Only with a secure sum; without one the server must be trusted</td><td>Yes, if at most t collude</td></tr>
+        </tbody>
+      </table>
+      <div class="cols">
+        <div>
+          <h3>Not covered (version 0.1)</h3>
+          <ul class="tight">
+            <li>A server that <strong>deviates</strong> from the protocol, for example by sending different models to different participants.</li>
+            <li>Participants who send poisoned updates to damage the model.</li>
+            <li>Leaks through timing, message sizes or which participants were online.</li>
+            <li>The public facts the protocol needs: declared record counts, the feature layout and the model architecture.</li>
+            <li>Records a participant shares through some other channel.</li>
+            <li>Choices made by looking at private results outside the library, such as tuning on the real test set.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Assumptions worth knowing</h3>
+          <ul class="tight">
+            <li>Public keys are <strong>not authenticated</strong> yet. A server that swaps keys could read single messages (planned with the Flower adapter, step S19).</li>
+            <li>Pairwise masking hides updates if up to N − 2 participants work with the server.</li>
+            <li>In the shared-noise plans a failed round is charged to everyone who sent a message.</li>
+            <li>Validation and test rows are outside the budget; only training rows are protected.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================== 5 -->
+    <section class="section">
+      <h2><span class="num">5</span>The privacy report and how to check it</h2>
+      <p>Every report states (<code>docs/THREAT_MODEL.md</code>):</p>
+      <ol class="tight">
+        <li>The unit and the neighbouring rule ("one record, add or remove; declared dataset sizes are public").</li>
+        <li>Target and spent (ε, δ) per participant and the maximum, with the accountant used and a cross-check from a second accountant.</li>
+        <li>The list of charged events, so anyone can recompute the total.</li>
+        <li>The plan, the secure-sum backend, t and d, and the row of the threat model that applies.</li>
+        <li>Unsafe flags, if any, in plain words.</li>
+        <li>A fixed list of caveats: floating-point noise where it applies, the random generator used, and the non-goals.</li>
+      </ol>
+      <h3>A real report</h3>
+      <p class="lead-in">
+        This is what <code>print(result.report.summary())</code> prints for the example in section 8: three participants
+        with made-up data, a total budget of ε = 1, δ = 10<sup>-5</sup>, five rounds, the default plan. It was captured by
+        <code>website/scripts/screens/render.mjs</code>, which runs the example with the library from the repository.
+      </p>
+      <pre class="term">{{SUMMARY}}</pre>
+    </section>
+
+    <section class="keep">
+      <h3>Checking a report</h3>
+      <p>
+        <code>result.report.to_json("privacy_report.json")</code> stores the report with every noisy release that was
+        made. <code>obscuradp report verify</code> recomputes the total from those releases and compares it with the
+        total the report states. Below, the same file is checked as written and once more after its stated total was
+        changed by hand (real output, same capture script):
+      </p>
+      <pre class="term">{{VERIFY}}</pre>
+      <p>
+        The auditing tools can also be checked: <code>obscuradp audit self-test</code> shows the membership and
+        single-step auditors a correct and a deliberately broken pipeline, and must flag only the broken one. It runs in
+        the fast test suite and, on ten more made-up tables, in the nightly one.
+      </p>
+    </section>
+
+    <!-- ====================================================== 6 -->
+    <section class="section">
+      <h2><span class="num">6</span>Measured results so far</h2>
+      <p>
+        Two small public tables, five participants each, run on CPU. The <strong>stroke table</strong> has 5,110 rows,
+        about 4% with the outcome; the <strong>loan table</strong> has 4,269 rows (<code>docs/DATASETS.md</code>). Each
+        participant keeps 70% of its rows for training, 15% for choosing the cut-off and 15% for the final score.
+        Settings were chosen on made-up tables with the same public shape; no real row was used for that. Every budget
+        below is a total for the whole run at δ = 10<sup>-5</sup>.
+      </p>
+
+      <h3>6.1 Does sharing the noise give better models at the same budget?</h3>
+      <p>
+        From <code>docs/PHASE3_RESULTS.md</code>: 960 stored runs, ten seeds on stroke and five on loan, total budgets 0.5
+        to 8, the research network and logistic regression. AUC on held-out rows at their natural mix, mean over seeds.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Stroke table</th><th>Arm</th><th class="n">ε = 0.5</th><th class="n">ε = 1</th><th class="n">ε = 2</th><th class="n">ε = 4</th><th class="n">ε = 8</th></tr>
+        </thead>
+        <tbody>
+          <tr class="sub"><th rowspan="5">Logistic regression<br /><span style="font-weight: 400">no protection: 0.832</span></th><td>Local noise (default)</td><td class="n">0.729</td><td class="n">0.774</td><td class="n">0.792</td><td class="n">0.804</td><td class="n">0.808</td></tr>
+          <tr class="sub"><td>Shared noise, ordinary</td><td class="n">0.755</td><td class="n">0.800</td><td class="n">0.816</td><td class="n">0.830</td><td class="n">0.832</td></tr>
+          <tr class="sub"><td>Shared noise, whole numbers</td><td class="n">0.763</td><td class="n">0.806</td><td class="n">0.817</td><td class="n">0.821</td><td class="n">0.821</td></tr>
+          <tr class="sub"><td>Trusted server (upper limit)</td><td class="n">0.756</td><td class="n">0.794</td><td class="n">0.811</td><td class="n">0.825</td><td class="n">0.829</td></tr>
+          <tr><td>Whole participants protected</td><td class="n"></td><td class="n">0.465</td><td class="n"></td><td class="n"></td><td class="n">0.614</td></tr>
+          <tr class="sub"><th rowspan="4">Network<br /><span style="font-weight: 400">no protection: 0.821</span></th><td>Local noise (default)</td><td class="n">0.609</td><td class="n">0.689</td><td class="n">0.722</td><td class="n">0.769</td><td class="n">0.788</td></tr>
+          <tr class="sub"><td>Shared noise, ordinary</td><td class="n">0.656</td><td class="n">0.753</td><td class="n">0.785</td><td class="n">0.820</td><td class="n">0.828</td></tr>
+          <tr class="sub"><td>Shared noise, whole numbers</td><td class="n">0.676</td><td class="n">0.742</td><td class="n">0.746</td><td class="n">0.821</td><td class="n">0.827</td></tr>
+          <tr><td>Trusted server (upper limit)</td><td class="n">0.686</td><td class="n">0.770</td><td class="n">0.797</td><td class="n">0.827</td><td class="n">0.831</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>
+          <strong>Stroke: sharing the noise is better</strong> by 0.01 to 0.03 AUC for logistic regression from a budget
+          of 1, and by about 0.04 to 0.05 for the network from a budget of 2 (ordinary noise) or 4 (whole-number noise).
+          A difference counts only if the 95% interval of the seed-by-seed differences excludes zero; at the strictest
+          budgets the averages favour sharing but the runs scatter too much to say so.
+        </li>
+        <li><strong>Loan: no difference that matters.</strong> Every arm that protects single rows scores between 0.958 and 0.967 (no protection: 0.976 network, 0.964 logistic).</li>
+        <li><strong>Whole participants cannot be protected in a group of five</strong>: AUC 0.47 to 0.54 at a budget of 1, no better than guessing.</li>
+        <li>
+          <strong>Smaller per round, larger in total.</strong> The shared-noise arms need 60 to 600 rounds where the local
+          arms need 20. At a budget of 1 on the stroke network, one participant uploads 1.1 MB with ordinary shared noise
+          and 1.9 MB with whole-number noise, against 0.28 MB with local noise in the clear and 0.13 MB with local noise
+          through the secure sum.
+        </li>
+      </ul>
+      <p class="caption">
+        Limits: two tables, five participants, one assumed colluder; about 31 positive held-out rows per seed on stroke;
+        several chosen settings are the largest on their grid; noise came from each run's seed so runs can be repeated.
+      </p>
+    </section>
+
+    <section class="section">
+      <h3 style="margin-top: 0">6.2 What can an attacker tell about a single record?</h3>
+      <p>
+        From <code>docs/PHASE4_ATTACK_TESTS.md</code> (1,080 runs) and <code>docs/PHASE4_MORE_ATTACKS.md</code> (a further
+        504 runs and one experiment on single updates). In every run, test records are kept in or left out by a fair
+        coin and an attacker has to say which; this follows Steinke, Nasr and Jagielski (2023), "Privacy Auditing with
+        One (1) Training Run". The website's target was "at most 5% attacker advantage at a total budget of 1",
+        judged on the upper end of the 95% interval.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Table</th><th>Model</th><th class="n">Measured at ε = 1 (plan's attacker)</th><th class="n">Upper end of interval</th><th>Within 5%?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Stroke, all rows</td><td>Network</td><td class="n">-1.1%</td><td class="n">-0.1%</td><td>Yes, for the average row</td></tr>
+          <tr><td>Stroke, all rows</td><td>Logistic</td><td class="n">0.5%</td><td class="n">1.4%</td><td>Yes, for the average row</td></tr>
+          <tr><td>Stroke, rare class only</td><td>Network</td><td class="n">5.4%</td><td class="n">8.6%</td><td><strong>No</strong></td></tr>
+          <tr><td>Stroke, rare class only</td><td>Logistic</td><td class="n">9.0%</td><td class="n">12.9%</td><td><strong>No</strong></td></tr>
+          <tr><td>Loan</td><td>Network</td><td class="n">4.3%</td><td class="n">5.6%</td><td><strong>No</strong></td></tr>
+          <tr><td>Loan</td><td>Logistic</td><td class="n">5.3%</td><td class="n">6.3%</td><td><strong>No</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="caption">
+        Proven limits at a total budget of 1: 10.6% to 10.7% for the noise that was added, 46.2% for any method with that
+        budget. Every measured value is below both.
+      </p>
+      <ul>
+        <li>
+          <strong>The 5% target is met for no table as a whole.</strong> On stroke it holds for the average row, but rows
+          of the rare class (the stroke cases) are found with an advantage of 5.4% and 9.0%, against about 0% for the
+          common class. Class weighting lets a rare row pull with the full clipping length and a common row with about 3%
+          of it.
+        </li>
+        <li><strong>No protected run leaked more than its report states.</strong> In all 28 protected cells, the measured advantage stays below the proven limit for the noise used, and the lower limit on the budget below the stated budget.</li>
+        <li><strong>An outsider with only the final model learns nothing measurable</strong>, even with shadow models (the likelihood-ratio attack of Carlini and others, 2022): between -0.2% and 1.0% in every protected cell.</li>
+        <li><strong>A planted defect is caught.</strong> The default plan with its noise switched off, while its report still states a budget of 1, is flagged in all four cells.</li>
+        <li><strong>No column is given away.</strong> A hidden yes/no column is guessed no better with the model than without it, and no better for used rows than unused ones (every difference below one point).</li>
+        <li>
+          <strong>The test cannot confirm a budget.</strong> On tables of this size it could prove at most about half of a
+          budget of 1 even against a perfect attacker. It catches a badly broken pipeline; a small lower limit is not
+          evidence of safety. Pooling 30 runs into one lower limit is the project's own short argument and has not been
+          reviewed by anyone outside.
+        </li>
+      </ul>
+
+      <h3>6.3 The three replications</h3>
+      <p>
+        Before the library, three published studies were replicated end to end. Their folders are frozen and kept as a
+        reference; the library is compared with them number for number. Their privacy labels predate the audit and are
+        not whole-run guarantees for real records.
+      </p>
+      <table>
+        <thead><tr><th style="width: 30%">Replication</th><th>What was measured</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Experiment 2: federated learning with privacy and encryption for credit risk (Sci. Rep., DOI 10.1038/s41598-025-34536-9)</td>
+            <td>Loan table, 5 clients, 5 seeds. Accuracy 93.02% plain and with CKKS encryption (identical at every seed); 90.96%, 89.88% and 87.75% with differential privacy at ε = 14.13, 8.65 and 5.74. Encryption made aggregation about 345 times slower per round and each upload about 90 times larger.</td>
+          </tr>
+          <tr>
+            <td>Experiment 3: FedML-HE encryption overhead (arXiv:2303.10837)</td>
+            <td>Six models from 0.28M to 86M parameters, CKKS on CPU. Encrypted messages are 14.4 times the plain size; encryption takes about 0.55 to 0.60 µs per parameter. Encrypting a chosen 25% of parameters cut time to about a quarter.</td>
+          </tr>
+          <tr>
+            <td>Experiment 1: SMOTETomek + FedProx on imbalanced clinical data (arXiv:2508.10017)</td>
+            <td>Stroke table, 5 clients. Its ε is a per-round budget, and creating synthetic rows before private training voids the per-record guarantee (audit findings G2 and G3). The library refuses that step unless forced and uses class weights instead.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ====================================================== 7 -->
+    <section class="section">
+      <h2><span class="num">7</span>Limits and status</h2>
+      <h3>What is not done</h3>
+      <ul class="keep">
+        <li><strong>No release.</strong> The library is not on PyPI. Version 0.1.0.dev0 is installed from source.</li>
+        <li><strong>No independent audit.</strong> The audit in <code>docs/AUDIT.md</code> was internal.</li>
+        <li><strong>One argued step.</strong> That rounding before the secure sum leaves the shared-noise budget unchanged is argued and checked numerically, not machine-proven (<code>docs/SHARED_NOISE.md</code>). The whole-number noise path avoids it.</li>
+        <li><strong>Keys are not authenticated</strong> and a missing participant stalls a round; dropout recovery is planned through Flower's SecAgg+.</li>
+        <li><strong>Noise from the seed in experiments.</strong> Runs draw their noise from the run's seed so they can be repeated; anyone who knows the seed can remove it. Real data needs <code>secure_noise=True</code>.</li>
+        <li><strong>The 5% attacker-advantage target is not met</strong> as worded (section 6.2).</li>
+      </ul>
+      <h3>What the evidence does not cover</h3>
+      <ul>
+        <li>Two small tables, five participants and small models. Nothing yet says how the plans compare with fifty or thousands of participants, larger tables, larger models (which memorize more), or more assumed colluders.</li>
+        <li>Whole participants were not attack-tested; five are far too few. That waits for the larger groups of the benchmark.</li>
+        <li>One attack is not all attacks. A better attack can only raise the measured numbers, up to the proven limits.</li>
+      </ul>
+      <h3>Roadmap</h3>
+      <p class="lead-in">From <code>docs/ROADMAP_STATUS.md</code> as of 12 November 2026.</p>
+      <table>
+        <thead><tr><th style="width: 18%">Steps</th><th>What</th><th style="width: 14%">State</th></tr></thead>
+        <tbody>
+          <tr><td>S1, S3</td><td>Audit, threat model, decision records, license, first website fixes</td><td>Done</td></tr>
+          <tr><td>S4 to S11</td><td>Packaging and tests; one total budget with ledger, report and <code>report verify</code>; own private training step; class weighting and unsafe flags; secure sum; corrected re-runs</td><td>Done</td></tr>
+          <tr><td>S12 to S14</td><td>Shared noise, whole-number noise, equal-budget comparison, default plan</td><td>Done</td></tr>
+          <tr><td>S15, S16</td><td>Attack tests and auditor self-test</td><td>Done</td></tr>
+          <tr><td>S17</td><td>Benchmark plan written before any of its runs, made-up health table, larger groups; 892 tests in total</td><td>Done</td></tr>
+          <tr><td>S18</td><td>Benchmark runs (handwriting, text, made-up health data; about 35 hours of computing at most)</td><td>Next</td></tr>
+          <tr><td>S19, S20</td><td>Flower adapter; analysis and claims registry</td><td>Planned</td></tr>
+          <tr><td>S21, S22</td><td>Documentation and partner kit; release engineering and website sync, with a review before anything is published</td><td>Planned</td></tr>
+        </tbody>
+      </table>
+
+    </section>
+
+    <!-- ====================================================== 8 -->
+    <section class="section">
+      <h2><span class="num">8</span>Install and run</h2>
+      <p>Requires Python 3.11 or newer. From the repository's <code>README.md</code>:</p>
+      <pre>git clone https://github.com/aaydinks/ObscuraDP.git
+cd ObscuraDP &amp;&amp; bash tools/bootstrap.sh</pre>
+      <p>
+        The bootstrap script creates <code>.venv</code>, installs a CPU-only build of PyTorch when it can reach the
+        download server, and installs the package with its development tools. By hand:
+      </p>
+      <pre>python -m venv .venv &amp;&amp; . .venv/bin/activate &amp;&amp; pip install -e ".[dev]"</pre>
+      <h3>A first example</h3>
+      <p>Three participants with made-up data train one shared model under a single budget for the whole run. It needs no real data and no network connection, and runs on a CPU.</p>
+      <pre>{{EXAMPLE}}</pre>
+      <pre>obscuradp report verify privacy_report.json</pre>
+      <p>
+        Settings that would quietly break the promise, such as making synthetic rows from real ones before private
+        training, are refused unless you pass <code>allow_unsafe=True</code>, and are then named in the report.
+      </p>
+      <h3>Check that it works</h3>
+      <pre>pytest
+ruff check . &amp;&amp; ruff format --check . &amp;&amp; mypy &amp;&amp; python tools/check_gitignore.py</pre>
+    </section>
+
+    <!-- ====================================================== 9 -->
+    <section class="keep" style="margin-top: 16pt">
+      <h2><span class="num">9</span>Cite and read further</h2>
+      <p>From the repository's <code>CITATION.cff</code>:</p>
+      <pre>Dinker, A. Obscura DP: federated learning with a total privacy budget and a checkable
+privacy report. Software, version 0.1.0.dev0. Apache-2.0.
+https://github.com/aaydinks/ObscuraDP</pre>
+      <table>
+        <tbody>
+          <tr><td style="width: 38%"><code>docs/THREAT_MODEL.md</code></td><td>Who is protected from whom, and what is out of scope</td></tr>
+          <tr><td><code>docs/AUDIT.md</code></td><td>What was wrong with the research code, with evidence</td></tr>
+          <tr><td><code>docs/SHARED_NOISE.md</code></td><td>The argument behind the shared-noise budget</td></tr>
+          <tr><td><code>docs/PHASE3_RESULTS.md</code></td><td>Plans compared at equal budgets</td></tr>
+          <tr><td><code>docs/PHASE4_ATTACK_TESTS.md</code>, <code>PHASE4_MORE_ATTACKS.md</code></td><td>Attack tests and their limits</td></tr>
+          <tr><td><code>docs/adr/</code></td><td>Decision records: privacy unit, secure sum, imbalance, default plan</td></tr>
+          <tr><td><code>docs/ROADMAP_STATUS.md</code></td><td>Progress, step by step</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Questions and reports: see <code>SECURITY.md</code> for security issues and <code>CONTRIBUTING.md</code> for
+        everything else, or write through <a href="https://obscuradp.org/#contact">obscuradp.org</a>.
+      </p>
+    </section>
+  </body>
+</html>
