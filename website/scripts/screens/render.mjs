@@ -115,7 +115,7 @@ try {
     shots.push({
       file: 'test-suite-summary.png',
       title: 'bash',
-      width: 760,
+      width: 840,
       steps: [{ command: '$ pytest -q -p no:cacheprovider -m "not slow and not integration"', output: shown.join('\n') }],
     });
   }

@@ -30,19 +30,27 @@ const readme = readFileSync(join(repo, 'README.md'), 'utf8');
 const example = readme.split('## A first example')[1]?.match(/```python\n([\s\S]*?)```/)?.[1];
 if (!example) throw new Error('could not find the first example in README.md');
 
-// Terminal captures from `npm run screens`, lightly highlighted.
+// Terminal captures from `npm run screens`, lightly highlighted. One block per
+// line, so wrapped lines keep a hanging indent.
 const capture = (name) => {
   const text = readFileSync(join(site, 'src/assets/screens', `${name}.txt`), 'utf8').trimEnd();
   return text
     .split('\n')
     .map((line) => {
-      const t = esc(line);
-      if (/^(\$|&gt;&gt;&gt;) /.test(line)) return `<span class="cmd">${t}</span>`;
-      if (/NOT CONSISTENT/.test(line)) return `<span class="alert">${t}</span>`;
-      if (line === 'PRIVACY REPORT' || /^[A-Z][^:]*:$/.test(line)) return `<span class="head">${t}</span>`;
-      return t;
+      if (!line.trim()) return '<span class="ln blank"></span>';
+      const lead = line.length - line.trimStart().length;
+      const body = line.trimStart();
+      const hang = body.startsWith('- ') ? 2 : 4;
+      const cls = /^(\$|>>>) /.test(body)
+        ? 'cmd'
+        : /NOT CONSISTENT/.test(body)
+          ? 'alert'
+          : body === 'PRIVACY REPORT' || /^[A-Z][^:]*:$/.test(line)
+            ? 'head'
+            : '';
+      return `<span class="ln ${cls}" style="padding-left:${lead + hang}ch;text-indent:-${hang}ch">${esc(body)}</span>`;
     })
-    .join('\n');
+    .join('');
 };
 
 const fontFile = (pkg, file) => pathToFileURL(join(site, 'node_modules', pkg, 'files', file)).href;

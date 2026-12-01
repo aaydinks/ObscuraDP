@@ -27,8 +27,9 @@ const shots = [
   },
   {
     name: 'test-suite-summary',
-    alt: 'Terminal output of the fast test suite, run with pytest with network access switched off, ending with its count of passed tests.',
-    caption: 'The fast test suite. Every test runs with network access switched off; slow tests run nightly.',
+    alt: 'Terminal output of pytest on the fast test suite: rows of dots for passing tests up to 100%, two tests skipped because the optional packages sklearn and pandas were not installed, and the summary line 720 passed, 2 skipped, 147 deselected.',
+    caption:
+      'The fast test suite: 720 passed, 2 skipped because optional packages were missing. Every test runs with network access switched off; the slow ones are left to the nightly job.',
   },
 ]
   .map((s) => ({ ...s, src: screen(s.name) }))
