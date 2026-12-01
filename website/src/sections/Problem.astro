@@ -4,6 +4,7 @@ import WorldMap from '../components/visuals/WorldMap.astro';
 import Photo from '../components/Photo.astro';
 import BreachCostBars from '../components/charts/BreachCostBars.astro';
 import BlockersDiagram from '../components/visuals/BlockersDiagram.astro';
+import Icon from '../components/Icon.astro';
 ---
 
 <Section id="problem" tone="surface" labelledBy="problem-title">
@@ -16,8 +17,8 @@ import BlockersDiagram from '../components/visuals/BlockersDiagram.astro';
       <p class="stat-text">of countries have no data-privacy law in force.</p>
       <p class="source">Source: UNCTAD, <em>Data Protection and Privacy Legislation Worldwide</em> (June 2024).</p>
       <p class="stat-explain">
-        People there have no legal protection when their personal data is collected and used to train AI. A free,
-        portable framework gives them a baseline to build on.
+        There, nothing in law limits how personal data trains AI. A free, portable framework gives a baseline to
+        build on.
       </p>
     </div>
   </div>
@@ -25,18 +26,27 @@ import BlockersDiagram from '../components/visuals/BlockersDiagram.astro';
   <div class="affected">
     <div>
       <h3>Who's affected</h3>
-      <ul class="rows affected-rows">
-        <li>
-          <strong>Patients and students</strong>
-          <p>Their own records train the models that judge them.</p>
+      <ul class="rows icon-rows">
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="users" /></span>
+          <span>
+            <strong class="icon-item-title">Patients and students</strong>
+            <span class="icon-item-text">Their own records train the models that judge them.</span>
+          </span>
         </li>
-        <li>
-          <strong>Under-resourced organizations</strong>
-          <p>Startups, labs and NGOs with no privacy team.</p>
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="building" /></span>
+          <span>
+            <strong class="icon-item-title">Under-resourced organizations</strong>
+            <span class="icon-item-text">Startups, labs and NGOs with no privacy team.</span>
+          </span>
         </li>
-        <li>
-          <strong>Unprotected populations</strong>
-          <p>No law means no floor to stand on.</p>
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="globe" /></span>
+          <span>
+            <strong class="icon-item-title">Unprotected populations</strong>
+            <span class="icon-item-text">No law means no floor to stand on.</span>
+          </span>
         </li>
       </ul>
     </div>
@@ -55,21 +65,25 @@ import BlockersDiagram from '../components/visuals/BlockersDiagram.astro';
         <BreachCostBars />
       </div>
       <div class="cost-facts">
-        <ul class="rows">
-          <li>
-            <strong>Silent, permanent leaks.</strong>
-            <p>AI models can memorize and later reveal the data they were trained on.</p>
+        <ul class="rows icon-rows">
+          <li class="icon-item">
+            <span class="icon-tile"><Icon name="eye" /></span>
+            <span>
+              <strong class="icon-item-title">Silent, permanent leaks</strong>
+              <span class="icon-item-text">AI models can memorize, then reveal, the data they trained on.</span>
+            </span>
           </li>
-          <li>
-            <strong>Eroded participation.</strong>
-            <p>When people distrust a system, they hold back data from health and civic services.</p>
+          <li class="icon-item">
+            <span class="icon-tile"><Icon name="user-minus" /></span>
+            <span>
+              <strong class="icon-item-title">Eroded participation</strong>
+              <span class="icon-item-text">People who distrust a system hold back data from health and civic services.</span>
+            </span>
           </li>
         </ul>
         <div class="callout">
           <p class="stat stat-lg">2.75 years</p>
-          <p>
-            How long Blue Shield of California's leak of member health data went unnoticed. No hacking was involved.
-          </p>
+          <p>Blue Shield of California's leak of member health data went unnoticed this long. No hacking was involved.</p>
           <p class="source">Source: Healthcare Dive.</p>
         </div>
       </div>
@@ -79,27 +93,27 @@ import BlockersDiagram from '../components/visuals/BlockersDiagram.astro';
   <div class="blockers">
     <div class="blockers-copy">
       <h3>Three blockers keep the gap open.</h3>
-      <ol class="rows blockers-list">
-        <li>
-          <span class="num">01</span>
-          <div>
-            <strong>Legal</strong>
-            <p>Protection stops at borders. Models and data do not.</p>
-          </div>
+      <ol class="rows icon-rows blockers-list">
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="scale" /></span>
+          <span>
+            <strong class="icon-item-title"><span class="num">01</span> Legal</strong>
+            <span class="icon-item-text">Protection stops at borders. Models and data do not.</span>
+          </span>
         </li>
-        <li>
-          <span class="num">02</span>
-          <div>
-            <strong>Economic</strong>
-            <p>More data can mean better accuracy, so privacy gets treated as a cost.</p>
-          </div>
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="tag" /></span>
+          <span>
+            <strong class="icon-item-title"><span class="num">02</span> Economic</strong>
+            <span class="icon-item-text">More data can mean better accuracy, so privacy gets treated as a cost.</span>
+          </span>
         </li>
-        <li>
-          <span class="num">03</span>
-          <div>
-            <strong>Social</strong>
-            <p>Consent fatigue makes clicking "agree" an unreliable safeguard.</p>
-          </div>
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="chat" /></span>
+          <span>
+            <strong class="icon-item-title"><span class="num">03</span> Social</strong>
+            <span class="icon-item-text">Consent fatigue makes clicking "agree" an unreliable safeguard.</span>
+          </span>
         </li>
       </ol>
     </div>
@@ -164,9 +178,11 @@ import BlockersDiagram from '../components/visuals/BlockersDiagram.astro';
   .blockers h3 {
     margin-bottom: var(--s-3);
   }
-  .rows strong {
-    display: block;
-    margin-bottom: 0.25rem;
+  .icon-rows > li {
+    padding: var(--s-2) 0;
+  }
+  .icon-rows .icon-item-text {
+    font-size: var(--fs-body);
   }
   .cost-grid {
     display: grid;
@@ -190,15 +206,12 @@ import BlockersDiagram from '../components/visuals/BlockersDiagram.astro';
   .blockers-list {
     list-style: none;
   }
-  .blockers-list li {
-    display: grid;
-    grid-template-columns: 3rem 1fr;
-    gap: var(--s-2);
-  }
   .blockers-list .num {
     color: var(--blue);
-    font-size: var(--fs-caption);
-    padding-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    margin-right: 0.25rem;
   }
   @media (min-width: 900px) {
     .affected {

@@ -1,6 +1,7 @@
 ---
 import Section from '../components/Section.astro';
 import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
 ---
 
 <Section id="contact" tone="surface" labelledBy="contact-title">
@@ -8,17 +9,26 @@ import ContactForm from '../components/ContactForm.astro';
 
   <div class="split">
     <ul class="rows ways">
-      <li>
-        <strong>Build and adopt</strong>
-        <p>Add provable privacy to your training pipeline. Watch the repository for the first release.</p>
+      <li class="icon-item">
+        <span class="icon-tile"><Icon name="code" /></span>
+        <span>
+          <strong class="icon-item-title">Build and adopt</strong>
+          <span class="icon-item-text">Add provable privacy to your training pipeline. Watch the repository for the first release.</span>
+        </span>
       </li>
-      <li>
-        <strong>Contribute</strong>
-        <p>Students and researchers can help benchmark, audit and document the framework.</p>
+      <li class="icon-item">
+        <span class="icon-tile"><Icon name="book" /></span>
+        <span>
+          <strong class="icon-item-title">Contribute</strong>
+          <span class="icon-item-text">Students and researchers can help benchmark, audit and document the framework.</span>
+        </span>
       </li>
-      <li>
-        <strong>Partner and advocate</strong>
-        <p>Pilot Obscura DP with a clinic, school or local AI startup, especially where no data-privacy law applies.</p>
+      <li class="icon-item">
+        <span class="icon-tile"><Icon name="network" /></span>
+        <span>
+          <strong class="icon-item-title">Partner and advocate</strong>
+          <span class="icon-item-text">Pilot it with a clinic, school or local AI startup, especially where no data-privacy law applies.</span>
+        </span>
       </li>
     </ul>
     <ContactForm />
@@ -41,11 +51,7 @@ import ContactForm from '../components/ContactForm.astro';
     display: grid;
     gap: var(--s-6);
   }
-  .ways strong {
-    display: block;
-    margin-bottom: 0.25rem;
-  }
-  .ways p {
+  .ways .icon-item-text {
     font-size: var(--fs-body);
   }
   .quote {

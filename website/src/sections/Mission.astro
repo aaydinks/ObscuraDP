@@ -1,5 +1,6 @@
 ---
 import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
 ---
 
 <Section id="mission" tone="bg" labelledBy="mission-title">
@@ -7,50 +8,72 @@ import Section from '../components/Section.astro';
 
   <div class="mv">
     <div class="mv-col">
-      <p class="label">Mission</p>
+      <p class="kicker">Mission</p>
       <p class="mv-lead">Verifiable privacy for every innovator, not just big tech.</p>
-      <blockquote class="mv-text" data-copy-exempt>
-        At Obscura, we empower individuals and innovators with cutting-edge, mathematically verifiable privacy
-        solutions. Our approach integrates differential privacy, federated learning, and homomorphic encryption to
-        ensure personal data remains secure while enabling ethical AI innovation.
-      </blockquote>
+      <details class="more">
+        <summary>Full mission statement</summary>
+        <blockquote class="mv-text" data-copy-exempt>
+          At Obscura, we empower individuals and innovators with cutting-edge, mathematically verifiable privacy
+          solutions. Our approach integrates differential privacy, federated learning, and homomorphic encryption to
+          ensure personal data remains secure while enabling ethical AI innovation.
+        </blockquote>
+      </details>
     </div>
     <div class="mv-col">
-      <p class="label">Vision</p>
+      <p class="kicker">Vision</p>
       <p class="mv-lead">AI and privacy, no longer in tension.</p>
-      <blockquote class="mv-text" data-copy-exempt>
-        We envision a future where advanced AI and uncompromised privacy coexist harmoniously. Our goal is to create
-        a world where transparency, accountability, and ethical innovation form the bedrock of digital interactions,
-        fostering trust in technology.
-      </blockquote>
+      <details class="more">
+        <summary>Full vision statement</summary>
+        <blockquote class="mv-text" data-copy-exempt>
+          We envision a future where advanced AI and uncompromised privacy coexist harmoniously. Our goal is to create
+          a world where transparency, accountability, and ethical innovation form the bedrock of digital interactions,
+          fostering trust in technology.
+        </blockquote>
+      </details>
     </div>
   </div>
 
   <dl class="principles">
-    <div>
-      <dt>Free</dt>
-      <dd>No license fees, so cost is never the reason to skip privacy.</dd>
+    <div class="icon-item">
+      <span class="icon-tile"><Icon name="gift" /></span>
+      <div>
+        <dt>Free</dt>
+        <dd>No license fees, so cost is never the reason to skip privacy.</dd>
+      </div>
     </div>
-    <div>
-      <dt>Portable</dt>
-      <dd>Works in any training pipeline, in any country.</dd>
+    <div class="icon-item">
+      <span class="icon-tile"><Icon name="globe" /></span>
+      <div>
+        <dt>Portable</dt>
+        <dd>Works in any training pipeline, in any country.</dd>
+      </div>
     </div>
-    <div>
-      <dt>Verifiable</dt>
-      <dd>The guarantee is a mathematical bound you can check, not a promise.</dd>
+    <div class="icon-item">
+      <span class="icon-tile"><Icon name="verify" /></span>
+      <div>
+        <dt>Verifiable</dt>
+        <dd>A proven limit with a report anyone can recheck, not a promise.</dd>
+      </div>
     </div>
   </dl>
 
-  <div class="context">
-    <p>
-      Differential privacy already protects data at Google, Apple, Microsoft and the U.S. Census Bureau. What's
-      missing is a free, integrated version for everyone else.
-    </p>
-    <p>
-      The differential privacy market is projected to grow from $1.8B in 2025 to $6.27B in 2030, about 28.4% a year.
-      <span class="source">Source: The Business Research Company, March 2026.</span>
-    </p>
-  </div>
+  <ul class="context">
+    <li class="icon-item">
+      <span class="icon-tile is-small"><Icon name="building" size={20} /></span>
+      <p>
+        <strong>Already in use</strong> at Google, Apple, Microsoft and the U.S. Census Bureau. Missing: a free,
+        integrated version for everyone else.
+      </p>
+    </li>
+    <li class="icon-item">
+      <span class="icon-tile is-small"><Icon name="chart" size={20} /></span>
+      <p>
+        <strong>A growing market:</strong> differential privacy is projected to grow from $1.8B in 2025 to $6.27B in
+        2030, about 28.4% a year.
+        <span class="source">Source: The Business Research Company, March 2026.</span>
+      </p>
+    </li>
+  </ul>
 </Section>
 
 <style>
@@ -72,6 +95,9 @@ import Section from '../components/Section.astro';
     color: var(--ink);
     font-size: calc(var(--fs-body) * 1.1);
   }
+  .mv-col .kicker {
+    margin-bottom: -0.5rem;
+  }
   .mv-text {
     margin: 0;
     color: var(--text);
@@ -89,19 +115,24 @@ import Section from '../components/Section.astro';
     font-family: var(--font-serif);
     font-weight: 600;
     font-size: 1.5rem;
+    line-height: 1.2;
     color: var(--ink);
     letter-spacing: -0.01em;
   }
   .principles dd {
-    margin: 0.375rem 0 0;
+    margin: 0.25rem 0 0;
     color: var(--text);
     font-size: var(--fs-body);
   }
   .context {
-    margin-top: var(--s-8);
+    list-style: none;
+    margin-top: var(--s-6);
     display: grid;
-    gap: var(--s-2);
+    gap: var(--s-3);
     color: var(--text);
+  }
+  .context .icon-tile {
+    margin-top: 0.125rem;
   }
   .context .source {
     display: block;

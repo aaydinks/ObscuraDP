@@ -4,6 +4,7 @@ import Tabs from '../components/Tabs.astro';
 import Exp2AccuracyDots from '../components/charts/Exp2AccuracyDots.astro';
 import Exp3OverheadScaling from '../components/charts/Exp3OverheadScaling.astro';
 import Exp1RecallCurve from '../components/charts/Exp1RecallCurve.astro';
+import Icon from '../components/Icon.astro';
 import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 import exp2 from '../data/exp2-results_multiseed.json';
 
@@ -21,11 +22,23 @@ const accRows = [
 
 <Section id="research" tone="bg" labelledBy="research-title">
   <h2 id="research-title">Reproducible from day one.</h2>
-  <p class="lede intro">
-    Before building anything new, we replicated three published studies end to end, with code, data, five-seed
-    results and replication guides. The research plan for the next benchmark is written before the benchmark runs.{' '}
-    {SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">Read the research plan</a> : <span class="muted">(It will be published; it is not public yet.)</span>}
-  </p>
+  <ul class="check-list intro">
+    <li>
+      <Icon name="check" size={20} />
+      <span>Three published studies replicated end to end before building anything new.</span>
+    </li>
+    <li>
+      <Icon name="check" size={20} />
+      <span>Code, data, five-seed results and replication guides for each.</span>
+    </li>
+    <li>
+      <Icon name="check" size={20} />
+      <span>
+        The plan for the next benchmark was written before it ran.{' '}
+        {SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">Read the research plan</a> : <span class="muted">(It will be published; it is not public yet.)</span>}
+      </span>
+    </li>
+  </ul>
 
   <div class="tabs-block">
     <Tabs
@@ -114,13 +127,18 @@ const accRows = [
   </div>
 
   <div class="next">
-    <p class="label">Next step</p>
-    <p>
-      Non-IID means each device's data looks different, like in real life. Next: benchmarking privacy against accuracy
-      on FEMNIST, Shakespeare and synthetic health data under non-IID conditions, producing the first ε-versus-accuracy
-      curve for the full DP + FL + HE stack.
-    </p>
-    <a href="/research" class="arrow-link">Full results and methods</a>
+    <span class="icon-tile"><Icon name="target" /></span>
+    <div class="next-copy">
+      <p class="kicker">Next step</p>
+      <p class="next-lead">
+        The first ε-versus-accuracy curve for the full stack: differential privacy, federated learning and the secure sum.
+      </p>
+      <p class="next-detail">
+        Benchmark data: FEMNIST, Shakespeare and synthetic health data, under non-IID conditions, meaning each device's
+        data looks different, like in real life.
+      </p>
+      <a href="/research" class="arrow-link">Full results and methods</a>
+    </div>
   </div>
 </Section>
 
@@ -130,6 +148,7 @@ const accRows = [
   }
   .intro {
     margin-top: var(--s-3);
+    font-size: calc(var(--fs-body) * 1.05);
   }
   .muted {
     color: var(--muted);
@@ -175,14 +194,28 @@ const accRows = [
     display: inline;
   }
   .next {
-    margin-top: var(--s-10, var(--s-9));
+    margin-top: var(--s-9);
     border-top: 1px solid var(--line);
     padding-top: var(--s-5);
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--s-2);
   }
-  .next .label {
-    margin: 0;
+  .next-copy {
+    display: grid;
+    gap: var(--s-1);
+    justify-items: start;
+  }
+  .next-copy p + p {
+    margin-top: 0;
+  }
+  .next-lead {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .next-detail {
+    font-size: var(--fs-small);
+    margin-bottom: var(--s-1);
   }
   @media (min-width: 900px) {
     .panel {
