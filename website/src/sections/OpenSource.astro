@@ -4,9 +4,11 @@ import Section from '../components/Section.astro';
 import GitHubMark from '../components/GitHubMark.astro';
 import { SITE } from '../lib/site';
 import overview from '../data/technical-overview.json';
+import mathDoc from '../data/math-and-models.json';
 
 const blob = (path: string) => `${SITE.github}/blob/main/${path}`;
 const pdfMeta = `PDF, ${overview.pages} pages, ${Math.round(overview.bytes / 1024)} KB`;
+const mathMeta = `PDF, ${mathDoc.pages} pages, ${(mathDoc.bytes / 1024 / 1024).toFixed(1)} MB`;
 
 // Terminal captures made by `npm run screens` (scripts/screens/render.mjs). The
 // test-suite capture is optional, so every image is looked up rather than imported.
@@ -157,6 +159,15 @@ const [main, ...side] = shots.map((s, i) => ({ ...s, full: full[i].src }));
         <p>
           What the system does, the three ideas, the five plans for adding noise, the threat model, the privacy report and
           how to check it, the results measured so far with their conditions, limits, status and how to install.
+        </p>
+      </li>
+      <li>
+        <a href={mathDoc.file} download class="doc-title">The mathematics and the models</a>
+        <span class="doc-meta">{mathMeta}</span>
+        <p>
+          The reasoning behind every number: the privacy definition, private training step by step, how the budget is
+          counted over a whole run, the secure sum, the bound on any attacker, and the four models. Each formula names the
+          code it describes.
         </p>
       </li>
       <li>

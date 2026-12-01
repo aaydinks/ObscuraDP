@@ -184,6 +184,11 @@ async function main() {
     writeFileSync(out, pdf);
     const total = countPages(pdf);
     const size = statSync(out).size;
+    // Page count and size for the Open source section, the research page and the footer.
+    writeFileSync(
+      fileURLToPath(new URL('../../src/data/math-and-models.json', import.meta.url)),
+      `${JSON.stringify({ file: '/downloads/obscuradp-math-and-models.pdf', pages: total, bytes: size }, null, 2)}\n`,
+    );
     console.log(`wrote ${out}: ${total} pages, ${(size / 1024).toFixed(0)} kB`);
     for (const e of entries.filter((x) => x.level === 1)) console.log(`  p. ${pages[e.id]}  ${e.num} ${e.title}`);
   } finally {

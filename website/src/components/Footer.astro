@@ -3,6 +3,7 @@ import Logo from './Logo.astro';
 import GitHubMark from './GitHubMark.astro';
 import { SITE } from '../lib/site';
 import overview from '../data/technical-overview.json';
+import mathDoc from '../data/math-and-models.json';
 const year = 2026;
 const mail = SITE.contactEmail;
 const mailHref = mail.startsWith('[') ? '#contact' : `mailto:${mail}`;
@@ -19,6 +20,7 @@ const mailHref = mail.startsWith('[') ? '#contact' : `mailto:${mail}`;
         <li><a href="/research">Research</a></li>
         <li><a href="/#open-source">Open source</a></li>
         <li><a href={overview.file} download>Technical overview (PDF)</a></li>
+        <li><a href={mathDoc.file} download>Mathematics and models (PDF)</a></li>
         <li>
           <a href={SITE.github} rel="noopener" class="footer-gh">
             <GitHubMark size={16} />
