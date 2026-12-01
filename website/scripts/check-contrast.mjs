@@ -13,6 +13,15 @@ const tokens = {
   inkText: '#f6f8fb',
   inkMuted: '#f6f8fb',
   white: '#ffffff',
+  statusDone: '#067647',
+  statusDoneTint: '#dcfae6',
+  statusDoneAccent: '#17b26a',
+  statusProgress: '#93370d',
+  statusProgressTint: '#fef0c7',
+  statusProgressAccent: '#fdb022',
+  statusPlanned: '#a11043',
+  statusPlannedTint: '#fde7ef',
+  statusPlannedAccent: '#f49ac1',
 };
 
 const lum = (hex) => {
@@ -44,6 +53,24 @@ const pairs = [
   ['inkMuted', 'ink', 4.5, 'captions on dark section'],
   ['blueSoft', 'ink', 4.5, 'numbers on dark section'],
   ['blue', 'bg', 3, 'focus ring (non-text)'],
+  // Status pills: text and mark in the dark shade on the tint (green done, yellow in progress, pink planned).
+  ['statusDone', 'statusDoneTint', 4.5, 'Done pill text and check mark'],
+  ['statusProgress', 'statusProgressTint', 4.5, 'In progress pill text and half-circle mark'],
+  ['statusPlanned', 'statusPlannedTint', 4.5, 'Planned pill text and open-circle mark'],
+  // Status marks drawn straight on the page (roadmap item marks, timeline node outlines).
+  ['statusDone', 'bg', 4.5, 'Done mark on white'],
+  ['statusDone', 'surface', 4.5, 'Done mark on surface'],
+  ['statusProgress', 'bg', 4.5, 'In progress mark on white'],
+  ['statusProgress', 'surface', 4.5, 'In progress mark on surface'],
+  ['statusPlanned', 'bg', 4.5, 'Planned mark on white'],
+  ['statusPlanned', 'surface', 4.5, 'Planned mark on surface'],
+  // Pills on the dark section: the pill's own tint against the dark background (non-text edge).
+  ['statusDoneTint', 'ink', 3, 'Done pill shape on dark section (non-text)'],
+  ['statusProgressTint', 'ink', 3, 'In progress pill shape on dark section (non-text)'],
+  ['statusPlannedTint', 'ink', 3, 'Planned pill shape on dark section (non-text)'],
+  // Icon tiles: blue icon on its tint, and the soft-blue icon on the dark section.
+  ['blue', 'blueTint', 3, 'icon on icon tile (non-text)'],
+  ['blueSoft', 'ink', 3, 'icon on dark section (non-text)'],
 ];
 
 let failed = 0;

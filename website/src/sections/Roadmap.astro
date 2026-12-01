@@ -1,15 +1,20 @@
 ---
 import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
 
-const phases = [
+// Status of each line follows docs/ROADMAP_STATUS.md (S1 and S3 to S17 done, S18 to S22 open).
+type Status = 'Done' | 'In progress' | 'Planned';
+type Item = { text: string; status?: Status };
+
+const phases: { when: string; name: string; status: Status; items: Item[] }[] = [
   {
     when: '2025',
     name: 'Foundation',
     status: 'Done',
     items: [
-      'Replicated three federated learning + differential privacy papers, with replication guides.',
-      'DP-SGD with Opacus and CKKS encryption with TenSEAL in all three.',
-      'Website launched.',
+      { text: 'Replicated three federated learning + differential privacy papers, with replication guides.' },
+      { text: 'DP-SGD with Opacus and CKKS encryption with TenSEAL in all three.' },
+      { text: 'Website launched.' },
     ],
   },
   {
@@ -17,11 +22,23 @@ const phases = [
     name: 'Integrate and audit',
     status: 'In progress',
     items: [
-      'DP-SGD integrated with federated learning, and encryption implemented alongside differential privacy.',
-      'Research plan for the benchmark, written before the benchmark runs. To be published.',
-      'Next: full security layer integration and privacy auditing.',
-      'Permissively licensed open-source release.',
-      'First partners: small health clinics or school systems operating without comprehensive data-protection law.',
+      {
+        text: 'DP-SGD integrated with federated learning, and encryption implemented alongside differential privacy.',
+        status: 'Done',
+      },
+      { text: 'A secure sum, so the server sees only the combined total of all updates.', status: 'Done' },
+      { text: 'Privacy accounting, with a report anyone can recheck.', status: 'Done' },
+      {
+        text: 'Privacy attack tests: membership inference, attribute inference and gradient inversion.',
+        status: 'Done',
+      },
+      { text: 'Research plan for the benchmark, written before the benchmark runs. To be published.', status: 'Done' },
+      { text: 'Benchmark runs, then the analysis.', status: 'In progress' },
+      { text: 'Permissively licensed open-source release.', status: 'Planned' },
+      {
+        text: 'First partners: small health clinics or school systems operating without comprehensive data-protection law.',
+        status: 'Planned',
+      },
     ],
   },
   {
@@ -29,21 +46,21 @@ const phases = [
     name: 'Access and scale',
     status: 'Planned',
     items: [
-      'Focus on the 29% of countries without a data-privacy law in force.',
-      'Documentation and low-bandwidth deployment options for those countries and the organizations in them.',
-      'Adoption as the default baseline where no law exists.',
-      'Hardware acceleration for large-scale use.',
-      'Exploring regional partnerships.',
-      'Growing from a single-author project into a student contributor pipeline.',
+      { text: 'Focus on the 29% of countries without a data-privacy law in force.' },
+      { text: 'Documentation and low-bandwidth deployment options for those countries and the organizations in them.' },
+      { text: 'Adoption as the default baseline where no law exists.' },
+      { text: 'Hardware acceleration for large-scale use.' },
+      { text: 'Exploring regional partnerships.' },
+      { text: 'Growing from a single-author project into a student contributor pipeline.' },
     ],
   },
 ];
 
-const workstreams = [
+const workstreams: { name: string; what: string; status: Status }[] = [
   {
     name: 'Research and benchmarking',
     what: 'Privacy versus accuracy on FEMNIST, Shakespeare and synthetic health data under non-IID conditions, giving the first ε-versus-accuracy curve for DP + FL + HE.',
-    status: 'Planned',
+    status: 'In progress',
   },
   {
     name: 'Core framework',
@@ -52,7 +69,7 @@ const workstreams = [
   },
   {
     name: 'Security layer',
-    what: 'CKKS encryption with TenSEAL. Empirical privacy audits against three kinds of attack: membership inference (guessing whether a person\'s record was used), attribute inference (guessing a hidden detail about a person) and gradient inversion (rebuilding training data from model updates). Target: low attacker advantage at ε ≤ 1.',
+    what: 'A secure sum that hides each update from the server, with CKKS encryption kept for research comparisons. Empirical privacy audits against three kinds of attack: membership inference (guessing whether a person\'s record was used), attribute inference (guessing a hidden detail about a person) and gradient inversion (rebuilding training data from model updates). Target: at most 5% attacker advantage at ε = 1. Attack tests run; not yet met for every table.',
     status: 'In progress',
   },
   {
@@ -61,27 +78,47 @@ const workstreams = [
     status: 'Planned',
   },
 ];
-const statusClass = (s: string) => (s === 'Done' ? 'done' : s === 'In progress' ? 'progress' : 'planned');
+
+const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 'progress' : 'planned');
 ---
 
 <Section id="roadmap" tone="surface" labelledBy="roadmap-title">
   <h2 id="roadmap-title">From a reproducible base to global reach.</h2>
 
+  <ul class="key" aria-label="Status key">
+    {
+      (['Done', 'In progress', 'Planned'] as Status[]).map((st) => (
+        <li class:list={['status-pill', `is-${statusKey(st)}`]}>
+          <Icon name={`status-${statusKey(st)}`} size={16} />
+          {st}
+        </li>
+      ))
+    }
+  </ul>
+
   <ol class="timeline">
     {
       phases.map((p) => (
-        <li class="phase">
+        <li class:list={['phase', `is-${statusKey(p.status)}`]}>
           <div class="phase-head">
             <span class="when">{p.when}</span>
-            <span class:list={['status', statusClass(p.status)]}>
-              <i aria-hidden="true"></i>
+            <span class:list={['status-pill', `is-${statusKey(p.status)}`]}>
+              <Icon name={`status-${statusKey(p.status)}`} size={16} />
               {p.status}
             </span>
           </div>
           <h3>{p.name}</h3>
           <ul class="phase-items">
             {p.items.map((it) => (
-              <li>{it}</li>
+              <li class:list={{ 'has-status': it.status }}>
+                {it.status && (
+                  <span class:list={['item-mark', `is-${statusKey(it.status)}`]}>
+                    <Icon name={`status-${statusKey(it.status)}`} size={16} />
+                    <span class="visually-hidden">{it.status}: </span>
+                  </span>
+                )}
+                {it.text}
+              </li>
             ))}
           </ul>
         </li>
@@ -108,10 +145,10 @@ const statusClass = (s: string) => (s === 'Done' ? 'done' : s === 'In progress' 
                 <th scope="row">
                   <span class="ws-num">{String(i + 1).padStart(2, '0')}</span> {w.name}
                 </th>
-                <td>{w.what}</td>
-                <td>
-                  <span class:list={['status', statusClass(w.status)]}>
-                    <i aria-hidden="true"></i>
+                <td class="ws-what">{w.what}</td>
+                <td class="ws-status">
+                  <span class:list={['status-pill', `is-${statusKey(w.status)}`]}>
+                    <Icon name={`status-${statusKey(w.status)}`} size={16} />
                     {w.status}
                   </span>
                 </td>
@@ -128,9 +165,16 @@ const statusClass = (s: string) => (s === 'Done' ? 'done' : s === 'In progress' 
   h2 {
     max-width: 22ch;
   }
+  .key {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--s-4);
+  }
   .timeline {
     list-style: none;
-    margin-top: var(--s-6);
+    margin-top: var(--s-5);
     display: grid;
     gap: var(--s-5);
     position: relative;
@@ -140,50 +184,40 @@ const statusClass = (s: string) => (s === 'Done' ? 'done' : s === 'In progress' 
     padding-left: var(--s-4);
     border-left: 1px solid var(--line);
   }
+  /* Timeline node: the phase's status color, outlined in its darker shade. */
   .phase::before {
     content: '';
     position: absolute;
-    left: -6px;
-    top: 0.35rem;
-    width: 11px;
-    height: 11px;
+    left: -7px;
+    top: 0.45rem;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
-    background: var(--bg);
-    border: 2px solid var(--blue);
+    border: 2px solid;
+  }
+  .phase.is-done::before {
+    background: var(--status-done-accent);
+    border-color: var(--status-done);
+  }
+  .phase.is-progress::before {
+    background: var(--status-progress-accent);
+    border-color: var(--status-progress);
+  }
+  .phase.is-planned::before {
+    background: var(--status-planned-tint);
+    border-color: var(--status-planned);
   }
   .phase-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-2);
+    gap: 0.5rem var(--s-2);
     margin-bottom: var(--s-1);
   }
   .when {
     color: var(--blue);
     font-size: var(--fs-body);
     font-weight: 500;
-  }
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-sans);
-    font-size: var(--fs-label);
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .status i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    border: 1.5px solid var(--muted);
-  }
-  .status.done i {
-    background: var(--ink);
-    border-color: var(--ink);
-  }
-  .status.progress i {
-    background: var(--blue);
-    border-color: var(--blue);
   }
   .phase h3 {
     margin-bottom: var(--s-2);
@@ -199,14 +233,32 @@ const statusClass = (s: string) => (s === 'Done' ? 'done' : s === 'In progress' 
     padding-left: 1rem;
     position: relative;
   }
-  .phase-items li::before {
+  .phase-items li:not(.has-status)::before {
     content: '';
     position: absolute;
     left: 0;
-    top: 0.65em;
+    top: 0.8em;
     width: 6px;
     height: 1px;
     background: var(--muted);
+  }
+  .phase-items li.has-status {
+    padding-left: 1.625rem;
+  }
+  .item-mark {
+    position: absolute;
+    left: 0;
+    top: 0.3em;
+    display: inline-flex;
+  }
+  .item-mark.is-done {
+    color: var(--status-done);
+  }
+  .item-mark.is-progress {
+    color: var(--status-progress);
+  }
+  .item-mark.is-planned {
+    color: var(--status-planned);
   }
   .workstreams {
     margin-top: var(--s-12);
@@ -215,13 +267,14 @@ const statusClass = (s: string) => (s === 'Done' ? 'done' : s === 'In progress' 
     margin-bottom: var(--s-3);
   }
   .table-wrap {
-    overflow-x: auto;
     border: 1px solid var(--line);
     border-radius: var(--r-panel);
     background: var(--bg);
+    overflow: hidden;
   }
-  table {
-    min-width: 640px;
+  th,
+  td {
+    vertical-align: middle;
   }
   th[scope='row'] {
     white-space: nowrap;
@@ -231,8 +284,60 @@ const statusClass = (s: string) => (s === 'Done' ? 'done' : s === 'In progress' 
     font-size: var(--fs-label);
     margin-right: 0.25rem;
   }
-  td:nth-child(2) {
+  .ws-what {
     max-width: 56ch;
+  }
+  .ws-status,
+  thead th:last-child {
+    width: 1%;
+    white-space: nowrap;
+  }
+  /* Phones: each workstream becomes a stacked block (name and status, then what it delivers). */
+  @media (max-width: 719px) {
+    table,
+    tbody,
+    th,
+    td {
+      display: block;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem var(--s-2);
+      align-items: start;
+      padding: var(--s-2);
+      border-bottom: 1px solid var(--line);
+    }
+    tbody tr:last-child {
+      border-bottom: 0;
+    }
+    tbody th,
+    tbody td {
+      padding: 0;
+      border: 0;
+    }
+    th[scope='row'] {
+      white-space: normal;
+      grid-column: 1;
+      grid-row: 1;
+      align-self: center;
+    }
+    td.ws-status {
+      grid-column: 2;
+      grid-row: 1;
+      width: auto;
+    }
+    td.ws-what {
+      grid-column: 1 / -1;
+      max-width: none;
+    }
   }
   @media (min-width: 900px) {
     .timeline {
@@ -247,14 +352,7 @@ const statusClass = (s: string) => (s === 'Done' ? 'done' : s === 'In progress' 
     }
     .phase::before {
       left: 0;
-      top: -6px;
-    }
-    .phase:nth-child(1)::before {
-      background: var(--ink);
-      border-color: var(--ink);
-    }
-    .phase:nth-child(2)::before {
-      background: var(--blue);
+      top: -7px;
     }
   }
 </style>
