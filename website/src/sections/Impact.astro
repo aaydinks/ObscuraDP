@@ -37,12 +37,6 @@ const targets: {
     },
   },
 ];
-const sdgs = [
-  ['9', 'Industry, Innovation and Infrastructure'],
-  ['10', 'Reduced Inequalities'],
-  ['16', 'Peace, Justice and Strong Institutions'],
-  ['17', 'Partnerships for the Goals'],
-];
 ---
 
 <Section id="impact" tone="ink" labelledBy="impact-title">
@@ -92,15 +86,13 @@ const sdgs = [
     </div>
     <div>
       <h3>UN Sustainable Development Goals</h3>
-      <ul class="rows sdg">
-        {
-          sdgs.map(([n, name]) => (
-            <li>
-              <span class="sdg-num">{n}</span> {name}
-            </li>
-          ))
-        }
-      </ul>
+      <div class="sdg-link">
+        <p>
+          Five goals, the exact UN targets behind each, who in a community stands to benefit, and how we plan to
+          check.
+        </p>
+        <a href="#community" class="arrow-link">See the goals and targets</a>
+      </div>
     </div>
   </div>
 </Section>
@@ -182,10 +174,15 @@ const sdgs = [
   .lower .rows li {
     font-size: var(--fs-body);
   }
-  .sdg-num {
-    color: var(--blue-soft);
-    display: inline-block;
-    width: 2rem;
+  .sdg-link {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: var(--s-3);
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
+  }
+  .sdg-link p {
+    font-size: var(--fs-body);
   }
   @media (min-width: 768px) {
     .targets {

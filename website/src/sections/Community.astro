@@ -1,0 +1,327 @@
+---
+import Section from '../components/Section.astro';
+import { SITE } from '../lib/site';
+
+// Goal names and target wording are from the United Nations (https://sdgs.un.org/goals).
+// Quotes are word for word; "..." marks where a long target was shortened.
+// Every "So far" line must stay true of the repository; every "Plan" line is a plan, not a result.
+type Goal = {
+  num: string;
+  name: string;
+  targets: { id: string; text: string }[];
+  how: string;
+  who: string;
+  wide?: boolean;
+  sofar: string;
+  plan: string;
+};
+
+const goals: Goal[] = [
+  {
+    num: '3',
+    name: 'Good Health and Well-being',
+    targets: [
+      {
+        id: '3.4',
+        text: 'By 2030, reduce by one third premature mortality from non-communicable diseases through prevention and treatment and promote mental health and well-being.',
+      },
+    ],
+    how: 'Stroke is one of the diseases this target counts. Models that flag stroke risk need many patients, more than one small clinic has. Obscura DP is designed so clinics can train one model together while every patient record stays at its own clinic.',
+    who: 'Small and rural clinics that cannot share patient records, and the patients in those records.',
+    sofar: 'Tested on a public stroke table split across five simulated sites, with the accuracy cost of each privacy setting published. A made-up table of 10 hospitals is built for the next benchmark. No clinic uses it yet.',
+    plan: 'A pilot with a clinic network, with the accuracy it gave up for privacy reported in the open.',
+  },
+  {
+    num: '4',
+    name: 'Quality Education',
+    targets: [
+      {
+        id: '4.4',
+        text: 'By 2030, substantially increase the number of youth and adults who have relevant skills, including technical and vocational skills, for employment, decent jobs and entrepreneurship.',
+      },
+    ],
+    how: 'Training AI without exposing the people in the data is hard to learn from papers alone. Free code with a worked example and plain-English notes lets students learn it by running it, not only by reading about it.',
+    who: 'High school and university students who will build the next AI systems, and teachers who want a hands-on example.',
+    sofar: 'Apache-2.0 code, a first example that runs on made-up data with no internet connection, and design notes written in everyday words.',
+    plan: 'Count the students whose changes are merged into the project, as the public history of the repository shows them.',
+  },
+  {
+    num: '9',
+    name: 'Industry, Innovation and Infrastructure',
+    targets: [
+      {
+        id: '9.5',
+        text: 'Enhance scientific research, upgrade the technological capabilities of industrial sectors in all countries, in particular developing countries, ...',
+      },
+    ],
+    how: 'A small lab, startup or nonprofit rarely has a privacy team. A free library that puts shared training, privacy noise and a secure sum in one place, with a report it can check, is designed to let it add a privacy limit to its own research.',
+    who: 'Researchers, startups and NGOs, especially in countries where privacy experts are scarce.',
+    sofar: 'A Python library with hundreds of automated tests, and attack tests whose results are published, including where our own target was missed.',
+    plan: 'Publish the full benchmark on three datasets next to the plan written before it ran, then a first release anyone can install.',
+  },
+  {
+    num: '16',
+    name: 'Peace, Justice and Strong Institutions',
+    targets: [
+      {
+        id: '16.10',
+        text: 'Ensure public access to information and protect fundamental freedoms, in accordance with national legislation and international agreements.',
+      },
+    ],
+    how: 'Privacy is one of those freedoms. Where no data-privacy law exists, a mathematical limit on what a model reveals about any one record is designed to give people a floor of protection that does not depend on the law.',
+    who: 'People in the 29% of countries with no data-privacy law in force, whose records can train AI with no legal limit.',
+    sofar: 'Every run prints a privacy report that anyone can recompute with one command. In our attack tests, no protected run leaked more than its report states.',
+    plan: 'An outside review of the code, published in full. None has been done yet.',
+  },
+  {
+    num: '17',
+    name: 'Partnerships for the Goals',
+    wide: true,
+    targets: [
+      {
+        id: '17.6',
+        text: 'Enhance North-South, South-South and triangular regional and international cooperation on and access to science, technology and innovation and enhance knowledge sharing on mutually agreed terms, ...',
+      },
+      {
+        id: '17.17',
+        text: 'Encourage and promote effective public, public-private and civil society partnerships, building on the experience and resourcing strategies of partnerships.',
+      },
+    ],
+    how: 'Federated learning is a partnership by design: organizations pool what their data teaches, not the data. The terms, including how much each partner reveals, are written down and can be checked. The code is free to use across borders.',
+    who: 'Hospitals, lenders or school systems that want to work together but cannot safely or legally share records.',
+    sofar: 'Tested with five simulated partners on stroke and loan tables. Each partner can set its own privacy budget, and a secure sum hides any one partner’s update from the server.',
+    plan: 'Count the organizations running it together, only from what they choose to tell us. The software sends nothing back.',
+  },
+];
+---
+
+<Section id="community" tone="surface" labelledBy="community-title">
+  <h2 id="community-title">Who it's for, mapped to the UN Global Goals.</h2>
+  <p class="lede intro">
+    The UN's Sustainable Development Goals set shared targets for 2030. These are the five where Obscura DP is
+    designed to help, who in a community stands to benefit, what exists today and how we plan to check.
+  </p>
+  <p class="label honesty">Designed to help. No organization uses it in production yet.</p>
+
+  <ol class="goals">
+    {
+      goals.map((g) => (
+        <li class:list={['goal', { wide: g.wide }]}>
+          <div class="goal-top">
+            <div class="goal-head">
+              <span class="stat goal-num" aria-hidden="true">
+                {g.num}
+              </span>
+              <h3>
+                <span class="goal-kicker">Goal {g.num}</span>
+                {g.name}
+              </h3>
+            </div>
+            <ul class="targets">
+              {g.targets.map((t) => (
+                <li>
+                  <span class="target-id">Target {t.id}</span>
+                  <q class="target-text">{t.text}</q>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt>How it connects</dt>
+              <dd>{g.how}</dd>
+            </div>
+            <div>
+              <dt>Who benefits</dt>
+              <dd>{g.who}</dd>
+            </div>
+            <div>
+              <dt>So far</dt>
+              <dd>{g.sofar}</dd>
+            </div>
+            <div class="plan">
+              <dt>
+                How we'll know <span class="plan-tag">Plan</span>
+              </dt>
+              <dd>{g.plan}</dd>
+            </div>
+          </dl>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="note">
+    <h3>How we chose these</h3>
+    <p>
+      We list a goal only where the code itself does something toward a named target. Being free and open helps
+      everyone, but on its own we don't count it as reason enough to claim a goal.
+    </p>
+    <p>
+      "So far" lines describe what is in the{' '}
+      <a href={SITE.github} rel="noopener">public repository</a> today. "How we'll know" lines are plans, and the
+      result will be published either way.
+    </p>
+    <p class="source credit">
+      Goal and target wording from the United Nations,{' '}
+      <a href="https://sdgs.un.org/goals" rel="noopener">sdgs.un.org/goals</a>. The UN does not endorse this project.
+    </p>
+  </div>
+</Section>
+
+<style>
+  h2 {
+    max-width: 22ch;
+  }
+  .intro {
+    margin-top: var(--s-3);
+  }
+  .honesty {
+    margin-top: var(--s-2);
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .goals {
+    list-style: none;
+    margin-top: var(--s-6);
+    display: grid;
+    gap: var(--s-3);
+  }
+  .goal {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    padding: var(--s-3) var(--s-2);
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .goal-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-2);
+    align-items: center;
+  }
+  .goal-num {
+    font-size: clamp(2.75rem, 5vw, 3.5rem);
+    min-width: 2ch;
+  }
+  .goal-kicker {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text);
+    margin-bottom: 0.125rem;
+  }
+  .goal h3 {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .targets {
+    list-style: none;
+    display: grid;
+    gap: var(--s-2);
+  }
+  .targets li {
+    display: grid;
+    gap: 0.375rem;
+    justify-items: start;
+  }
+  .target-id {
+    display: inline-block;
+    background: var(--blue-tint);
+    color: var(--blue);
+    font-weight: 500;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--r-control);
+    font-variant-numeric: tabular-nums;
+  }
+  .target-text {
+    display: block;
+    border-left: 2px solid var(--blue);
+    padding-left: var(--s-2);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+  .facts {
+    margin: 0;
+    display: grid;
+    gap: var(--s-2);
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+  }
+  .facts dt {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .facts dd {
+    margin: 0.125rem 0 0;
+    color: var(--text);
+  }
+  .plan-tag {
+    display: inline-block;
+    margin-left: 0.375rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    font-weight: 400;
+    color: var(--text);
+  }
+  .goal-top {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .note {
+    margin-top: var(--s-6);
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-4);
+    display: grid;
+    gap: var(--s-2);
+  }
+  .note h3 {
+    grid-column: 1 / -1;
+  }
+  .note p + p {
+    margin-top: 0;
+  }
+  @media (min-width: 480px) {
+    .goal {
+      padding: var(--s-3);
+    }
+  }
+  @media (min-width: 900px) {
+    .goals {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    .goal {
+      padding: var(--s-4);
+    }
+    .goal.wide {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--s-6);
+    }
+    .goal.wide .facts {
+      border-top: 0;
+      padding-top: 0;
+      border-left: 1px solid var(--line);
+      padding-left: var(--s-6);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-4);
+      row-gap: var(--s-3);
+      align-content: start;
+    }
+    .note {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+  }
+</style>
