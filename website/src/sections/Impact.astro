@@ -1,17 +1,41 @@
 ---
 import Section from '../components/Section.astro';
+import { SITE } from '../lib/site';
 
-const targets = [
-  { value: '1M', text: 'records protected under mathematical privacy guarantees.' },
+const blob = `${SITE.github}/blob/main`;
+const partnerNote = 'Counted from what partners choose to report. The software sends nothing back.';
+// Targets are goals. Where a measured value is recorded in the repository it
+// is shown beside the target, with a link to the document that holds it.
+const targets: {
+  value: string;
+  text: string;
+  explain?: string;
+  note?: string;
+  measured?: { value: string; text: string; source: string };
+}[] = [
+  { value: '1M', text: 'records protected under mathematical privacy guarantees.', note: partnerNote },
   {
     value: '≤ 5%',
-    text: 'attacker advantage at ε = 1.0.',
+    text: 'attacker advantage at ε = 1 for the whole training run, measured per record.',
+    measured: {
+      value: '0–9%',
+      text: 'for the strongest attack we ran, depending on the table and on the kind of row. Not yet met for any table as a whole.',
+      source: 'docs/KPI_MAPPING.md',
+    },
     explain:
-      "Our goal: in our own attack tests, an attacker trying to tell whether your record was used should be right no more than 52.5% of the time, against 50% for a coin flip. The proven worst case at this setting is 73%. We have not run these tests yet.",
+      'Advantage 0 is a coin flip. At 5%, an attacker trying to tell whether your record was used is right 52.5% of the time. The proven worst case for the noise added at this setting is 10.6% to 10.7%.',
     note: 'Advantage = true-positive rate minus false-positive rate.',
   },
-  { value: '25–50', text: 'organizations or institutions onboarded and running the framework.' },
-  { value: '≥ 50%', text: 'fewer bytes per training round compared with an uncompressed federated learning baseline.' },
+  { value: '25–50', text: 'organizations or institutions onboarded and running the framework.', note: partnerNote },
+  {
+    value: '≥ 50%',
+    text: 'fewer upload bytes per participant per round than sending the same model as 32-bit numbers.',
+    measured: {
+      value: '52–53%',
+      text: 'fewer with the default secure sum (five participants), so the target is met there. The research-only encryption option makes uploads larger, not smaller.',
+      source: 'docs/GATE_PHASE2.md',
+    },
+  },
 ];
 const sdgs = [
   ['9', 'Industry, Innovation and Infrastructure'],
@@ -23,7 +47,7 @@ const sdgs = [
 
 <Section id="impact" tone="ink" labelledBy="impact-title">
   <h2 id="impact-title">Measure impact. Then make it the baseline.</h2>
-  <p class="label targets-label">Targets, not results</p>
+  <p class="label targets-label">Targets. Where we have measured, the result is shown beside the target.</p>
 
   <dl class="targets">
     {
@@ -32,6 +56,24 @@ const sdgs = [
           <dt class="stat target-value">{t.value}</dt>
           <dd>
             <p class="target-text">{t.text}</p>
+            {t.measured && (
+              <div class="target-measured">
+                <p class="measured-head">
+                  <span class="measured-tag">Measured</span>
+                  <span class="measured-value">{t.measured.value}</span>
+                </p>
+                <p class="measured-text">
+                  {t.measured.text}{' '}
+                  <a
+                    href={`${blob}/${t.measured.source}`}
+                    rel="noopener"
+                    aria-label={`Source: ${t.measured.source.replace('docs/', '')}`}
+                  >
+                    Source
+                  </a>
+                </p>
+              </div>
+            )}
             {t.explain && <p class="target-explain">{t.explain}</p>}
             {t.note && <p class="caption">{t.note}</p>}
           </dd>
@@ -95,6 +137,39 @@ const sdgs = [
   }
   .target-explain {
     font-size: var(--fs-body);
+  }
+  .target-measured {
+    margin-block: var(--s-1);
+    padding: var(--s-2);
+    border: 1px solid rgba(143, 192, 248, 0.45);
+    border-radius: var(--r-panel);
+    display: grid;
+    gap: 0.25rem;
+  }
+  .measured-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1);
+  }
+  .measured-tag {
+    padding: 0 0.5rem;
+    border: 1px solid var(--blue-soft);
+    border-radius: 999px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--blue-soft);
+  }
+  .measured-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .measured-text {
+    font-size: var(--fs-small);
   }
   .lower {
     margin-top: var(--s-12);

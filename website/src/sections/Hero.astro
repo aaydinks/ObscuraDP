@@ -18,6 +18,10 @@ import { SITE } from '../lib/site';
         <a href="#research" class="arrow-link">Read the research</a>
         <a href="#video" class="arrow-link">Watch the intro</a>
       </div>
+      <p class="hero-measured">
+        <span class="hero-badge">Measured</span> Uploads 52–53% smaller per round with the default secure sum.{' '}
+        <a href="#results">See results</a>
+      </p>
       <p class="status">{SITE.statusLine}</p>
     </div>
     <div class="hero-visual">
@@ -52,6 +56,29 @@ import { SITE } from '../lib/site';
     align-items: center;
     gap: var(--s-2) var(--s-3);
     margin-top: var(--s-1);
+  }
+  .hero-measured {
+    font-size: var(--fs-small);
+    color: var(--text);
+    margin-top: var(--s-1);
+  }
+  .hero-measured a {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--blue-soft);
+  }
+  .hero-measured a:hover {
+    text-decoration-color: currentColor;
+  }
+  .hero-badge {
+    display: inline-block;
+    margin-right: 0.25rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--blue-tint);
+    color: var(--blue);
+    font-weight: 600;
   }
   .status {
     font-size: var(--fs-caption);
