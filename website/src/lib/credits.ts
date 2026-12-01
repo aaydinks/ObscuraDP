@@ -23,7 +23,41 @@ export const CREDITS: Credit[] = [
   },
   {
     where: 'About section (founder portrait)',
-    file: 'src/assets/brand/founder.png',
+    file: 'src/assets/brand/founder.jpg',
     description: 'Portrait of Aayush Dinker, to be supplied by the founder.',
+  },
+];
+
+// Third-party icons. Mirrored in CREDITS.md. The other skill icons in
+// SkillIcon.astro (machine learning, web apps, embedded systems, soldering)
+// are drawn for this site.
+export interface IconCredit {
+  where: string;
+  file: string;
+  icons: string;
+  source: string;
+  sourceUrl: string;
+  license: string;
+  licenseUrl: string;
+}
+
+export const ICON_CREDITS: IconCredit[] = [
+  {
+    where: 'About section (founder skill badges)',
+    file: 'src/components/SkillIcon.astro',
+    icons: 'Python, C++',
+    source: 'Simple Icons 16.39.0',
+    sourceUrl: 'https://simpleicons.org',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
+    where: 'About section (founder skill badges)',
+    file: 'src/components/SkillIcon.astro',
+    icons: 'JavaScript',
+    source: 'Simple Icons 16.39.0, from the logo.js project (voodootikigod/logo.js)',
+    sourceUrl: 'https://github.com/voodootikigod/logo.js',
+    license: 'MIT',
+    licenseUrl: 'https://spdx.org/licenses/MIT',
   },
 ];

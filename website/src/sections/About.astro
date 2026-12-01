@@ -1,6 +1,7 @@
 ---
 import Section from '../components/Section.astro';
 import Photo from '../components/Photo.astro';
+import SkillIcon, { type SkillIconName } from '../components/SkillIcon.astro';
 import { Picture } from 'astro:assets';
 import { SITE } from '../lib/site';
 import { founderStatement } from '../lib/founder';
@@ -34,7 +35,15 @@ if (founderSrc) {
 }
 
 const statement = founderStatement.trim();
-const skills = ['Python', 'C++', 'JavaScript', 'Machine learning', 'Web apps', 'Embedded systems', 'Soldering'];
+const skills: { label: string; icon: SkillIconName }[] = [
+  { label: 'Python', icon: 'python' },
+  { label: 'C++', icon: 'cplusplus' },
+  { label: 'JavaScript', icon: 'javascript' },
+  { label: 'Machine learning', icon: 'ml' },
+  { label: 'Web apps', icon: 'web' },
+  { label: 'Embedded systems', icon: 'chip' },
+  { label: 'Soldering', icon: 'solder' },
+];
 ---
 
 <Section id="about" tone="bg" labelledBy="about-title">
@@ -140,7 +149,14 @@ const skills = ['Python', 'C++', 'JavaScript', 'Machine learning', 'Web apps', '
       <div class="founder-block">
         <h4 class="founder-sub">Skills</h4>
         <ul class="skills">
-          {skills.map((s) => <li>{s}</li>)}
+          {
+            skills.map((s) => (
+              <li>
+                <SkillIcon name={s.icon} />
+                <span>{s.label}</span>
+              </li>
+            ))
+          }
         </ul>
       </div>
       {
@@ -307,13 +323,22 @@ const skills = ['Python', 'C++', 'JavaScript', 'Machine learning', 'Web apps', '
     gap: var(--s-1);
   }
   .skills li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-size: var(--fs-small);
     line-height: 1.4;
     color: var(--ink);
-    padding: 0.3rem 0.75rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.65rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--bg);
+  }
+  /* One icon color for every badge: the site blue passes contrast on white,
+     the JavaScript brand yellow would not. */
+  .skills li :global(.skill-icon) {
+    color: var(--blue);
+    font-size: 1.05rem;
   }
   .founder-links {
     list-style: none;
