@@ -149,12 +149,6 @@ public interface.
   `__all__`. Docstrings of the public classes and functions now say what each one protects and what it
   does not.
 
-### Removed
-
-- The optional extras `flower`, `openfhe`, `audit` and `docs`: no code in this release used them, so they
-  installed packages nothing could use. The Flower adapter, the OpenFHE backend and the documentation site
-  bring theirs back when they exist.
-
 ### Security
 
 - Nothing released yet. The research folders must not be used with real data; see `docs/AUDIT.md`.
