@@ -97,7 +97,8 @@ What the shared-noise mode assumes, as built in S12 (`obscuradp.DistributedDPSGD
   against a single curious participant is the report's table row for 1.
 - A server that swaps public keys could read single messages. In the local mode that exposes a fully noised
   update; here it exposes a message with one slice of noise, and the stated budget no longer holds. Keys
-  are still not authenticated (planned with the Flower adapter, S19).
+  are still not authenticated. The Flower adapter (S19) does not do it either: it refuses these modes
+  instead, and runs only the plan in which every update carries all of its own noise.
 - A round in which a participant is missing fails, and **everyone who sent a message is charged for it**.
   If the missing participant works with the server, the two can strip the masks from the other messages
   and read their sum, which carries at least the full noise but is a release all the same.
@@ -140,6 +141,7 @@ What the whole-participant mode assumes, as built in S14 (`obscuradp.ClientLevel
 
 - Whether a key-holder committee (several parties who must cooperate to decrypt) is worth supporting before
   v0.2. It needs threshold encryption, whose Python packaging is not portable today.
-- Dropout-tolerant secure sums. Flower's SecAgg+ provides this; the adapter can map onto it (S19).
+- Dropout-tolerant secure sums. Flower's SecAgg+ provides this. The adapter of S19 does not map onto it:
+  it runs no secure sum at all yet.
 - How to state protection for people with many records in one dataset without asking participants to count
   them.

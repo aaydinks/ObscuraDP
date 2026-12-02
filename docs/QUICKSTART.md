@@ -31,8 +31,9 @@ it, install it first:
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Optional extras: `pip install -e ".[he]"` adds the research-only CKKS encryption backend, and
-`pip install -e ".[dev]"` adds the tools used to test and build the library.
+Optional extras: `pip install -e ".[he]"` adds the research-only CKKS encryption backend,
+`pip install -e ".[flower]"` adds the adapter for runs across real machines (section 12 of
+[`API.md`](API.md)), and `pip install -e ".[dev]"` adds the tools used to test and build the library.
 
 Check that it worked:
 
