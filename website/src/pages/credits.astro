@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CREDITS, ICON_CREDITS } from '../lib/credits';
+import { CREDITS, FIGURE_CREDITS, ICON_CREDITS } from '../lib/credits';
 ---
 
-<Base title="Credits · Obscura DP" description="Photographers, icon sources and licenses for the images on obscuradp.org." path="/credits">
+<Base title="Credits · Obscura DP" description="Photographers, icon and figure sources, and licenses for the images on obscuradp.org and in its PDFs." path="/credits">
   <section class="credits">
     <div class="wrap">
       <p class="label">Credits</p>
@@ -45,6 +45,24 @@ import { CREDITS, ICON_CREDITS } from '../lib/credits';
           ))
         }
       </ul>
+      <h2 class="sub">Figures in the PDFs</h2>
+      <ul class="rows credit-rows">
+        {
+          FIGURE_CREDITS.map((c) => (
+            <li>
+              <strong>{c.title}</strong>
+              <p>{c.usedIn}</p>
+              <p class="caption">
+                By {c.author}, via <a href={c.sourceUrl} rel="noopener">Wikimedia Commons</a>,{' '}
+                <a href={c.licenseUrl} rel="noopener">{c.license}</a>; {c.change}.
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="caption">
+        The other figures in the PDFs are plots of the project's own stored results, each naming its data file.
+      </p>
       <p class="caption note">
         All other icons are drawn for this site and share the repository's Apache 2.0 license. Natural Earth map data (world-atlas) is in the public domain. Fonts: Source Serif 4, IBM Plex Sans and IBM Plex Mono,
         SIL Open Font License, self-hosted.
