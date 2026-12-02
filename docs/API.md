@@ -25,6 +25,7 @@ change will be listed in [`CHANGELOG.md`](../CHANGELOG.md). Modules not listed h
 9. [Secure sums: `obscuradp.crypto`](#9-secure-sums-obscuradpcrypto)
 10. [The command line](#10-the-command-line)
 11. [For researchers: accounting and attack tests](#11-for-researchers-accounting-and-attack-tests)
+12. [Across real machines: `obscuradp.flower`](#12-across-real-machines-obscuradpflower)
 
 ## 1. The promise: `PrivacyPolicy`
 
@@ -320,3 +321,40 @@ These subpackages are public but meant for people who study or extend the librar
   round. A `RoundRecord` holds more than any single party sees; never hand one to anyone as a whole.
 - `obscuradp.results`: result records that carry the code version, machine, settings fingerprint and seeds.
 - `obscuradp.metrics`: scoring with numpy only.
+
+## 12. Across real machines: `obscuradp.flower`
+
+`Simulation` plays every participant on one machine. `obscuradp.flower` runs the same plan with the same
+budget on separate machines that talk through [Flower](https://flower.ai). It needs the optional extra
+(`pip install "obscuradp[flower]"`); nothing else in the library loads Flower.
+
+| Name | What it is |
+|---|---|
+| `RunSettings(model_fn, plan, policy, rounds, ...)` | What every machine must agree on: the plan, the total budget and the training settings. The server refuses to start if a participant was set up with other values. |
+| `Participant(data, settings, ledger_path=None)` | One participant: its rows, its own noise and its own budget ledger. Every release is written into the ledger before anything is sent. With `ledger_path` the ledger is kept in a file, and a second run on a spent budget is refused, also after the program was started again. |
+| `participant_app(participant)` | The Flower `ClientApp` of a participant. |
+| `Federation(settings).run(grid, seed)` | The server: it asks every participant in every round, averages what it is sent and puts the privacy report together. Returns a `FederationResult` with `state`, `report`, `participants`, `rounds` and `seed`. |
+| `LocalGrid(apps)` | A stand-in for Flower's network inside one program, for tests and for trying a setup. Nothing is sent anywhere. |
+| `FederationError` | A run could not start, or a round could not be completed. |
+
+What this first version covers and what it does not:
+
+- **Covered:** the default plan (`LocalDPSGD`, every participant adds all of its own noise) and runs
+  without protection. For the same plan, budget and seed, the report equals the simulator's, apart from
+  one added sentence saying that the server put it together from what the participants reported.
+- **Refused:** the secure sum and the plans in which participants share the noise (`DistributedDPSGD`,
+  `ClientLevelDP`, `CentralDPSGD`). They need keys that are exchanged and checked between machines, which
+  is not built.
+- **Every participant takes part in every round.** A round in which one does not answer fails the run,
+  and whoever had already sent an update has it on its ledger.
+- **The server holds no rows**, so it scores nothing. The final model is returned for the participants
+  to score on their own rows.
+- **Real noise is the default** (`secure_noise=True`): noise and the choice of rows come from the
+  operating system, not from the seed.
+- **Tested inside one program only.** Both sides were driven through `LocalGrid`; no run across real
+  machines has been made yet.
+- **No usage reports.** Flower sends usage figures to its makers unless told not to. Loading
+  `obscuradp.flower` switches that off (`FLWR_TELEMETRY_ENABLED=0`); `telemetry_is_off()` says whether it
+  is off in the running program.
+
+A complete example on one machine is `examples/flower_local.py`.

@@ -147,9 +147,19 @@ public interface.
   subpackages `odp.models` and `odp.tasks`, so every plan in the README's table needs only
   `import obscuradp as odp`. The earlier import paths keep working.
 - A project URL for the documentation, and more classifiers and keywords in the package metadata.
+- `obscuradp.flower` (optional extra `flower`): the default plan across real machines through Flower.
+  `RunSettings`, `Participant` with a budget ledger kept in a file, `participant_app`, `Federation` and
+  `LocalGrid`, a stand-in for the network inside one program. For the same plan, budget and seed its
+  privacy report equals the simulator's. The secure sum and the shared-noise plans are refused there.
+  Loading it switches Flower's usage reports off. `examples/flower_local.py` shows a whole run.
+- `constraints/flower.txt`: pinned versions for the adapter, which needs one package older than the
+  development tools take. A "Flower adapter" job in the checks and a nightly job against the newest
+  Flower in the tested range.
 
 ### Changed
 
+- The optional extra `flower` asks for `flwr>=1.45,<1.46`, the version the adapter is tested with, and no
+  longer for `flwr-datasets`, which nothing in the library uses.
 - Version label `0.1.0a1` (an early test release: pip installs it only with `--pre`). Nothing is uploaded to
   PyPI yet.
 

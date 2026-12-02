@@ -16,3 +16,20 @@ uv pip compile pyproject.toml --extra dev --python-version 3.11 --universal --qu
 } > constraints/dev.txt
 rm constraints/dev.tmp
 echo "wrote constraints/dev.txt"
+
+# constraints/flower.txt: the same with the Flower adapter's extra. Flower needs an older
+# version of one package (rich) than the development tools take by themselves, so it has
+# pins of its own. Every other package keeps the version of constraints/dev.txt.
+grep -v -E '^(#|rich==)' constraints/dev.txt > constraints/shared.tmp
+uv pip compile pyproject.toml --extra dev --extra flower --python-version 3.11 --universal --quiet \
+  --no-annotate --no-header --constraint constraints/shared.tmp \
+  | grep -v -i -E '^(nvidia|cuda|triton)' > constraints/flower.tmp
+rm constraints/shared.tmp
+{
+  echo "# Pinned versions of the core, the development tools and the Flower adapter."
+  echo "# Regenerate with: bash tools/update_constraints.sh"
+  echo "# Use with: pip install -c constraints/flower.txt -e \".[dev,flower]\""
+  cat constraints/flower.tmp
+} > constraints/flower.txt
+rm constraints/flower.tmp
+echo "wrote constraints/flower.txt"

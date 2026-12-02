@@ -17,8 +17,13 @@ packages the library as it stands. S18 is still next.
 **Update (2026-12-02): S18 is done.** The benchmark's runs, its attack tests and its results memo are in
 (`docs/PHASE5_BENCHMARK.md`, log below). Its main expectation, that shared noise beats local noise on
 the two harder tables from a budget of 1, was not confirmed; whole writers can be protected among 3,400
-and whole roles cannot among 644. S19 (the Flower adapter) is next. Commits of this step and of the
-following ones name the repository's owner as author, at the owner's request.
+and whole roles cannot among 644. Commits of this step and of the following ones name the repository's
+owner as author, at the owner's request.
+
+**Update (2026-12-02, later): S19 is done.** `obscuradp.flower` runs the default plan across separate
+machines through Flower, and its privacy report equals the simulator's. The secure sum and the plans
+that share the noise are refused there and were cut from the step. S20 (analysis and claims registry)
+is next.
 
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
@@ -123,12 +128,99 @@ are a record of what was run and are not rewritten.
       written plan (`benchmarks/PREREGISTRATION.md`; the tag is for the owner to set).
       aaydinks/ObscuraDP#36, merged as `5b8e623`
 - [x] S18, Phase 5: benchmark runs, attack tests, results memo. aaydinks/ObscuraDP#44 (first part,
-      merged by the owner as `3cd0ba8`) and aaydinks/ObscuraDP#48; they replace aaydinks/ObscuraDP#37,
-      closed without merging
-- [ ] S19, Phase 5: Flower adapter
+      merged by the owner as `3cd0ba8`) and aaydinks/ObscuraDP#48 (merged as `fa78286`); they replace
+      aaydinks/ObscuraDP#37, closed without merging
+- [x] S19, Phase 5: Flower adapter for the default plan; secure sum and shared-noise plans cut.
+      aaydinks/ObscuraDP#49
 - [ ] S20, Phase 5: analysis and claims registry
 - [ ] S21, Phase 6: documentation and partner kit
 - [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing
+
+## S19 log (2026-12-02)
+
+### What was done
+
+- **`obscuradp.flower`**, behind the optional extra `flower`. `RunSettings` holds what every machine has
+  to agree on. `Participant` is one participant's side: it trains with the simulator's own training
+  step, adds all of its own noise and writes every release into its ledger before anything is sent.
+  `participant_app` wraps it as a Flower `ClientApp`. `Federation` is the server: it checks that
+  everybody has the same settings, averages, and puts the privacy report together. `LocalGrid` stands
+  in for Flower's network inside one program.
+- **A ledger that survives a restart**: with `ledger_path` a participant keeps its ledger in a file. A
+  second run on a spent budget is refused before any row is touched, and a ledger cannot be given a
+  larger budget by starting again with another policy.
+- **Flower's usage reports are switched off** when the adapter is loaded, also if Flower was loaded
+  first. Nothing else in the library loads Flower.
+- **Pinned versions of its own** (`constraints/flower.txt`), a "Flower adapter" job in the checks and a
+  nightly job against the newest Flower in the tested range.
+- `examples/flower_local.py`, section 12 of `docs/API.md`.
+- **Tests**: 13 more (11 for the adapter, one for its example, one that the library does not load
+  Flower by itself).
+
+### What was verified and how
+
+- **The step's exit check**: three participants, three rounds, a total budget of 4. The adapter's
+  privacy report equals the simulator's in every field except one added caveat, and passes
+  `obscuradp report verify`.
+- **Stronger than the report**: with the noise drawn from the seed, the final model equals the
+  simulator's bit for bit, with and without protection, although the participants connect in another
+  order than their names.
+- **Real noise is the default**: two runs with the same seed give different models, and the report has
+  no sentence about a seed.
+- **The ledger**: a release is in the file before the update is returned; the same round asked twice is
+  refused and spends nothing more; a participant started again on a spent budget raises
+  `BudgetExceeded`.
+- **Refusals**: participants with another budget than the server's; two participants with one name; no
+  participant; the three kinds of plan that need checked keys.
+- **A failed round**: a participant that cannot answer fails the run with its name and reason, and
+  those who had sent an update have it on their ledgers.
+- **Usage reports**: off after loading the adapter, checked in a fresh program in which Flower was
+  loaded first with its reports left on.
+- `ruff check`, `ruff format --check`, strict `mypy` in three environments (Python 3.11, Python 3.13,
+  and with Flower installed, where its own type information applies), the ignore-rule guard, the
+  package build and the release-contents check pass. The adapter's tests are skipped where Flower is
+  not installed.
+
+### Deviations from the plan
+
+- **The secure sum and the plans that share the noise were cut.** The roadmap's cut order puts the
+  mapping onto Flower's secure sum first among the things to drop from this step. Carrying the
+  library's own secure sum across machines needs keys that are exchanged and checked, and a program
+  that keeps them for a whole run. It was not attempted. The adapter refuses these plans in plain
+  words. **The open item of S12 (public keys are not checked) stays open**; `THREAT_MODEL.md` says so.
+- **No run across real machines.** The roadmap asks for a test that the reports are equal, which holds.
+  It was shown inside one program. Flower's own runtime, with its processes and its network, was not
+  started: the tests may not open a network connection.
+- **Only Flower 1.45 is tested**, so the extra asks for `flwr>=1.45,<1.46` and not for the wider range
+  written in S4. The stand-in for the network has to set an identity that Flower 1.45 asks of every
+  message; other versions may differ.
+- **`flwr-datasets` was dropped from the extra.** Nothing uses it; the benchmark reads its datasets
+  from the TensorFlow Federated archives.
+- **The server scores nothing.** It holds no rows. The simulator pools everybody's validation and test
+  rows, which a real server must not have.
+- **The adapter reaches into the simulator's internals** (its calibration and its training of one
+  participant) so that both run the same code. They are private names; a change there is caught by the
+  test that compares the two models.
+- **The report carries one more caveat**: that the server put it together from what the participants
+  reported.
+
+### Environment
+
+- The Flower environment is built by hand:
+  `python3.13 -m venv <folder>`, then
+  `pip install -c constraints/flower.txt -e ".[dev,flower]"` with the CPU-only torch index.
+- Packages that Flower loads warn about each other's coming changes; the adapter keeps those warnings
+  from stopping the import where warnings are errors, as in this library's tests.
+
+### Open items
+
+- **S20**: analysis, figures, claims registry (see the open items of S18).
+- **S21**: a page on the adapter: what it covers, the ledger file, that Flower's usage reports are off.
+- **After v0.1**: keys that are checked between machines, then the secure sum and the shared-noise
+  plans through Flower; a run across real machines; participants that miss a round.
+- Carried forward for the owner: the tag `benchmark-plan-v1` on `5b8e623`; the branch
+  `claude/new-session-g4gck0` must stay; the license field on the two Kaggle pages; TestPyPI setup
+  before S22.
 
 ## S18 log (2026-12-02)
 

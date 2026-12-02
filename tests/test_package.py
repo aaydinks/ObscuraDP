@@ -2,6 +2,8 @@
 
 import importlib
 import re
+import subprocess
+import sys
 from importlib.metadata import version
 
 
@@ -67,3 +69,12 @@ def test_every_public_name_is_documented() -> None:
             if inspect.isclass(obj) or inspect.isfunction(obj) or inspect.ismodule(obj):
                 doc = inspect.getdoc(obj)
                 assert doc, f"{module.__name__}.{name} has no docstring"
+
+
+def test_the_library_does_not_load_flower_by_itself() -> None:
+    """Only ``obscuradp.flower`` loads Flower, which reports usage unless it is told not to."""
+    script = "import sys, obscuradp, obscuradp.cli; print('flwr' in sys.modules)"
+    done = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, check=True, timeout=300
+    )
+    assert done.stdout.strip() == "False"
