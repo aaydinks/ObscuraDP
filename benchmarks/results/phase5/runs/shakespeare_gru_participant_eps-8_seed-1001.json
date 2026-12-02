@@ -1,0 +1,325 @@
+{
+ "config": {
+  "allow_unsafe": false,
+  "batch_size": 20,
+  "benchmark": {
+   "arm": "participant",
+   "batch_size": 20,
+   "clip_norm": 1.0,
+   "dataset": "shakespeare",
+   "epsilon": 8.0,
+   "learning_rate": 1.0,
+   "local_epochs": 1.0,
+   "model": "gru",
+   "rounds": 100,
+   "seed": 1001
+  },
+  "choose_threshold": false,
+  "clients": {
+   "participants": 644,
+   "training_rows": 253529
+  },
+  "crypto_in_loop": false,
+  "learning_rate": 1.0,
+  "local_epochs": 1.0,
+  "optimizer": "sgd",
+  "plan": {
+   "dp": {
+    "clip_norm": 1.0,
+    "dropouts": {},
+    "kind": "ClientLevelDP",
+    "max_colluding": 64,
+    "max_dropouts": 0,
+    "sampling_rate": 0.07763975155279502
+   },
+   "imbalance": "NoRebalancing",
+   "positive_prior": null,
+   "proximal_mu": 0.0,
+   "secure_sum": {
+    "kind": "PairwiseMasking",
+    "value_bits": 12,
+    "value_range": 1.0
+   }
+  },
+  "policy": {
+   "accountant": "pld",
+   "adjacency": "add_remove",
+   "delta": 1e-05,
+   "epsilon": 8.0,
+   "max_records_per_person": 1,
+   "per_scope_epsilon": {},
+   "unit": "client"
+  },
+  "rounds": 100,
+  "secure_noise": false,
+  "task": {
+   "classes": 80
+  },
+  "weighted_average": true
+ },
+ "data": {
+  "communication": {
+   "bits_per_value": 19.0,
+   "plain_bytes_per_round": 255808.0,
+   "ratio": 0.59375,
+   "saturated_share": 0.0,
+   "setup_bytes": 20608.0,
+   "upload_bytes_per_round": 151886.0
+  },
+  "history": [
+   {
+    "accuracy": 0.12404641095695987,
+    "loss": 4.543222440496002,
+    "round": 100
+   }
+  ],
+  "label": "shakespeare_gru_participant_eps-8_seed-1001",
+  "noise_multipliers": {
+   "all participants": 0.8285484950567489
+  },
+  "privacy_report": {
+   "attacker_advantage_ceiling": 0.4436277640179659,
+   "caveats": [
+    "A participant's validation and test rows are not protected by this budget; only what it contributes to training is.",
+    "The noise was drawn from the run's seed so that the experiment can be repeated. Anyone who knows the seed can remove it. Real data needs secure_noise=True.",
+    "With 644 participants, hiding one whole participant takes noise of about the size of everything one participant contributes. Expect little accuracy below about 1000 participants.",
+    "The secure sum was simulated: the participants' changes were added up in the clear and the noise of all slices was drawn in one piece. The result is that of the protected protocol up to rounding, but in this run nothing was hidden from the machine that ran it.",
+    "The participants' public keys are not checked. A server that swaps them could read single messages, and a single message carries only a slice of the noise: the stated budget would then not hold."
+   ],
+   "epsilon": 7.998176106190401,
+   "general_attacker_advantage_ceiling": 0.9993280824673578,
+   "library_version": "0.1.0.dev0",
+   "mode": {
+    "attempts": 100,
+    "collusion_table": [
+     {
+      "assumed": true,
+      "colluding": 0,
+      "effective_noise_multiplier": 0.8730655858540556,
+      "epsilon": 7.162560474430171,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 1,
+      "effective_noise_multiplier": 0.8723874765588502,
+      "epsilon": 7.174173917007096,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 2,
+      "effective_noise_multiplier": 0.8717088397571471,
+      "epsilon": 7.185828334984246,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 3,
+      "effective_noise_multiplier": 0.8710296742159731,
+      "epsilon": 7.197523936009288,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 4,
+      "effective_noise_multiplier": 0.8703499786975453,
+      "epsilon": 7.209260935018908,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 5,
+      "effective_noise_multiplier": 0.8696697519592427,
+      "epsilon": 7.2210395421093585,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 6,
+      "effective_noise_multiplier": 0.8689889927535813,
+      "epsilon": 7.232859972615202,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 7,
+      "effective_noise_multiplier": 0.868307699828187,
+      "epsilon": 7.244722442075585,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 8,
+      "effective_noise_multiplier": 0.8676258719257685,
+      "epsilon": 7.256627169452533,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 13,
+      "effective_noise_multiplier": 0.8642086634054968,
+      "epsilon": 7.316792369571894,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 32,
+      "effective_noise_multiplier": 0.8510981511739667,
+      "epsilon": 7.555609678565394,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 64,
+      "effective_noise_multiplier": 0.8285484950567489,
+      "epsilon": 7.998176106190401,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 65,
+      "effective_noise_multiplier": 0.8278339209737884,
+      "epsilon": 8.012902712876274,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 129,
+      "effective_noise_multiplier": 0.7807420138387294,
+      "epsilon": 9.091955708813282,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 193,
+      "effective_noise_multiplier": 0.7306210944334095,
+      "epsilon": 10.525461600035188,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 322,
+      "effective_noise_multiplier": 0.6173505961780086,
+      "epsilon": 15.468310286108451,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 483,
+      "effective_noise_multiplier": 0.4365327929270278,
+      "epsilon": 35.531389025703746,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 580,
+      "effective_noise_multiplier": 0.27522882941632726,
+      "epsilon": null,
+      "unbounded": true
+     },
+     {
+      "assumed": false,
+      "colluding": 643,
+      "effective_noise_multiplier": 0.03440360367704091,
+      "epsilon": null,
+      "unbounded": true
+     }
+    ],
+    "completed_rounds": 100,
+    "max_colluding": 64,
+    "max_dropouts": 0,
+    "mode": "participant",
+    "noise": "gaussian",
+    "participants": 644,
+    "sampling_rate": 0.07763975155279502,
+    "steps_per_share": 4.0
+   },
+   "not_covered": [
+    "Anything computed from private data outside this library, such as statistics used for preprocessing or settings chosen by looking at private results.",
+    "The evaluation data and the numbers computed on it.",
+    "Side channels: timing, message sizes, and which participants were online.",
+    "The facts the protocol treats as public: declared dataset sizes, the feature layout and the model architecture.",
+    "A participant or server that does not follow the protocol."
+   ],
+   "policy": {
+    "accountant": "pld",
+    "adjacency": "add_remove",
+    "delta": 1e-05,
+    "epsilon": 8.0,
+    "max_records_per_person": 1,
+    "per_scope_epsilon": {},
+    "unit": "client"
+   },
+   "protection": [
+    "The budget protects a whole participant: everything it contributes to training, all of its rows together. The number of participants is treated as public.",
+    "Each of the 644 participants sends a message every round, whether it takes part or not, and adds a slice of the noise. The slices are added up inside the secure sum, so neither the server nor anyone else learns who took part.",
+    "Participants are protected, at the stated budget, from the server and from anyone who sees a model, as long as at most 64 of the participants pool what they know with the server and at most 0 are missing from a sum. The table in this report shows the budget for other numbers.",
+    "The server receives every message hidden under masks that only cancel in the sum. It can read the sum of all messages and no single one, provided it passes the participants' public keys on unchanged.",
+    "If a participant's message is missing, the sum cannot be opened, the model does not move, and the round still counts against the budget."
+   ],
+   "schema": "obscuradp.privacy_report/1",
+   "scopes": [
+    {
+     "attacker_advantage_ceiling": 0.4436277640179659,
+     "budget": 8.0,
+     "epsilon": 7.998176106190401,
+     "epsilon_lower_estimate": 7.99317594760876,
+     "epsilon_rdp": 9.103082938256719,
+     "events": [
+      {
+       "mechanism": "poisson_subsampled_gaussian",
+       "noise_multiplier": 0.8285484950567489,
+       "sampling_rate": 0.07763975155279502,
+       "steps": 100
+      }
+     ],
+     "scope": "all participants"
+    }
+   ],
+   "unsafe_flags": [],
+   "within_budget": true
+  },
+  "seconds": 2336.130904741,
+  "test": {
+   "accuracy": 0.12592330487858816,
+   "loss": 4.535108929939309
+  },
+  "test_at_chosen_threshold": null,
+  "threshold": 0.5,
+  "validation": {
+   "accuracy": 0.12404641095695987,
+   "loss": 4.543222440496002
+  }
+ },
+ "kind": "phase5_run",
+ "manifest": {
+  "config_sha256": "65cf2f97d6340d78294a3c7e80c0b0eab0d851018ab67564d15cde6c50c83cb3",
+  "cpu_count": 4,
+  "created_utc": "2026-12-02T02:10:53+00:00",
+  "git_commit": "37769cde12c59ad21beedf09b4ee1df37226f44f",
+  "implementation": "cpython",
+  "machine": "x86_64",
+  "packages": {
+   "cryptography": "50.0.2",
+   "dp-accounting": "0.6.0",
+   "flwr": null,
+   "imbalanced-learn": null,
+   "numpy": "2.5.4",
+   "obscuradp": "0.1.0.dev0",
+   "opacus": null,
+   "pandas": null,
+   "scikit-learn": null,
+   "scipy": "1.18.1",
+   "tenseal": null,
+   "torch": "2.15.0+cpu"
+  },
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "seeds": [
+   1001
+  ],
+  "torch_threads": 1
+ },
+ "schema": "obscuradp.result/1"
+}
