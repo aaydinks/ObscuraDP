@@ -1,0 +1,138 @@
+{
+ "config": {
+  "arm": "local",
+  "dataset": "health",
+  "guess_share": 0.05,
+  "model": "logistic"
+ },
+ "data": {
+  "1": {
+   "attacker": "server",
+   "attacks": {
+    "final model": {
+     "all": {
+      "advantage": -0.016365067035197786,
+      "guesses": 80,
+      "records": 1636,
+      "right": 35
+     },
+     "label_0": {
+      "advantage": 0.0006237611093795614,
+      "guesses": 40,
+      "records": 818,
+      "right": 23
+     },
+     "label_1": {
+      "advantage": -0.023489544781643223,
+      "guesses": 40,
+      "records": 818,
+      "right": 18
+     }
+    },
+    "updates": {
+     "all": {
+      "advantage": 0.04249073420173258,
+      "guesses": 80,
+      "records": 1636,
+      "right": 41
+     },
+     "label_0": {
+      "advantage": -0.04108364563731183,
+      "guesses": 40,
+      "records": 818,
+      "right": 16
+     },
+     "label_1": {
+      "advantage": 0.05901767695861376,
+      "guesses": 40,
+      "records": 818,
+      "right": 24
+     }
+    }
+   },
+   "ceiling_general": 0.46210621882944536,
+   "ceiling_mechanism": 0.10497611897624431,
+   "epsilon": 0.9999585038775437,
+   "seconds": 15.7
+  },
+  "8": {
+   "attacker": "server",
+   "attacks": {
+    "final model": {
+     "all": {
+      "advantage": -0.0177097860425008,
+      "guesses": 80,
+      "records": 1636,
+      "right": 33
+     },
+     "label_0": {
+      "advantage": -0.008430259207096169,
+      "guesses": 40,
+      "records": 818,
+      "right": 25
+     },
+     "label_1": {
+      "advantage": -0.009946985484445801,
+      "guesses": 40,
+      "records": 818,
+      "right": 19
+     }
+    },
+    "updates": {
+     "all": {
+      "advantage": 0.09004731313692513,
+      "guesses": 80,
+      "records": 1636,
+      "right": 54
+     },
+     "label_0": {
+      "advantage": 0.023229502527932627,
+      "guesses": 40,
+      "records": 818,
+      "right": 20
+     },
+     "label_1": {
+      "advantage": 0.10976288665548867,
+      "guesses": 40,
+      "records": 818,
+      "right": 29
+     }
+    }
+   },
+   "ceiling_general": 0.9993292175448639,
+   "ceiling_mechanism": 0.5396116807192595,
+   "epsilon": 7.999867413162453,
+   "seconds": 15.0
+  }
+ },
+ "kind": "phase5_audit_health",
+ "manifest": {
+  "config_sha256": "5794d153f21ee6fb29be8e702e295f8ff6c8c504959936b82a88c55015e66676",
+  "cpu_count": 4,
+  "created_utc": "2026-12-02T01:27:25+00:00",
+  "git_commit": "37769cde12c59ad21beedf09b4ee1df37226f44f",
+  "implementation": "cpython",
+  "machine": "x86_64",
+  "packages": {
+   "cryptography": "50.0.2",
+   "dp-accounting": "0.6.0",
+   "flwr": null,
+   "imbalanced-learn": null,
+   "numpy": "2.5.4",
+   "obscuradp": "0.1.0.dev0",
+   "opacus": null,
+   "pandas": null,
+   "scikit-learn": null,
+   "scipy": "1.18.1",
+   "tenseal": null,
+   "torch": "2.15.0+cpu"
+  },
+  "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "seeds": [
+   1111
+  ],
+  "torch_threads": 1
+ },
+ "schema": "obscuradp.result/1"
+}
