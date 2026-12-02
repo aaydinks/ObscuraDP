@@ -389,9 +389,9 @@ def outputs() -> dict[Path, str]:
 
 
 def stale() -> list[str]:
-    """The stored files that differ from what this script writes."""
+    """The stored files that differ from what this script writes, named as in the repository."""
     return [
-        str(path.relative_to(ROOT))
+        path.relative_to(ROOT).as_posix()
         for path, text in outputs().items()
         if not path.is_file() or path.read_text(encoding="utf-8") != text
     ]
@@ -408,7 +408,7 @@ def main(arguments: list[str] | None = None) -> int:
     for path, text in outputs().items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
-        print(f"wrote {path.relative_to(ROOT)}")
+        print(f"wrote {path.relative_to(ROOT).as_posix()}")
     return 0
 
 
