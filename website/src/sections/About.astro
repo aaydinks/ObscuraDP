@@ -123,16 +123,15 @@ const skills: { label: string; icon: SkillIconName }[] = [
         <p class="role">Founder <span aria-hidden="true">·</span> Single-author project</p>
       </header>
       {
-        statement && (
-          <blockquote class="statement">
-            <p>{statement}</p>
-          </blockquote>
+        statement ? (
+          <p class="statement">{statement}</p>
+        ) : (
+          <p class="bio">
+            Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI models
+            toward specific effects that can improve communities across the globe.
+          </p>
         )
       }
-      <p class="bio">
-        Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI models
-        toward specific effects that can improve communities across the globe.
-      </p>
       <div class="founder-block">
         <h4 class="founder-sub">Highlights</h4>
         <ul class="rows founder-rows">
@@ -297,15 +296,12 @@ const skills: { label: string; icon: SkillIconName }[] = [
     margin: 0;
     border-left: 2px solid var(--blue);
     padding-left: var(--s-3);
-  }
-  .statement p {
     font-family: var(--font-serif);
     font-weight: 400;
-    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem);
-    line-height: 1.4;
-    letter-spacing: -0.005em;
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
+    line-height: 1.5;
     color: var(--ink);
-    max-width: 42ch;
+    max-width: 58ch;
     text-wrap: pretty;
   }
   .bio {
