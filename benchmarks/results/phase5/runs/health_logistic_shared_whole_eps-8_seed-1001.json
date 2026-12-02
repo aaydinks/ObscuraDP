@@ -14,7 +14,7 @@
    "rounds": 100,
    "seed": 1001
   },
-  "choose_threshold": false,
+  "choose_threshold": true,
   "clients": {
    "site-0": 579,
    "site-1": 2552,
@@ -103,7 +103,8 @@
     "Validation and test rows are not protected by this budget; only training rows are.",
     "The noise was drawn from the run's seed so that the experiment can be repeated. Anyone who knows the seed can remove it. Real data needs secure_noise=True.",
     "The whole-number noise is drawn with numpy's Poisson routine, which has not been certified as an exact sampler.",
-    "The participants' public keys are not checked. A server that swaps them could read single messages, and a single message carries only a slice of the noise: the stated budget would then not hold."
+    "The participants' public keys are not checked. A server that swaps them could read single messages, and a single message carries only a slice of the noise: the stated budget would then not hold.",
+    "The decision threshold was chosen on validation rows."
    ],
    "epsilon": 7.993529239977217,
    "general_attacker_advantage_ceiling": 0.9993249539470617,
@@ -389,7 +390,7 @@
    "unsafe_flags": [],
    "within_budget": true
   },
-  "seconds": 3.534814675999769,
+  "seconds": 3.9682191850006348,
   "test": {
    "accuracy": 0.777740753082306,
    "ap": 0.20965819416516376,
@@ -400,8 +401,17 @@
    "pred_pos_rate": 0.22925691436187937,
    "recall": 0.56
   },
-  "test_at_chosen_threshold": null,
-  "threshold": 0.5,
+  "test_at_chosen_threshold": {
+   "accuracy": 0.9143618793735422,
+   "ap": 0.20965819416516376,
+   "auc": 0.7633242341522596,
+   "f1": 0.24188790560471976,
+   "loss": 0.5220209533632026,
+   "precision": 0.25,
+   "pred_pos_rate": 0.0546484505164945,
+   "recall": 0.2342857142857143
+  },
+  "threshold": 0.914002001285553,
   "validation": {
    "accuracy": 0.7907364211929356,
    "ap": 0.3201551587124959,
@@ -415,10 +425,10 @@
  },
  "kind": "phase5_run",
  "manifest": {
-  "config_sha256": "1c250b94afbfceb5a97b13369bfacf73be60b803e17af6279b5ed82a6d3111d8",
+  "config_sha256": "376e47bdd51d868027b9a15d8f21cd7879ecf710c2fcc9f0568d43f29c3ef4bd",
   "cpu_count": 4,
-  "created_utc": "2026-11-13T01:06:56+00:00",
-  "git_commit": "73daba9f04556749ed9da39c660979a3baeb0035",
+  "created_utc": "2026-12-02T03:34:14+00:00",
+  "git_commit": "96b40040c4b710e3d336ff7157f1ed2d7527415e",
   "implementation": "cpython",
   "machine": "x86_64",
   "packages": {
@@ -435,7 +445,7 @@
    "tenseal": null,
    "torch": "2.15.0+cpu"
   },
-  "platform": "Linux-6.18.44-fc-v445-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
   "python": "3.13.18",
   "seeds": [
    1001

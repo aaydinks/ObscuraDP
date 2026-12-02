@@ -14,7 +14,7 @@
    "rounds": 30,
    "seed": 1004
   },
-  "choose_threshold": false,
+  "choose_threshold": true,
   "clients": {
    "site-0": 579,
    "site-1": 2552,
@@ -88,10 +88,11 @@
    "site-9": 0.8955072942313
   },
   "privacy_report": {
-   "attacker_advantage_ceiling": 0.3365005446828496,
+   "attacker_advantage_ceiling": 0.33650054468285306,
    "caveats": [
     "Validation and test rows are not protected by this budget; only training rows are.",
-    "The noise was drawn from the run's seed so that the experiment can be repeated. Anyone who knows the seed can remove it. Real data needs secure_noise=True."
+    "The noise was drawn from the run's seed so that the experiment can be repeated. Anyone who knows the seed can remove it. Real data needs secure_noise=True.",
+    "The decision threshold was chosen on validation rows."
    ],
    "epsilon": 3.9995453621625123,
    "general_attacker_advantage_ceiling": 0.9640118761715706,
@@ -119,7 +120,7 @@
    "schema": "obscuradp.privacy_report/1",
    "scopes": [
     {
-     "attacker_advantage_ceiling": 0.3360975634337267,
+     "attacker_advantage_ceiling": 0.33609756343372965,
      "budget": 4.0,
      "epsilon": 3.9979505095610475,
      "epsilon_lower_estimate": 3.97294883089701,
@@ -135,7 +136,7 @@
      "scope": "site-0"
     },
     {
-     "attacker_advantage_ceiling": 0.32604763483308236,
+     "attacker_advantage_ceiling": 0.3260476348330822,
      "budget": 4.0,
      "epsilon": 3.9935013430081394,
      "epsilon_lower_estimate": 3.9684915926390203,
@@ -151,7 +152,7 @@
      "scope": "site-1"
     },
     {
-     "attacker_advantage_ceiling": 0.32713032611081977,
+     "attacker_advantage_ceiling": 0.3271303261108173,
      "budget": 4.0,
      "epsilon": 3.993945152269078,
      "epsilon_lower_estimate": 3.9689361242288754,
@@ -167,7 +168,7 @@
      "scope": "site-2"
     },
     {
-     "attacker_advantage_ceiling": 0.3365005446828496,
+     "attacker_advantage_ceiling": 0.33650054468285306,
      "budget": 4.0,
      "epsilon": 3.9995453621625123,
      "epsilon_lower_estimate": 3.978544290259739,
@@ -183,7 +184,7 @@
      "scope": "site-3"
     },
     {
-     "attacker_advantage_ceiling": 0.32877707027186254,
+     "attacker_advantage_ceiling": 0.32877707027186187,
      "budget": 4.0,
      "epsilon": 3.9939206350579384,
      "epsilon_lower_estimate": 3.9689136078082456,
@@ -199,7 +200,7 @@
      "scope": "site-4"
     },
     {
-     "attacker_advantage_ceiling": 0.3355500133928974,
+     "attacker_advantage_ceiling": 0.3355500133929045,
      "budget": 4.0,
      "epsilon": 3.9987527931381894,
      "epsilon_lower_estimate": 3.9737511161808183,
@@ -215,7 +216,7 @@
      "scope": "site-5"
     },
     {
-     "attacker_advantage_ceiling": 0.33474525089217194,
+     "attacker_advantage_ceiling": 0.3347452508921619,
      "budget": 4.0,
      "epsilon": 3.9957778153902,
      "epsilon_lower_estimate": 3.9707753485134503,
@@ -231,7 +232,7 @@
      "scope": "site-6"
     },
     {
-     "attacker_advantage_ceiling": 0.3339126442391021,
+     "attacker_advantage_ceiling": 0.3339126442391077,
      "budget": 4.0,
      "epsilon": 3.994915519794067,
      "epsilon_lower_estimate": 3.969912467035791,
@@ -247,7 +248,7 @@
      "scope": "site-7"
     },
     {
-     "attacker_advantage_ceiling": 0.3342411627627021,
+     "attacker_advantage_ceiling": 0.3342411627627016,
      "budget": 4.0,
      "epsilon": 3.99871661559787,
      "epsilon_lower_estimate": 3.9737140050924706,
@@ -263,7 +264,7 @@
      "scope": "site-8"
     },
     {
-     "attacker_advantage_ceiling": 0.32345401855660066,
+     "attacker_advantage_ceiling": 0.32345401855660305,
      "budget": 4.0,
      "epsilon": 3.9941428757542607,
      "epsilon_lower_estimate": 3.9691306056908617,
@@ -282,7 +283,7 @@
    "unsafe_flags": [],
    "within_budget": true
   },
-  "seconds": 19.53009750199999,
+  "seconds": 17.27531415500016,
   "test": {
    "accuracy": 0.805731422859047,
    "ap": 0.3551976635748063,
@@ -293,8 +294,17 @@
    "pred_pos_rate": 0.21392869043652116,
    "recall": 0.6685714285714286
   },
-  "test_at_chosen_threshold": null,
-  "threshold": 0.5,
+  "test_at_chosen_threshold": {
+   "accuracy": 0.9286904365211596,
+   "ap": 0.3551976635748063,
+   "auc": 0.822891517541199,
+   "f1": 0.41847826086956524,
+   "loss": 0.49511598025078773,
+   "precision": 0.39896373056994816,
+   "pred_pos_rate": 0.06431189603465512,
+   "recall": 0.44
+  },
+  "threshold": 0.9334703683853149,
   "validation": {
    "accuracy": 0.7994001999333555,
    "ap": 0.29805162814588104,
@@ -308,10 +318,10 @@
  },
  "kind": "phase5_run",
  "manifest": {
-  "config_sha256": "e90699fcff3983c2940da00b3c89ef816ab30b6cfa36759580a96e63ce163c12",
+  "config_sha256": "1f9d039dad9ce8f84498547a5578a7f2d551b4bf2539cda5fdff58f8499979f4",
   "cpu_count": 4,
-  "created_utc": "2026-11-13T01:02:28+00:00",
-  "git_commit": "73daba9f04556749ed9da39c660979a3baeb0035",
+  "created_utc": "2026-12-02T03:29:56+00:00",
+  "git_commit": "96b40040c4b710e3d336ff7157f1ed2d7527415e",
   "implementation": "cpython",
   "machine": "x86_64",
   "packages": {
@@ -328,7 +338,7 @@
    "tenseal": null,
    "torch": "2.15.0+cpu"
   },
-  "platform": "Linux-6.18.44-fc-v445-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
   "python": "3.13.18",
   "seeds": [
    1004

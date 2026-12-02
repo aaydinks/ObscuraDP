@@ -14,7 +14,7 @@
    "rounds": 20,
    "seed": 1000
   },
-  "choose_threshold": false,
+  "choose_threshold": true,
   "clients": {
    "site-0": 598,
    "site-1": 598,
@@ -62,7 +62,7 @@
   "label": "loan_network_none_eps-none_seed-1000",
   "noise_multipliers": {},
   "privacy_report": null,
-  "seconds": 2.24860501799958,
+  "seconds": 1.9116790260004564,
   "test": {
    "accuracy": 0.9484375,
    "ap": 0.9885323364846929,
@@ -73,8 +73,17 @@
    "pred_pos_rate": 0.6140625,
    "recall": 0.9522613065326633
   },
-  "test_at_chosen_threshold": null,
-  "threshold": 0.5,
+  "test_at_chosen_threshold": {
+   "accuracy": 0.946875,
+   "ap": 0.9885323364846929,
+   "auc": 0.9834710743801653,
+   "f1": 0.9569620253164557,
+   "loss": 0.1673720575659959,
+   "precision": 0.9642857142857143,
+   "pred_pos_rate": 0.6125,
+   "recall": 0.949748743718593
+  },
+  "threshold": 0.5096039175987244,
   "validation": {
    "accuracy": 0.9453125,
    "ap": 0.9901058355660127,
@@ -88,10 +97,10 @@
  },
  "kind": "phase5_run",
  "manifest": {
-  "config_sha256": "0919c0541f0fe45f31e2cba542633b4576a03fc4c50ee433d10495e9ab29cc37",
+  "config_sha256": "a02ee05e23eac741bb8c8d16100d44d01dfd0642ccabc90584a161f5bf20e5a5",
   "cpu_count": 4,
-  "created_utc": "2026-11-13T01:07:18+00:00",
-  "git_commit": "73daba9f04556749ed9da39c660979a3baeb0035",
+  "created_utc": "2026-12-02T03:34:37+00:00",
+  "git_commit": "96b40040c4b710e3d336ff7157f1ed2d7527415e",
   "implementation": "cpython",
   "machine": "x86_64",
   "packages": {
@@ -108,7 +117,7 @@
    "tenseal": null,
    "torch": "2.15.0+cpu"
   },
-  "platform": "Linux-6.18.44-fc-v445-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
   "python": "3.13.18",
   "seeds": [
    1000

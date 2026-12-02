@@ -14,7 +14,7 @@
    "rounds": 30,
    "seed": 1004
   },
-  "choose_threshold": false,
+  "choose_threshold": true,
   "clients": {
    "site-0": 579,
    "site-1": 2552,
@@ -67,7 +67,7 @@
   "label": "health_network_none_eps-none_seed-1004",
   "noise_multipliers": {},
   "privacy_report": null,
-  "seconds": 5.8935036240000045,
+  "seconds": 5.4159903210002085,
   "test": {
    "accuracy": 0.801732755748084,
    "ap": 0.34889249707402453,
@@ -78,8 +78,17 @@
    "pred_pos_rate": 0.2165944685104965,
    "recall": 0.6571428571428571
   },
-  "test_at_chosen_threshold": null,
-  "threshold": 0.5,
+  "test_at_chosen_threshold": {
+   "accuracy": 0.9276907697434189,
+   "ap": 0.34889249707402453,
+   "auc": 0.8215286624203821,
+   "f1": 0.41823056300268097,
+   "loss": 0.4238316473189444,
+   "precision": 0.3939393939393939,
+   "pred_pos_rate": 0.06597800733088971,
+   "recall": 0.44571428571428573
+  },
+  "threshold": 0.7384063005447388,
   "validation": {
    "accuracy": 0.8003998667110963,
    "ap": 0.3055515824973233,
@@ -93,10 +102,10 @@
  },
  "kind": "phase5_run",
  "manifest": {
-  "config_sha256": "31c6c551dd45e253a765e1b726cbc1ebdef842c221da8f0fd68500d40adcfced",
+  "config_sha256": "79f9fbb408713f95a190f82701f03acbb087f2c5b789fa620bb807b39294b6dd",
   "cpu_count": 4,
-  "created_utc": "2026-11-13T01:05:53+00:00",
-  "git_commit": "73daba9f04556749ed9da39c660979a3baeb0035",
+  "created_utc": "2026-12-02T03:33:14+00:00",
+  "git_commit": "96b40040c4b710e3d336ff7157f1ed2d7527415e",
   "implementation": "cpython",
   "machine": "x86_64",
   "packages": {
@@ -113,7 +122,7 @@
    "tenseal": null,
    "torch": "2.15.0+cpu"
   },
-  "platform": "Linux-6.18.44-fc-v445-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
   "python": "3.13.18",
   "seeds": [
    1004
