@@ -52,6 +52,8 @@ const prefix = home ? '' : '/';
     </div>
   </div>
 
+  <div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
+
   <div class="mobile-menu" id="mobile-menu" hidden>
     <nav aria-label="Mobile">
       <ul>
@@ -92,6 +94,23 @@ const prefix = home ? '' : '/';
   .site-header.is-scrolled {
     border-bottom-color: var(--line);
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  /* Reading progress: a thin line along the header's lower edge that fills as the page scrolls. */
+  .scroll-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--header-h) - 2px);
+    height: 3px;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .scroll-progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--teal) 55%, var(--clay));
+    transform: scaleX(0);
+    transform-origin: left center;
   }
   .header-inner {
     height: var(--header-h);
