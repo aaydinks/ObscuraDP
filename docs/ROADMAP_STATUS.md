@@ -37,6 +37,11 @@ changes are in a draft pull request that the working session does not merge, bec
 online from `main` by itself. **The next move is the owner's: `docs/GATE_RELEASE.md`** lists what is
 ready, the decisions, and the one-time setup that only the owner can do. Nothing has been published.
 
+**Update (2026-12-02, website refresh).** Outside the numbered stages: the owner's list of website changes
+is in two draft pull requests, small fixes first and a redesign on top of it (more color, sideways rows,
+tabs, a shorter page). What was asked, changed and found is in `docs/WEBSITE_REFRESH.md`. Neither is
+merged, because the website goes online from `main` by itself.
+
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
 | # | Decision | Answer |
