@@ -148,8 +148,8 @@ are a record of what was run and are not rewritten.
       aaydinks/ObscuraDP#52, merged as `9bc8863`
 - [x] S21, Phase 6: user guide, documentation site, partner kit. aaydinks/ObscuraDP#53, merged as
       `3f530f2`
-- [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing. Prepared in a
-      draft pull request; waiting for the owner (`docs/GATE_RELEASE.md`)
+- [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing. Prepared in the
+      draft pull request aaydinks/ObscuraDP#54; waiting for the owner (`docs/GATE_RELEASE.md`)
 
 ## S22 log (2026-12-02): prepared, waiting at the gate
 
