@@ -66,6 +66,22 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <!-- The `js` class lets blocks start hidden and rise in on scroll. It is taken away again
+         if the page script has not started within three seconds, so nothing stays hidden. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      setTimeout(function () {
+        if (!window.__motion) document.documentElement.classList.remove('js');
+      }, 3000);
+    </script>
+    <!-- Without JavaScript every tab panel is shown, one after the other. -->
+    <noscript>
+      <style>
+        [role='tabpanel'][hidden] {
+          display: block !important;
+        }
+      </style>
+    </noscript>
     <slot name="head" />
   </head>
   <body>
@@ -76,5 +92,9 @@ const jsonLd = {
       <slot />
     </main>
     <Footer />
+    <script>
+      import { initMotion } from '../lib/motion';
+      initMotion();
+    </script>
   </body>
 </html>

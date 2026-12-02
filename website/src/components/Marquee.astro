@@ -1,0 +1,160 @@
+---
+// A band of short phrases that drifts sideways under the hero. The phrases are read once by
+// screen readers (the repeated copy is hidden from them), the band stops while the pointer or
+// keyboard focus is on it, and the button at its end stops and starts it. With reduced motion
+// it does not move at all.
+interface Props {
+  items: string[];
+  label: string;
+}
+const { items, label } = Astro.props;
+const dots = ['is-blue', 'is-teal', 'is-gold', 'is-pink'];
+---
+
+<div class="marquee" data-marquee>
+  <div class="marquee-window">
+    <div class="marquee-track">
+      <ul class="marquee-list" aria-label={label}>
+        {
+          items.map((text, i) => (
+            <li>
+              <span class:list={['marquee-dot', dots[i % dots.length]]} aria-hidden="true" />
+              {text}
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="marquee-list" aria-hidden="true">
+        {
+          items.map((text, i) => (
+            <li>
+              <span class:list={['marquee-dot', dots[i % dots.length]]} />
+              {text}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <button type="button" class="marquee-toggle" data-marquee-toggle aria-pressed="false" aria-label="Pause the moving band">
+    <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 6v12M16 6v12" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"></path></svg>
+    <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
+  </button>
+</div>
+
+<style>
+  .marquee {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--ink);
+    color: var(--sand);
+  }
+  .marquee-window {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    contain: inline-size;
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 48s linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  .marquee.is-paused .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee-list {
+    list-style: none;
+    display: flex;
+    flex: none;
+  }
+  .marquee-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 1.5rem;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .marquee-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+  }
+  .marquee-dot.is-blue {
+    background: var(--blue-soft);
+  }
+  .marquee-dot.is-teal {
+    background: #7fd6c9;
+  }
+  .marquee-dot.is-gold {
+    background: var(--gold);
+  }
+  .marquee-dot.is-pink {
+    background: var(--status-planned-accent);
+  }
+  .marquee-toggle {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: var(--s-1);
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--sand);
+    cursor: pointer;
+  }
+  .marquee-toggle:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .marquee-toggle:focus-visible {
+    outline: 2px solid var(--blue-soft);
+    outline-offset: -4px;
+  }
+  .marquee-toggle .icon-play,
+  .marquee.is-paused .marquee-toggle .icon-pause {
+    display: none;
+  }
+  .marquee.is-paused .marquee-toggle .icon-play {
+    display: block;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  /* Reduced motion: one still row that can be swiped, and no button. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+    .marquee-window {
+      overflow-x: auto;
+      scrollbar-width: none;
+      mask-image: none;
+    }
+    .marquee-list[aria-hidden='true'],
+    .marquee-toggle {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+    btn?.addEventListener('click', () => {
+      const paused = root.classList.toggle('is-paused');
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', paused ? 'Start the moving band' : 'Pause the moving band');
+    });
+  });
+</script>
