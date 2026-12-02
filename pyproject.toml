@@ -53,8 +53,8 @@ dependencies = [
 he = ["tenseal>=0.3.16"]
 # Later optional backend. Its wheel is not portable yet, so it is never required.
 openfhe = ["openfhe>=1.6; python_version >= '3.12'"]
-# Adapter for real multi-machine deployments (S19, not built yet).
-flower = ["flwr>=1.43,<2", "flwr-datasets>=0.6"]
+# Adapter for runs across real machines (obscuradp.flower). Tested with these versions.
+flower = ["flwr>=1.45,<1.46"]
 # Attack tests.
 audit = ["scikit-learn>=1.5", "scipy>=1.13"]
 # The benchmark scripts in the repository: dataset readers and figures.
@@ -182,5 +182,12 @@ module = [
   "opacus.*",
   "dp_accounting.*",
   "scipy.*",
+  # Only obscuradp.flower loads Flower, and only where the optional extra is installed.
+  "flwr.*",
 ]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Where Flower is not installed its classes are unknown to the type checker.
+module = ["obscuradp.flower.*"]
+disallow_subclassing_any = false

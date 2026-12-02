@@ -17,6 +17,9 @@ updates:
       - "Experiment 3/**"
       - "Trial 07/**"
       - "constraints/legacy-py311.txt"
+      # Regenerated from constraints/dev.txt by tools/update_constraints.sh; it differs in
+      # one package that Flower needs older.
+      - "constraints/flower.txt"
     groups:
       python:
         patterns: ["*"]
