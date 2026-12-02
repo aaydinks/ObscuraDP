@@ -17,6 +17,7 @@ import json
 import sys
 from collections.abc import Sequence
 from importlib import metadata
+from pathlib import Path
 
 from obscuradp.report import load_report, verify_report
 
@@ -43,6 +44,19 @@ def _build_parser() -> argparse.ArgumentParser:
     verify.add_argument("path", help="a privacy report written by this library (JSON)")
     show = actions.add_parser("show", help="print the main figures stored in a report")
     show.add_argument("path", help="a privacy report written by this library (JSON)")
+    label = actions.add_parser(
+        "label", help="write a one-page privacy label for a model from its report"
+    )
+    label.add_argument("path", help="a privacy report written by this library (JSON)")
+    label.add_argument("--name", default="this model", help="what to call the model")
+    label.add_argument("--out", help="write the label to this file and do not print it")
+
+    doctor = commands.add_parser(
+        "doctor", help="check this setup on made-up rows, before any real row is read"
+    )
+    doctor.add_argument(
+        "--bounds", help="a declaration of columns (JSON) to try on made-up rows as well"
+    )
 
     audit = commands.add_parser("audit", help="attack tests of the privacy the library reports")
     audit_actions = audit.add_subparsers(dest="action", required=True)
@@ -129,6 +143,34 @@ def _show(path: str) -> int:
     return 0
 
 
+def _label(path: str, name: str, out: str | None) -> int:
+    from obscuradp.label import LabelRefused, privacy_label
+
+    data = _read(path)
+    if data is None:
+        return 2
+    try:
+        text = privacy_label(data, name)
+    except LabelRefused as error:
+        print(error)
+        return 1
+    if out is None:
+        print(text)
+    else:
+        Path(out).write_text(text, encoding="utf-8")
+        print(f"wrote {out}")
+    return 0
+
+
+def _doctor(bounds: str | None) -> int:
+    from obscuradp.doctor import report_lines, run_doctor
+
+    checks = run_doctor(bounds)
+    for line in report_lines(checks):
+        print(line)
+    return 0 if all(check.passed for check in checks) else 1
+
+
 def _self_test(trials: int) -> int:
     # Imported here: the report commands should not have to load the training code.
     from obscuradp.audit.selftest import passed, self_test
@@ -152,6 +194,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _verify(args.path)
     if args.command == "report" and args.action == "show":
         return _show(args.path)
+    if args.command == "report" and args.action == "label":
+        return _label(args.path, args.name, args.out)
+    if args.command == "doctor":
+        return _doctor(args.bounds)
     if args.command == "audit" and args.action == "self-test":
         return _self_test(args.trials)
     return 2  # pragma: no cover - argparse refuses unknown commands before this
