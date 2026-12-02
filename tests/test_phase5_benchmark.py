@@ -223,6 +223,9 @@ def test_a_table_run_gives_a_checked_record(small_health: list[ClientData], arm:
     )
     assert record["config"]["benchmark"]["arm"] == arm
     assert "auc" in record["data"]["test"]
+    # Recall, precision and F1 are stored at the cut-off chosen on validation rows.
+    assert record["config"]["choose_threshold"] is True
+    assert set(record["data"]["test_at_chosen_threshold"]) >= {"recall", "precision", "f1"}
     stored = record["data"]["privacy_report"]
     if arm == "none":
         assert stored is None

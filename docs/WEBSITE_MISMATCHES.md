@@ -90,6 +90,16 @@ that items 13 and 14 waited for. This waits for S22 with the items above; it has
 |---|---|---|---|---|
 | 34 | `website/src/components/visuals/PrivacySlider.astro`, `website/src/sections/Impact.astro`, `website/src/sections/Results.astro` | The 73% ceiling and the 5% target appear side by side | 73% is how often an attacker can be right, $e^{\varepsilon}/(1+e^{\varepsilon})$ at $\varepsilon = 1$. The 5% target and the measured 0% to 9% are an advantage, true-positive rate minus false-positive rate, whose ceiling at $\varepsilon = 1$ is about 46.2%. Each is correct, but a reader can compare numbers of different kinds | Say which kind each number is, in plain words ("right at most 73% of the time" against "an advantage over a coin flip of at most 5%"). No value changes |
 
+## Added in S18 (2026-12-02)
+
+The benchmark has been run (`docs/PHASE5_BENCHMARK.md`). These wait for S22; none has been applied.
+
+| # | Where | Current wording | Problem | Proposed change |
+|---|---|---|---|---|
+| 35 | `website/src/sections/Roadmap.astro` ("Benchmark runs, then the analysis.", In progress), `website/src/sections/Research.astro` ("On FEMNIST, Shakespeare and synthetic health data, non-IID ..."), `website/src/pages/research.astro` ("Non-IID client splits, several ε values, five seeds each.") | The benchmark is described as coming, with five seeds for every dataset | The runs are done; the analysis (S20) is not. The text dataset was run with three seeds and one budget, as the written plan fixed after its timing pilot. The stroke and loan tables are part of the benchmark and are not named | Roadmap: "Benchmark runs" Done, "Analysis of the benchmark" In progress. Research: name all five datasets and say "five seeds (three for the text dataset)". Link to the results memo |
+| 36 | `website/src/sections/Results.astro`, `website/src/sections/Impact.astro` | The measured values shown come from Phases 2 to 4 | Phase 5 adds measured values that a reader would want beside them: whole writers protected among 3,400 (73.1% of test images right at a total budget of 8, against 77.4% without protection); the same protection among 644 roles fails (9.5% against 44.1%); on the made-up health table the strongest attacker's advantage at a budget of 1 is 3.7% and 7.4% for rows of the rare class and about 0.4% for the others | Add the handwriting result and say beside it that the same protection fails with few participants. Keep "0% to 9%" for the attacker's advantage: the new values lie inside it |
+| 37 | `website/public/downloads/` (both PDFs), `website/src/data/technical-overview.json`, `website/src/data/math-and-models.json` | Their results sections end with Phase 4 | Out of date since S18, and their numbers are typed by hand (finding G23) | Rebuild both after S20 from the claims registry, with the benchmark's tables |
+
 ## Checks to run after any edit
 
 ```bash

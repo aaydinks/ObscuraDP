@@ -235,6 +235,10 @@ def build_simulation(
                 **common,
             )
     policy = None if setting.epsilon is None else odp.PrivacyPolicy(setting.epsilon, DELTA)
+    # Tables have a yes/no outcome: the cut-off is chosen on validation rows, and recall,
+    # precision and F1 on test rows are reported at that cut-off (section 7 of the plan).
+    # This happens after training and changes nothing in it.
+    common["choose_threshold"] = True
     if arm == BASELINE:
         plan = odp.Plan(dp=None, imbalance=imbalance)
     elif arm == "local":

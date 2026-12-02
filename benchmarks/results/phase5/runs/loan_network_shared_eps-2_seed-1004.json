@@ -14,7 +14,7 @@
    "rounds": 200,
    "seed": 1004
   },
-  "choose_threshold": false,
+  "choose_threshold": true,
   "clients": {
    "site-0": 598,
    "site-1": 598,
@@ -88,11 +88,12 @@
    "site-4": 6.169368306383045
   },
   "privacy_report": {
-   "attacker_advantage_ceiling": 0.19454411693114929,
+   "attacker_advantage_ceiling": 0.19454411693114906,
    "caveats": [
     "Validation and test rows are not protected by this budget; only training rows are.",
     "The noise was drawn from the run's seed so that the experiment can be repeated. Anyone who knows the seed can remove it. Real data needs secure_noise=True.",
-    "The participants' public keys are not checked. A server that swaps them could read single messages, and a single message carries only a slice of the noise: the stated budget would then not hold."
+    "The participants' public keys are not checked. A server that swaps them could read single messages, and a single message carries only a slice of the noise: the stated budget would then not hold.",
+    "The decision threshold was chosen on validation rows."
    ],
    "epsilon": 1.9999061785083518,
    "general_attacker_advantage_ceiling": 0.7615768381977551,
@@ -170,7 +171,7 @@
    "schema": "obscuradp.privacy_report/1",
    "scopes": [
     {
-     "attacker_advantage_ceiling": 0.19454411693114929,
+     "attacker_advantage_ceiling": 0.19454411693114906,
      "budget": 2.0,
      "epsilon": 1.9999061785083518,
      "epsilon_lower_estimate": 1.9899053654874592,
@@ -186,7 +187,7 @@
      "scope": "site-0"
     },
     {
-     "attacker_advantage_ceiling": 0.19454411693114929,
+     "attacker_advantage_ceiling": 0.19454411693114906,
      "budget": 2.0,
      "epsilon": 1.9999061785083518,
      "epsilon_lower_estimate": 1.9899053654874592,
@@ -202,7 +203,7 @@
      "scope": "site-1"
     },
     {
-     "attacker_advantage_ceiling": 0.19454411693114929,
+     "attacker_advantage_ceiling": 0.19454411693114906,
      "budget": 2.0,
      "epsilon": 1.9999061785083518,
      "epsilon_lower_estimate": 1.9899053654874592,
@@ -218,7 +219,7 @@
      "scope": "site-2"
     },
     {
-     "attacker_advantage_ceiling": 0.19454411693114929,
+     "attacker_advantage_ceiling": 0.19454411693114906,
      "budget": 2.0,
      "epsilon": 1.9999061785083518,
      "epsilon_lower_estimate": 1.9899053654874592,
@@ -234,7 +235,7 @@
      "scope": "site-3"
     },
     {
-     "attacker_advantage_ceiling": 0.19454411693114929,
+     "attacker_advantage_ceiling": 0.19454411693114906,
      "budget": 2.0,
      "epsilon": 1.9999061785083518,
      "epsilon_lower_estimate": 1.9899053654874592,
@@ -253,7 +254,7 @@
    "unsafe_flags": [],
    "within_budget": true
   },
-  "seconds": 5.330921103000037,
+  "seconds": 5.345201856000131,
   "test": {
    "accuracy": 0.9297971918876755,
    "ap": 0.9877588442189066,
@@ -264,8 +265,17 @@
    "pred_pos_rate": 0.5990639625585024,
    "recall": 0.924812030075188
   },
-  "test_at_chosen_threshold": null,
-  "threshold": 0.5,
+  "test_at_chosen_threshold": {
+   "accuracy": 0.9297971918876755,
+   "ap": 0.9877588442189066,
+   "auc": 0.9773089749166304,
+   "f1": 0.942381562099872,
+   "loss": 0.2296779361487316,
+   "precision": 0.9633507853403142,
+   "pred_pos_rate": 0.5959438377535101,
+   "recall": 0.9223057644110275
+  },
+  "threshold": 0.5313007235527039,
   "validation": {
    "accuracy": 0.9329173166926678,
    "ap": 0.9799404452531133,
@@ -279,10 +289,10 @@
  },
  "kind": "phase5_run",
  "manifest": {
-  "config_sha256": "947d632477cf77d9f2da8855f25dc9373b6150f0c34d0eac28ea0e2ea134df25",
+  "config_sha256": "92e586d39e052a897c04d9a6b48b8a91ce17f8b1a2912e560938ad74804736c8",
   "cpu_count": 4,
-  "created_utc": "2026-11-13T00:28:14+00:00",
-  "git_commit": "73daba9f04556749ed9da39c660979a3baeb0035",
+  "created_utc": "2026-12-02T02:55:12+00:00",
+  "git_commit": "96b40040c4b710e3d336ff7157f1ed2d7527415e",
   "implementation": "cpython",
   "machine": "x86_64",
   "packages": {
@@ -299,7 +309,7 @@
    "tenseal": null,
    "torch": "2.15.0+cpu"
   },
-  "platform": "Linux-6.18.44-fc-v445-x86_64-with-glibc2.39",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
   "python": "3.13.18",
   "seeds": [
    1004

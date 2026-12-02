@@ -1,0 +1,669 @@
+{
+ "config": {
+  "allow_unsafe": false,
+  "batch_size": 20,
+  "benchmark": {
+   "arm": "participant",
+   "batch_size": 20,
+   "clip_norm": 1.0,
+   "dataset": "femnist",
+   "epsilon": 8.0,
+   "learning_rate": 0.2,
+   "local_epochs": 1.0,
+   "model": "cnn",
+   "rounds": 20,
+   "seed": 1000
+  },
+  "choose_threshold": false,
+  "clients": {
+   "writer-0000": 310,
+   "writer-0001": 335,
+   "writer-0002": 284,
+   "writer-0003": 308,
+   "writer-0004": 338,
+   "writer-0005": 345,
+   "writer-0006": 306,
+   "writer-0007": 253,
+   "writer-0008": 344,
+   "writer-0009": 271,
+   "writer-0010": 338,
+   "writer-0011": 200,
+   "writer-0012": 230,
+   "writer-0013": 329,
+   "writer-0014": 225,
+   "writer-0015": 305,
+   "writer-0016": 337,
+   "writer-0017": 311,
+   "writer-0018": 327,
+   "writer-0019": 281,
+   "writer-0020": 302,
+   "writer-0021": 304,
+   "writer-0022": 290,
+   "writer-0023": 267,
+   "writer-0024": 267,
+   "writer-0025": 106,
+   "writer-0026": 319,
+   "writer-0027": 176,
+   "writer-0028": 347,
+   "writer-0029": 302,
+   "writer-0030": 281,
+   "writer-0031": 293,
+   "writer-0032": 316,
+   "writer-0033": 288,
+   "writer-0034": 307,
+   "writer-0035": 347,
+   "writer-0036": 205,
+   "writer-0037": 285,
+   "writer-0038": 307,
+   "writer-0039": 243,
+   "writer-0040": 308,
+   "writer-0041": 257,
+   "writer-0042": 331,
+   "writer-0043": 275,
+   "writer-0044": 248,
+   "writer-0045": 259,
+   "writer-0046": 209,
+   "writer-0047": 299,
+   "writer-0048": 263,
+   "writer-0049": 267,
+   "writer-0050": 298,
+   "writer-0051": 327,
+   "writer-0052": 247,
+   "writer-0053": 332,
+   "writer-0054": 323,
+   "writer-0055": 288,
+   "writer-0056": 297,
+   "writer-0057": 337,
+   "writer-0058": 308,
+   "writer-0059": 257
+  },
+  "learning_rate": 0.2,
+  "local_epochs": 1.0,
+  "optimizer": "sgd",
+  "plan": {
+   "dp": {
+    "clip_norm": 1.0,
+    "dropouts": {},
+    "kind": "ClientLevelDP",
+    "max_colluding": 6,
+    "max_dropouts": 0,
+    "sampling_rate": 1.0
+   },
+   "imbalance": "NoRebalancing",
+   "positive_prior": null,
+   "proximal_mu": 0.0,
+   "secure_sum": {
+    "kind": "PairwiseMasking",
+    "value_bits": 12,
+    "value_range": 1.0
+   }
+  },
+  "policy": {
+   "accountant": "pld",
+   "adjacency": "add_remove",
+   "delta": 1e-05,
+   "epsilon": 8.0,
+   "max_records_per_person": 1,
+   "per_scope_epsilon": {},
+   "unit": "client"
+  },
+  "rounds": 20,
+  "secure_noise": false,
+  "task": {
+   "classes": 62
+  },
+  "weighted_average": true
+ },
+ "data": {
+  "communication": {
+   "bits_per_value": 13.0,
+   "plain_bytes_per_round": 177272.0,
+   "ratio": 0.40625141026219597,
+   "saturated_share": 0.0,
+   "setup_bytes": 1920.0,
+   "upload_bytes_per_round": 72017.0
+  },
+  "history": [
+   {
+    "accuracy": 0.1991657977059437,
+    "loss": 3.3069175473154653,
+    "round": 20
+   }
+  ],
+  "label": "femnist_cnn_participant_eps-8_seed-1000",
+  "noise_multipliers": {
+   "all participants": 2.6848072637367353
+  },
+  "privacy_report": {
+   "attacker_advantage_ceiling": 0.5950761955670438,
+   "caveats": [
+    "A participant's validation and test rows are not protected by this budget; only what it contributes to training is.",
+    "The noise was drawn from the run's seed so that the experiment can be repeated. Anyone who knows the seed can remove it. Real data needs secure_noise=True.",
+    "With 60 participants, hiding one whole participant takes noise of about the size of everything one participant contributes. Expect little accuracy below about 1000 participants.",
+    "The participants' public keys are not checked. A server that swaps them could read single messages, and a single message carries only a slice of the noise: the stated budget would then not hold."
+   ],
+   "epsilon": 7.998195245362029,
+   "general_attacker_advantage_ceiling": 0.9993280953228595,
+   "library_version": "0.1.0.dev0",
+   "mode": {
+    "attempts": 20,
+    "collusion_table": [
+     {
+      "assumed": true,
+      "colluding": 0,
+      "effective_noise_multiplier": 2.8300353439908243,
+      "epsilon": 7.506144651147793,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 1,
+      "effective_noise_multiplier": 2.806352623501421,
+      "epsilon": 7.582392292819898,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 2,
+      "effective_noise_multiplier": 2.782468337039858,
+      "epsilon": 7.6608023173298845,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 3,
+      "effective_noise_multiplier": 2.7583772486419256,
+      "epsilon": 7.741476002780872,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 4,
+      "effective_noise_multiplier": 2.734073891653524,
+      "epsilon": 7.824521286383688,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 5,
+      "effective_noise_multiplier": 2.7095525542453482,
+      "epsilon": 7.91005335352318,
+      "unbounded": false
+     },
+     {
+      "assumed": true,
+      "colluding": 6,
+      "effective_noise_multiplier": 2.6848072637367353,
+      "epsilon": 7.998195245362029,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 7,
+      "effective_noise_multiplier": 2.6598317696067886,
+      "epsilon": 8.089078584810812,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 8,
+      "effective_noise_multiplier": 2.6346195250558715,
+      "epsilon": 8.182844316865111,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 9,
+      "effective_noise_multiplier": 2.609163666963357,
+      "epsilon": 8.279643592457063,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 10,
+      "effective_noise_multiplier": 2.583456994067778,
+      "epsilon": 8.3796387245332,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 11,
+      "effective_noise_multiplier": 2.557491943172796,
+      "epsilon": 8.483004252458093,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 12,
+      "effective_noise_multiplier": 2.5312605631561933,
+      "epsilon": 8.589928158491421,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 13,
+      "effective_noise_multiplier": 2.5047544865287406,
+      "epsilon": 8.700613180270677,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 14,
+      "effective_noise_multiplier": 2.4779648982545943,
+      "epsilon": 8.815278359665616,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 15,
+      "effective_noise_multiplier": 2.4508825015038864,
+      "epsilon": 8.934160720266721,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 16,
+      "effective_noise_multiplier": 2.423497479960314,
+      "epsilon": 9.057517202015342,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 17,
+      "effective_noise_multiplier": 2.395799456250468,
+      "epsilon": 9.185626850861347,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 18,
+      "effective_noise_multiplier": 2.3677774459957344,
+      "epsilon": 9.31879327924075,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 19,
+      "effective_noise_multiplier": 2.339419806909852,
+      "epsilon": 9.457347514343112,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 20,
+      "effective_noise_multiplier": 2.3107141822731285,
+      "epsilon": 9.601651197913123,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 21,
+      "effective_noise_multiplier": 2.2816474380048772,
+      "epsilon": 9.752100311216372,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 22,
+      "effective_noise_multiplier": 2.25220559242496,
+      "epsilon": 9.909129440789265,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 23,
+      "effective_noise_multiplier": 2.222373737638724,
+      "epsilon": 10.073216663455783,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 24,
+      "effective_noise_multiplier": 2.192135951290968,
+      "epsilon": 10.244889286585973,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 25,
+      "effective_noise_multiplier": 2.16147519720639,
+      "epsilon": 10.424730464950546,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 26,
+      "effective_noise_multiplier": 2.130373213156429,
+      "epsilon": 10.613386948791142,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 27,
+      "effective_noise_multiplier": 2.0988103836532006,
+      "epsilon": 10.811578201993024,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 28,
+      "effective_noise_multiplier": 2.0667655952542225,
+      "epsilon": 11.020107109764384,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 29,
+      "effective_noise_multiplier": 2.034216071346057,
+      "epsilon": 11.239872712750655,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 30,
+      "effective_noise_multiplier": 2.0011371827335154,
+      "epsilon": 11.47188532652078,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 31,
+      "effective_noise_multiplier": 1.9675022295577398,
+      "epsilon": 11.717284701730367,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 32,
+      "effective_noise_multiplier": 1.9332821890533007,
+      "epsilon": 11.97736186316169,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 33,
+      "effective_noise_multiplier": 1.8984454223671452,
+      "epsilon": 12.253585604235187,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 34,
+      "effective_noise_multiplier": 1.8629573320134882,
+      "epsilon": 12.54763484810825,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 35,
+      "effective_noise_multiplier": 1.82677995940914,
+      "epsilon": 12.861438397321376,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 36,
+      "effective_noise_multiplier": 1.7898715091578234,
+      "epsilon": 13.197224234821336,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 37,
+      "effective_noise_multiplier": 1.7521857830980567,
+      "epsilon": 13.55758111191122,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 38,
+      "effective_noise_multiplier": 1.713671502268447,
+      "epsilon": 13.945536220894118,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 39,
+      "effective_noise_multiplier": 1.674271488404148,
+      "epsilon": 14.364654118335915,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 40,
+      "effective_noise_multiplier": 1.6339216676692574,
+      "epsilon": 14.819164085179898,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 41,
+      "effective_noise_multiplier": 1.592549847029955,
+      "epsilon": 15.314126011170028,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 42,
+      "effective_noise_multiplier": 1.5500741964406666,
+      "epsilon": 15.855649279409498,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 43,
+      "effective_noise_multiplier": 1.5064013454810854,
+      "epsilon": 16.45118570160191,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 44,
+      "effective_noise_multiplier": 1.461423967527312,
+      "epsilon": 17.109927812790403,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 45,
+      "effective_noise_multiplier": 1.4150176719954122,
+      "epsilon": 17.84335994416681,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 46,
+      "effective_noise_multiplier": 1.367036945826762,
+      "epsilon": 18.666035927410583,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 47,
+      "effective_noise_multiplier": 1.3173097625279357,
+      "epsilon": 19.59670124694487,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 48,
+      "effective_noise_multiplier": 1.2656302815780966,
+      "epsilon": 20.659953815177566,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 49,
+      "effective_noise_multiplier": 1.211748739980157,
+      "epsilon": 21.888774508985968,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 50,
+      "effective_noise_multiplier": 1.1553570911365643,
+      "epsilon": 23.328515960397194,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 51,
+      "effective_noise_multiplier": 1.096067975645484,
+      "epsilon": 25.04344564577383,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 52,
+      "effective_noise_multiplier": 1.0333827976271113,
+      "epsilon": 27.12800348856707,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 53,
+      "effective_noise_multiplier": 0.9666410945266504,
+      "epsilon": 29.72733020775699,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 54,
+      "effective_noise_multiplier": 0.8949357545789117,
+      "epsilon": 33.07751683933177,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 55,
+      "effective_noise_multiplier": 0.8169608338346287,
+      "epsilon": 37.592240870397895,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 56,
+      "effective_noise_multiplier": 0.730711983763656,
+      "epsilon": 44.07412341547781,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 57,
+      "effective_noise_multiplier": 0.6328151407890483,
+      "epsilon": 54.33118743872587,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 58,
+      "effective_noise_multiplier": 0.5166913988135556,
+      "epsilon": 73.55989770347247,
+      "unbounded": false
+     },
+     {
+      "assumed": false,
+      "colluding": 59,
+      "effective_noise_multiplier": 0.365355991881828,
+      "epsilon": 126.26215463243577,
+      "unbounded": false
+     }
+    ],
+    "completed_rounds": 20,
+    "max_colluding": 6,
+    "max_dropouts": 0,
+    "mode": "participant",
+    "noise": "gaussian",
+    "participants": 60,
+    "sampling_rate": 1.0,
+    "steps_per_share": 4.0
+   },
+   "not_covered": [
+    "Anything computed from private data outside this library, such as statistics used for preprocessing or settings chosen by looking at private results.",
+    "The evaluation data and the numbers computed on it.",
+    "Side channels: timing, message sizes, and which participants were online.",
+    "The facts the protocol treats as public: declared dataset sizes, the feature layout and the model architecture.",
+    "A participant or server that does not follow the protocol."
+   ],
+   "policy": {
+    "accountant": "pld",
+    "adjacency": "add_remove",
+    "delta": 1e-05,
+    "epsilon": 8.0,
+    "max_records_per_person": 1,
+    "per_scope_epsilon": {},
+    "unit": "client"
+   },
+   "protection": [
+    "The budget protects a whole participant: everything it contributes to training, all of its rows together. The number of participants is treated as public.",
+    "Each of the 60 participants sends a message every round, whether it takes part or not, and adds a slice of the noise. The slices are added up inside the secure sum, so neither the server nor anyone else learns who took part.",
+    "Participants are protected, at the stated budget, from the server and from anyone who sees a model, as long as at most 6 of the participants pool what they know with the server and at most 0 are missing from a sum. The table in this report shows the budget for other numbers.",
+    "The server receives every message hidden under masks that only cancel in the sum. It can read the sum of all messages and no single one, provided it passes the participants' public keys on unchanged.",
+    "If a participant's message is missing, the sum cannot be opened, the model does not move, and the round still counts against the budget."
+   ],
+   "schema": "obscuradp.privacy_report/1",
+   "scopes": [
+    {
+     "attacker_advantage_ceiling": 0.5950761955670438,
+     "budget": 8.0,
+     "epsilon": 7.998195245362029,
+     "epsilon_lower_estimate": 7.997195208000957,
+     "epsilon_rdp": 8.59744772443399,
+     "events": [
+      {
+       "mechanism": "poisson_subsampled_gaussian",
+       "noise_multiplier": 2.6848072637367353,
+       "sampling_rate": 1.0,
+       "steps": 20
+      }
+     ],
+     "scope": "all participants"
+    }
+   ],
+   "unsafe_flags": [],
+   "within_budget": true
+  },
+  "seconds": 73.67573915499997,
+  "secure_sum": "real",
+  "test": {
+   "accuracy": 0.21769019248395968,
+   "loss": 3.3104359720348424
+  },
+  "test_at_chosen_threshold": null,
+  "threshold": 0.5,
+  "validation": {
+   "accuracy": 0.1991657977059437,
+   "loss": 3.3069175473154653
+  }
+ },
+ "kind": "phase5_run",
+ "manifest": {
+  "config_sha256": "f61fe444b778d707a8e58ac9879ef641d63b121f4ec68dce35aa85f854995738",
+  "cpu_count": 4,
+  "created_utc": "2026-12-02T01:15:37+00:00",
+  "git_commit": "37769cde12c59ad21beedf09b4ee1df37226f44f",
+  "implementation": "cpython",
+  "machine": "x86_64",
+  "packages": {
+   "cryptography": "50.0.2",
+   "dp-accounting": "0.6.0",
+   "flwr": null,
+   "imbalanced-learn": null,
+   "numpy": "2.5.4",
+   "obscuradp": "0.1.0.dev0",
+   "opacus": null,
+   "pandas": null,
+   "scikit-learn": null,
+   "scipy": "1.18.1",
+   "tenseal": null,
+   "torch": "2.15.0+cpu"
+  },
+  "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "seeds": [
+   1000
+  ],
+  "torch_threads": 1
+ },
+ "schema": "obscuradp.result/1"
+}

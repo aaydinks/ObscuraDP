@@ -1,0 +1,67 @@
+{
+ "config": {
+  "benchmark": {
+   "arm": "participant",
+   "batch_size": 20,
+   "clip_norm": 1.0,
+   "dataset": "femnist",
+   "epsilon": 8.0,
+   "learning_rate": 0.2,
+   "local_epochs": 1.0,
+   "model": "cnn",
+   "rounds": 100,
+   "seed": 1100
+  },
+  "test_units": 400
+ },
+ "data": {
+  "advantage": 0.019015822457578324,
+  "ceiling_general": 0.9993242638468249,
+  "ceiling_mechanism": 0.41778529686432475,
+  "epsilon": 7.992507116027859,
+  "epsilon_lower_limit": 0.0,
+  "guess_share": 0.05,
+  "guesses": 20,
+  "kept": 185,
+  "most_the_test_could_show": 1.2804235413250353,
+  "participants_in_the_run": 3185,
+  "right": 11,
+  "rounds_seen": 100,
+  "seconds": 1660.7,
+  "test_units": 400,
+  "validation": {
+   "accuracy": 0.7294792164357382,
+   "loss": 0.930805313952951
+  }
+ },
+ "kind": "phase5_audit_writers",
+ "manifest": {
+  "config_sha256": "8483e71d984e4f860c8599912f9bbec497319cf095da4ffb313c04a31e8fc926",
+  "cpu_count": 4,
+  "created_utc": "2026-12-02T02:02:22+00:00",
+  "git_commit": "37769cde12c59ad21beedf09b4ee1df37226f44f",
+  "implementation": "cpython",
+  "machine": "x86_64",
+  "packages": {
+   "cryptography": "50.0.2",
+   "dp-accounting": "0.6.0",
+   "flwr": null,
+   "imbalanced-learn": null,
+   "numpy": "2.5.4",
+   "obscuradp": "0.1.0.dev0",
+   "opacus": null,
+   "pandas": null,
+   "scikit-learn": null,
+   "scipy": "1.18.1",
+   "tenseal": null,
+   "torch": "2.15.0+cpu"
+  },
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "seeds": [
+   1100
+  ],
+  "torch_threads": 1
+ },
+ "schema": "obscuradp.result/1"
+}

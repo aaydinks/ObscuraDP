@@ -321,3 +321,58 @@ None of these changes a dataset, an arm, a budget, a seed, a setting or the judg
    health table, then the text dataset with the attack test on whole writers beside it. The records of
    a stage are stored in the repository as soon as the stage ends. Reason: so that a stop loses one
    stage at most. The order of cuts in section 9 is unchanged.
+
+### 2026-12-02, after the last planned run and before the results were summarized
+
+Written when the report script was first run on all stored records and stopped.
+
+1. **A measure the plan lists was missing from the table runs.** Section 7 lists recall, precision and
+   F1 at the cut-off chosen on validation rows. The run script of 2026-11-12 never asked for that
+   cut-off, so the 480 records of the table runs hold these three measures at a fixed cut-off of 0.5
+   only. Everything else the plan lists is in them.
+2. **What is done about it.** One setting is switched on in the run script (choose the cut-off on
+   validation rows). It acts after training is over and changes nothing in it. The 480 table runs are
+   then made again with the same seeds, settings and library versions, from a clean copy of the
+   repository at a recorded commit.
+3. **When a run made again is accepted.** Only if it gives every number its earlier record holds, exactly:
+   the scores on validation and test rows, the history, the noise levels, the privacy report and the
+   message sizes (`python -m benchmarks.phase5.rerun_check`). If all 480 do, the new records replace the
+   earlier ones, which stay in the repository's history at commit `d185aef`. If one does not, no record
+   is replaced, the three measures are reported as "not measured", and the difference is reported.
+4. **What had been seen.** The earlier records were stored and their checks had been run. The session
+   that found the gap had looked at no summary of them; while finding the cause it printed the AUC of
+   30 runs (health table, logistic regression). No setting, seed, arm or rule depends on anything seen,
+   and rule 3 leaves no room for a different result.
+
+Reason: leaving a listed measure out without saying so would break section 11, and adding it any other
+way than by the same runs would not be the measurement the plan describes.
+
+### 2026-12-02, after the table runs were made again and before any record was replaced
+
+Rule 3 of the amendment above asked for every number of an earlier record to come out exactly. All
+480 runs were made again (commit `96b4004`, about 50 minutes on four cores). Compared with the earlier
+records:
+
+- **Exactly equal in all 480:** every score on validation and test rows, the history, the noise levels,
+  the message sizes, the settings, and in the 450 protected runs the budget spent and every recorded
+  release.
+- **Different in all 450 protected runs:** the privacy report lists one more caveat, "The decision
+  threshold was chosen on validation rows." It says what the new setting does. Rule 3 had not thought
+  of it.
+- **Different in 285 of the 450 protected runs:** the proven limit on the attacker's advantage differs
+  in its last digits (largest relative difference $4.3 \cdot 10^{-14}$, for example 0.053829456444072
+  against 0.053829456444071964). This figure is not measured. It is worked out from the recorded
+  releases by a numerical convolution, whose last digit depends on the processor; the earlier runs were
+  made on another machine. The earlier reports still pass `obscuradp report verify` on this one.
+
+By the letter of rule 3 no record would be replaced. **The rule is changed here, after seeing these two
+differences and no other:** a run made again is accepted if everything listed as exactly equal above is
+exactly equal, its report differs from the earlier one only by the added caveat, and the proven limit
+agrees to a relative $10^{-12}$. `benchmarks.phase5.rerun_check` applies exactly this and reports 480
+runs compared, 0 differ. The 480 records are therefore replaced; the earlier ones stay in the
+repository's history at commit `d185aef` and can be compared again by anyone with that script.
+
+Reason for changing a rule after the fact, and its limit: the rule exists to show that the runs made
+again are the same runs, and no measured number moved. A reader who does not accept the change can
+take every table result from the earlier records, which hold the same numbers, and disregard recall,
+precision and F1 at the chosen cut-off.
