@@ -159,6 +159,9 @@ library's behaviour is compared against.
 
 ## Documentation for users
 
+- [`docs/guide/index.md`](docs/guide/index.md): the user guide. Choosing a budget, what is not protected, two
+  recipes, slow connections, running across machines, the partner kit and a glossary. The same pages build
+  into a site with `pip install -e ".[docs]"` and `mkdocs build --strict`.
 - [`docs/QUICKSTART.md`](docs/QUICKSTART.md): install, a first run, reading the report, choosing a plan.
 - [`docs/API.md`](docs/API.md): the public interface, grouped by purpose.
 - [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): who is protected from whom, and what is out of scope.

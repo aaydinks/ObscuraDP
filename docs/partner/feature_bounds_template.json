@@ -1,0 +1,32 @@
+{
+  "about": "A declaration of columns for obscuradp. Fill in one entry per column of your table, then try it with: obscuradp doctor --bounds <this file>. Every range and list must come from public knowledge (a form, a reference range, a device's limits), never from looking at the private rows.",
+  "features": [
+    {
+      "name": "age",
+      "kind": "number",
+      "lower": 18,
+      "upper": 95,
+      "source": "the intake form allows 18 to 95"
+    },
+    {
+      "name": "systolic_pressure",
+      "kind": "number",
+      "lower": 70,
+      "upper": 250,
+      "missing": 120,
+      "source": "the measuring range of the device; 120 stands in for a missing reading"
+    },
+    {
+      "name": "sex",
+      "kind": "category",
+      "categories": ["female", "male"],
+      "source": "the two choices of the intake form"
+    },
+    {
+      "name": "smoking",
+      "kind": "category",
+      "categories": ["never", "formerly", "currently"],
+      "source": "the three choices of the intake form; any other entry counts as none of them"
+    }
+  ]
+}

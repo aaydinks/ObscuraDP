@@ -1196,6 +1196,193 @@
    ]
   },
   {
+   "id": "guide-limit",
+   "file": "docs/guide/choosing-a-budget.md",
+   "text": "that second limit was {0}% on the made-up health table",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].ceiling_mechanism",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "guide-cost-health-loan",
+   "file": "docs/guide/choosing-a-budget.md",
+   "text": "the default plan was about {0} to {1} AUC below a model without protection on the made-up health table and on the loan table",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=health,model=logistic,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=health,model=logistic,arm=local,epsilon=1.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".3f",
+     "scale": 1
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=loan,model=network,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=loan,model=network,arm=local,epsilon=1.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".3f",
+     "scale": 1
+    }
+   ]
+  },
+  {
+   "id": "guide-cost-stroke",
+   "file": "docs/guide/choosing-a-budget.md",
+   "text": "and {0} to {1} below it on the small stroke table",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=stroke,model=logistic,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=stroke,model=logistic,arm=local,epsilon=1.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".2f",
+     "scale": 1
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=stroke,model=network,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=stroke,model=network,arm=local,epsilon=1.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".2f",
+     "scale": 1
+    }
+   ]
+  },
+  {
+   "id": "guide-simple-model",
+   "file": "docs/guide/choosing-a-budget.md",
+   "text": "logistic regression reached an AUC of {0} and the small network {1}",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=stroke,model=logistic,arm=local,epsilon=1.0].headline.mean",
+     "format": ".3f"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=stroke,model=network,arm=local,epsilon=1.0].headline.mean",
+     "format": ".3f"
+    }
+   ]
+  },
+  {
+   "id": "guide-writers",
+   "file": "docs/guide/choosing-a-budget.md",
+   "text": "({0}% of test images right at a budget of 8, against {1}% without protection)",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=none,epsilon=null].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "guide-attack",
+   "file": "docs/guide/choosing-a-budget.md",
+   "text": "{0}% (network) and {1}% (logistic regression) for rows of the rare class, and about {2}% for the other rows",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=logistic,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_0.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "guide-devices",
+   "file": "docs/guide/recipe-many-devices.md",
+   "text": "it worked among 3,400 writers ({0}% of test images right at a budget of 8, against {1}% without protection)",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=none,epsilon=null].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "guide-shared-bytes",
+   "file": "docs/guide/slow-connections.md",
+   "text": "{0} to {1} of the plain size on two tables",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/summary.json",
+     "path": "rows[arm=shared]*.upload_ratio_per_round",
+     "reduce": "min",
+     "format": ".2f"
+    },
+    {
+     "source": "benchmarks/results/phase3/summary.json",
+     "path": "rows[arm=shared]*.upload_ratio_per_round",
+     "reduce": "max",
+     "format": ".2f"
+    }
+   ]
+  },
+  {
+   "id": "guide-ckks",
+   "file": "docs/guide/slow-connections.md",
+   "text": "{0} and {1} times the plain size for our two networks",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/ckks_bytes.json",
+     "path": "sizes.stroke/network.ratio",
+     "format": ".0f"
+    },
+    {
+     "source": "benchmarks/results/phase3/ckks_bytes.json",
+     "path": "sizes.loan/network.ratio",
+     "format": ".0f"
+    }
+   ]
+  },
+  {
    "id": "trial-ckks-size",
    "file": "docs/KPI_MAPPING.md",
    "text": "CKKS cannot meet it: measured {0} times larger",
