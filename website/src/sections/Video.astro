@@ -9,37 +9,139 @@ import { SITE } from '../lib/site';
 
 const { id, url, title } = SITE.introVideo;
 const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+
+// The three parts of the talk, each linked to the section of the page that covers it.
+const chapters = [
+  { href: '#problem', title: 'The problem', text: 'Privacy law stops at borders. AI models do not.', accent: 'clay' },
+  { href: '#framework', title: 'The framework', text: 'Three protections behind one privacy setting.', accent: 'blue' },
+  { href: '#research', title: 'The research', text: 'Three replicated studies and a benchmark.', accent: 'teal' },
+];
 ---
 
-<Section id="video" tone="bg" labelledBy="video-title" class="video-section" flush="bottom">
-  <div class="video-head">
-    <p class="label">Introduction</p>
-    <h2 id="video-title">See the project explained.</h2>
-    <p class="video-lede">
-      A short talk on the problem, the framework and the research.
-    </p>
-  </div>
+<Section id="video" tone="sky" labelledBy="video-title" class="video-section" flush="bottom">
+  <div class="video-grid">
+    <div class="video-head">
+      <p class="label">Introduction</p>
+      <h2 id="video-title">See the project explained.</h2>
+      <p class="video-lede">A short talk on the problem, the framework and the research.</p>
+    </div>
 
-  <div class="video-frame" data-video data-embed={embed} data-title={title}>
-    <a class="video-facade" href={url} rel="noopener" aria-label={`Play video: ${title}`}>
-      <span class="facade-mark" aria-hidden="true"><Logo variant="mark" height={44} /></span>
-      <span class="facade-title">{title}</span>
-      <span class="play" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
-      </span>
-      <span class="facade-note">Plays from YouTube</span>
-    </a>
+    <div class="video-main" data-reveal>
+      <div class="video-frame" data-video data-embed={embed} data-title={title}>
+        <a class="video-facade" href={url} rel="noopener" aria-label={`Play video: ${title}`}>
+          <span class="facade-mark" aria-hidden="true"><Logo variant="mark" height={44} /></span>
+          <span class="facade-title">{title}</span>
+          <span class="play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
+          </span>
+          <span class="facade-note">Plays from YouTube</span>
+        </a>
+      </div>
+      <p class="video-caption caption">
+        <a href={url} rel="noopener">Watch on YouTube</a>
+      </p>
+    </div>
+
+    <div class="video-side">
+      <p class="kicker">Also on this page</p>
+      <ol class="chapters">
+        {
+          chapters.map((c, i) => (
+            <li>
+              <a href={c.href} class:list={['chapter', 'is-lift', `accent-${c.accent}`]}>
+                <span class="chapter-num" aria-hidden="true">{i + 1}</span>
+                <span>
+                  <span class="chapter-title">{c.title}</span>
+                  <span class="chapter-text">{c.text}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
-  <p class="video-caption caption">
-    <a href={url} rel="noopener">Watch on YouTube</a>
-  </p>
 </Section>
 
 <style>
+  /* Phones: heading, video, then the three parts. From 1000 px the video sits on the left and
+     the heading and the parts share the right column. */
+  .video-grid {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-areas:
+      'head'
+      'main'
+      'side';
+  }
   .video-head {
+    grid-area: head;
     display: grid;
     gap: var(--s-2);
-    max-width: 46rem;
+    align-content: start;
+  }
+  .video-main {
+    grid-area: main;
+    min-width: 0;
+  }
+  .video-side {
+    grid-area: side;
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+  .chapters {
+    list-style: none;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .chapter {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: center;
+    padding: 0.875rem var(--s-2);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--r-panel);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .chapter:hover {
+    text-decoration: none;
+    color: var(--text);
+  }
+  .chapter-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .chapter-title {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .chapter-text {
+    display: block;
+    font-size: var(--fs-small);
+    line-height: 1.45;
+  }
+  @media (min-width: 1000px) {
+    .video-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      grid-template-areas:
+        'main head'
+        'main side';
+      grid-template-rows: auto 1fr;
+      column-gap: var(--s-6);
+      row-gap: var(--s-4);
+    }
   }
   .video-head .label {
     margin: 0;
@@ -49,13 +151,12 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
   }
   .video-frame {
     position: relative;
-    margin-top: var(--s-5);
     aspect-ratio: 16 / 9;
     width: 100%;
-    max-width: 960px;
-    border-radius: var(--r-panel);
+    border-radius: 12px;
     overflow: hidden;
     background: var(--ink);
+    box-shadow: var(--shadow-lift);
   }
   .video-frame :global(iframe) {
     position: absolute;

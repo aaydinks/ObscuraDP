@@ -1,5 +1,6 @@
 ---
 import Section from '../components/Section.astro';
+import Tabs from '../components/Tabs.astro';
 import Math from '../components/Math.astro';
 import PrivacySlider from '../components/visuals/PrivacySlider.astro';
 import Pipeline from '../components/visuals/Pipeline.astro';
@@ -18,9 +19,10 @@ const compare = [
   { tool: 'Obscura DP (in development)', dp: true, fl: true, hide: true, oss: true, us: true },
 ];
 
-const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string; detail: string }[] = [
+const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string; detail: string; accent: string }[] = [
   {
     icon: 'network',
+    accent: 'blue',
     title: 'Federated learning',
     text: 'The model goes to the data. Only model updates leave each site.',
     detail:
@@ -28,6 +30,7 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
   },
   {
     icon: 'noise',
+    accent: 'teal',
     title: 'DP-SGD with calibrated noise',
     text: "Each record's effect on every training step is capped, then measured noise is added.",
     detail:
@@ -35,154 +38,179 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
   },
   {
     icon: 'sum',
+    accent: 'clay',
     title: 'Secure sum',
     text: "The server learns only the combined total of all updates, never one participant's update.",
     detail:
       'The default is pairwise masking: random masks that cancel only in the sum. Encryption (CKKS) stays available as a research-only option for comparison, and it makes uploads larger. In the original research code one program held the key and also did the adding; the library keeps these roles apart.',
   },
 ];
+
+// The section reads in five steps. Each is one panel; the buttons above jump between them and
+// Back and Next under the panel walk through them in order.
+const steps = [
+  { label: 'The guarantee' },
+  { label: 'The privacy dial' },
+  { label: 'Three protections' },
+  { label: 'The pipeline' },
+  { label: 'How it compares' },
+];
 ---
 
-<Section id="framework" tone="surface" labelledBy="framework-title">
+<Section id="framework" tone="sky" labelledBy="framework-title">
+  <p class="kicker">The framework</p>
   <h2 id="framework-title">Three protections, one pipeline.</h2>
+  <p class="lede fw-lede">Five short steps. Use the buttons to move through them.</p>
 
-  <div class="guarantee">
-    <div class="guarantee-copy">
-      <p class="kicker">A. The guarantee</p>
-      <p class="guarantee-lead">
-        Run the same training with and without your record. Differential privacy makes the two results almost
-        impossible to tell apart, even for an attacker.
-      </p>
-      <ul class="check-list">
-        <li>
-          <Icon name="check" size={20} />
-          <span>Bounded, not absolute: ε sets how much any one record can change the result.</span>
-        </li>
-      </ul>
-    </div>
-    <div class="guarantee-math">
-      <Math display tex={String.raw`\Pr[M(D_1) \in S] \;\le\; e^{\varepsilon}\,\Pr[M(D_2) \in S] + \delta`} />
-      <dl class="legend">
-        <div>
-          <dt>ε (epsilon), the privacy budget</dt>
-          <dd>how far apart the two results may be. Lower: more privacy, more noise. Higher: better accuracy.</dd>
+  <div class="fw-tabs">
+    <Tabs id="framework-tabs" variant="pills" stepper label="The framework in five steps" tabs={steps}>
+      <div slot="tab-0" class="guarantee">
+        <div class="guarantee-copy">
+          <h3>The guarantee</h3>
+          <p class="guarantee-lead">
+            Run the same training with and without your record. Differential privacy makes the two results almost
+            impossible to tell apart, even for an attacker.
+          </p>
+          <ul class="check-list">
+            <li>
+              <Icon name="check" size={20} />
+              <span>Bounded, not absolute: ε sets how much any one record can change the result.</span>
+            </li>
+          </ul>
         </div>
-      </dl>
-      <details class="more symbols">
-        <summary>The other symbols</summary>
-        <dl class="legend">
-          <div>
-            <dt><Math tex="M" /></dt>
-            <dd>is the training run or analysis.</dd>
-          </div>
-          <div>
-            <dt><Math tex="D_1" /> and <Math tex="D_2" /></dt>
-            <dd>are any two datasets that differ by one record, such as one patient visit.</dd>
-          </div>
-          <div>
-            <dt><Math tex="S" /></dt>
-            <dd>is any set of possible outputs.</dd>
-          </div>
-          <div>
-            <dt>δ</dt>
-            <dd>a tiny chance the bound fails. We use <Math tex="\delta = 10^{-5}" />.</dd>
-          </div>
-        </dl>
-      </details>
-    </div>
-  </div>
-
-  <div class="dial-block">
-    <p class="kicker">B. The privacy dial</p>
-    <PrivacySlider />
-    <div class="dial-text">
-      <p>One dial, set per use. Each participant can set its own budget.</p>
-      <p class="caption">
-        A total budget below 1 is possible. At 0.5 (logistic regression): loan table AUC 0.96, almost no cost; small
-        stroke table 0.74 against 0.85 unprotected.{' '}
-        <a href={`${blob}/docs/GATE_PHASE2.md`} rel="noopener">Source</a>
-      </p>
-    </div>
-  </div>
-
-  <div class="protections">
-    <p class="kicker">C. The three protections</p>
-    <ul class="rows protection-rows">
-      {
-        protections.map((pr) => (
-          <li>
-            <span class="icon-tile">
-              <Icon name={pr.icon} />
-            </span>
+        <div class="guarantee-math">
+          <Math display tex={String.raw`\Pr[M(D_1) \in S] \;\le\; e^{\varepsilon}\,\Pr[M(D_2) \in S] + \delta`} />
+          <dl class="legend">
             <div>
-              <h3>{pr.title}</h3>
-              <p class="prot-text">{pr.text}</p>
-              <details class="more prot-more">
-                <summary>More</summary>
-                <p>{pr.detail}</p>
-              </details>
+              <dt>ε (epsilon), the privacy budget</dt>
+              <dd>how far apart the two results may be. Lower: more privacy, more noise. Higher: better accuracy.</dd>
             </div>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+          </dl>
+          <details class="more symbols">
+            <summary>The other symbols</summary>
+            <dl class="legend">
+              <div>
+                <dt><Math tex="M" /></dt>
+                <dd>is the training run or analysis.</dd>
+              </div>
+              <div>
+                <dt><Math tex="D_1" /> and <Math tex="D_2" /></dt>
+                <dd>are any two datasets that differ by one record, such as one patient visit.</dd>
+              </div>
+              <div>
+                <dt><Math tex="S" /></dt>
+                <dd>is any set of possible outputs.</dd>
+              </div>
+              <div>
+                <dt>δ</dt>
+                <dd>a tiny chance the bound fails. We use <Math tex="\delta = 10^{-5}" />.</dd>
+              </div>
+            </dl>
+          </details>
+        </div>
+      </div>
 
-  <div class="pipeline-block">
-    <p class="kicker">D. The pipeline</p>
-    <Pipeline />
-  </div>
+      <div slot="tab-1" class="dial-block">
+        <h3>The privacy dial</h3>
+        <PrivacySlider />
+        <div class="dial-text">
+          <p>One dial, set per use. Each participant can set its own budget.</p>
+          <p class="caption">
+            A total budget below 1 is possible. At 0.5 (logistic regression): loan table AUC 0.96, almost no cost; small
+            stroke table 0.74 against 0.85 unprotected.{' '}
+            <a href={`${blob}/docs/GATE_PHASE2.md`} rel="noopener">Source</a>
+          </p>
+        </div>
+      </div>
 
-  <div class="compare">
-    <p class="kicker">E. How it compares</p>
-    <div class="table-wrap">
-      <table>
-        <caption class="visually-hidden">Capabilities referenced for each tool</caption>
-        <thead>
-          <tr>
-            <th scope="col">Tool</th>
-            <th scope="col" class="center">Differential privacy</th>
-            <th scope="col" class="center">Federated learning</th>
-            <th scope="col" class="center">Secure sum or encryption</th>
-            <th scope="col" class="center">Open source</th>
-          </tr>
-        </thead>
-        <tbody>
+      <div slot="tab-2" class="protections">
+        <h3 class="panel-title">The three protections</h3>
+        <ul class="protection-cards">
           {
-            compare.map((r) => (
-              <tr class:list={{ us: r.us }}>
-                <th scope="row">{r.tool}</th>
-                {[r.dp, r.fl, r.hide, r.oss].map((v) => (
-                  <td class="center">
-                    {v ? (
-                      <Icon name="check" size={20} label="yes" class="yes" />
-                    ) : (
-                      <span class="visually-hidden">not referenced</span>
-                    )}
-                  </td>
-                ))}
-              </tr>
+            protections.map((pr, i) => (
+              <li class:list={['protection', 'is-lift', `accent-${pr.accent}`]}>
+                <span class="prot-top">
+                  <span class="icon-tile">
+                    <Icon name={pr.icon} />
+                  </span>
+                  <span class="prot-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                </span>
+                <h4>{pr.title}</h4>
+                <p class="prot-text">{pr.text}</p>
+                <details class="more prot-more">
+                  <summary>More</summary>
+                  <p>{pr.detail}</p>
+                </details>
+              </li>
             ))
           }
-        </tbody>
-      </table>
-    </div>
-    <p class="source">
-      Check marks show referenced capabilities; a blank does not mean a tool lacks one. Obscura DP uses a secure sum by
-      default; CKKS encryption is a research-only option.
-    </p>
+        </ul>
+      </div>
+
+      <div slot="tab-3" class="pipeline-block">
+        <h3 class="panel-title">The pipeline</h3>
+        <Pipeline />
+      </div>
+
+      <div slot="tab-4" class="compare">
+        <h3 class="panel-title">How it compares</h3>
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Capabilities referenced for each tool</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col" class="center">Differential privacy</th>
+                <th scope="col" class="center">Federated learning</th>
+                <th scope="col" class="center">Secure sum or encryption</th>
+                <th scope="col" class="center">Open source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                compare.map((r) => (
+                  <tr class:list={{ us: r.us }}>
+                    <th scope="row">{r.tool}</th>
+                    {[r.dp, r.fl, r.hide, r.oss].map((v) => (
+                      <td class="center">
+                        {v ? (
+                          <Icon name="check" size={20} label="yes" class="yes" />
+                        ) : (
+                          <span class="visually-hidden">not referenced</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="source">
+          Check marks show referenced capabilities; a blank does not mean a tool lacks one. Obscura DP uses a secure sum by
+          default; CKKS encryption is a research-only option.
+        </p>
+      </div>
+    </Tabs>
   </div>
 </Section>
 
 <style>
   h2 {
     max-width: 20ch;
+    margin-top: var(--s-1);
   }
-  .kicker {
+  .fw-lede {
+    margin-top: var(--s-2);
+  }
+  .fw-tabs {
+    margin-top: var(--s-4);
+  }
+  .panel-title,
+  .dial-block h3 {
     margin-bottom: var(--s-3);
   }
   .guarantee {
-    margin-top: var(--s-6);
     display: grid;
     gap: var(--s-5);
   }
@@ -190,9 +218,6 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
     display: grid;
     gap: var(--s-2);
     align-content: start;
-  }
-  .guarantee-copy .kicker {
-    margin-bottom: 0;
   }
   .guarantee-lead {
     color: var(--ink);
@@ -203,6 +228,7 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
     border: 1px solid var(--line);
     border-radius: var(--r-panel);
     padding: var(--s-3);
+    box-shadow: var(--shadow-card);
   }
   .symbols {
     margin-top: var(--s-2);
@@ -232,14 +258,9 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
     margin: 0;
     color: var(--text);
   }
-  .dial-block,
-  .protections,
-  .pipeline-block,
-  .compare {
-    margin-top: var(--s-12);
-  }
   .dial-block :global(.dial) {
     background: var(--bg);
+    box-shadow: var(--shadow-card);
   }
   .dial-text {
     margin-top: var(--s-3);
@@ -252,31 +273,54 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
   .dial-text .caption {
     font-size: var(--fs-small);
   }
-  .protection-rows li {
+  /* Three white cards, one per protection, each with its own accent on the top edge. */
+  .protection-cards {
+    list-style: none;
     display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    gap: var(--s-3);
+    gap: var(--s-2);
   }
-  .protection-rows .icon-tile {
-    margin-top: -0.125rem;
+  .protection {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: var(--s-3);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--r-panel);
+    --tile-bg: initial;
   }
-  .protection-rows h3 {
-    margin-bottom: 0.25rem;
+  .prot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--s-1);
+  }
+  .prot-num {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .protection h4 {
+    font-size: var(--fs-h3);
+    line-height: 1.3;
   }
   .prot-text {
     color: var(--ink);
   }
-  .prot-more {
-    margin-top: 0.25rem;
-  }
   .prot-more p {
     color: var(--muted);
+  }
+  .prot-more > summary {
+    color: var(--accent);
   }
   .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--line);
     border-radius: var(--r-panel);
     background: var(--bg);
+    box-shadow: var(--shadow-card);
   }
   table {
     min-width: 560px;
@@ -286,10 +330,13 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
     text-align: center;
   }
   td.center :global(.yes) {
-    color: var(--blue);
+    color: var(--status-done);
+  }
+  tr.us {
+    background: var(--status-done-tint) !important;
   }
   tr.us th {
-    color: var(--blue);
+    color: var(--ink);
   }
   .compare .source {
     margin-top: var(--s-2);
@@ -303,6 +350,10 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
     .legend > div {
       grid-template-columns: 12rem 1fr;
       gap: var(--s-2);
+    }
+    .protection-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-3);
     }
   }
 </style>
