@@ -98,6 +98,30 @@ jobs:
         # Slow tests (more than a minute each) run in the nightly workflow with the same pins.
         run: pytest -m "not slow" -rs --cov --cov-report=term --cov-fail-under=80
 
+  flower:
+    name: Flower adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Flower reports usage unless told not to. The adapter switches this off by itself;
+      # here it is also off for anything that runs before the adapter is loaded.
+      FLWR_TELEMETRY_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints/flower.txt
+      - name: Install with Flower and its own pinned versions
+        run: python -m pip install -c constraints/flower.txt -e ".[dev,flower]"
+      - name: Types, with Flower's own type information
+        run: mypy
+      - name: The adapter gives the simulator's report and model; nothing loads Flower unasked
+        run: pytest tests/test_flower.py tests/test_package.py tests/test_examples.py -m "not slow" -rs
+
   build:
     name: Build and check the package
     runs-on: ubuntu-latest

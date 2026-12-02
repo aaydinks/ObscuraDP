@@ -5,6 +5,7 @@ PyTorch. The quickstart runs with every pull request; the others take several se
 and run with the slow tests (the nightly job, or ``pytest -m slow``).
 """
 
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -37,6 +38,7 @@ def _run(script: str, *arguments: str, cwd: Path) -> str:
 def test_every_example_is_tested() -> None:
     scripts = {path.name for path in EXAMPLES.glob("*.py")}
     assert scripts == {
+        "flower_local.py",
         "quickstart.py",
         "shared_noise.py",
         "synthetic_health.py",
@@ -80,3 +82,24 @@ def test_the_health_table_example_runs(tmp_path: Path) -> None:
     printed = _run("synthetic_health.py", "--out", str(tmp_path), cwd=tmp_path)
     assert "Cut-off chosen on validation rows" in printed
     assert main(["report", "verify", str(tmp_path / "synthetic_health_report.json")]) == 0
+
+
+@pytest.mark.skipif(
+    importlib.util.find_spec("flwr") is None,
+    reason="the Flower example needs the optional extra 'flower'",
+)
+def test_the_flower_example_runs_and_its_report_verifies(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    printed = _run("flower_local.py", cwd=tmp_path)
+    assert printed.startswith("PRIVACY REPORT")
+    assert "Flower's usage reports are switched off: True" in printed
+    assert main(["report", "verify", str(tmp_path / "flower_report.json")]) == 0
+    assert "consistent" in capsys.readouterr().out
+    assert {path.name for path in tmp_path.glob("ledger_*.json")} == {
+        "ledger_east.json",
+        "ledger_north.json",
+        "ledger_south.json",
+    }
+    # A second run starts from fresh ledgers, as the example says, and works again.
+    assert _run("flower_local.py", cwd=tmp_path).startswith("PRIVACY REPORT")

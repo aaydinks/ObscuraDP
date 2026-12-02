@@ -45,6 +45,22 @@ jobs:
       - name: Tests
         run: pytest -m "not slow and not integration"
 
+  flower-latest:
+    name: Flower adapter against the newest Flower in its range
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FLWR_TELEMETRY_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install without pins
+        run: python -m pip install --upgrade -e ".[dev,flower]"
+      - name: Tests
+        run: pytest tests/test_flower.py tests/test_package.py tests/test_examples.py -rs
+
   audit:
     name: Known vulnerabilities in dependencies
     runs-on: ubuntu-latest
