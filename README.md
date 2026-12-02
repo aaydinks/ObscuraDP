@@ -4,13 +4,12 @@
 The goal: let several organizations train a shared machine-learning model on sensitive data without handing that data to anyone,
 with a stated, checkable limit on how much the result can reveal about any one record.
 
-It combines three modules:
-**Federated learning.** Each participant trains on its own data and only sends model updates.
-**Differential privacy.** The influence of each data entry on the set as a whole is capped with clipped noise being added.
+It combines three modules. **Federated learning:** Each participant trains on its own data and only sends model updates.
+**Differential privacy:** The influence of each data entry on the set as a whole is capped with clipped noise being added.
   The result changes very little whether or not an entry is added or not. The privacy budget (ε) determines this.
   result changes very little whether or not any single record was used. One number, the privacy budget
   (written ε), says how little.
-**A secure sum.** The server only ever learns the combined update of all participants, never an
+**A secure sum:** The server only ever learns the combined update of all participants, never an
   individual one.
 
 Website: [obscuradp.org](https://obscuradp.org)
