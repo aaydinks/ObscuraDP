@@ -16,7 +16,7 @@ advantage of 5.4% (network) and 9.0% (logistic regression) at a budget of 1, and
 budget of 8, while rows of the common class stay at about 0%. All of it is within the proven limits
 (10.7% and 59.5%), so nothing is broken; but the people the stroke table is about are far easier to
 find than the average suggested. The other results are reassuring. The strongest known attack for an
-outsider with the final model (shadow models) finds nothing above 1% in any protected cell. A hidden
+outsider with the final model (shadow models) finds at most 1.0% in any protected cell. A hidden
 yes/no column is guessed no better with the model than without it, and no better for rows that were
 used than for rows that were not. A record that stands alone in an unprotected update can be read back
 exactly; behind the default plan's noise, or among 31 other records, what is read back is no closer to
@@ -214,3 +214,8 @@ What these numbers say:
   trial and error can do better among several records without protection; they cannot remove the
   default plan's noise, which is what the budget counts.
 - **Noise came from the run's seed** so that runs can be repeated.
+
+## Corrections
+
+- **2026-12-02 (step S20).** "finds nothing above 1% in any protected cell" now reads "at most 1.0%". The
+  largest stored value is 1.003%, which is above 1% before rounding. No result changed.

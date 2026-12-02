@@ -73,7 +73,7 @@ What these numbers say:
 5. **A fixed cut-off of 0.5 is not usable for private stroke models.** Across seeds they flip between
    calling nearly everyone positive and nearly no one (recall $0.41 \pm 0.54$ at budget 1 for the
    network). Ranking quality (AUC) is stable; the cut-off has to be chosen on validation rows. Doing so,
-   the F1 score at budget 1 is $0.19 \pm 0.07$ against $0.27 \pm 0.04$ without protection. Both are low
+   the F1 score at budget 1 is $0.18 \pm 0.06$ against $0.27 \pm 0.04$ without protection. Both are low
    because only 4% of rows are positive.
 6. **Hiding updates from the server costs nothing in accuracy.** With the secure sum the AUC equals the
    in-the-clear AUC to within 0.002 at every budget, on both tables and both models.
@@ -102,7 +102,7 @@ so one patient shaped many rows.
 | "$\varepsilon = 9$", "$\varepsilon = 0.5$" and so on as the privacy level of a run | Those were budgets for one round. The old code's own whole-run figure was 45.4 for "9" and 2.5 for "0.5", and even those did not hold for real records | **Withdrawn** |
 | Loan: the private arm is close to the non-private one (AUC 0.980 against 0.995) | Still true, and now at a real total budget: 0.960 at 1 against 0.976 without protection | **Holds** |
 | Encryption adds no accuracy loss | Holds for the secure sum (AUC within 0.002). Not re-run for CKKS, which is research-only now | **Holds for the default** |
-| Messages are smaller than plain federated learning | True for the default secure sum only: 47% to 48% of plain size with five participants. CKKS messages are 10 to 40 times larger than plain | **Holds for the default only** |
+| Messages are smaller than plain federated learning | True for the default secure sum only: 47% to 48% of plain size with five participants. CKKS messages are 17 and 59 times larger than plain for the two networks | **Holds for the default only** |
 
 A point that is not a privacy effect: the unprotected loan baseline is lower here than in the research run
 (0.976 against 0.995). The new baseline does not scale columns with statistics of the data and does not
@@ -172,3 +172,11 @@ of Phase 3, and step S14 compares the two modes at equal budgets.
 
 Answers 2 and 3 change wording and report columns when steps S14 and S21 reach them. The stored Phase 2
 results are a record of what was run and are not rewritten.
+
+## Corrections
+
+- **2026-12-02 (step S20).** Two figures were brought in line with the stored results; no result changed.
+  The F1 score of the network at a budget of 1 read "$0.19 \pm 0.07$"; the stored value is $0.185 \pm 0.065$,
+  which had been rounded twice. "CKKS messages are 10 to 40 times larger than plain" was an estimate made
+  before the measurement of step S14 (`benchmarks/results/phase3/ckks_bytes.json`): 17 times for the stroke
+  network and 59 times for the loan network.

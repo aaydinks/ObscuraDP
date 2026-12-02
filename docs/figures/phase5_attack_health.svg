@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" font-family="sans-serif" font-size="12">
+<title>Health table: what the plan&#x27;s attacker finds, by kind of row</title>
+<desc>rows of the rare class: network, 1 0.04, network, 8 0.13, logistic, 1 0.07, logistic, 8 0.15; other rows: network, 1 0, network, 8 0, logistic, 1 0, logistic, 8 0.01; proven limit: network, 1 0.1, network, 8 0.54, logistic, 1 0.1, logistic, 8 0.54</desc>
+<rect width="680" height="360" fill="#ffffff"/>
+<text x="64" y="24" font-size="14" font-weight="bold" fill="#1f2933">Health table: what the plan&#x27;s attacker finds, by kind of row</text>
+<line x1="64" y1="308.0" x2="430" y2="308.0" stroke="#d5dbe1"/>
+<text x="56" y="312.0" text-anchor="end" fill="#1f2933">0</text>
+<line x1="64" y1="264.0" x2="430" y2="264.0" stroke="#d5dbe1"/>
+<text x="56" y="268.0" text-anchor="end" fill="#1f2933">0.1</text>
+<line x1="64" y1="220.0" x2="430" y2="220.0" stroke="#d5dbe1"/>
+<text x="56" y="224.0" text-anchor="end" fill="#1f2933">0.2</text>
+<line x1="64" y1="176.0" x2="430" y2="176.0" stroke="#d5dbe1"/>
+<text x="56" y="180.0" text-anchor="end" fill="#1f2933">0.3</text>
+<line x1="64" y1="132.0" x2="430" y2="132.0" stroke="#d5dbe1"/>
+<text x="56" y="136.0" text-anchor="end" fill="#1f2933">0.4</text>
+<line x1="64" y1="88.0" x2="430" y2="88.0" stroke="#d5dbe1"/>
+<text x="56" y="92.0" text-anchor="end" fill="#1f2933">0.5</text>
+<line x1="64" y1="44.0" x2="430" y2="44.0" stroke="#d5dbe1"/>
+<text x="56" y="48.0" text-anchor="end" fill="#1f2933">0.6</text>
+<text x="109.8" y="326" text-anchor="middle" fill="#1f2933">network, 1</text>
+<text x="201.2" y="326" text-anchor="middle" fill="#1f2933">network, 8</text>
+<text x="292.8" y="326" text-anchor="middle" fill="#1f2933">logistic, 1</text>
+<text x="384.2" y="326" text-anchor="middle" fill="#1f2933">logistic, 8</text>
+<text x="247.0" y="348" text-anchor="middle" fill="#1f2933">model and total privacy budget</text>
+<text transform="translate(16 176.0) rotate(-90)" text-anchor="middle" fill="#1f2933">attacker&#x27;s advantage (0 is a coin flip)</text>
+<rect x="77.7" y="291.9" width="21.3" height="16.1" fill="#0b6e99"/>
+<rect x="169.2" y="249.1" width="21.3" height="58.9" fill="#0b6e99"/>
+<rect x="260.7" y="275.5" width="21.3" height="32.5" fill="#0b6e99"/>
+<rect x="352.2" y="241.6" width="21.3" height="66.4" fill="#0b6e99"/>
+<rect x="444" y="46" width="14" height="10" fill="#0b6e99"/>
+<text x="464" y="56" fill="#1f2933">rows of the rare class</text>
+<rect x="99.1" y="306.2" width="21.3" height="1.8" fill="#d1495b"/>
+<rect x="190.6" y="307.9" width="21.3" height="0.1" fill="#d1495b"/>
+<rect x="282.1" y="306.4" width="21.3" height="1.6" fill="#d1495b"/>
+<rect x="373.6" y="302.4" width="21.3" height="5.6" fill="#d1495b"/>
+<rect x="444" y="66" width="14" height="10" fill="#d1495b"/>
+<text x="464" y="76" fill="#1f2933">other rows</text>
+<rect x="120.4" y="261.8" width="21.3" height="46.2" fill="#3a7d44"/>
+<rect x="211.9" y="70.6" width="21.3" height="237.4" fill="#3a7d44"/>
+<rect x="303.4" y="261.8" width="21.3" height="46.2" fill="#3a7d44"/>
+<rect x="394.9" y="70.6" width="21.3" height="237.4" fill="#3a7d44"/>
+<rect x="444" y="86" width="14" height="10" fill="#3a7d44"/>
+<text x="464" y="96" fill="#1f2933">proven limit</text>
+</svg>
