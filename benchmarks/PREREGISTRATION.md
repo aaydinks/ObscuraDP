@@ -321,3 +321,28 @@ None of these changes a dataset, an arm, a budget, a seed, a setting or the judg
    health table, then the text dataset with the attack test on whole writers beside it. The records of
    a stage are stored in the repository as soon as the stage ends. Reason: so that a stop loses one
    stage at most. The order of cuts in section 9 is unchanged.
+
+### 2026-12-02, after the last planned run and before the results were summarized
+
+Written when the report script was first run on all stored records and stopped.
+
+1. **A measure the plan lists was missing from the table runs.** Section 7 lists recall, precision and
+   F1 at the cut-off chosen on validation rows. The run script of 2026-11-12 never asked for that
+   cut-off, so the 480 records of the table runs hold these three measures at a fixed cut-off of 0.5
+   only. Everything else the plan lists is in them.
+2. **What is done about it.** One setting is switched on in the run script (choose the cut-off on
+   validation rows). It acts after training is over and changes nothing in it. The 480 table runs are
+   then made again with the same seeds, settings and library versions, from a clean copy of the
+   repository at a recorded commit.
+3. **When a run made again is accepted.** Only if it gives every number its earlier record holds, exactly:
+   the scores on validation and test rows, the history, the noise levels, the privacy report and the
+   message sizes (`python -m benchmarks.phase5.rerun_check`). If all 480 do, the new records replace the
+   earlier ones, which stay in the repository's history at commit `d185aef`. If one does not, no record
+   is replaced, the three measures are reported as "not measured", and the difference is reported.
+4. **What had been seen.** The earlier records were stored and their checks had been run. The session
+   that found the gap had looked at no summary of them; while finding the cause it printed the AUC of
+   30 runs (health table, logistic regression). No setting, seed, arm or rule depends on anything seen,
+   and rule 3 leaves no room for a different result.
+
+Reason: leaving a listed measure out without saying so would break section 11, and adding it any other
+way than by the same runs would not be the measurement the plan describes.
