@@ -26,8 +26,12 @@ that share the noise are refused there and were cut from the step.
 
 **Update (2026-12-02, later still): S20 is done.** Every number that the memos quote in their prose is
 tied to its result file and checked with the tests (`benchmarks/claims/`); figures, the website's data
-file and `docs/RESULTS_OVERVIEW.md` are built by a script from the stored summaries. S21 (documentation
-and partner kit) is next.
+file and `docs/RESULTS_OVERVIEW.md` are built by a script from the stored summaries.
+
+**Update (2026-12-02, last of the day): S21 is done.** A user guide of nine pages, a documentation site
+that builds from it, and the partner kit (`obscuradp doctor`, `obscuradp report label`, a declaration of
+columns in a file). **S22 is next and it is a gate**: release engineering and the website, then a stop
+for the owner before anything is published.
 
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
@@ -137,9 +141,89 @@ are a record of what was run and are not rewritten.
 - [x] S19, Phase 5: Flower adapter for the default plan; secure sum and shared-noise plans cut.
       aaydinks/ObscuraDP#49, merged as `9a0534c`
 - [x] S20, Phase 5: claims registry, figures, overview of results, seven dated corrections.
-      aaydinks/ObscuraDP#52
-- [ ] S21, Phase 6: documentation and partner kit
+      aaydinks/ObscuraDP#52, merged as `9bc8863`
+- [x] S21, Phase 6: user guide, documentation site, partner kit. aaydinks/ObscuraDP#53
 - [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing
+
+## S21 log (2026-12-02)
+
+### What was done
+
+- **A user guide** in `docs/guide/`, nine pages in everyday words: where to start; choosing a privacy
+  budget; what the protection does not cover; a recipe for a few sites with small tables; a recipe for
+  many devices; slow connections; running across real machines; the partner kit; a glossary.
+- **A documentation site** (`mkdocs.yml`): the guide, the quickstart, the reference by purpose, a
+  reference built from the code's own descriptions (`docs/reference.md`), the results and the
+  background documents. It loads nothing from other servers.
+- **The partner kit**: `obscuradp doctor [--bounds FILE]` (`obscuradp.doctor`), a dry run on made-up
+  rows; `obscuradp report label FILE` (`obscuradp.label`), a one-page privacy label; a declaration of
+  columns as a JSON file (`obscuradp.tables.declaration`) with a template in `docs/partner/`.
+- **Nine more claims** for the numbers the guide quotes (66 in all).
+- **Tests**: 37 more, 1 of them slow.
+
+### What the guide says that earlier steps asked for
+
+- Logistic regression is the better protected choice for small tables (answer 3 of the Phase 2 gate).
+- Which plan for which situation, and what has to be trusted for shared noise (`adr/0005`).
+- Giving a rare class more weight concentrates the exposure on it; judge a budget by the rows that
+  matter (S16, S18).
+- The attack tests can catch a broken setup and cannot confirm a budget (S15).
+- Protecting whole participants needs thousands of them (S18).
+- What the Flower adapter covers, the ledger file, and that Flower's usage reports are off (S19).
+- Nobody outside the project has checked the code (risk 10).
+
+### What was verified and how
+
+- **Every Python example of the guide runs as printed**, page by page in an empty folder; a report an
+  example writes has to recompute. One example takes half a minute and runs with the slow tests; the
+  one that needs Flower runs in the job that installs it.
+- **Every `obscuradp` command in the guide** is read by the command line's own parser, every JSON
+  example is a declaration the library reads, and every link between pages leads to a file.
+- **Wording**: no em dash and none of the website's banned words in the guide, the overview and the
+  benchmark memo. The list of banned words is read from the website's own script.
+- **The site**: `mkdocs build --strict` ends without a warning, and the built pages name no other
+  server.
+- **The doctor**: all checks pass on a working setup; a declaration that cannot be used fails the run
+  with the reason; the printed lines say that nothing was read, written or sent.
+- **The label**: built from a real report; refused for a report with one edited figure; a weakened
+  guarantee comes first.
+- **The declaration file**: written and read back unchanged; six kinds of incomplete declaration each
+  say what is missing; made-up rows stay inside what was declared.
+- `ruff check`, `ruff format --check`, strict `mypy` in three environments, the ignore-rule guard and
+  the claims check pass. The new tests pass with Python 3.11, 3.13 and with Flower installed.
+
+### Deviations from the plan
+
+- **The quickstart and the reference by purpose were kept as the feedback round wrote them.** The
+  roadmap's "how to read the report" and the comparison of plans are sections of the quickstart; the
+  guide links to them and does not repeat them. The roadmap's "clinic recipe" and "app recipe" are the
+  two recipe pages.
+- **Formulas are shown as typed on the site.** Rendering them needs a script, which would have to come
+  from another server or be bundled. On GitHub the same pages show them rendered.
+- **The site is built in the checks, not published.** Where it is hosted belongs to the gate of S22.
+- **One example runs nightly, not with every change**, because it takes half a minute.
+- **The doctor's first version of one check was wrong and was replaced.** It expected a run with a
+  budget of 0.000001 to be refused; the library meets any budget by adding more noise. The check now
+  shows that a spent budget refuses a second run, which the library does enforce.
+- **The roadmap's "adopters" reporting template** is Phase 7 and was not part of this step.
+
+### Environment
+
+- `mkdocs-material` prints that it reaches its end of life in May 2027 and names a successor. It works
+  today; the checks silence the notice.
+- The documentation tools are not in `constraints/dev.txt`; the job installs them on top of the pins.
+
+### Open items
+
+- **S22 (gate)**: version and changelog for the release; build, contents check, the test package
+  index, installs on three systems, the timed quickstart; items 16 to 20, 22 to 25, 29, 30 and 35 to 38
+  of `WEBSITE_MISMATCHES.md` against the website as it is now; the website's build check against the
+  claims registry; a link from the website to the guide; where the documentation site is hosted and
+  whether formulas are rendered there.
+- **For the owner before S22 can finish**: the one-time setup of the test package index (a trusted
+  publisher for the workflow "Release dry run" and a GitHub environment named `testpypi`).
+- Carried forward for the owner: the tag `benchmark-plan-v1` on `5b8e623`; the branch
+  `claude/new-session-g4gck0` must stay; the license field on the two Kaggle pages.
 
 ## S20 log (2026-12-02)
 
