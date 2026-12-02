@@ -136,11 +136,26 @@ public interface.
   (checks and tables, judged by the written rule) and `plan` (a guard that the plan's text above its
   amendments is unchanged and that every run was made after it).
 
+- Packaging for a first release: `examples/` with four small scripts that run offline in seconds
+  (`quickstart.py`, `shared_noise.py`, `verify_report.py`, `synthetic_health.py`), each run by the tests
+  and shipped in the source archive. `docs/QUICKSTART.md` (install, first run, reading the report,
+  choosing a plan) and `docs/API.md` (the public interface by purpose), linked from the README.
+- Top-level names `odp.PairwiseMasking`, `odp.load_report`, `odp.SmallFederationWarning` and the
+  subpackages `odp.models` and `odp.tasks`, so every plan in the README's table needs only
+  `import obscuradp as odp`. The earlier import paths keep working.
+- A project URL for the documentation, and more classifiers and keywords in the package metadata.
+
 ### Changed
+
+- Version label `0.1.0a1` (an early test release: pip installs it only with `--pre`). Nothing is uploaded to
+  PyPI yet.
 
 - Root `.gitignore` rules are anchored to the repository root so they can no longer hide source folders.
 - With `secure_noise=True` the choice of rows for every private step now comes from the operating system
   too, not only the noise. Runs with seeded noise are unchanged.
+- `obscuradp.imbalance`, `obscuradp.models` and `obscuradp.tasks` declare their public names in
+  `__all__`. Docstrings of the public classes and functions now say what each one protects and what it
+  does not.
 
 ### Security
 

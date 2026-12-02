@@ -10,8 +10,20 @@ export function releaseCount(trueCount: number, epsilon: number, rand: () => num
   return Math.max(0, Math.round(trueCount + laplace(rand, 1 / epsilon)));
 }
 
-// Worst-case posterior that a specific person is in the data, from a 50/50 prior.
+// Two forms of the same proven limit for any method with budget epsilon. Both leave out the
+// tiny extra term from delta, which is far below the rounding shown on the site.
+//
+// Accuracy form: the most often an attacker can be right when guessing whether a record was
+// used, from a 50/50 start. 50% is a coin flip. At epsilon = 1 this is 73.1%.
 export function attackerCeiling(epsilon: number): number {
   const e = Math.exp(epsilon);
   return e / (1 + e);
+}
+
+// Advantage form: true-positive rate minus false-positive rate, the unit of the 5% target and
+// of the measured attack tests. 0 is a coin flip. At epsilon = 1 this is 46.2%.
+// It equals 2 * attackerCeiling(epsilon) - 1.
+export function advantageCeiling(epsilon: number): number {
+  const e = Math.exp(epsilon);
+  return (e - 1) / (e + 1);
 }

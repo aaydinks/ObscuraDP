@@ -1,12 +1,50 @@
 ---
 import Section from '../components/Section.astro';
 import Photo from '../components/Photo.astro';
-import { Image } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import SkillIcon, { type SkillIconName } from '../components/SkillIcon.astro';
+import { Picture } from 'astro:assets';
 import { SITE } from '../lib/site';
+import { founderStatement } from '../lib/founder';
 
-const founderFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/brand/founder.{png,jpg,jpeg,webp}', { eager: true });
-const founder = Object.values(founderFiles)[0]?.default;
-const skills = ['Python', 'C++', 'JavaScript', 'Machine learning', 'Web apps', 'Embedded systems', 'Soldering'];
+// Founder portrait: drop a file at src/assets/brand/founder.jpg (or .jpeg, .webp,
+// .avif, .png) and it is picked up with no code changes. If several exist, the
+// first in PREFERRED wins. It is cropped to 4:5 at build time (sharp's
+// "attention" crop keeps the face in frame) and served as AVIF and WebP at
+// several widths. Without a file, a monogram card keeps the layout in place.
+const PREFERRED = ['jpg', 'jpeg', 'webp', 'avif', 'png'];
+const RATIO = 5 / 4; // height / width
+const MIN_WIDTH = 800; // below this the photo looks soft on 2x screens
+const MAX_WIDTH = 1080; // about 3x the largest display width (340 px)
+const founderFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/brand/founder.{jpg,jpeg,webp,avif,png}', { eager: true });
+const rank = (path: string) => PREFERRED.indexOf(path.split('.').pop()!.toLowerCase());
+const founderSrc = Object.entries(founderFiles).sort(([a], [b]) => rank(a) - rank(b))[0]?.[1].default;
+
+let portrait: { src: ImageMetadata; width: number; height: number; widths: number[] } | undefined;
+if (founderSrc) {
+  // Widest 4:5 crop the source can give without upscaling.
+  const cropWidth = Math.min(founderSrc.width, Math.floor(founderSrc.height / RATIO));
+  if (cropWidth < MIN_WIDTH) {
+    console.warn(
+      `\n[About] The founder photo gives only a ${cropWidth} px wide 4:5 crop (source ${founderSrc.width}x${founderSrc.height}). ` +
+        `It will look soft on high-density screens. Use at least 1000x1250 px, portrait. See website/README.md, Brand assets.`,
+    );
+  }
+  const width = Math.min(cropWidth, MAX_WIDTH);
+  const widths = [...new Set([360, 540, 720, 900, 1080].filter((w) => w < width).concat(width))];
+  portrait = { src: founderSrc, width, height: Math.round(width * RATIO), widths };
+}
+
+const statement = founderStatement.trim();
+const skills: { label: string; icon: SkillIconName }[] = [
+  { label: 'Python', icon: 'python' },
+  { label: 'C++', icon: 'cplusplus' },
+  { label: 'JavaScript', icon: 'javascript' },
+  { label: 'Machine learning', icon: 'ml' },
+  { label: 'Web apps', icon: 'web' },
+  { label: 'Embedded systems', icon: 'chip' },
+  { label: 'Soldering', icon: 'solder' },
+];
 ---
 
 <Section id="about" tone="bg" labelledBy="about-title">
@@ -15,20 +53,23 @@ const skills = ['Python', 'C++', 'JavaScript', 'Machine learning', 'Web apps', '
   <div class="gen">
     <div class="gen-copy">
       <h3 class="gen-title">Today's users. Tomorrow's builders.</h3>
-      <ul class="rows">
-        <li>
-          <strong>Right now, they're the data.</strong>
-          <p>
-            Young people are the heaviest users of AI tutors, wellness apps and study tools. That everyday use trains
-            the systems built around them, in the categories with the least mature data rules.
-          </p>
+      <ul class="rows gen-rows">
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="data" /></span>
+          <span>
+            <strong class="icon-item-title">Right now, they're the data.</strong>
+            <span class="icon-item-text">
+              Young people are the heaviest users of AI tutors, wellness and study apps, where data rules are least
+              mature.
+            </span>
+          </span>
         </li>
-        <li>
-          <strong>Next, they're the builders.</strong>
-          <p>
-            High schoolers and undergrads already build machine learning models. In a few years they'll ship what
-            comes next, and the habits they learn now become tomorrow's defaults.
-          </p>
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="code" /></span>
+          <span>
+            <strong class="icon-item-title">Next, they're the builders.</strong>
+            <span class="icon-item-text">High schoolers and undergrads already build ML models. Soon they'll ship what comes next.</span>
+          </span>
         </li>
       </ul>
       <blockquote class="pull">
@@ -44,53 +85,101 @@ const skills = ['Python', 'C++', 'JavaScript', 'Machine learning', 'Web apps', '
     />
   </div>
 
-  <div class:list={['founder', { 'has-portrait': founder }]}>
-    {
-      founder && (
-        <div class="portrait">
-          <Image src={founder} alt="Portrait of Aayush Dinker" width={220} height={Math.round((founder.height / founder.width) * 220)} densities={[1, 2]} class="portrait-img" loading="lazy" />
-        </div>
-      )
-    }
-    <div class="founder-copy">
-      <p class="label">Founder</p>
-      <h3>Aayush Dinker</h3>
-      <p>
-        Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI models
-        toward specific effects that can improve communities across the globe.
-      </p>
-      <ul class="rows founder-rows">
-        <li>
-          <strong>AWS internship</strong>
-          <p>Team lead for a team of six. Trained ML models on AWS GPUs and gained hands-on experience with scalable cloud infrastructure.</p>
-        </li>
-        <li>
-          <strong>Urban heat island ML research</strong>
-          <p>Built an ML model linking urban heat islands to poverty, with 98% prediction accuracy, the highest so far.</p>
-        </li>
-        <li>
-          <strong>Stanford Math Tournament 2026</strong>
-          <p>4th out of 800 in Stanford's annual national math tournament.</p>
-        </li>
-      </ul>
-      <p class="skills">{skills.join(' · ')}</p>
+  <article class="founder" aria-labelledby="founder-name">
+    <div class="portrait">
       {
-        SITE.founderLinks.length > 0 ? (
-          <ul class="founder-links">
-            {SITE.founderLinks.map((l) => (
-              <li>
-                <a href={l.href} rel="noopener me">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        portrait ? (
+          <Picture
+            src={portrait.src}
+            alt="Aayush Dinker, founder of Obscura DP."
+            width={portrait.width}
+            height={portrait.height}
+            widths={portrait.widths}
+            sizes="(min-width: 640px) 340px, min(calc(100vw - 3rem), 300px)"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            background="#ffffff"
+            fit="cover"
+            position="attention"
+            quality={82}
+            class="portrait-img"
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
-          <p class="caption">[FOUNDER LINKS]</p>
+          <div class="monogram" aria-hidden="true">
+            <span>AD</span>
+          </div>
         )
       }
     </div>
-  </div>
+
+    <div class="founder-main">
+      <header class="founder-head">
+        <h3 id="founder-name">Aayush Dinker</h3>
+        <p class="role">Founder <span aria-hidden="true">·</span> Single-author project</p>
+      </header>
+      {
+        statement ? (
+          <p class="statement">{statement}</p>
+        ) : (
+          <p class="bio">
+            Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI models
+            toward specific effects that can improve communities across the globe.
+          </p>
+        )
+      }
+      <div class="founder-block">
+        <h4 class="founder-sub">Highlights</h4>
+        <ul class="rows founder-rows">
+          <li>
+            <strong>AWS internship</strong>
+            <p>Team lead for a team of six. Trained ML models on AWS GPUs and gained hands-on experience with scalable cloud infrastructure.</p>
+          </li>
+          <li>
+            <strong>Urban heat island ML research</strong>
+            <p>Built an ML model linking urban heat islands to poverty, with 98% prediction accuracy, the highest so far.</p>
+          </li>
+          <li>
+            <strong>Stanford Math Tournament 2026</strong>
+            <p>4th out of 800 in Stanford's annual national math tournament.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="founder-meta">
+      <div class="founder-block">
+        <h4 class="founder-sub">Skills</h4>
+        <ul class="skills">
+          {
+            skills.map((s) => (
+              <li>
+                <SkillIcon name={s.icon} />
+                <span>{s.label}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      {
+        SITE.founderLinks.length > 0 && (
+          <div class="founder-block">
+            <h4 class="founder-sub">Links</h4>
+            <ul class="founder-links">
+              {SITE.founderLinks.map((l) => (
+                <li>
+                  <a href={l.href} rel="noopener me" class="arrow-link">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </article>
 </Section>
 
 <style>
@@ -115,6 +204,12 @@ const skills = ['Python', 'C++', 'JavaScript', 'Machine learning', 'Web apps', '
     display: block;
     margin-bottom: 0.25rem;
   }
+  .gen-rows > li {
+    padding: var(--s-2) 0;
+  }
+  .gen-rows .icon-item-text {
+    font-size: var(--fs-body);
+  }
   .pull {
     margin: var(--s-2) 0 0;
     border-left: 2px solid var(--blue);
@@ -132,56 +227,168 @@ const skills = ['Python', 'C++', 'JavaScript', 'Machine learning', 'Web apps', '
     color: var(--muted);
     font-size: var(--fs-body);
   }
+
+  /* Founder profile. Phones: photo, name, statement, bio, highlights, skills.
+     From 900 px: photo with skills and links in a left column, the rest on the right. */
   .founder {
     margin-top: var(--s-12);
-    display: grid;
-    gap: var(--s-5);
     border-top: 1px solid var(--line);
     padding-top: var(--s-8);
+    display: grid;
+    gap: var(--s-5);
   }
   .portrait {
-    max-width: 220px;
+    width: 100%;
+    max-width: 300px;
+  }
+  .portrait-img,
+  .monogram {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--r-panel);
   }
   .portrait-img {
-    border-radius: var(--r-panel);
-    width: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    background: var(--surface);
   }
-  .founder-copy {
+  .monogram {
     display: grid;
-    gap: var(--s-3);
+    place-items: center;
+    background: var(--blue-tint);
+    border: 1px solid var(--line);
   }
-  .founder-copy .label {
-    margin: 0;
-  }
-  .founder-copy h3 {
+  .monogram span {
     font-family: var(--font-serif);
-    font-size: 1.75rem;
+    font-weight: 600;
+    font-size: clamp(4.5rem, 9vw, 6.5rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--blue);
+  }
+  .founder-main,
+  .founder-meta {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .founder-head h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: var(--fs-h2);
+    line-height: var(--lh-heading);
     letter-spacing: -0.01em;
-    margin-top: -0.5rem;
+  }
+  .role {
+    margin-top: var(--s-1);
+    color: var(--blue);
+    font-weight: 500;
+  }
+  .role span {
+    margin-inline: 0.35em;
+  }
+  .statement {
+    margin: 0;
+    border-left: 2px solid var(--blue);
+    padding-left: var(--s-3);
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+  .bio {
+    max-width: 60ch;
+  }
+  .founder-block {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .founder-sub {
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .founder-rows > li {
+    padding: var(--s-2) 0;
   }
   .founder-rows li p {
     font-size: var(--fs-body);
   }
   .skills {
-    font-size: var(--fs-caption);
-    color: var(--muted);
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+  }
+  .skills li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    color: var(--ink);
+    padding: 0.35rem 0.8rem 0.35rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+  }
+  /* One icon color for every badge: the site blue passes contrast on white,
+     the JavaScript brand yellow would not. */
+  .skills li :global(.skill-icon) {
+    color: var(--blue);
+    font-size: 1.05rem;
   }
   .founder-links {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2) var(--s-3);
-    font-size: var(--fs-body);
+    gap: var(--s-1) var(--s-3);
+  }
+  @media (min-width: 640px) {
+    .portrait {
+      max-width: 340px;
+    }
+    .founder-rows > li {
+      display: grid;
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+      gap: var(--s-3);
+      align-items: baseline;
+    }
+    .founder-rows strong {
+      margin-bottom: 0;
+    }
   }
   @media (min-width: 900px) {
     .gen {
       grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
       gap: var(--s-8);
     }
-    .founder.has-portrait {
-      grid-template-columns: 220px minmax(0, 1fr);
-      gap: var(--s-8);
+    .founder {
+      grid-template-columns: 340px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--s-8);
+      row-gap: var(--s-4);
       align-items: start;
+    }
+    .portrait {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .founder-main {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    .founder-meta {
+      grid-column: 1;
+      grid-row: 2;
     }
   }
 </style>

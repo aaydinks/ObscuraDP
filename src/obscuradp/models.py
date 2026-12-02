@@ -12,6 +12,8 @@ from collections.abc import Sequence
 import torch
 from torch import nn
 
+__all__ = ["CharGRU", "SmallCNN", "TabularMLP"]
+
 
 class TabularMLP(nn.Module):
     """A plain feed-forward network for tables: Linear, ReLU, ..., Linear, optional Sigmoid.

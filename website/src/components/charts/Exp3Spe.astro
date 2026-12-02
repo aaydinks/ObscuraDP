@@ -39,7 +39,8 @@ const r18 = models['ResNet-18'].sweep;
 <Figure
   id="fig-exp3-spe"
   title="Encrypting only the most sensitive share of parameters"
-  caption={`Left: encrypt plus aggregate time per round. Right: per-client upload. Both fall with the encrypted share. For ResNet-18 at 25%: ${(r18[4].he_ms / 1000).toFixed(2)} s to ${(r18[1].he_ms / 1000).toFixed(2)} s and ${(r18[4].payload_bytes / 1e6).toFixed(0)} MB to ${(r18[1].payload_bytes / 1e6).toFixed(0)} MB. Upload falls less than time because the unencrypted 75% still ships.`}
+  caption={`Both fall with the encrypted share. ResNet-18 at 25%: ${(r18[4].he_ms / 1000).toFixed(2)} s to ${(r18[1].he_ms / 1000).toFixed(2)} s, ${(r18[4].payload_bytes / 1e6).toFixed(0)} MB to ${(r18[1].payload_bytes / 1e6).toFixed(0)} MB.`}
+  notes="Left: encrypt plus aggregate time per round. Right: per-client upload. Upload falls less than time because the unencrypted 75% still ships."
   source={`Source: Experiment 3, <code>results/spe.json</code>. <a href="${EXPERIMENT_FOLDERS.exp3}" rel="noopener">Code and data on GitHub</a>.`}
   table={table}
 >

@@ -10,6 +10,10 @@ states, but the website's 5% target at a budget of 1 is met for no table as a wh
 the benchmark's plan is written and its tools are built (S17); its runs (S18) are under way.
 The next stop for the owner is S22; nothing is published before it.
 
+**Update (2026-12-01):** an outside feedback round was handled in aaydinks/ObscuraDP#43, between S17 and
+S18 (fourth table below, and the log after the checklist). It applies some website wording early and
+packages the library as it stands. S18 is still next.
+
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
 | # | Decision | Answer |
@@ -45,6 +49,30 @@ are a record of what was run and are not rewritten.
 | 2 | Dataset licenses | Written as "not found" in `DATASETS.md`; the owner may supply them later |
 | 3 | Reading the paper behind S13 | `arxiv.org` was added to the allowed hosts of the "ObscuraDP" environment (used again in S15) |
 | 4 | Way of working | As before: no plan stops between steps, the session merges when all nine checks are green, stop at S22 |
+
+## Decisions (feedback round, answered by the owner on 2026-12-01)
+
+| # | Decision | Answer |
+|---|---|---|
+| 1 | Website wording held for S22 | **Apply now** where a measured value exists in `docs/`; everything else stays labelled as a target. `WEBSITE_MISMATCHES.md` records which items were applied |
+| 2 | How far to take the library in this round | **Packaging and polish only:** public names, docstrings, examples, quickstart and API pages, an installed-wheel check. No benchmark runs (S18) or Flower adapter (S19) |
+| 3 | Founder photo | The owner supplies it later at `website/src/assets/brand/founder.jpg`; until then a monogram card shows |
+| 4 | Founder statement | The owner writes it in `website/src/lib/founder.ts`; nothing shows while it is empty |
+| 5 | Optional extras `flower`, `openfhe`, `audit`, `docs` | **Kept** (answered 2026-12-02) |
+| 6 | Release label | **`0.1.0a1`** (answered 2026-12-02); set in `pyproject.toml` and `CITATION.cff`, nothing uploaded |
+| 7 | Founder photo and statement | Supplied on 2026-12-02 and added |
+| 8 | Publishing the website | The owner asked on 2026-12-02 for this round to go live once its checks pass, ahead of S22 |
+
+## Open questions for the owner (2026-12-01, updated 2026-12-02)
+
+- Answered: the extras are kept, the release label is `0.1.0a1`, the founder photo and statement are in.
+- The six quoted UN target wordings in `Community.astro` were compared on 2026-12-02 with the UN's own
+  linked-data records (metadata.un.org) through web search; 3.4, 4.4, 9.5, 16.10 and 17.17 match, and 17.6
+  was corrected to "knowledge-sharing". sdgs.un.org itself is still not reachable from the build environment.
+- Four places where documents and code differ, listed in section 9.5 of the math PDF: the RDP band in
+  ADR 0002 is only a warning in `accounting/crosscheck.py`; 56.3% against 56.4% for one ceiling; the
+  `TabularMLP` docstring's parameter counts against the benchmark schemas; the accuracy form against the
+  advantage form of the attacker figures (`WEBSITE_MISMATCHES.md` item 34, fixed on the website).
 
 ## Session checklist
 
@@ -85,6 +113,21 @@ are a record of what was run and are not rewritten.
 - [ ] S20, Phase 5: analysis and claims registry
 - [ ] S21, Phase 6: documentation and partner kit
 - [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing
+
+## Feedback round log (2026-12-01), aaydinks/ObscuraDP#43
+
+- **Library:** a deliberate `__all__` with docstrings for every public name; new top-level names
+  `PairwiseMasking`, `load_report`, `SmallFederationWarning`, `models`, `tasks`; four runnable `examples/`
+  with tests; `docs/QUICKSTART.md` and `docs/API.md`; package metadata. The wheel was built, passed
+  `twine check --strict` and `tools/check_release_contents.py`, and was installed into a fresh environment
+  outside the repository, where the quickstart ran, its report verified and the audit self-test passed.
+  Version label set to `0.1.0a1` at the owner's request. No privacy math or accounting changed.
+- **Website:** a "Measured so far" section after the hero; measured values beside the Impact targets; a
+  community section mapped to UN SDG targets 3.4, 4.4, 9.5, 16.10, 17.6 and 17.17; an open-source section
+  with real terminal screenshots, a 12-page technical overview PDF and a 26-page PDF of the mathematics and
+  models; GitHub links in the header and footer; status colours (green done, yellow in progress, light pink
+  planned) with a mark for each; one icon set; the pipeline as a closed loop; a rebuilt founder block with
+  skill badges; three new menu entries; roadmap statuses brought up to S17.
 
 ## S17 log (2026-11-12)
 

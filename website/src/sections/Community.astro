@@ -1,0 +1,371 @@
+---
+import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../lib/site';
+
+// Goal names and target wording are from the United Nations (https://sdgs.un.org/goals).
+// Quotes are word for word; "..." marks where a long target was shortened.
+// Every "So far" line must stay true of the repository; every "Plan" line is a plan, not a result.
+type Goal = {
+  num: string;
+  name: string;
+  targets: { id: string; text: string }[];
+  how: string;
+  who: string;
+  wide?: boolean;
+  sofar: string;
+  plan: string;
+};
+
+const goals: Goal[] = [
+  {
+    num: '3',
+    name: 'Good Health and Well-being',
+    targets: [
+      {
+        id: '3.4',
+        text: 'By 2030, reduce by one third premature mortality from non-communicable diseases through prevention and treatment and promote mental health and well-being.',
+      },
+    ],
+    how: 'Stroke counts toward this target. One small clinic has too few patients to train a model; clinics can train one together.',
+    who: 'Small and rural clinics that cannot share records, and their patients.',
+    sofar: 'Tested on a public stroke table across five simulated sites, with each setting’s accuracy cost published. No clinic uses it yet.',
+    plan: 'A clinic-network pilot that publishes the accuracy it gave up for privacy.',
+  },
+  {
+    num: '4',
+    name: 'Quality Education',
+    targets: [
+      {
+        id: '4.4',
+        text: 'By 2030, substantially increase the number of youth and adults who have relevant skills, including technical and vocational skills, for employment, decent jobs and entrepreneurship.',
+      },
+    ],
+    how: 'Free code, a worked example and plain-English notes let students learn private AI by running it.',
+    who: 'High school and university students, and their teachers.',
+    sofar: 'Apache-2.0 code, a first example that runs offline on made-up data, and plain-English design notes.',
+    plan: "Count students whose changes are merged, from the repository's public history.",
+  },
+  {
+    num: '9',
+    name: 'Industry, Innovation and Infrastructure',
+    targets: [
+      {
+        id: '9.5',
+        text: 'Enhance scientific research, upgrade the technological capabilities of industrial sectors in all countries, in particular developing countries, ...',
+      },
+    ],
+    how: 'Small labs, startups and nonprofits rarely have a privacy team. One free library is designed to let them add a privacy limit.',
+    who: 'Researchers, startups and NGOs, especially where privacy experts are scarce.',
+    sofar: 'A Python library with hundreds of automated tests, and published attack tests, including where our own target was missed.',
+    plan: 'Publish the three-dataset benchmark beside the plan written before it ran, then a first installable release.',
+  },
+  {
+    num: '16',
+    name: 'Peace, Justice and Strong Institutions',
+    targets: [
+      {
+        id: '16.10',
+        text: 'Ensure public access to information and protect fundamental freedoms, in accordance with national legislation and international agreements.',
+      },
+    ],
+    how: 'Privacy is one of those freedoms. Where no law protects it, a proven limit is designed to give people a floor anyway.',
+    who: 'People in the 29% of countries with no data-privacy law in force.',
+    sofar: 'Every run prints a privacy report anyone can recompute. In our attack tests, no protected run leaked more than its report states.',
+    plan: 'An outside review of the code, published in full. None has been done yet.',
+  },
+  {
+    num: '17',
+    name: 'Partnerships for the Goals',
+    wide: true,
+    targets: [
+      {
+        id: '17.6',
+        text: 'Enhance North-South, South-South and triangular regional and international cooperation on and access to science, technology and innovation and enhance knowledge-sharing on mutually agreed terms, ...',
+      },
+      {
+        id: '17.17',
+        text: 'Encourage and promote effective public, public-private and civil society partnerships, building on the experience and resourcing strategies of partnerships.',
+      },
+    ],
+    how: 'Partners pool what their data teaches, not the data, on written, checkable terms. Free to use across borders.',
+    who: 'Hospitals, lenders or school systems that cannot safely or legally share records.',
+    sofar: 'Tested with five simulated partners on stroke and loan tables. Each sets its own budget, and a secure sum hides each update from the server.',
+    plan: 'Count organizations running it together, only from what they tell us. The software sends nothing back.',
+  },
+];
+---
+
+<Section id="community" tone="surface" labelledBy="community-title">
+  <h2 id="community-title">Who it's for, mapped to the UN Global Goals.</h2>
+  <p class="lede intro">Five UN Sustainable Development Goals for 2030 where Obscura DP is designed to help.</p>
+  <p class="honesty">
+    <Icon name="alert" size={18} />
+    <span>Designed to help. No organization uses it in production yet.</span>
+  </p>
+
+  <ol class="goals">
+    {
+      goals.map((g) => (
+        <li class:list={['goal', { wide: g.wide }]}>
+          <div class="goal-top">
+            <div class="goal-head">
+              <span class="stat goal-num" aria-hidden="true">
+                {g.num}
+              </span>
+              <h3>
+                <span class="goal-kicker">Goal {g.num}</span>
+                {g.name}
+              </h3>
+            </div>
+            <ul class="targets">
+              {g.targets.map((t) => (
+                <li>
+                  <details class="more target-more">
+                    <summary>
+                      <span class="target-id">Target {t.id}</span>
+                      <span class="target-hint">UN wording</span>
+                    </summary>
+                    <q class="target-text">{t.text}</q>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt>
+                <Icon name="link" size={18} class="fact-icon" />
+                How it connects
+              </dt>
+              <dd>{g.how}</dd>
+            </div>
+            <div>
+              <dt>
+                <Icon name="users" size={18} class="fact-icon" />
+                Who benefits
+              </dt>
+              <dd>{g.who}</dd>
+            </div>
+            <div class="sofar">
+              <dt>
+                <Icon name="status-done" size={18} class="fact-icon" />
+                So far
+              </dt>
+              <dd>{g.sofar}</dd>
+            </div>
+            <div class="plan">
+              <dt>
+                <Icon name="status-planned" size={18} class="fact-icon" />
+                How we'll know <span class="plan-tag">Plan</span>
+              </dt>
+              <dd>{g.plan}</dd>
+            </div>
+          </dl>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="note">
+    <h3>How we chose these</h3>
+    <p>We list a goal only where the code itself does something toward a named target.</p>
+    <p>
+      "So far" is what the <a href={SITE.github} rel="noopener">public repository</a> holds today. "How we'll know" is
+      a plan; we will publish the result either way.
+    </p>
+    <p class="source credit">
+      Goal and target wording from the United Nations,{' '}
+      <a href="https://sdgs.un.org/goals" rel="noopener">sdgs.un.org/goals</a>. The UN does not endorse this project.
+    </p>
+  </div>
+</Section>
+
+<style>
+  h2 {
+    max-width: 22ch;
+  }
+  .intro {
+    margin-top: var(--s-3);
+  }
+  .honesty {
+    margin-top: var(--s-2);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .honesty :global(.icon) {
+    margin-top: 0.2em;
+    color: var(--status-progress);
+  }
+  .goals {
+    list-style: none;
+    margin-top: var(--s-6);
+    display: grid;
+    gap: var(--s-3);
+  }
+  .goal {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    padding: var(--s-3) var(--s-2);
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .goal-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-2);
+    align-items: center;
+  }
+  .goal-num {
+    font-size: clamp(2.75rem, 5vw, 3.5rem);
+    min-width: 2ch;
+  }
+  .goal-kicker {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text);
+    margin-bottom: 0.125rem;
+  }
+  .goal h3 {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .targets {
+    list-style: none;
+    display: grid;
+    gap: var(--s-2);
+  }
+  .target-more > summary {
+    gap: 0.5rem;
+  }
+  .target-hint {
+    font-weight: 500;
+  }
+  .target-more[open] > .target-text {
+    margin-top: var(--s-1);
+  }
+  .target-id {
+    display: inline-block;
+    background: var(--blue-tint);
+    color: var(--blue);
+    font-weight: 500;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--r-control);
+    font-variant-numeric: tabular-nums;
+  }
+  .target-text {
+    display: block;
+    border-left: 2px solid var(--blue);
+    padding-left: var(--s-2);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--fs-body);
+  }
+  .facts {
+    margin: 0;
+    display: grid;
+    gap: var(--s-2);
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+  }
+  .facts dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .facts dt :global(.fact-icon) {
+    color: var(--blue);
+  }
+  .facts .sofar dt :global(.fact-icon) {
+    color: var(--status-done);
+  }
+  .facts .plan dt :global(.fact-icon) {
+    color: var(--status-planned);
+  }
+  .facts dd {
+    margin: 0.125rem 0 0 calc(18px + 0.5rem);
+    color: var(--text);
+    font-size: var(--fs-small);
+  }
+  .plan-tag {
+    display: inline-block;
+    margin-left: 0.375rem;
+    padding: 0 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    font-weight: 400;
+    color: var(--text);
+  }
+  .goal-top {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .note {
+    margin-top: var(--s-6);
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-4);
+    display: grid;
+    gap: var(--s-2);
+  }
+  .note h3 {
+    grid-column: 1 / -1;
+  }
+  .note p + p {
+    margin-top: 0;
+  }
+  @media (min-width: 480px) {
+    .goal {
+      padding: var(--s-3);
+    }
+  }
+  @media (min-width: 900px) {
+    .goals {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    .goal {
+      padding: var(--s-4);
+    }
+    .goal.wide {
+      grid-column: 1 / -1;
+    }
+    .goal.wide .goal-top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .goal.wide .targets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-1) var(--s-3);
+    }
+    .goal.wide .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-4);
+      row-gap: var(--s-3);
+    }
+  }
+  @media (min-width: 1100px) {
+    .goal.wide .facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .note {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--s-6);
+    }
+  }
+</style>

@@ -224,6 +224,20 @@ figcaption a:hover {
   color: var(--text);
 }
 
+/* A short heading above a block: small, bold, blue. */
+.kicker {
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.tone-ink .kicker {
+  color: var(--blue-soft);
+}
+
 .eyebrow {
   font-family: var(--font-sans);
   font-size: var(--fs-body);
@@ -336,6 +350,170 @@ figcaption a:hover {
 
 .arrow-link:hover::after {
   transform: translateX(2px) rotate(45deg);
+}
+
+/* Icons (src/components/Icon.astro): one 24px grid, a 1.5px stroke at every size. */
+.icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.icon * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* A soft square behind an icon that labels a row or a step. */
+.icon-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--r-control);
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+
+.tone-ink .icon-tile {
+  background: rgba(143, 192, 248, 0.14);
+  color: var(--blue-soft);
+}
+
+.icon-tile.is-small {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* A short labeled item: icon tile, a bold label and one line under it. */
+.icon-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.875rem;
+  align-items: start;
+}
+
+.icon-item-title {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.icon-item-text {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.tone-ink .icon-item-title {
+  color: #fff;
+}
+
+.tone-ink .icon-item-text {
+  color: var(--ink-text);
+}
+
+/* A list of short lines, each led by a check mark. */
+.check-list {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.check-list > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: start;
+}
+
+.check-list > li > .icon {
+  margin-top: 0.2em;
+  color: var(--status-done);
+}
+
+.tone-ink .check-list > li > .icon {
+  color: var(--blue-soft);
+}
+
+/* "More detail" disclosure: long conditions and explanations stay one click away. */
+.more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 28px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--blue);
+}
+
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more > summary::before {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--t-hover) var(--ease);
+}
+
+.more[open] > summary::before {
+  transform: rotate(135deg);
+}
+
+.more > summary:hover {
+  text-decoration: underline;
+}
+
+.more > :not(summary) {
+  margin-top: var(--s-1);
+  font-size: var(--fs-small);
+}
+
+.tone-ink .more > summary {
+  color: var(--blue-soft);
+}
+
+/* Status pill: text plus its own mark, on a tint of the status color. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem 0.125rem 0.4375rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.status-pill.is-done {
+  color: var(--status-done);
+  background: var(--status-done-tint);
+  border-color: var(--status-done-accent);
+}
+
+.status-pill.is-progress {
+  color: var(--status-progress);
+  background: var(--status-progress-tint);
+  border-color: var(--status-progress-accent);
+}
+
+.status-pill.is-planned {
+  color: var(--status-planned);
+  background: var(--status-planned-tint);
+  border-color: var(--status-planned-accent);
 }
 
 /* Hairline-divided rows instead of cards */

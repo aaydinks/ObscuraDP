@@ -95,6 +95,11 @@ obscuradp report verify privacy_report.json
 Settings that would quietly break the promise (for example making synthetic rows from real ones before
 private training) are refused unless you pass `allow_unsafe=True`, and are then named in the report.
 
+This example is also in [`examples/quickstart.py`](examples/quickstart.py), next to three more: shared
+noise through a secure sum, checking a saved report, and hospitals with a rare outcome on a made-up health
+table. [`docs/QUICKSTART.md`](docs/QUICKSTART.md) walks through installing, reading the report and choosing
+a plan.
+
 ## Three ways to add the noise
 
 The example above uses `LocalDPSGD`. The `dp` setting of a `Plan` chooses who adds the noise:
@@ -112,8 +117,11 @@ the noise. The argument for its budget, and the one step that is argued and not 
 in [`docs/SHARED_NOISE.md`](docs/SHARED_NOISE.md). Whether sharing the noise gives better models at the
 same budget was measured on two small tables: on the harder one it does from a total budget of 1 or 2
 upwards, on the easier one it makes no real difference, and it always uploads more in total
-([`docs/PHASE3_RESULTS.md`](docs/PHASE3_RESULTS.md)). Which plan should be the default is proposed in
-[`docs/adr/0005-default-plan.md`](docs/adr/0005-default-plan.md) and not yet decided.
+([`docs/PHASE3_RESULTS.md`](docs/PHASE3_RESULTS.md)). Local noise stays the default; the reasons are in
+[`docs/adr/0005-default-plan.md`](docs/adr/0005-default-plan.md).
+
+Every name in the table can be reached from the top level, for example `odp.DistributedDPSGD` and
+`odp.PairwiseMasking`.
 
 ## Check that it works
 
@@ -133,6 +141,7 @@ code tries to.
 | Path | What it is |
 |---|---|
 | `src/obscuradp/` | The library: private training under one total budget, three ways to add the noise, a secure sum, the privacy report |
+| `examples/` | Small scripts that run offline in seconds, each tested |
 | `tests/` | Its tests. `tests/golden/` compares the library with the research code, number for number |
 | `docs/` | Roadmap, audit, threat model, target definitions, decision records |
 | `constraints/` | Pinned package versions for repeatable installs |
@@ -146,6 +155,12 @@ code tries to.
 Each experiment folder has its own README with setup, results and the commands to reproduce them. The
 research folders are frozen: the library does not import them, and they are kept as a reference that the
 library's behaviour is compared against.
+
+## Documentation for users
+
+- [`docs/QUICKSTART.md`](docs/QUICKSTART.md): install, a first run, reading the report, choosing a plan.
+- [`docs/API.md`](docs/API.md): the public interface, grouped by purpose.
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): who is protected from whom, and what is out of scope.
 
 ## Documentation for contributors
 
