@@ -39,6 +39,6 @@
     "topojson-client": "^3.1.0",
     "typescript": "~5.9.3",
     "world-atlas": "^2.0.2",
-    "wrangler": "^4.158.0"
+    "wrangler": "^4.169.0"
   }
 }
