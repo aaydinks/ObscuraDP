@@ -122,8 +122,9 @@ are a record of what was run and are not rewritten.
 - [x] S17, Phase 5: datasets, made-up health table, tasks with several classes, runner, pilot, the
       written plan (`benchmarks/PREREGISTRATION.md`; the tag is for the owner to set).
       aaydinks/ObscuraDP#36, merged as `5b8e623`
-- [x] S18, Phase 5: benchmark runs, attack tests, results memo. aaydinks/ObscuraDP#44 (replaces
-      aaydinks/ObscuraDP#37, closed without merging)
+- [x] S18, Phase 5: benchmark runs, attack tests, results memo. aaydinks/ObscuraDP#44 (first part,
+      merged by the owner as `3cd0ba8`) and aaydinks/ObscuraDP#48; they replace aaydinks/ObscuraDP#37,
+      closed without merging
 - [ ] S19, Phase 5: Flower adapter
 - [ ] S20, Phase 5: analysis and claims registry
 - [ ] S21, Phase 6: documentation and partner kit
@@ -132,8 +133,9 @@ are a record of what was run and are not rewritten.
 ## S18 log (2026-12-02)
 
 Begun on 2026-11-12 and 2026-11-13 by an earlier working session, which stored the scripts, the search
-and the table runs and was stopped by a usage limit. Finished on 2026-12-02 in aaydinks/ObscuraDP#44,
-which replaces aaydinks/ObscuraDP#37.
+and the table runs and was stopped by a usage limit. Finished on 2026-12-02 in aaydinks/ObscuraDP#44
+and aaydinks/ObscuraDP#48, which replace aaydinks/ObscuraDP#37. The owner merged #44 at `37769cd`, while
+the remaining runs were being made; everything after that commit is in #48, on the same branch.
 
 ### What was done
 
