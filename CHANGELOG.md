@@ -142,6 +142,9 @@ public interface.
 
 ### Changed
 
+- Version label `0.1.0a1` (an early test release: pip installs it only with `--pre`). Nothing is uploaded to
+  PyPI yet.
+
 - Root `.gitignore` rules are anchored to the repository root so they can no longer hide source folders.
 - With `secure_noise=True` the choice of rows for every private step now comes from the operating system
   too, not only the noise. Runs with seeded noise are unchanged.

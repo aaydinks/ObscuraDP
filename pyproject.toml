@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "obscuradp"
-version = "0.1.0.dev0"
+version = "0.1.0a1"
 description = "Federated learning with a total privacy budget, secure sums and a checkable privacy report."
 readme = "README.md"
 requires-python = ">=3.11"

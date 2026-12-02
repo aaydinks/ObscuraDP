@@ -58,18 +58,21 @@ are a record of what was run and are not rewritten.
 | 2 | How far to take the library in this round | **Packaging and polish only:** public names, docstrings, examples, quickstart and API pages, an installed-wheel check. No benchmark runs (S18) or Flower adapter (S19) |
 | 3 | Founder photo | The owner supplies it later at `website/src/assets/brand/founder.jpg`; until then a monogram card shows |
 | 4 | Founder statement | The owner writes it in `website/src/lib/founder.ts`; nothing shows while it is empty |
+| 5 | Optional extras `flower`, `openfhe`, `audit`, `docs` | **Kept** (answered 2026-12-02) |
+| 6 | Release label | **`0.1.0a1`** (answered 2026-12-02); set in `pyproject.toml` and `CITATION.cff`, nothing uploaded |
+| 7 | Founder photo and statement | Supplied on 2026-12-02 and added |
+| 8 | Publishing the website | The owner asked on 2026-12-02 for this round to go live once its checks pass, ahead of S22 |
 
-## Open questions for the owner (2026-12-01)
+## Open questions for the owner (2026-12-01, updated 2026-12-02)
 
-- Drop the `flower`, `openfhe`, `audit` and `docs` extras until code uses them? The packaging step proposed
-  it; they were kept because the roadmap and ADR 0001 name them.
-- Release label at S22: `0.1.0a1` is suggested, so pip installs it only with `--pre`.
-- The six quoted UN target wordings in `Community.astro` were checked against copies of the UN text, not
-  sdgs.un.org itself (not reachable from the build environment).
+- Answered: the extras are kept, the release label is `0.1.0a1`, the founder photo and statement are in.
+- The six quoted UN target wordings in `Community.astro` were compared on 2026-12-02 with the UN's own
+  linked-data records (metadata.un.org) through web search; 3.4, 4.4, 9.5, 16.10 and 17.17 match, and 17.6
+  was corrected to "knowledge-sharing". sdgs.un.org itself is still not reachable from the build environment.
 - Four places where documents and code differ, listed in section 9.5 of the math PDF: the RDP band in
   ADR 0002 is only a warning in `accounting/crosscheck.py`; 56.3% against 56.4% for one ceiling; the
   `TabularMLP` docstring's parameter counts against the benchmark schemas; the accuracy form against the
-  advantage form of the attacker figures (`WEBSITE_MISMATCHES.md` item 34).
+  advantage form of the attacker figures (`WEBSITE_MISMATCHES.md` item 34, fixed on the website).
 
 ## Session checklist
 
@@ -117,7 +120,7 @@ are a record of what was run and are not rewritten.
   with tests; `docs/QUICKSTART.md` and `docs/API.md`; package metadata. The wheel was built, passed
   `twine check --strict` and `tools/check_release_contents.py`, and was installed into a fresh environment
   outside the repository, where the quickstart ran, its report verified and the audit self-test passed.
-  Version stays `0.1.0.dev0`. No privacy math or accounting changed.
+  Version label set to `0.1.0a1` at the owner's request. No privacy math or accounting changed.
 - **Website:** a "Measured so far" section after the hero; measured values beside the Impact targets; a
   community section mapped to UN SDG targets 3.4, 4.4, 9.5, 16.10, 17.6 and 17.17; an open-source section
   with real terminal screenshots, a 12-page technical overview PDF and a 26-page PDF of the mathematics and
