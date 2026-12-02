@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/aaydinks/ObscuraDP"
 url: "https://obscuradp.org"
 license: Apache-2.0
-version: 0.1.0.dev0
+version: 0.1.0a1
 keywords:
   - differential privacy
   - federated learning
