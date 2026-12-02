@@ -30,6 +30,24 @@ The founder skill badges in the About section use inline SVG icons from `src/com
 
 The logos are trademarks of their owners and are used only to name the skills.
 
+## Logos of other organizations
+
+The Community section says the project took part in Global Goals Week and names the week's three creators by
+their logos. The files in `src/assets/partners/` were cropped from the "Created by" strip the owner supplied.
+Mirrored in `LOGO_CREDITS` in `src/lib/credits.ts`.
+
+| Logo | File | Owner |
+|---|---|---|
+| Project Everyone | `src/assets/partners/project-everyone.png` | [Project Everyone](https://www.project-everyone.org/) |
+| United Nations Foundation | `src/assets/partners/un-foundation.png` | [United Nations Foundation](https://unfoundation.org/) |
+| UNDP | `src/assets/partners/undp.png` | [United Nations Development Programme](https://www.undp.org/) |
+
+Each logo belongs to its owner and is shown only to name that organization; none of them endorses this
+project. Before the page goes live, confirm with each owner that the logo may be shown: UNDP asks for written
+permission before its logo is used. The crops are small (65 to 171 px tall), so replace them with the owners'
+official files when you have them, under the same file names. The week's own logo is optional: save it as
+`src/assets/partners/global-goals-week.png` (or `.svg`, `.webp`) and it replaces the text name.
+
 ## Figures in the PDFs
 
 The two PDFs in `public/downloads/` reprint two openly licensed figures from Wikimedia Commons; every other

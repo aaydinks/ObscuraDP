@@ -36,6 +36,7 @@ src/
   data/            JSON copied from the experiments (committed)
   assets/brand/    logo.png, mark.png, founder.jpg (add these; fallbacks render until then)
   assets/photos/   photo-a.jpg, photo-b.jpg (add these; placeholders render until then)
+  assets/partners/ logos of the Global Goals Week creators (see CREDITS.md before replacing or adding one)
   styles/          tokens.css (design tokens), base.css, fonts.css
   lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), rng.ts, laplace.ts
   layouts/         Base.astro (head, header, footer, JSON-LD, Open Graph)
@@ -46,6 +47,8 @@ scripts/           sync-data, og/, extract-brand.py, make-icons, lint-copy, chec
 ```
 
 Everything that still needs a real value is in `src/lib/site.ts`: `contactEmail`, `preregistrationUrl`, `founderLinks`.
+
+The header links (`NAV` in `src/lib/site.ts`) follow the project's story in time order (problem, framework, research, results, roadmap), not the order of the sections on the page: Results sits right after the hero, and its header link is drawn as a pill (`featured: true`) so it is easy to find.
 
 ## Brand assets
 

@@ -4,11 +4,13 @@ interface Props {
   tone?: 'bg' | 'surface' | 'ink';
   class?: string;
   labelledBy?: string;
+  // Drops the padding on one edge, for a section that continues the one beside it.
+  flush?: 'top' | 'bottom';
 }
-const { id, tone = 'bg', class: cls, labelledBy } = Astro.props;
+const { id, tone = 'bg', class: cls, labelledBy, flush } = Astro.props;
 ---
 
-<section id={id} class:list={['section', `tone-${tone}`, cls]} aria-labelledby={labelledBy}>
+<section id={id} class:list={['section', `tone-${tone}`, flush && `flush-${flush}`, cls]} aria-labelledby={labelledBy}>
   <div class="wrap">
     <slot />
   </div>
@@ -18,6 +20,12 @@ const { id, tone = 'bg', class: cls, labelledBy } = Astro.props;
   .section {
     padding-block: var(--section-y);
     scroll-margin-top: var(--header-h);
+  }
+  .flush-top {
+    padding-top: 0;
+  }
+  .flush-bottom {
+    padding-bottom: var(--s-9);
   }
   .tone-surface {
     background: var(--surface);

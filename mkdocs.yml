@@ -16,6 +16,7 @@ exclude_docs: |
   AUDIT.md
   RISK_REGISTER.md
   WEBSITE_MISMATCHES.md
+  WEBSITE_REFRESH.md
   KPI_MAPPING.md
   adr/
   partner/

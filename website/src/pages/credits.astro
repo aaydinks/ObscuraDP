@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CREDITS, FIGURE_CREDITS, ICON_CREDITS } from '../lib/credits';
+import { CREDITS, FIGURE_CREDITS, ICON_CREDITS, LOGO_CREDITS } from '../lib/credits';
 ---
 
 <Base title="Credits · Obscura DP" description="Photographers, icon and figure sources, and licenses for the images on obscuradp.org and in its PDFs." path="/credits">
@@ -40,6 +40,21 @@ import { CREDITS, FIGURE_CREDITS, ICON_CREDITS } from '../lib/credits';
                 From <a href={c.sourceUrl} rel="noopener">{c.source}</a>,{' '}
                 <a href={c.licenseUrl} rel="noopener">{c.license}</a>. The logos are trademarks of their owners and are
                 shown only to name a skill.
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <h2 class="sub">Logos of other organizations</h2>
+      <ul class="rows credit-rows">
+        {
+          LOGO_CREDITS.map((c) => (
+            <li>
+              <strong>{c.owner}</strong>
+              <p>Community section, beside the note that the project took part in Global Goals Week.</p>
+              <p class="caption">
+                The logo belongs to <a href={c.url} rel="noopener">{c.owner}</a>. It names one of the week's creators
+                and does not mean the organization endorses this project.
               </p>
             </li>
           ))

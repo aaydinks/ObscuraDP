@@ -2,7 +2,9 @@
 import Section from '../components/Section.astro';
 import Icon from '../components/Icon.astro';
 
-// Status of each line follows docs/ROADMAP_STATUS.md (S1 and S3 to S17 done, S18 to S22 open).
+// Status of each line follows docs/ROADMAP_STATUS.md (S1 and S3 to S21 done; S22, the release, is
+// prepared and waits at its gate). A line without a status of its own takes its phase's status,
+// so the 2025 lines show the green done mark and the 2028+ lines the red planned mark.
 type Status = 'Done' | 'In progress' | 'Planned';
 type Item = { text: string; status?: Status };
 
@@ -65,14 +67,14 @@ const workstreams: { name: string; what: string; detail?: string; status: Status
   {
     name: 'Core framework',
     what: 'DP-SGD integration, federated learning setup, noise calibration, privacy accounting.',
-    status: 'In progress',
+    status: 'Done',
   },
   {
     name: 'Security layer',
-    what: 'A secure sum and three kinds of attack tests. Target: attacker advantage over a coin flip of at most 5% at ε = 1; not yet met for every table.',
+    what: 'A secure sum and three kinds of attack tests, built and run. The target they are measured against (attacker advantage over a coin flip of at most 5% at ε = 1) is tracked under Impact and is not yet met for every table.',
     detail:
       "CKKS encryption is kept for research comparisons. The three attacks: membership inference (guessing whether a person's record was used), attribute inference (guessing a hidden detail about a person) and gradient inversion (rebuilding training data from model updates).",
-    status: 'In progress',
+    status: 'Done',
   },
   {
     name: 'Release and deployment',
@@ -111,17 +113,18 @@ const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 
           </div>
           <h3>{p.name}</h3>
           <ul class="phase-items">
-            {p.items.map((it) => (
-              <li class:list={{ 'has-status': it.status }}>
-                {it.status && (
-                  <span class:list={['item-mark', `is-${statusKey(it.status)}`]}>
-                    <Icon name={`status-${statusKey(it.status)}`} size={16} />
-                    <span class="visually-hidden">{it.status}: </span>
+            {p.items.map((it) => {
+              const st = it.status ?? p.status;
+              return (
+                <li class="has-status">
+                  <span class:list={['item-mark', `is-${statusKey(st)}`]}>
+                    <Icon name={`status-${statusKey(st)}`} size={16} />
+                    <span class="visually-hidden">{st}: </span>
                   </span>
-                )}
-                {it.text}
-              </li>
-            ))}
+                  {it.text}
+                </li>
+              );
+            })}
           </ul>
         </li>
       ))
@@ -240,19 +243,7 @@ const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 
     color: var(--text);
   }
   .phase-items li {
-    padding-left: 1rem;
     position: relative;
-  }
-  .phase-items li:not(.has-status)::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.8em;
-    width: 6px;
-    height: 1px;
-    background: var(--muted);
-  }
-  .phase-items li.has-status {
     padding-left: 1.625rem;
   }
   .item-mark {
@@ -269,6 +260,13 @@ const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 
   }
   .item-mark.is-planned {
     color: var(--status-planned);
+  }
+  /* Filled circles, so the marks read as green (done) and red (planned) dots at a glance. */
+  .item-mark.is-done :global(circle) {
+    fill: var(--status-done-tint);
+  }
+  .item-mark.is-planned :global(circle) {
+    fill: var(--status-planned-accent);
   }
   .workstreams {
     margin-top: var(--s-12);
