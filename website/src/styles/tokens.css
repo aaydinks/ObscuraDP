@@ -19,6 +19,25 @@
   /* Light gray for non-text chart marks only (lines, dots), never for words */
   --chart-gray: #98a2b3;
 
+  /* Warm family: sand is the beige background of every other section. Ink, body text, blue,
+     teal and clay all pass AA on --sand. On --sand-deep use ink and body text only. */
+  --sand: #f7f1e6;
+  --sand-deep: #efe5d3;
+  --sand-line: #e2d6c0;
+  /* Accents beside blue, for kickers, icon tiles, card edges and numbers. Each has a dark
+     shade for words and icons and a tint for fills. Gold is for the dark sections only. */
+  --teal: #0b6b63;
+  --teal-tint: #d8f1ec;
+  --clay: #b0470d;
+  --clay-tint: #fbe9dc;
+  --gold: #f3c26b;
+  /* UN goal colors, darkened where needed so white text passes AA on each. */
+  --sdg-3: #3a7f2a;
+  --sdg-4: #c5192d;
+  --sdg-9: #c2470a;
+  --sdg-16: #00689d;
+  --sdg-17: #19486a;
+
   /* Status: green for done, yellow for in progress, light pink for planned.
      The plain token is the text and icon color, `-tint` is the pill background,
      `-accent` is for borders and fills only, never for words. Each status also
@@ -58,10 +77,13 @@
   --s-6: 3rem;
   --s-8: 4rem;
   --s-9: 4.5rem;
+  --s-10: 5rem;
   --s-12: 6rem;
   --s-14: 7rem;
   --s-16: 8rem;
-  --section-y: var(--s-9);
+  --section-y: var(--s-8);
+  /* Gap between the blocks inside one section. */
+  --block-gap: var(--s-6);
   --gutter: 1.5rem;
   --side: 1.5rem;
   --max-width: 1200px;
@@ -72,18 +94,21 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --t-hover: 160ms;
   --header-h: 64px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --shadow-lift: 0 2px 4px rgba(16, 24, 40, 0.06), 0 14px 32px rgba(16, 24, 40, 0.1);
 }
 
 @media (min-width: 768px) {
   :root {
     --fs-body: 1.125rem; /* 18px */
     --side: 2.5rem;
-    --section-y: var(--s-14);
+    --section-y: var(--s-10);
+    --block-gap: var(--s-8);
   }
 }
 
 @media (min-width: 1200px) {
   :root {
-    --section-y: var(--s-16);
+    --section-y: var(--s-12);
   }
 }

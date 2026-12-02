@@ -1,16 +1,24 @@
 ---
+// One band of the page. `tone` picks the background: white, the cool gray surface, warm
+// sand (beige), sky (the light blue tint) or ink (dark). `accent` sets the color of the
+// section's kickers and icon tiles.
 interface Props {
   id?: string;
-  tone?: 'bg' | 'surface' | 'ink';
+  tone?: 'bg' | 'surface' | 'sand' | 'sky' | 'ink';
+  accent?: 'blue' | 'teal' | 'clay' | 'green';
   class?: string;
   labelledBy?: string;
   // Drops the padding on one edge, for a section that continues the one beside it.
   flush?: 'top' | 'bottom';
 }
-const { id, tone = 'bg', class: cls, labelledBy, flush } = Astro.props;
+const { id, tone = 'bg', accent, class: cls, labelledBy, flush } = Astro.props;
 ---
 
-<section id={id} class:list={['section', `tone-${tone}`, flush && `flush-${flush}`, cls]} aria-labelledby={labelledBy}>
+<section
+  id={id}
+  class:list={['section', `tone-${tone}`, accent && `accent-${accent}`, flush && `flush-${flush}`, cls]}
+  aria-labelledby={labelledBy}
+>
   <div class="wrap">
     <slot />
   </div>
@@ -25,10 +33,21 @@ const { id, tone = 'bg', class: cls, labelledBy, flush } = Astro.props;
     padding-top: 0;
   }
   .flush-bottom {
-    padding-bottom: var(--s-9);
+    padding-bottom: var(--s-6);
   }
   .tone-surface {
     background: var(--surface);
+  }
+  /* Sand and sky: hairlines take the section's own shade, and icon tiles sit on white. */
+  .tone-sand {
+    background: var(--sand);
+    --line: var(--sand-line);
+    --tile-bg: #fff;
+  }
+  .tone-sky {
+    background: var(--blue-tint);
+    --line: #d5e2fb;
+    --tile-bg: #fff;
   }
   .tone-ink {
     background: var(--ink);
