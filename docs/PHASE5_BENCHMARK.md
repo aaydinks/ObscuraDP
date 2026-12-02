@@ -17,7 +17,7 @@ through a secure sum, so that only the total is seen. **AUC** is a score between
 ## In one paragraph
 
 **On the three tables, protection from a budget of 1 upwards costs little, and the plan's main
-expectation was not confirmed.** At a budget of 1 the default plan is about 0.004 to 0.014 AUC below a
+expectation was not confirmed.** At a budget of 1 the default plan is about 0.003 to 0.014 AUC below a
 model without protection on the made-up health table and on the loan table, and 0.05 to 0.06 below it
 on the small stroke table. The plan had expected shared noise to beat local noise on the health and the
 stroke table at every budget from 1 upwards. By the written rule that holds in 3 of 32 comparisons, all
@@ -412,3 +412,9 @@ All of them are recorded with their dates in the amendments of `benchmarks/PRERE
   private rows a search would cost something, and the library does not count that yet.
 - **Stroke and loan have five participants**, and their licenses were not found (`docs/DATASETS.md`).
 - **No outside review.** Nobody outside the project has checked the code or these results.
+
+## Corrections
+
+- **2026-12-02 (step S20).** "about 0.004 to 0.014 AUC" in the first paragraph now reads "0.003 to 0.014". The
+  first figure had been taken from two rounded means; the stored means differ by 0.003. Found by the claims
+  check (`python -m benchmarks.claims.check`).

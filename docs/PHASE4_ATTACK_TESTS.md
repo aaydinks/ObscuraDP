@@ -51,7 +51,7 @@ most 250) are picked as test records. Each is kept in or left out by a fair coin
 Afterwards an attacker gives every test record a score and has to say which way its coin fell. This is
 the method of Steinke, Nasr and Jagielski (2023, "Privacy Auditing with One (1) Training Run"); their
 routine was taken from the paper itself and is tested against the paper's own listing. A run has 745 test
-records on the loan table and 641 on average on the stroke table (596 and 497 in the shared-noise arms,
+records on the loan table and about 642 on average on the stroke table (596 and about 498 in the shared-noise arms,
 where the participant that works with the server holds none).
 
 **Sizes stay public and fixed.** A participant's declared number of rows is its full number whatever the
@@ -335,3 +335,8 @@ with the table above.
   participants to flip coins over, and five are far too few. That part waits for the larger groups of
   steps S17 and S18; until then the single-step check covers that mode.
 - **Noise came from the run's seed** so that runs can be repeated, as in Phases 2 and 3.
+
+## Corrections
+
+- **2026-12-02 (step S20).** "641 on average on the stroke table (596 and 497 ...)" now reads "about 642" and
+  "about 498". The stored averages are 641.5 and 497.9; they had been cut off, not rounded. No result changed.

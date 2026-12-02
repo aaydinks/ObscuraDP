@@ -253,7 +253,7 @@ the remaining runs were being made; everything after that commit is in #48, on t
 - **Expectations 2 and 3 were confirmed**: on the loan table no two protected arms differ by more than
   0.01 (largest gap 0.005); at a budget of 8 shared noise is within 0.03 of no protection on all three
   tables (largest gap 0.009).
-- **At a budget of 1 the default plan costs** about 0.004 to 0.014 AUC on the health and the loan table
+- **At a budget of 1 the default plan costs** about 0.003 to 0.014 AUC on the health and the loan table
   and 0.05 to 0.06 on the stroke table.
 - **Whole writers can be protected among 3,400**: 73.1% of test images right at a budget of 8, 68.9% at
   2 and 58.9% in the single run at 1, against 77.4% without protection.

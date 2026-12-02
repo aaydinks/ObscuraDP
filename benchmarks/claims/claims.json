@@ -1,0 +1,1211 @@
+{
+ "about": "Numbers quoted in documents, each with the result file and field it comes from. Checked by python -m benchmarks.claims.check.",
+ "claims": [
+  {
+   "id": "p5-runs",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "builds from {0} reported runs, {1} runs of the settings search",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "runs_found",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "search_runs",
+     "format": "d"
+    }
+   ]
+  },
+  {
+   "id": "p5-hours",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "about {0} hours of computing for the search and the reported runs",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "computing_hours",
+     "format": "g"
+    }
+   ]
+  },
+  {
+   "id": "p5-expectation-1",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "that holds in {0} of {1} comparisons, all on the stroke table with the network",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.1.holds",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.1.of",
+     "format": "d"
+    }
+   ]
+  },
+  {
+   "id": "p5-expectation-1-list",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "It holds in {0} of {1} comparisons (stroke table, network",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.1.holds",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.1.of",
+     "format": "d"
+    }
+   ]
+  },
+  {
+   "id": "p5-expectation-2-3",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "(largest gap {0}), and at a budget of 8 shared noise is within 0.03 of no protection on all three tables (largest gap {1})",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.2.largest_gap",
+     "format": ".3f"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.3.largest_gap",
+     "format": ".3f"
+    }
+   ]
+  },
+  {
+   "id": "p5-expectation-2",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "more than 0.01 apart: confirmed** ({0} of {1}, largest gap {2})",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.2.holds",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.2.of",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.2.largest_gap",
+     "format": ".3f"
+    }
+   ]
+  },
+  {
+   "id": "p5-expectation-3",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "within 0.03 of no protection: confirmed** ({0} of {1}, largest gap {2})",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.3.holds",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.3.of",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.3.largest_gap",
+     "format": ".3f"
+    }
+   ]
+  },
+  {
+   "id": "p5-cost-health-loan",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "the default plan is about {0} to {1} AUC below a model without protection on the made-up health table and on the loan table",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=health,model=logistic,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=health,model=logistic,arm=local,epsilon=1.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".3f",
+     "scale": 1
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=loan,model=network,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=loan,model=network,arm=local,epsilon=1.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".3f",
+     "scale": 1
+    }
+   ]
+  },
+  {
+   "id": "p5-cost-stroke",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "and {0} to {1} below it on the small stroke table",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=stroke,model=logistic,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=stroke,model=logistic,arm=local,epsilon=1.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".2f",
+     "scale": 1
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=stroke,model=network,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=stroke,model=network,arm=local,epsilon=1.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".2f",
+     "scale": 1
+    }
+   ]
+  },
+  {
+   "id": "p5-handwriting",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "{0}% of test images are classified right at a budget of 8 and {1}% at a budget of 2, against {2}% without protection",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=2.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=none,epsilon=null].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-text",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "gets {0}% of the next symbols right at a budget of 8, against {1}% without protection",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=shakespeare,model=gru,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=shakespeare,model=gru,arm=none,epsilon=null].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-rare-budget-1",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "reaches an advantage of {0}% (network) and {1}% (logistic regression) for rows of the rare class at a budget of 1, and about {2}% for the other rows",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=logistic,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_0.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-handwriting-points",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "{0} points of accuracy at a budget of 8, {1} at 4 and {2} at 2",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=8.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=4.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=none,epsilon=null].headline.mean",
+     "minus": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=2.0].headline.mean",
+      "format": "g"
+     },
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-handwriting-budget-1",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "the single run at a budget of 1 still gets {0}% right",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=1.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-text-below",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "It is below that level: {0}% against the 18% of always guessing a blank",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=shakespeare,model=gru,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-whole-number-worse",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "by {0} AUC (interval {1} to {2})",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "comparisons[dataset=stroke,model=network,first=shared_whole,second=shared,epsilon=1.0].mean",
+     "format": ".3f",
+     "absolute": true
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "comparisons[dataset=stroke,model=network,first=shared_whole,second=shared,epsilon=1.0].high",
+     "format": ".3f",
+     "absolute": true
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "comparisons[dataset=stroke,model=network,first=shared_whole,second=shared,epsilon=1.0].low",
+     "format": ".3f",
+     "absolute": true
+    }
+   ]
+  },
+  {
+   "id": "p5-outsider",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "finds rows of the rare class with an advantage of about {0}%",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=final model].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-target-advantage",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "reaches {0}% with the network (interval up to {1}%) and {2}% with logistic regression. For the other rows it is about {3}%",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_1.advantage.high",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=logistic,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=logistic,epsilon=1.0,attack=updates].label_0.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-target-limit",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "The proven limit for the noise used is {0}%",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].ceiling_mechanism",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p5-bytes-whole",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "protection of whole participants {0} (handwriting) and {1} (text)",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=8.0].upload_bytes_per_round",
+     "format": ".2f",
+     "over": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=8.0].plain_bytes_per_round",
+      "format": "g"
+     }
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=shakespeare,model=gru,arm=participant,epsilon=8.0].upload_bytes_per_round",
+     "format": ".2f",
+     "over": {
+      "source": "benchmarks/results/phase5/summary.json",
+      "path": "cells[dataset=shakespeare,model=gru,arm=participant,epsilon=8.0].plain_bytes_per_round",
+      "format": "g"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p5-confirm-interval",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "its interval runs from {0} to {1}",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "confirm.difference.low",
+     "format": "+.3f"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "confirm.difference.high",
+     "format": "+.3f"
+    }
+   ]
+  },
+  {
+   "id": "p5-writers",
+   "file": "docs/PHASE5_BENCHMARK.md",
+   "text": "it could have shown at most {0} of a budget of {1}",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "writer_audit.most_the_test_could_show",
+     "format": ".2f"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "writer_audit.epsilon",
+     "format": ".2f"
+    }
+   ]
+  },
+  {
+   "id": "s18-expectation-1",
+   "file": "docs/ROADMAP_STATUS.md",
+   "text": "in {0} of {1} comparisons by the written rule",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.1.holds",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "expectations.1.of",
+     "format": "d"
+    }
+   ]
+  },
+  {
+   "id": "s18-handwriting",
+   "file": "docs/ROADMAP_STATUS.md",
+   "text": "{0}% of test images right at a budget of 8, {1}% at 2 and {2}% in the single run at 1, against {3}% without protection",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=2.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=1.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=none,epsilon=null].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "s18-text",
+   "file": "docs/ROADMAP_STATUS.md",
+   "text": "{0}% of next symbols right at a budget of 8, against {1}% without protection",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=shakespeare,model=gru,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=shakespeare,model=gru,arm=none,epsilon=null].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "s18-attack",
+   "file": "docs/ROADMAP_STATUS.md",
+   "text": "{0}% (network) and {1}% (logistic regression) at a budget of 1 and {2}% and {3}% at 8",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=logistic,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=8.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=logistic,epsilon=8.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "s18-limits",
+   "file": "docs/ROADMAP_STATUS.md",
+   "text": "Proven limits {0}% and {1}%",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].ceiling_mechanism",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=8.0,attack=updates].ceiling_mechanism",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "s18-writers",
+   "file": "docs/ROADMAP_STATUS.md",
+   "text": "{0} of {1} guesses right, advantage {2}%",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "writer_audit.right",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "writer_audit.guesses",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "writer_audit.advantage",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "s18-runs",
+   "file": "docs/ROADMAP_STATUS.md",
+   "text": "{0} runs of the settings search, {1} reported runs",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "search_runs",
+     "format": "d"
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "runs_found",
+     "format": "d"
+    }
+   ]
+  },
+  {
+   "id": "web-36-handwriting",
+   "file": "docs/WEBSITE_MISMATCHES.md",
+   "text": "({0}% of test images right at a total budget of 8, against {1}% without protection)",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=femnist,model=cnn,arm=none,epsilon=null].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "web-36-text",
+   "file": "docs/WEBSITE_MISMATCHES.md",
+   "text": "({0}% against {1}%)",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=shakespeare,model=gru,arm=participant,epsilon=8.0].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "cells[dataset=shakespeare,model=gru,arm=none,epsilon=null].headline.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "web-36-rare",
+   "file": "docs/WEBSITE_MISMATCHES.md",
+   "text": "is {0}% and {1}% for rows of the rare class and about {2}% for the others",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=logistic,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_0.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "risk-s18-rare",
+   "file": "docs/RISK_REGISTER.md",
+   "text": "reaches {0}% and {1}% for rows of the rare class at a total budget of 1 and about {2}% for the others",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=logistic,epsilon=1.0,attack=updates].label_1.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "health_audit[model=network,epsilon=1.0,attack=updates].label_0.advantage.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "risk-s18-hours",
+   "file": "docs/RISK_REGISTER.md",
+   "text": "took about {0} hours of computing against an estimate of 35",
+   "values": [
+    {
+     "source": "benchmarks/results/phase5/summary.json",
+     "path": "computing_hours",
+     "format": "g"
+    }
+   ]
+  },
+  {
+   "id": "p4-runs",
+   "file": "docs/PHASE4_ATTACK_TESTS.md",
+   "text": "which is built from {0} stored runs",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "runs",
+     "format": ",d"
+    }
+   ]
+  },
+  {
+   "id": "p4-loan",
+   "file": "docs/PHASE4_ATTACK_TESTS.md",
+   "text": "reaches an advantage of {0}% (network) and {1}%",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=network,arm=local,budget=1.0,attack=updates].advantage",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=logistic,arm=local,budget=1.0,attack=updates].advantage",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p4-loan-upper",
+   "file": "docs/PHASE4_ATTACK_TESTS.md",
+   "text": "| loan | network | {0}% | {1}% |",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=network,arm=local,budget=1.0,attack=updates].advantage",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=network,arm=local,budget=1.0,attack=updates].advantage_high",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p4-protected-cells",
+   "file": "docs/PHASE4_ATTACK_TESTS.md",
+   "text": "in all {0} protected cells",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[arm=local,attack=updates]*.runs",
+     "reduce": "count",
+     "format": "d",
+     "plus": [
+      {
+       "source": "benchmarks/results/phase4/summary.json",
+       "path": "rows[arm=shared,attack=updates]*.runs",
+       "reduce": "count"
+      },
+      {
+       "source": "benchmarks/results/phase4/summary.json",
+       "path": "rows[arm=shared_whole,attack=updates]*.runs",
+       "reduce": "count"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p4more-rare",
+   "file": "docs/PHASE4_MORE_ATTACKS.md",
+   "text": "advantage of {0}% (network) and {1}% (logistic regression) at a budget of 1",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/more/summary.json",
+     "path": "rare[model=network,budget=1.0].advantage.updates.label_1.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase4/more/summary.json",
+     "path": "rare[model=logistic,budget=1.0].advantage.updates.label_1.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "web-33-rare",
+   "file": "docs/WEBSITE_MISMATCHES.md",
+   "text": "but {0}% and {1}% for the rows of the rare class",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/more/summary.json",
+     "path": "rare[model=network,budget=1.0].advantage.updates.label_1.mean",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase4/more/summary.json",
+     "path": "rare[model=logistic,budget=1.0].advantage.updates.label_1.mean",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "web-33-loan",
+   "file": "docs/WEBSITE_MISMATCHES.md",
+   "text": "measured advantage is {0}% and {1}% on the loan table (upper ends of the intervals {2}% and {3}%)",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=network,arm=local,budget=1.0,attack=updates].advantage",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=logistic,arm=local,budget=1.0,attack=updates].advantage",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=network,arm=local,budget=1.0,attack=updates].advantage_high",
+     "format": ".1f",
+     "scale": 100
+    },
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=logistic,arm=local,budget=1.0,attack=updates].advantage_high",
+     "format": ".1f",
+     "scale": 100
+    }
+   ]
+  },
+  {
+   "id": "p3-protected-runs",
+   "file": "docs/PHASE3_RESULTS.md",
+   "text": "All {0} protected runs stayed within budget",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/summary.json",
+     "path": "runs",
+     "minus": {
+      "source": "benchmarks/results/phase3/summary.json",
+      "path": "rows[epsilon=null]*.seeds",
+      "reduce": "total_length"
+     },
+     "format": "d"
+    }
+   ]
+  },
+  {
+   "id": "p3-ckks",
+   "file": "docs/PHASE3_RESULTS.md",
+   "text": "{0} times plain for the stroke network, {1} times for the loan network",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/ckks_bytes.json",
+     "path": "sizes.stroke/network.ratio",
+     "format": ".0f"
+    },
+    {
+     "source": "benchmarks/results/phase3/ckks_bytes.json",
+     "path": "sizes.loan/network.ratio",
+     "format": ".0f"
+    }
+   ]
+  },
+  {
+   "id": "p2-stroke-table",
+   "file": "docs/GATE_PHASE2.md",
+   "text": "| stroke, network | {0} ± {1} |",
+   "values": [
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[dataset=stroke,model=network,epsilon=null,secure_sum=false].test_auc.mean",
+     "format": ".3f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[dataset=stroke,model=network,epsilon=null,secure_sum=false].test_auc.std",
+     "format": ".3f"
+    }
+   ]
+  },
+  {
+   "id": "p2-bytes",
+   "file": "docs/GATE_PHASE2.md",
+   "text": "uploads are {0}% to {1}% of the same update as 32-bit numbers",
+   "values": [
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[secure_sum=true]*.upload_ratio",
+     "reduce": "min",
+     "scale": 100,
+     "format": ".1f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[secure_sum=true]*.upload_ratio",
+     "reduce": "max",
+     "scale": 100,
+     "format": ".1f"
+    }
+   ]
+  },
+  {
+   "id": "kpi-bytes",
+   "file": "docs/KPI_MAPPING.md",
+   "text": "uploads are {0}% to {1}% of the same update as 32-bit numbers, so {2}% to {3}% fewer",
+   "values": [
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[secure_sum=true]*.upload_ratio",
+     "reduce": "min",
+     "scale": 100,
+     "format": ".1f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[secure_sum=true]*.upload_ratio",
+     "reduce": "max",
+     "scale": 100,
+     "format": ".1f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[secure_sum=true]*.upload_ratio",
+     "reduce": "max",
+     "complement": true,
+     "scale": 100,
+     "format": ".1f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[secure_sum=true]*.upload_ratio",
+     "reduce": "min",
+     "complement": true,
+     "scale": 100,
+     "format": ".1f"
+    }
+   ]
+  },
+  {
+   "id": "site-bytes",
+   "file": "website/src/sections/Results.astro",
+   "text": "value: '{0}–{1}%'",
+   "values": [
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[secure_sum=true]*.upload_ratio",
+     "reduce": "max",
+     "complement": true,
+     "scale": 100,
+     "format": ".0f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[secure_sum=true]*.upload_ratio",
+     "reduce": "min",
+     "complement": true,
+     "scale": 100,
+     "format": ".0f"
+    }
+   ]
+  },
+  {
+   "id": "site-protected-cells",
+   "file": "website/src/sections/Results.astro",
+   "text": "value: '{0}', unit: 'of {0}'",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[arm=local,attack=updates]*.runs",
+     "reduce": "count",
+     "format": "d",
+     "plus": [
+      {
+       "source": "benchmarks/results/phase4/summary.json",
+       "path": "rows[arm=shared,attack=updates]*.runs",
+       "reduce": "count"
+      },
+      {
+       "source": "benchmarks/results/phase4/summary.json",
+       "path": "rows[arm=shared_whole,attack=updates]*.runs",
+       "reduce": "count"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "site-defect-caught",
+   "file": "website/src/sections/Results.astro",
+   "text": "was caught in {0} of {0} setups",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[arm=local_silent,attack=updates]*.runs",
+     "reduce": "count",
+     "format": "d"
+    }
+   ]
+  },
+  {
+   "id": "site-protected-runs",
+   "file": "website/src/sections/Results.astro",
+   "text": "value: '{0}', unit: 'of {0}'",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/summary.json",
+     "path": "runs",
+     "minus": {
+      "source": "benchmarks/results/phase3/summary.json",
+      "path": "rows[epsilon=null]*.seeds",
+      "reduce": "total_length"
+     },
+     "format": "d"
+    }
+   ]
+  },
+  {
+   "id": "gate2-f1",
+   "file": "docs/GATE_PHASE2.md",
+   "text": "the F1 score at budget 1 is ${0} \\pm {1}$ against ${2} \\pm {3}$ without protection",
+   "values": [
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[dataset=stroke,model=network,epsilon=1.0,secure_sum=false].test_chosen_f1.mean",
+     "format": ".2f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[dataset=stroke,model=network,epsilon=1.0,secure_sum=false].test_chosen_f1.std",
+     "format": ".2f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[dataset=stroke,model=network,epsilon=null,secure_sum=false].test_chosen_f1.mean",
+     "format": ".2f"
+    },
+    {
+     "source": "benchmarks/results/phase2/summary.json",
+     "path": "rows[dataset=stroke,model=network,epsilon=null,secure_sum=false].test_chosen_f1.std",
+     "format": ".2f"
+    }
+   ]
+  },
+  {
+   "id": "gate2-ckks",
+   "file": "docs/GATE_PHASE2.md",
+   "text": "CKKS messages are {0} and {1} times larger than plain for the two networks",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/ckks_bytes.json",
+     "path": "sizes.stroke/network.ratio",
+     "format": ".0f"
+    },
+    {
+     "source": "benchmarks/results/phase3/ckks_bytes.json",
+     "path": "sizes.loan/network.ratio",
+     "format": ".0f"
+    }
+   ]
+  },
+  {
+   "id": "kpi-ckks",
+   "file": "docs/KPI_MAPPING.md",
+   "text": "CKKS: {0} and {1} times larger than plain for the two networks",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/ckks_bytes.json",
+     "path": "sizes.stroke/network.ratio",
+     "format": ".0f"
+    },
+    {
+     "source": "benchmarks/results/phase3/ckks_bytes.json",
+     "path": "sizes.loan/network.ratio",
+     "format": ".0f"
+    }
+   ]
+  },
+  {
+   "id": "kpi-shared-bytes",
+   "file": "docs/KPI_MAPPING.md",
+   "text": "over all budgets shared ordinary noise is at {0} to {1} of plain size",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/summary.json",
+     "path": "rows[arm=shared]*.upload_ratio_per_round",
+     "reduce": "min",
+     "format": ".2f"
+    },
+    {
+     "source": "benchmarks/results/phase3/summary.json",
+     "path": "rows[arm=shared]*.upload_ratio_per_round",
+     "reduce": "max",
+     "format": ".2f"
+    }
+   ]
+  },
+  {
+   "id": "p3-shared-bytes",
+   "file": "docs/PHASE3_RESULTS.md",
+   "text": "| Shared noise, ordinary | 12 to 13 | {0} to {1} |",
+   "values": [
+    {
+     "source": "benchmarks/results/phase3/summary.json",
+     "path": "rows[arm=shared,epsilon=1.0]*.upload_ratio_per_round",
+     "reduce": "min",
+     "format": ".2f"
+    },
+    {
+     "source": "benchmarks/results/phase3/summary.json",
+     "path": "rows[arm=shared,epsilon=1.0]*.upload_ratio_per_round",
+     "reduce": "max",
+     "format": ".2f"
+    }
+   ]
+  },
+  {
+   "id": "p4-test-records",
+   "file": "docs/PHASE4_ATTACK_TESTS.md",
+   "text": "A run has {0} test records on the loan table and about {1} on average on the stroke table ({2} and about {3} in the shared-noise arms",
+   "values": [
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=network,arm=local,budget=1.0,attack=updates].canaries",
+     "format": ".0f",
+     "over": {
+      "source": "benchmarks/results/phase4/summary.json",
+      "path": "rows[dataset=loan,model=network,arm=local,budget=1.0,attack=updates].runs",
+      "format": "g"
+     }
+    },
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=stroke,model=network,arm=local,budget=1.0,attack=updates].canaries",
+     "format": ".0f",
+     "over": {
+      "source": "benchmarks/results/phase4/summary.json",
+      "path": "rows[dataset=stroke,model=network,arm=local,budget=1.0,attack=updates].runs",
+      "format": "g"
+     }
+    },
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=loan,model=logistic,arm=shared,budget=1.0,attack=updates].canaries",
+     "format": ".0f",
+     "over": {
+      "source": "benchmarks/results/phase4/summary.json",
+      "path": "rows[dataset=loan,model=logistic,arm=shared,budget=1.0,attack=updates].runs",
+      "format": "g"
+     }
+    },
+    {
+     "source": "benchmarks/results/phase4/summary.json",
+     "path": "rows[dataset=stroke,model=logistic,arm=shared,budget=1.0,attack=updates].canaries",
+     "format": ".0f",
+     "over": {
+      "source": "benchmarks/results/phase4/summary.json",
+      "path": "rows[dataset=stroke,model=logistic,arm=shared,budget=1.0,attack=updates].runs",
+      "format": "g"
+     }
+    }
+   ]
+  },
+  {
+   "id": "trial-ckks-size",
+   "file": "docs/KPI_MAPPING.md",
+   "text": "CKKS cannot meet it: measured {0} times larger",
+   "values": [
+    {
+     "source": "Trial 07/27/results/overhead.json",
+     "path": "meta.payload_ratio_asymptote",
+     "format": ".1f"
+    }
+   ]
+  }
+ ]
+}
