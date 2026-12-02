@@ -487,6 +487,30 @@ def quality_table(rows: Sequence[Mapping[str, Any]], dataset: str, model: str) -
     return "\n".join(lines)
 
 
+def cutoff_table(rows: Sequence[Mapping[str, Any]]) -> str:
+    """Recall, precision and F1 on test rows at the cut-off chosen on validation rows."""
+    shown = (1.0, 8.0)
+    lines = [
+        "| Table | Model | Arm | Budget | Recall | Precision | F1 |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for dataset in TABLES:
+        for model in DATASETS[dataset].models:
+            cells = [(BASELINE, None)] + [(arm, budget) for arm in ROW_ARMS for budget in shown]
+            for arm, budget in cells:
+                row = _find(rows, dataset=dataset, model=model, arm=arm, epsilon=budget)
+                measures = (
+                    " | ".join(_pm(row[name], 2) for name in ("recall", "precision", "f1"))
+                    if row
+                    else "missing | missing | missing"
+                )
+                lines.append(
+                    f"| {DATASET_NAMES[dataset]} | {MODEL_NAMES[model]} | {ARM_NAMES[arm]} | "
+                    f"{_budget(budget)} | {measures} |"
+                )
+    return "\n".join(lines)
+
+
 def difference_table(compared: Sequence[Mapping[str, Any]], dataset: str, model: str) -> str:
     lines = [
         "| Compared | " + " | ".join(f"budget {budget:g}" for budget in BUDGETS) + " |",
@@ -629,6 +653,10 @@ def headline_markdown(summary: Mapping[str, Any]) -> str:
                 "",
             ]
     parts += [
+        "**Tables: recall, precision and F1 on test rows, at the cut-off chosen on validation rows** (mean of five seeds ± sample standard deviation; budgets 1 and 8)",
+        "",
+        cutoff_table(rows),
+        "",
         "**Handwriting: 3,400 writers, whole writers protected**",
         "",
         crowd_table(rows, "femnist", "cnn", (*HANDWRITING_BUDGETS, SINGLE_RUN[0])),
