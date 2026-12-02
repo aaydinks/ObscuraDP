@@ -85,3 +85,15 @@ Decisions that should not be reopened without new evidence are in `docs/adr/`.
 ## Reporting a security problem
 
 See `SECURITY.md`. Please do not open a public issue.
+
+## Numbers in documents
+
+Every number a document or the website quotes comes from a result file that committed code produced.
+
+- Quote a number only after its result file is stored, and register the sentence in
+  `benchmarks/claims/claims.json` with the file and field the number comes from.
+  `python -m benchmarks.claims.check` (part of the tests) then fails when the two disagree.
+- Tables and figures are written by scripts (`benchmarks/*/report.py`, `benchmarks/analysis/build.py`),
+  never by hand. After new results, run `python -m benchmarks.analysis.build`.
+- A number that turns out wrong is corrected with a dated note under "Corrections" in its document. It
+  is not changed silently.

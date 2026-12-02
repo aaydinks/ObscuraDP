@@ -138,6 +138,13 @@ public interface.
 - The benchmark's results (`benchmarks/results/phase5/`, `docs/PHASE5_BENCHMARK.md`): 507 reported runs
   on five datasets, the settings search, a small case with the real secure sum and the attack tests.
   `benchmarks/phase5/rerun_check` compares runs made a second time with their earlier records.
+- `benchmarks/claims/`: a registry of numbers quoted in documents and on the website, each with the
+  result file and field it comes from, and `python -m benchmarks.claims.check`, which fails when a
+  document and its result file disagree. It runs with the tests.
+- `benchmarks/analysis/`: `python -m benchmarks.analysis.build` writes the figures of `docs/figures/`, the
+  data file for the website's charts (`benchmarks/results/site/benchmark.json`) and the tables of
+  `docs/RESULTS_OVERVIEW.md` from the stored summaries. A test fails if a stored file differs from what
+  the script writes. The figures are written as plain SVG text, without a plotting library.
 
 - Packaging for a first release: `examples/` with four small scripts that run offline in seconds
   (`quickstart.py`, `shared_noise.py`, `verify_report.py`, `synthetic_health.py`), each run by the tests
@@ -158,6 +165,9 @@ public interface.
 
 ### Changed
 
+- Seven figures in earlier memos were brought in line with the stored results, each with a dated note in
+  a section "Corrections" of its document (`GATE_PHASE2.md`, `KPI_MAPPING.md`, `PHASE4_ATTACK_TESTS.md`,
+  `PHASE4_MORE_ATTACKS.md`, `PHASE5_BENCHMARK.md`). No result changed.
 - The optional extra `flower` asks for `flwr>=1.45,<1.46`, the version the adapter is tested with, and no
   longer for `flwr-datasets`, which nothing in the library uses.
 - Version label `0.1.0a1` (an early test release: pip installs it only with `--pre`). Nothing is uploaded to

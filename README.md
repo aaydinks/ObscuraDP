@@ -143,7 +143,8 @@ code tries to.
 | `src/obscuradp/` | The library: private training under one total budget, three ways to add the noise, a secure sum, the privacy report |
 | `examples/` | Small scripts that run offline in seconds, each tested |
 | `tests/` | Its tests. `tests/golden/` compares the library with the research code, number for number |
-| `docs/` | Roadmap, audit, threat model, target definitions, decision records |
+| `docs/` | Roadmap, audit, threat model, target definitions, decision records, and the results: start with [`RESULTS_OVERVIEW.md`](docs/RESULTS_OVERVIEW.md) |
+| `benchmarks/` | The scripts and stored results behind every number in the documents. `benchmarks/claims/` ties each quoted number to its result file |
 | `constraints/` | Pinned package versions for repeatable installs |
 | `tools/` | Small scripts used by developers and CI |
 | `Experiment 1/` | Replication of SMOTETomek + FedProx ([arXiv:2508.10017](https://arxiv.org/abs/2508.10017)) on stroke data |

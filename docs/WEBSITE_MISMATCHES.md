@@ -100,6 +100,12 @@ The benchmark has been run (`docs/PHASE5_BENCHMARK.md`). These wait for S22; non
 | 36 | `website/src/sections/Results.astro`, `website/src/sections/Impact.astro` | The measured values shown come from Phases 2 to 4 | Phase 5 adds measured values that a reader would want beside them: whole writers protected among 3,400 (73.1% of test images right at a total budget of 8, against 77.4% without protection); the same protection among 644 roles fails (9.5% against 44.1%); on the made-up health table the strongest attacker's advantage at a budget of 1 is 3.7% and 7.4% for rows of the rare class and about 0.4% for the others | Add the handwriting result and say beside it that the same protection fails with few participants. Keep "0% to 9%" for the attacker's advantage: the new values lie inside it |
 | 37 | `website/public/downloads/` (both PDFs), `website/src/data/technical-overview.json`, `website/src/data/math-and-models.json` | Their results sections end with Phase 4 | Out of date since S18, and their numbers are typed by hand (finding G23) | Rebuild both after S20 from the claims registry, with the benchmark's tables |
 
+## Added in S20 (2026-12-02)
+
+| # | Where | Current wording | Problem | Proposed change |
+|---|---|---|---|---|
+| 38 | `website/src/sections/Results.astro`, `website/src/sections/Impact.astro`, `website/scripts/sync-data.mjs` | Measured values are typed into the page | Since S20 four of them are tied to their result files by `benchmarks/claims/claims.json` and checked with every change ("52–53%", "28 of 28", "4 of 4", "930 of 930"). The count of tests ("892") comes from no result file and is out of date. The page still reads no data file | In S22: let `sync-data.mjs` copy `benchmarks/results/site/benchmark.json` (built by `python -m benchmarks.analysis.build`) and draw the benchmark's charts from it; show the figures of `docs/figures/` or redraw them from the same file; drop the count of tests or have the build write it; register every further number the site shows |
+
 ## Checks to run after any edit
 
 ```bash
