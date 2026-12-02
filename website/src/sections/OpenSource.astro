@@ -20,19 +20,19 @@ const shots = [
     name: 'privacy-report-summary',
     alt: 'Terminal output of print(result.report.summary()). Privacy unit: one record. Total budget for the whole run: epsilon 1, delta 1e-05. Spent: epsilon 0.9996, within budget, cross-checked at 0.9961 and 1.108. Worst case for an attacker guessing whether a record was used, as true-positive rate minus false-positive rate: at most 9.8% against these releases, 46.2% for any method with this budget. Spend per participant: north 0.9995, south 0.9996, east 0.9994. Then who is protected from whom, and a list of what the report does not cover.',
     caption:
-      "The privacy report from the README's first example: three participants with made-up data and one budget of ε = 1 for the whole run. It says what was promised, what was spent, who is protected from whom, and what it does not cover.",
+      "The privacy report from the README's first example: three participants, made-up data, one budget of ε = 1 for the whole run.",
   },
   {
     name: 'privacy-report-verify',
     alt: 'Terminal output. obscuradp report verify privacy_report.json prints: consistent, epsilon 0.999574 recomputed from the recorded releases of 3 scopes. Run on a copy whose stated total was changed to 0.5 by hand, it prints NOT CONSISTENT: the report states 0.5, but its recorded releases give 0.99957393.',
     caption:
-      'Anyone can recompute the total from the releases stored in the report. A copy whose stated total was edited by hand is caught.',
+      'Anyone can recompute the total from the report. A copy with a hand-edited total is caught.',
   },
   {
     name: 'test-suite-summary',
     alt: 'Terminal output of pytest on the fast test suite: rows of dots for passing tests up to 100%, two tests skipped because the optional packages sklearn and pandas were not installed, and the summary line 720 passed, 2 skipped, 147 deselected.',
     caption:
-      'The fast test suite: 720 passed, 2 skipped because optional packages were missing. Every test runs with network access switched off; the slow ones are left to the nightly job.',
+      'The fast test suite: 720 passed, 2 skipped (optional packages missing). Tests run offline; slow ones run nightly.',
   },
 ]
   .map((s) => ({ ...s, src: screen(s.name) }))
@@ -46,8 +46,8 @@ const [main, ...side] = shots.map((s, i) => ({ ...s, full: full[i].src }));
   <div class="os-head">
     <h2 id="open-source-title">Open source. Check it yourself.</h2>
     <p class="lede">
-      Everything is public on GitHub under the Apache 2.0 license: the library, the research code and this website.
-      Read it, run it, and recompute the privacy numbers it prints.
+      The library, the research code and this website are on GitHub under Apache 2.0. Run it and recompute the
+      numbers it prints.
     </p>
     <div class="os-actions">
       <a href={SITE.github} class="btn btn-primary" rel="noopener">
@@ -70,8 +70,7 @@ const [main, ...side] = shots.map((s, i) => ({ ...s, full: full[i].src }));
           <span>
             <strong class="icon-item-title">The library, <code>obscuradp</code></strong>
             <span class="icon-item-text">
-              Private training under one total privacy budget, three ways to add the noise, a secure sum, and a privacy
-              report anyone can recompute.
+              Private training under one total budget, three ways to add noise, a secure sum and a recomputable report.
             </span>
           </span>
         </li>
@@ -80,8 +79,8 @@ const [main, ...side] = shots.map((s, i) => ({ ...s, full: full[i].src }));
           <span>
             <strong class="icon-item-title">The research code</strong>
             <span class="icon-item-text">
-              The three paper replications and the combined pipeline behind them, kept unchanged as the reference the
-              library is checked against, number for number.
+              The three paper replications and their pipeline, kept unchanged as the reference the library is checked
+              against.
             </span>
           </span>
         </li>
@@ -143,8 +142,7 @@ const [main, ...side] = shots.map((s, i) => ({ ...s, full: full[i].src }));
       <div class="shots">
         <h3>What a run prints</h3>
         <p class="small shots-note">
-          Real output, captured by running the README's first example with the library on a CPU. No real data and no
-          network connection needed. Select an image to open it at full size.
+          Real output of the README's first example, on made-up data. Select an image to enlarge it.
         </p>
         <div class:list={['shots-grid', { 'has-side': side.length > 0 }]}>
           <figure class="shot">
@@ -179,28 +177,27 @@ const [main, ...side] = shots.map((s, i) => ({ ...s, full: full[i].src }));
         <a href={overview.file} download class="doc-title">Technical overview</a>
         <span class="doc-meta">{pdfMeta}</span>
         <p>
-          What the system does, the three ideas, the five plans for adding noise, the threat model, the privacy report and
-          how to check it, the results measured so far with their conditions, limits, status and how to install.
+          What the system does, the threat model, the privacy report, measured results with their conditions, limits and
+          install steps.
         </p>
       </li>
       <li>
         <a href={mathDoc.file} download class="doc-title">The mathematics and the models</a>
         <span class="doc-meta">{mathMeta}</span>
         <p>
-          The reasoning behind every number: the privacy definition, private training step by step, how the budget is
-          counted over a whole run, the secure sum, the bound on any attacker, and the four models. Each formula names the
-          code it describes.
+          The reasoning behind every number: privacy definition, budget counting, secure sum, attacker bound and the four
+          models.
         </p>
       </li>
       <li>
         <a href={blob('docs/THREAT_MODEL.md')} rel="noopener" class="doc-title">Threat model</a>
         <span class="doc-meta">On GitHub</span>
-        <p>Who is protected from whom, under which assumptions, and what is out of scope.</p>
+        <p>Who is protected from whom, and what is out of scope.</p>
       </li>
       <li>
         <a href={blob('docs/AUDIT.md')} rel="noopener" class="doc-title">Internal audit of the research code</a>
         <span class="doc-meta">On GitHub</span>
-        <p>What was wrong with the first research code, with evidence, and which step fixes each finding.</p>
+        <p>What was wrong in the first research code, and the fix for each finding.</p>
       </li>
       <li>
         <a href={blob('CITATION.cff')} rel="noopener" class="doc-title">How to cite</a>
@@ -210,7 +207,7 @@ const [main, ...side] = shots.map((s, i) => ({ ...s, full: full[i].src }));
       <li>
         <a href={blob('LICENSE')} rel="noopener" class="doc-title">License</a>
         <span class="doc-meta">Apache 2.0</span>
-        <p>Use, change and share the code, including in commercial work, under the terms of the license.</p>
+        <p>Use, change and share the code, including commercially.</p>
       </li>
     </ul>
   </div>

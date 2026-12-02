@@ -13,40 +13,41 @@ const results: {
   spoken: string;
   meaning: string;
   conditions: string;
+  more?: string;
   source: string;
 }[] = [
   {
     value: '52–53%',
     spoken: '52 to 53 percent',
-    meaning: 'smaller uploads per training round than sending the same update as plain 32-bit numbers.',
-    conditions:
-      'Default secure sum, five participants, 12-bit values, counted from the real messages on two public tables. The research-only encryption option makes uploads larger, not smaller.',
+    meaning: 'smaller uploads per round than plain 32-bit numbers.',
+    conditions: 'Default secure sum, five participants.',
+    more: 'With 12-bit values, counted from the real messages on two public tables. The research-only encryption option makes uploads larger, not smaller.',
     source: 'docs/GATE_PHASE2.md',
   },
   {
     value: '28',
     unit: 'of 28',
     spoken: '28 of 28',
-    meaning: 'protected setups in our attack tests leaked no more than their privacy report states.',
-    conditions:
-      'Two public tables, five participants, budgets 0.5 to 8, 30 runs per setup. A planted fault (noise switched off, report unchanged) was caught in 4 of 4 setups. These tests catch a broken pipeline; they cannot prove a budget.',
+    meaning: 'protected setups leaked no more than their privacy report states.',
+    conditions: 'These tests catch a broken pipeline; they cannot prove a budget.',
+    more: 'Attack tests on two public tables, five participants, budgets 0.5 to 8, 30 runs per setup. A planted fault (noise switched off, report unchanged) was caught in 4 of 4 setups.',
     source: 'docs/PHASE4_ATTACK_TESTS.md',
   },
   {
     value: '930',
     unit: 'of 930',
     spoken: '930 of 930',
-    meaning: 'protected training runs stayed within their privacy budget, counted for the whole run.',
-    conditions:
-      'Phase 3 benchmark, two public tables, five participants. Each privacy report was recomputed by a script from what the run recorded. No outside audit has been done yet.',
+    meaning: 'protected training runs stayed within their privacy budget for the whole run.',
+    conditions: 'Rechecked by a script. No outside audit yet.',
+    more: 'Phase 3 benchmark, two public tables, five participants. Each privacy report was recomputed by a script from what the run recorded.',
     source: 'docs/PHASE3_RESULTS.md',
   },
   {
     value: '892',
     spoken: '892',
-    meaning: 'automated tests check the library, including against the original research code.',
-    conditions:
-      'Count after step S17. The 882 that run on every change pass, and they cover 98% of the library code.',
+    meaning: 'automated tests, including checks against the original research code.',
+    conditions: 'The 882 that run on every change pass and cover 98% of the library code.',
+    more: 'Count after step S17.',
     source: 'docs/ROADMAP_STATUS.md',
   },
 ];
@@ -57,8 +58,7 @@ const results: {
     <p class="label"><span class="badge">Measured</span> Recorded in the repository</p>
     <h2 id="results-title">What we have measured so far.</h2>
     <p class="results-lede">
-      Each number comes from runs recorded in the repository, with its conditions underneath and a link to its
-      source. Targets not yet reached are under <a href="#impact">Impact</a>.
+      Each number links to its source. Targets not yet reached are under <a href="#impact">Impact</a>.
     </p>
   </div>
 
@@ -75,6 +75,12 @@ const results: {
           </p>
           <p class="result-meaning">{r.meaning}</p>
           <p class="result-conditions">{r.conditions}</p>
+          {r.more && (
+            <details class="more">
+              <summary>Conditions</summary>
+              <p>{r.more}</p>
+            </details>
+          )}
           <a class="result-source" href={`${blob}/${r.source}`} rel="noopener">
             Source: {r.source.replace('docs/', '')}
           </a>

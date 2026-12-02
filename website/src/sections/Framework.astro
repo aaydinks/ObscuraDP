@@ -22,14 +22,14 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
   {
     icon: 'network',
     title: 'Federated learning',
-    text: 'The model goes to the data. Only model updates leave each site; raw data never does.',
+    text: 'The model goes to the data. Only model updates leave each site.',
     detail:
       "Whoever runs the training never receives raw data, so it can't be stolen from them or intercepted on the way.",
   },
   {
     icon: 'noise',
     title: 'DP-SGD with calibrated noise',
-    text: "Each record's influence on every training step is capped, then measured random noise is added.",
+    text: "Each record's effect on every training step is capped, then measured noise is added.",
     detail:
       'DP-SGD is the standard way to train a model with differential privacy. Privacy accounting tracks how much of the budget the whole run spends.',
   },
@@ -50,23 +50,13 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
     <div class="guarantee-copy">
       <p class="kicker">A. The guarantee</p>
       <p class="guarantee-lead">
-        Run the same training twice: once with your record, once without. Differential privacy makes the two results
-        almost impossible to tell apart.
+        Run the same training with and without your record. Differential privacy makes the two results almost
+        impossible to tell apart, even for an attacker.
       </p>
       <ul class="check-list">
         <li>
           <Icon name="check" size={20} />
-          <span>
-            Nobody looking at the output, an attacker included, can tell much about whether you were in the data, let
-            alone what your record said.
-          </span>
-        </li>
-        <li>
-          <Icon name="check" size={20} />
-          <span>
-            Bounded, not absolute: it limits how much any one record can change the result, and ε says exactly how tight
-            that limit is.
-          </span>
+          <span>Bounded, not absolute: ε sets how much any one record can change the result.</span>
         </li>
       </ul>
     </div>
@@ -74,29 +64,31 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
       <Math display tex={String.raw`\Pr[M(D_1) \in S] \;\le\; e^{\varepsilon}\,\Pr[M(D_2) \in S] + \delta`} />
       <dl class="legend">
         <div>
-          <dt><Math tex="M" /></dt>
-          <dd>is the analysis or training run.</dd>
-        </div>
-        <div>
-          <dt><Math tex="D_1" /> and <Math tex="D_2" /></dt>
-          <dd>are any two datasets that differ by one record (for example, one patient visit).</dd>
-        </div>
-        <div>
-          <dt><Math tex="S" /></dt>
-          <dd>is any set of possible outputs.</dd>
-        </div>
-        <div>
           <dt>ε (epsilon), the privacy budget</dt>
-          <dd>
-            how far apart the two results may be. Lower ε: stronger privacy, more noise. Higher ε: less privacy, better
-            accuracy.
-          </dd>
-        </div>
-        <div>
-          <dt>δ</dt>
-          <dd>a tiny chance the bound doesn't hold. Our experiments use <Math tex="\delta = 10^{-5}" />.</dd>
+          <dd>how far apart the two results may be. Lower: more privacy, more noise. Higher: better accuracy.</dd>
         </div>
       </dl>
+      <details class="more symbols">
+        <summary>The other symbols</summary>
+        <dl class="legend">
+          <div>
+            <dt><Math tex="M" /></dt>
+            <dd>is the training run or analysis.</dd>
+          </div>
+          <div>
+            <dt><Math tex="D_1" /> and <Math tex="D_2" /></dt>
+            <dd>are any two datasets that differ by one record, such as one patient visit.</dd>
+          </div>
+          <div>
+            <dt><Math tex="S" /></dt>
+            <dd>is any set of possible outputs.</dd>
+          </div>
+          <div>
+            <dt>δ</dt>
+            <dd>a tiny chance the bound fails. We use <Math tex="\delta = 10^{-5}" />.</dd>
+          </div>
+        </dl>
+      </details>
     </div>
   </div>
 
@@ -104,14 +96,10 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
     <p class="kicker">B. The privacy dial</p>
     <PrivacySlider />
     <div class="dial-text">
-      <p>
-        One dial, set per use case: lower for health records, higher for lower-risk work. Each participant can set its
-        own budget.
-      </p>
+      <p>One dial, set per use. Each participant can set its own budget.</p>
       <p class="caption">
-        A total budget below 1 is possible. What it costs depends on the data: almost nothing on our loan table (AUC
-        0.96), a clear drop on our small stroke table (0.74 against 0.85 without protection; logistic regression, budget
-        0.5).{' '}
+        A total budget below 1 is possible. At 0.5 (logistic regression): loan table AUC 0.96, almost no cost; small
+        stroke table 0.74 against 0.85 unprotected.{' '}
         <a href={`${blob}/docs/GATE_PHASE2.md`} rel="noopener">Source</a>
       </p>
     </div>
@@ -129,29 +117,15 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
             <div>
               <h3>{pr.title}</h3>
               <p class="prot-text">{pr.text}</p>
-              <p class="prot-detail">{pr.detail}</p>
+              <details class="more prot-more">
+                <summary>More</summary>
+                <p>{pr.detail}</p>
+              </details>
             </div>
           </li>
         ))
       }
     </ul>
-    <div class="together">
-      <p><strong>Together</strong></p>
-      <ul class="check-list">
-        <li>
-          <Icon name="check" size={20} />
-          <span>With the secure sum on, no single update can be read, in transit or on the server.</span>
-        </li>
-        <li>
-          <Icon name="check" size={20} />
-          <span>Raw data never sits on a central server.</span>
-        </li>
-        <li>
-          <Icon name="check" size={20} />
-          <span>The trained model reveals almost nothing about any one record, with ε setting exactly how little.</span>
-        </li>
-      </ul>
-    </div>
   </div>
 
   <div class="pipeline-block">
@@ -194,9 +168,8 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
       </table>
     </div>
     <p class="source">
-      Check marks show each tool's referenced capabilities; a blank is not a claim that a tool lacks it. Obscura DP
-      hides each update with a secure sum by default, with CKKS encryption as a research-only option. Its integrated
-      stack is in development.
+      Check marks show referenced capabilities; a blank does not mean a tool lacks one. Obscura DP uses a secure sum by
+      default; CKKS encryption is a research-only option.
     </p>
   </div>
 </Section>
@@ -230,6 +203,13 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
     border: 1px solid var(--line);
     border-radius: var(--r-panel);
     padding: var(--s-3);
+  }
+  .symbols {
+    margin-top: var(--s-2);
+  }
+  .symbols .legend {
+    margin-top: var(--s-1);
+    padding-top: var(--s-2);
   }
   .legend {
     margin: var(--s-2) 0 0;
@@ -286,15 +266,11 @@ const protections: { icon: Parameters<typeof Icon>[0]['name']; title: string; te
   .prot-text {
     color: var(--ink);
   }
-  .prot-detail {
-    margin-top: 0.375rem;
-    font-size: var(--fs-small);
-    color: var(--muted);
+  .prot-more {
+    margin-top: 0.25rem;
   }
-  .together {
-    margin-top: var(--s-4);
-    display: grid;
-    gap: var(--s-1);
+  .prot-more p {
+    color: var(--muted);
   }
   .table-wrap {
     overflow-x: auto;

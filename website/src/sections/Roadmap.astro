@@ -12,7 +12,7 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
     name: 'Foundation',
     status: 'Done',
     items: [
-      { text: 'Replicated three federated learning + differential privacy papers, with replication guides.' },
+      { text: 'Replicated three federated learning + differential privacy papers, with guides.' },
       { text: 'DP-SGD with Opacus and CKKS encryption with TenSEAL in all three.' },
       { text: 'Website launched.' },
     ],
@@ -23,20 +23,20 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
     status: 'In progress',
     items: [
       {
-        text: 'DP-SGD integrated with federated learning, and encryption implemented alongside differential privacy.',
+        text: 'DP-SGD integrated with federated learning, and encryption added alongside differential privacy.',
         status: 'Done',
       },
-      { text: 'A secure sum, so the server sees only the combined total of all updates.', status: 'Done' },
+      { text: 'A secure sum, so the server sees only the total of all updates.', status: 'Done' },
       { text: 'Privacy accounting, with a report anyone can recheck.', status: 'Done' },
       {
         text: 'Privacy attack tests: membership inference, attribute inference and gradient inversion.',
         status: 'Done',
       },
-      { text: 'Research plan for the benchmark, written before the benchmark runs. To be published.', status: 'Done' },
+      { text: 'Benchmark research plan, written before it runs. To be published.', status: 'Done' },
       { text: 'Benchmark runs, then the analysis.', status: 'In progress' },
       { text: 'Permissively licensed open-source release.', status: 'Planned' },
       {
-        text: 'First partners: small health clinics or school systems operating without comprehensive data-protection law.',
+        text: 'First partners: small clinics or school systems without comprehensive data-protection law.',
         status: 'Planned',
       },
     ],
@@ -47,11 +47,11 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
     status: 'Planned',
     items: [
       { text: 'Focus on the 29% of countries without a data-privacy law in force.' },
-      { text: 'Documentation and low-bandwidth deployment options for those countries and the organizations in them.' },
+      { text: 'Documentation and low-bandwidth deployment for those countries.' },
       { text: 'Adoption as the default baseline where no law exists.' },
       { text: 'Hardware acceleration for large-scale use.' },
       { text: 'Exploring regional partnerships.' },
-      { text: 'Growing from a single-author project into a student contributor pipeline.' },
+      { text: 'From a single-author project to a student contributor pipeline.' },
     ],
   },
 ];
@@ -59,7 +59,7 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
 const workstreams: { name: string; what: string; detail?: string; status: Status }[] = [
   {
     name: 'Research and benchmarking',
-    what: 'Privacy against accuracy on FEMNIST, Shakespeare and synthetic health data under non-IID conditions: the first ε-versus-accuracy curve for the full stack.',
+    what: 'The first ε-versus-accuracy curve for the full stack, on three non-IID datasets.',
     status: 'In progress',
   },
   {
@@ -69,14 +69,14 @@ const workstreams: { name: string; what: string; detail?: string; status: Status
   },
   {
     name: 'Security layer',
-    what: 'A secure sum that hides each update from the server, and attack tests of three kinds. Target: attacker advantage over a coin flip of at most 5% at ε = 1. Tests run; not yet met for every table.',
+    what: 'A secure sum and three kinds of attack tests. Target: attacker advantage over a coin flip of at most 5% at ε = 1; not yet met for every table.',
     detail:
       "CKKS encryption is kept for research comparisons. The three attacks: membership inference (guessing whether a person's record was used), attribute inference (guessing a hidden detail about a person) and gradient inversion (rebuilding training data from model updates).",
     status: 'In progress',
   },
   {
     name: 'Release and deployment',
-    what: 'Packaging, documentation, open-source release, partner onboarding, and a pilot with a health or education organization in a country without comprehensive data law.',
+    what: 'Packaging, docs, open-source release, and a pilot with a health or education group in a country without comprehensive data law.',
     status: 'Planned',
   },
 ];
