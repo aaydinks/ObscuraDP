@@ -20,7 +20,7 @@ dp-accounting==0.6.0
 filelock==4.3.2
 fsspec==2026.9.0
 h5py==3.16.0
-hypothesis==6.170.23
+hypothesis==6.170.24
 id==1.6.1
 identify==2.6.20
 idna==3.20
