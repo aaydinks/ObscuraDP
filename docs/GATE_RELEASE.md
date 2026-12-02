@@ -1,7 +1,9 @@
 # Release gate (step S22): what is ready, and what waits for the owner
 
-Date: 2026-12-02. Status: **waiting for the owner**. Nothing has been published, and the pull request of
-this step is a draft that the working session does not merge.
+Date: 2026-12-02. Status: **decision 1 is answered; decisions 2 to 8 wait for the owner**. The owner
+merged this step's pull request (aaydinks/ObscuraDP#54) on 2026-12-02 at 22:41 UTC, which put the
+website changes online. The package has not been published anywhere. The text below is as it was
+written before that merge; the section "Answers" at the end records what has been decided since.
 
 Why it is not merged: the website is deployed from `main` by itself. Merging this step's pull request
 would put its website changes online, and the roadmap asks for a stop before anything is published.
@@ -74,3 +76,14 @@ No password or token is stored anywhere; the two sites trust the named workflow.
   after publishing), 29 (labels of the Experiment 1 charts), 37 (the PDFs).
 - **The benchmark's figures are not on the website.** The data file for them is copied into the site;
   drawing them in the site's own style is left for the step that takes up the open items.
+
+## Answers
+
+| # | Decision | Answer |
+|---|---|---|
+| 1 | Put the website changes online | **Yes.** The owner merged aaydinks/ObscuraDP#54 on 2026-12-02 (as `f9fb38b`), with all 14 checks green |
+| 2 to 8 | | Open |
+
+Measured by the new job on that pull request, on machines that had never seen the package: the first
+run took 9 seconds on Linux, 8 on macOS and 7 on Windows, against the limit of 300; the install took 33,
+27 and 59 seconds.

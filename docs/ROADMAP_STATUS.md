@@ -37,6 +37,11 @@ changes are in a draft pull request that the working session does not merge, bec
 online from `main` by itself. **The next move is the owner's: `docs/GATE_RELEASE.md`** lists what is
 ready, the decisions, and the one-time setup that only the owner can do. Nothing has been published.
 
+**Update (2026-12-02, 22:41 UTC): the owner merged the pull request of S22** (aaydinks/ObscuraDP#54, as
+`f9fb38b`). Its website changes are online, since the site is deployed from `main`. That answers the
+first decision of `docs/GATE_RELEASE.md`. **The package has not been published**: decisions 2 to 8 are
+open, and publishing needs the one-time setup that only the owner can do.
+
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
 | # | Decision | Answer |
@@ -148,8 +153,9 @@ are a record of what was run and are not rewritten.
       aaydinks/ObscuraDP#52, merged as `9bc8863`
 - [x] S21, Phase 6: user guide, documentation site, partner kit. aaydinks/ObscuraDP#53, merged as
       `3f530f2`
-- [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing. Prepared in the
-      draft pull request aaydinks/ObscuraDP#54; waiting for the owner (`docs/GATE_RELEASE.md`)
+- [x] S22, Phase 6: release engineering and website sync. **GATE** before publishing.
+      aaydinks/ObscuraDP#54, merged by the owner as `f9fb38b`. The website changes are online; the
+      package is not published and waits for the owner's remaining decisions (`docs/GATE_RELEASE.md`)
 
 ## S22 log (2026-12-02): prepared, waiting at the gate
 

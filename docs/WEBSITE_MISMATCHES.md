@@ -108,8 +108,8 @@ The benchmark has been run (`docs/PHASE5_BENCHMARK.md`). These wait for S22; non
 
 ## Status after S22 (2026-12-02)
 
-Applied in the draft pull request of S22, which is **not online until the owner merges it**
-(`docs/GATE_RELEASE.md`):
+Applied in the pull request of S22 (aaydinks/ObscuraDP#54), which the owner merged on 2026-12-02; the
+changes are online:
 
 - 9: the research plan is linked (`benchmarks/PREREGISTRATION.md`), and the roadmap says it is published.
 - 22 and 38: the website's job now checks that its data files are in step with the stored results
