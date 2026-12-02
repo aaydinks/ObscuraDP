@@ -132,50 +132,42 @@ pytest
 ruff check . && ruff format --check . && mypy && python tools/check_gitignore.py
 ```
 
-The tests run with network access switched off. The library sends nothing anywhere, and a test fails if any
-code tries to.
-
 ## Where things are
 
 | Path | What it is |
 |---|---|
-| `src/obscuradp/` | The library: private training under one total budget, three ways to add the noise, a secure sum, the privacy report |
-| `examples/` | Small scripts that run offline in seconds, each tested |
-| `tests/` | Its tests. `tests/golden/` compares the library with the research code, number for number |
-| `docs/` | Roadmap, audit, threat model, target definitions, decision records, and the results: start with [`RESULTS_OVERVIEW.md`](docs/RESULTS_OVERVIEW.md) |
+| `src/obscuradp/` | The library |
+| `examples/` | Small scripts that run fast, for exemplification/ease of use. |
+| `tests/` | Tests. |
+| `docs/` | Basically everything that is less code and more jargon: start with [`RESULTS_OVERVIEW.md`](docs/RESULTS_OVERVIEW.md) |
 | `benchmarks/` | The scripts and stored results behind every number in the documents. `benchmarks/claims/` ties each quoted number to its result file |
 | `constraints/` | Pinned package versions for repeatable installs |
 | `tools/` | Small scripts used by developers and CI |
 | `Experiment 1/` | Replication of SMOTETomek + FedProx ([arXiv:2508.10017](https://arxiv.org/abs/2508.10017)) on stroke data |
 | `Experiment 2/` | Replication of standard, private and encrypted federated learning on loan data ([Sci. Rep. 10.1038/s41598-025-34536-9](https://doi.org/10.1038/s41598-025-34536-9)) |
 | `Experiment 3/` | Replication of the FedML-HE encryption overhead benchmarks ([arXiv:2303.10837](https://arxiv.org/abs/2303.10837)) |
-| `Trial 07/27/` | All three combined in one pipeline, with an independent verification harness |
+| `Trial 07/27/` | All three experiments combined in one pipeline |
 | `website/` | The public website (Astro, Cloudflare Workers) |
 
-Each experiment folder has its own README with setup, results and the commands to reproduce them. The
-research folders are frozen: the library does not import them, and they are kept as a reference that the
-library's behaviour is compared against.
+Each experiment folder has its own README with setup, with info on how to reproduce.
 
 ## Documentation for users
 
-- [`docs/guide/index.md`](docs/guide/index.md): the user guide. Choosing a budget, what is not protected, two
-  recipes, slow connections, running across machines, the partner kit and a glossary. The same pages build
-  into a site with `pip install -e ".[docs]"` and `mkdocs build --strict`.
-- [`docs/QUICKSTART.md`](docs/QUICKSTART.md): install, a first run, reading the report, choosing a plan.
-- [`docs/API.md`](docs/API.md): the public interface, grouped by purpose.
-- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): who is protected from whom, and what is out of scope.
+[`docs/guide/index.md`](docs/guide/index.md): User guide. Builds into a site with `pip install -e ".[docs]"` and `mkdocs build --strict`.
+[`docs/QUICKSTART.md`](docs/QUICKSTART.md): Install, a first run, etc.
+[`docs/API.md`](docs/API.md): Public interface.
+[`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): Scope + who's affected.
 
 ## Documentation for contributors
 
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): the plan, session by session.
-- [`docs/AUDIT.md`](docs/AUDIT.md): what is wrong with the research code today, with evidence.
-- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): who is protected from whom, and what is out of scope.
-- [`docs/KPI_MAPPING.md`](docs/KPI_MAPPING.md): how each published target is defined and measured.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md).
+[`docs/AUDIT.md`](docs/AUDIT.md): What's wrong with the code.
+[`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): Scope + who's affected.
+[`docs/KPI_MAPPING.md`](docs/KPI_MAPPING.md): Target definition.
+[`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Privacy of this project
 
-No telemetry. The library never contacts a server of ours, and there is no counter of users or records.
+No telemetry. 
 
 ## License
 
