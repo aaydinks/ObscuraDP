@@ -30,6 +30,17 @@ The founder skill badges in the About section use inline SVG icons from `src/com
 
 The logos are trademarks of their owners and are used only to name the skills.
 
+## Figures in the PDFs
+
+The two PDFs in `public/downloads/` reprint two openly licensed figures from Wikimedia Commons; every other
+figure in them is a plot of the project's own stored results. Full details are in
+`scripts/pdf-figures/SOURCES.md`.
+
+| Figure | Used in | Author | License | Change made |
+|---|---|---|---|---|
+| [Federated learning process, central case](https://commons.wikimedia.org/wiki/File:Federated_learning_process_central_case.png) | Technical overview, Figure 1; mathematics report, Figure 1 | Jeromemetronome | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Grayscale, scaled; shared under the same license |
+| [Laplace mechanism](https://commons.wikimedia.org/wiki/File:Laplace_mechanism.png) | Mathematics report, Figure 2 | Rc4 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Grayscale, scaled |
+
 ## Data
 
 - Map: Natural Earth via the `world-atlas` npm package, public domain.

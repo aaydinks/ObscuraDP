@@ -39,10 +39,12 @@ function walk(dir, exts, out = []) {
   return out;
 }
 
-// Remove exempt blocks (mission/vision quotes) from a text before scanning.
+// Remove exempt blocks before scanning: the mission and vision quotes, and reference-list entries
+// whose cited titles must be reproduced exactly (marked with data-copy-exempt).
 function stripExempt(text) {
   return text
     .replace(/<blockquote[^>]*data-copy-exempt[^>]*>[\s\S]*?<\/blockquote>/g, '')
+    .replace(/<li[^>]*data-copy-exempt[^>]*>[\s\S]*?<\/li>/g, '')
     .replace(/<blockquote[^>]*data-astro-cid-[^>]*>[\s\S]*?<\/blockquote>/g, (m) => (/empower|envision/.test(m) ? '' : m));
 }
 

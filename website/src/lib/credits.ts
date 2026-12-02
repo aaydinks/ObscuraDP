@@ -24,7 +24,7 @@ export const CREDITS: Credit[] = [
   {
     where: 'About section (founder portrait)',
     file: 'src/assets/brand/founder.jpg',
-    description: 'Portrait of Aayush Dinker, to be supplied by the founder.',
+    description: 'Portrait of Aayush Dinker, supplied by the founder.',
   },
 ];
 
@@ -59,5 +59,39 @@ export const ICON_CREDITS: IconCredit[] = [
     sourceUrl: 'https://github.com/voodootikigod/logo.js',
     license: 'MIT',
     licenseUrl: 'https://spdx.org/licenses/MIT',
+  },
+];
+
+// Openly licensed figures reprinted in the two PDFs (public/downloads/). Full
+// details, file hashes and the plots of the project's own results are in
+// scripts/pdf-figures/SOURCES.md.
+export interface FigureCredit {
+  title: string;
+  usedIn: string;
+  author: string;
+  sourceUrl: string;
+  license: string;
+  licenseUrl: string;
+  change: string;
+}
+
+export const FIGURE_CREDITS: FigureCredit[] = [
+  {
+    title: 'Federated learning process, central case',
+    usedIn: 'Technical overview, Figure 1; mathematics report, Figure 1',
+    author: 'Jeromemetronome',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Federated_learning_process_central_case.png',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    change: 'converted to grayscale and scaled; the adapted figure is shared under the same license',
+  },
+  {
+    title: 'Laplace mechanism',
+    usedIn: 'Mathematics report, Figure 2',
+    author: 'Rc4',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Laplace_mechanism.png',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    change: 'converted to grayscale and scaled',
   },
 ];
