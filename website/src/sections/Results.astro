@@ -3,6 +3,7 @@
 // number here must appear, with the same conditions, in the source document
 // it links to. Targets that are not yet met live in Impact.astro.
 import Section from '../components/Section.astro';
+import Rail from '../components/Rail.astro';
 import GitHubMark from '../components/GitHubMark.astro';
 import { SITE } from '../lib/site';
 import benchmark from '../data/benchmark.json';
@@ -63,9 +64,11 @@ const results: {
     source: 'docs/PHASE5_BENCHMARK.md',
   },
 ];
+// One accent color per card, in the order the cards are listed.
+const accents = ['blue', 'teal', 'clay', 'green'];
 ---
 
-<Section id="results" tone="surface" labelledBy="results-title" class="results">
+<Section id="results" tone="bg" labelledBy="results-title" class="results">
   <div class="results-head">
     <p class="label"><span class="badge">Measured</span> Recorded in the repository</p>
     <h2 id="results-title">What we have measured so far.</h2>
@@ -75,13 +78,13 @@ const results: {
     </p>
   </div>
 
-  <ul class="results-grid">
+  <Rail label="Measured results" itemWidth="16rem" class="results-rail">
     {
-      results.map((r) => (
-        <li class="result">
+      results.map((r, i) => (
+        <li class:list={['result', 'is-lift', `accent-${accents[i % accents.length]}`]} data-reveal style={`--reveal-delay: ${i * 90}ms`}>
           <p class="stat result-value">
             <span aria-hidden="true">
-              {r.value}
+              <span data-countup>{r.value}</span>
               {r.unit && <span class="result-unit">{r.unit}</span>}
             </span>
             <span class="visually-hidden">{r.spoken}</span>
@@ -106,7 +109,7 @@ const results: {
         </li>
       ))
     }
-  </ul>
+  </Rail>
 </Section>
 
 <style>
@@ -124,8 +127,8 @@ const results: {
     display: inline-block;
     padding: 0.125rem 0.625rem;
     border-radius: 999px;
-    background: var(--blue-tint);
-    color: var(--blue);
+    background: var(--status-done-tint);
+    color: var(--status-done);
     font-size: var(--fs-small);
     font-weight: 600;
     line-height: 1.6;
@@ -136,23 +139,25 @@ const results: {
   .results-lede {
     max-width: 60ch;
   }
-  .results-grid {
-    list-style: none;
-    margin-top: var(--s-6);
-    display: grid;
-    gap: var(--s-5);
+  :global(#results .results-rail) {
+    margin-top: var(--s-4);
   }
+  /* A card per number: its accent color fills the top edge, the number and the tint behind it. */
   .result {
     display: flex;
     flex-direction: column;
     gap: var(--s-1);
-    border-top: 3px solid var(--blue);
-    padding-top: var(--s-3);
+    padding: var(--s-3);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--r-panel);
+    background: linear-gradient(180deg, var(--accent-tint), var(--bg) 46%);
   }
   .result-value {
     font-size: clamp(2.75rem, 4.4vw, 3.5rem);
     white-space: nowrap;
     margin-bottom: var(--s-1);
+    color: var(--accent);
   }
   .result-unit {
     font-family: var(--font-sans);
@@ -190,17 +195,5 @@ const results: {
     border-color: var(--ink);
     background: var(--ink);
     color: #fff;
-  }
-  @media (min-width: 640px) {
-    .results-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--s-6);
-    }
-  }
-  @media (min-width: 1100px) {
-    .results-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      column-gap: var(--s-4);
-    }
   }
 </style>

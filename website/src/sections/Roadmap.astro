@@ -1,5 +1,6 @@
 ---
 import Section from '../components/Section.astro';
+import Rail from '../components/Rail.astro';
 import Icon from '../components/Icon.astro';
 
 // Status of each line follows docs/ROADMAP_STATUS.md (S1 and S3 to S21 done; S22, the release, is
@@ -84,92 +85,85 @@ const workstreams: { name: string; what: string; detail?: string; status: Status
 ];
 
 const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 'progress' : 'planned');
+
+// How many lines and workstreams carry each status, shown on the filter buttons.
+const all = [...phases.flatMap((p) => p.items.map((it) => it.status ?? p.status)), ...workstreams.map((w) => w.status)];
+const countOf = (st: Status) => all.filter((x) => x === st).length;
 ---
 
-<Section id="roadmap" tone="surface" labelledBy="roadmap-title">
+<Section id="roadmap" tone="sand" accent="clay" labelledBy="roadmap-title">
+  <p class="kicker">The roadmap</p>
   <h2 id="roadmap-title">From a reproducible base to global reach.</h2>
 
-  <ul class="key" aria-label="Status key">
-    {
-      (['Done', 'In progress', 'Planned'] as Status[]).map((st) => (
-        <li class:list={['status-pill', `is-${statusKey(st)}`]}>
-          <Icon name={`status-${statusKey(st)}`} size={16} />
-          {st}
-        </li>
-      ))
-    }
-  </ul>
+  <div class="roadmap" data-roadmap>
+    <div class="filter" role="group" aria-label="Show by status">
+      <button type="button" class="filter-btn is-all" data-filter="all" aria-pressed="true">All <span class="filter-count">{all.length}</span></button>
+      {
+        (['Done', 'In progress', 'Planned'] as Status[]).map((st) => (
+          <button type="button" class:list={['filter-btn', 'status-pill', `is-${statusKey(st)}`]} data-filter={statusKey(st)} aria-pressed="false">
+            <Icon name={`status-${statusKey(st)}`} size={16} />
+            {st} <span class="filter-count">{countOf(st)}</span>
+          </button>
+        ))
+      }
+    </div>
 
-  <ol class="timeline">
-    {
-      phases.map((p) => (
-        <li class:list={['phase', `is-${statusKey(p.status)}`]}>
-          <div class="phase-head">
-            <span class="when">{p.when}</span>
-            <span class:list={['status-pill', `is-${statusKey(p.status)}`]}>
-              <Icon name={`status-${statusKey(p.status)}`} size={16} />
-              {p.status}
-            </span>
-          </div>
-          <h3>{p.name}</h3>
-          <ul class="phase-items">
-            {p.items.map((it) => {
-              const st = it.status ?? p.status;
-              return (
-                <li class="has-status">
-                  <span class:list={['item-mark', `is-${statusKey(st)}`]}>
-                    <Icon name={`status-${statusKey(st)}`} size={16} />
-                    <span class="visually-hidden">{st}: </span>
-                  </span>
-                  {it.text}
-                </li>
-              );
-            })}
-          </ul>
-        </li>
-      ))
-    }
-  </ol>
+    <Rail label="Roadmap phases" itemWidth="18rem" class="timeline">
+      {
+        phases.map((p) => (
+          <li class:list={['phase', `is-${statusKey(p.status)}`, { 'is-long': p.items.length > 6 }]}>
+            <div class="phase-head">
+              <span class="when">{p.when}</span>
+              <span class:list={['status-pill', `is-${statusKey(p.status)}`]}>
+                <Icon name={`status-${statusKey(p.status)}`} size={16} />
+                {p.status}
+              </span>
+            </div>
+            <h3>{p.name}</h3>
+            <ul class="phase-items">
+              {p.items.map((it) => {
+                const st = it.status ?? p.status;
+                return (
+                  <li class="has-status" data-state={statusKey(st)}>
+                    <span class:list={['item-mark', `is-${statusKey(st)}`]}>
+                      <Icon name={`status-${statusKey(st)}`} size={16} />
+                      <span class="visually-hidden">{st}: </span>
+                    </span>
+                    {it.text}
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))
+      }
+    </Rail>
 
-  <div class="workstreams">
-    <h3>Workstreams</h3>
-    <div class="table-wrap">
-      <table>
-        <caption class="visually-hidden">Workstreams, what each delivers and its status</caption>
-        <thead>
-          <tr>
-            <th scope="col">Workstream</th>
-            <th scope="col">What it delivers</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            workstreams.map((w, i) => (
-              <tr>
-                <th scope="row">
-                  <span class="ws-num">{String(i + 1).padStart(2, '0')}</span> {w.name}
-                </th>
-                <td class="ws-what">
-                  {w.what}
-                  {w.detail && (
-                    <details class="more">
-                      <summary>More detail</summary>
-                      <p>{w.detail}</p>
-                    </details>
-                  )}
-                </td>
-                <td class="ws-status">
-                  <span class:list={['status-pill', `is-${statusKey(w.status)}`]}>
-                    <Icon name={`status-${statusKey(w.status)}`} size={16} />
-                    {w.status}
-                  </span>
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+    <div class="workstreams">
+      <h3>Workstreams</h3>
+      <Rail label="Workstreams" itemWidth="16rem">
+        {
+          workstreams.map((w, i) => (
+            <li class:list={['ws', `is-${statusKey(w.status)}`]} data-state={statusKey(w.status)}>
+              <div class="ws-head">
+                <span class="ws-num">{String(i + 1).padStart(2, '0')}</span>
+                <span class:list={['status-pill', `is-${statusKey(w.status)}`]}>
+                  <Icon name={`status-${statusKey(w.status)}`} size={16} />
+                  {w.status}
+                </span>
+              </div>
+              <h4>{w.name}</h4>
+              <p class="ws-what">{w.what}</p>
+              {w.detail && (
+                <details class="more">
+                  <summary>More detail</summary>
+                  <p>{w.detail}</p>
+                </details>
+              )}
+            </li>
+          ))
+        }
+      </Rail>
     </div>
   </div>
 </Section>
@@ -177,60 +171,90 @@ const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 
 <style>
   h2 {
     max-width: 22ch;
+    margin-top: var(--s-1);
   }
-  .key {
-    list-style: none;
+  /* Status buttons: press one to keep its lines bright and fade the rest. */
+  .filter {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: var(--s-4);
   }
-  .timeline {
-    list-style: none;
-    margin-top: var(--s-5);
-    display: grid;
-    gap: var(--s-5);
-    position: relative;
+  .filter-btn {
+    min-height: 36px;
+    cursor: pointer;
+    transition:
+      box-shadow var(--t-hover) var(--ease),
+      transform var(--t-hover) var(--ease);
+  }
+  .filter-btn.is-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.75rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .filter-btn:hover {
+    transform: translateY(-1px);
+  }
+  .filter-btn[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .filter-count {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  [data-roadmap] [data-state] {
+    transition: opacity 240ms var(--ease);
+  }
+  [data-roadmap][data-show='done'] [data-state]:not([data-state='done']),
+  [data-roadmap][data-show='progress'] [data-state]:not([data-state='progress']),
+  [data-roadmap][data-show='planned'] [data-state]:not([data-state='planned']) {
+    opacity: 0.3;
+  }
+
+  /* Phases: three white cards. They sit side by side when they fit and scroll sideways when not. */
+  .roadmap :global(.timeline) {
+    margin-top: var(--s-4);
   }
   .phase {
-    position: relative;
-    padding-left: var(--s-4);
-    border-left: 1px solid var(--line);
+    padding: var(--s-3);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-top: 4px solid;
+    border-radius: var(--r-panel);
   }
-  /* Timeline node: the phase's status color, outlined in its darker shade. */
-  .phase::before {
-    content: '';
-    position: absolute;
-    left: -7px;
-    top: 0.45rem;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    border: 2px solid;
+  .phase.is-done {
+    border-top-color: var(--status-done-accent);
   }
-  .phase.is-done::before {
-    background: var(--status-done-accent);
-    border-color: var(--status-done);
+  .phase.is-progress {
+    border-top-color: var(--status-progress-accent);
   }
-  .phase.is-progress::before {
-    background: var(--status-progress-accent);
-    border-color: var(--status-progress);
-  }
-  .phase.is-planned::before {
-    background: var(--status-planned-tint);
-    border-color: var(--status-planned);
+  .phase.is-planned {
+    border-top-color: var(--status-planned-accent);
   }
   .phase-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 0.5rem var(--s-2);
     margin-bottom: var(--s-1);
   }
   .when {
-    color: var(--blue);
-    font-size: var(--fs-body);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    font-size: 1.5rem;
     font-weight: 500;
+    letter-spacing: -0.02em;
   }
   .phase h3 {
     margin-bottom: var(--s-2);
@@ -239,7 +263,8 @@ const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 
     list-style: none;
     display: grid;
     gap: 0.5rem;
-    font-size: var(--fs-body);
+    font-size: var(--fs-small);
+    line-height: 1.5;
     color: var(--text);
   }
   .phase-items li {
@@ -249,7 +274,7 @@ const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 
   .item-mark {
     position: absolute;
     left: 0;
-    top: 0.3em;
+    top: 0.2em;
     display: inline-flex;
   }
   .item-mark.is-done {
@@ -268,99 +293,62 @@ const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 
   .item-mark.is-planned :global(circle) {
     fill: var(--status-planned-accent);
   }
+  /* A phase with many lines is wider on large screens and sets them in two columns. */
+  @media (min-width: 1200px) {
+    .phase.is-long {
+      flex-basis: 28rem;
+    }
+    .phase.is-long .phase-items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-3);
+    }
+  }
   .workstreams {
-    margin-top: var(--s-12);
+    margin-top: var(--s-5);
   }
-  .workstreams h3 {
-    margin-bottom: var(--s-3);
+  .workstreams > h3 {
+    margin-bottom: var(--s-2);
   }
-  .table-wrap {
+  .ws {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: var(--s-3);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--r-panel);
-    background: var(--bg);
-    overflow: hidden;
   }
-  th,
-  td {
-    vertical-align: middle;
-  }
-  th[scope='row'] {
-    white-space: nowrap;
+  .ws-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-1);
   }
   .ws-num {
-    color: var(--blue);
-    font-size: var(--fs-label);
-    margin-right: 0.25rem;
+    font-family: var(--font-mono);
+    color: var(--clay);
+    font-weight: 500;
+  }
+  .ws h4 {
+    font-size: var(--fs-body);
+    line-height: 1.3;
   }
   .ws-what {
-    max-width: 56ch;
-  }
-  .ws-status,
-  thead th:last-child {
-    width: 1%;
-    white-space: nowrap;
-  }
-  /* Phones: each workstream becomes a stacked block (name and status, then what it delivers). */
-  @media (max-width: 719px) {
-    table,
-    tbody,
-    th,
-    td {
-      display: block;
-    }
-    thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-    }
-    tbody tr {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.5rem var(--s-2);
-      align-items: start;
-      padding: var(--s-2);
-      border-bottom: 1px solid var(--line);
-    }
-    tbody tr:last-child {
-      border-bottom: 0;
-    }
-    tbody th,
-    tbody td {
-      padding: 0;
-      border: 0;
-    }
-    th[scope='row'] {
-      white-space: normal;
-      grid-column: 1;
-      grid-row: 1;
-      align-self: center;
-    }
-    td.ws-status {
-      grid-column: 2;
-      grid-row: 1;
-      width: auto;
-    }
-    td.ws-what {
-      grid-column: 1 / -1;
-      max-width: none;
-    }
-  }
-  @media (min-width: 900px) {
-    .timeline {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--s-6);
-    }
-    .phase {
-      border-left: 0;
-      border-top: 1px solid var(--line);
-      padding-left: 0;
-      padding-top: var(--s-3);
-    }
-    .phase::before {
-      left: 0;
-      top: -7px;
-    }
+    font-size: var(--fs-small);
+    line-height: 1.5;
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-roadmap]').forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        // Pressing the active status again goes back to showing everything.
+        const want = b.getAttribute('aria-pressed') === 'true' ? 'all' : (b.dataset.filter ?? 'all');
+        root.dataset.show = want;
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filter === want)));
+      }),
+    );
+  });
+</script>

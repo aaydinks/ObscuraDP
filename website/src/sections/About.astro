@@ -47,14 +47,15 @@ const skills: { label: string; icon: SkillIconName }[] = [
 ];
 ---
 
-<Section id="about" tone="bg" labelledBy="about-title">
+<Section id="about" tone="sand" accent="teal" labelledBy="about-title">
   <h2 id="about-title" class="visually-hidden">About</h2>
 
   <div class="gen">
     <div class="gen-copy">
+      <p class="kicker">The next generation</p>
       <h3 class="gen-title">Today's users. Tomorrow's builders.</h3>
       <ul class="rows gen-rows">
-        <li class="icon-item">
+        <li class="icon-item accent-clay">
           <span class="icon-tile"><Icon name="data" /></span>
           <span>
             <strong class="icon-item-title">Right now, they're the data.</strong>
@@ -85,7 +86,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
     />
   </div>
 
-  <article class="founder" aria-labelledby="founder-name">
+  <article class="founder" aria-labelledby="founder-name" data-reveal>
     <div class="portrait">
       {
         portrait ? (
@@ -192,6 +193,12 @@ const skills: { label: string; icon: SkillIconName }[] = [
     display: grid;
     gap: var(--s-3);
   }
+  .gen-copy .kicker {
+    margin-bottom: calc(var(--s-2) * -1);
+  }
+  .gen :global(.photo-placeholder) {
+    background: var(--sand-deep);
+  }
   .gen-title {
     font-family: var(--font-serif);
     font-weight: 600;
@@ -212,7 +219,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
   }
   .pull {
     margin: var(--s-2) 0 0;
-    border-left: 2px solid var(--blue);
+    border-left: 3px solid var(--clay);
     padding-left: var(--s-3);
   }
   .pull p {
@@ -231,11 +238,15 @@ const skills: { label: string; icon: SkillIconName }[] = [
   /* Founder profile. Phones: photo, name, statement, bio, highlights, skills.
      From 900 px: photo with skills and links in a left column, the rest on the right. */
   .founder {
-    margin-top: var(--s-12);
-    border-top: 1px solid var(--line);
-    padding-top: var(--s-8);
+    margin-top: var(--block-gap);
+    padding: var(--s-3);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
     display: grid;
     gap: var(--s-5);
+    --tile-bg: initial;
   }
   .portrait {
     width: 100%;
@@ -283,7 +294,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
   }
   .role {
     margin-top: var(--s-1);
-    color: var(--blue);
+    color: var(--teal);
     font-weight: 500;
   }
   .role span {
@@ -291,7 +302,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
   }
   .statement {
     margin: 0;
-    border-left: 2px solid var(--blue);
+    border-left: 3px solid var(--teal);
     padding-left: var(--s-3);
     font-family: var(--font-serif);
     font-weight: 400;
@@ -336,9 +347,9 @@ const skills: { label: string; icon: SkillIconName }[] = [
     line-height: 1.4;
     color: var(--ink);
     padding: 0.35rem 0.8rem 0.35rem 0.65rem;
-    border: 1px solid var(--line);
+    border: 1px solid var(--sand-line);
     border-radius: 999px;
-    background: var(--bg);
+    background: var(--sand);
   }
   /* One icon color for every badge: the site blue passes contrast on white,
      the JavaScript brand yellow would not. */
@@ -372,11 +383,12 @@ const skills: { label: string; icon: SkillIconName }[] = [
       gap: var(--s-8);
     }
     .founder {
-      grid-template-columns: 340px minmax(0, 1fr);
+      grid-template-columns: 300px minmax(0, 1fr);
       grid-template-rows: auto 1fr;
-      column-gap: var(--s-8);
+      column-gap: var(--s-6);
       row-gap: var(--s-4);
       align-items: start;
+      padding: var(--s-5);
     }
     .portrait {
       grid-column: 1;

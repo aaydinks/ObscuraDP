@@ -1,5 +1,6 @@
 ---
 import Section from '../components/Section.astro';
+import Rail from '../components/Rail.astro';
 import Icon from '../components/Icon.astro';
 import GoalsWeek from '../components/GoalsWeek.astro';
 import { SITE } from '../lib/site';
@@ -13,7 +14,6 @@ type Goal = {
   targets: { id: string; text: string }[];
   how: string;
   who: string;
-  wide?: boolean;
   sofar: string;
   plan: string;
 };
@@ -78,7 +78,6 @@ const goals: Goal[] = [
   {
     num: '17',
     name: 'Partnerships for the Goals',
-    wide: true,
     targets: [
       {
         id: '17.6',
@@ -97,30 +96,45 @@ const goals: Goal[] = [
 ];
 ---
 
-<Section id="community" tone="surface" labelledBy="community-title">
-  <h2 id="community-title">Who it's for, mapped to the UN Global Goals.</h2>
-  <p class="lede intro">Five UN Sustainable Development Goals for 2030 where Obscura DP is designed to help.</p>
-  <p class="honesty">
-    <Icon name="alert" size={18} />
-    <span>Designed to help. No organization uses it in production yet.</span>
-  </p>
+<Section id="community" tone="bg" accent="teal" labelledBy="community-title">
+  <div class="community-head">
+    <div class="community-copy">
+      <p class="kicker">Who it's for</p>
+      <h2 id="community-title">Who it's for, mapped to the UN Global Goals.</h2>
+      <p class="lede intro">Five UN Sustainable Development Goals for 2030 where Obscura DP is designed to help.</p>
+      <p class="honesty">
+        <Icon name="alert" size={18} />
+        <span>Designed to help. No organization uses it in production yet.</span>
+      </p>
+    </div>
+    <GoalsWeek />
+  </div>
 
-  <GoalsWeek />
+  <div class="goal-jump" role="group" aria-label="Jump to a goal">
+    {
+      goals.map((g, i) => (
+        <button type="button" class="goal-chip" data-rail-go={i} data-rail-target="goals-rail" style={`--goal: var(--sdg-${g.num})`}>
+          <span class="goal-chip-num">{g.num}</span>
+          <span class="goal-chip-name">{g.name}</span>
+        </button>
+      ))
+    }
+  </div>
 
-  <ol class="goals">
+  <Rail id="goals-rail" label="UN goals" itemWidth="24rem" class="goals">
     {
       goals.map((g) => (
-        <li class:list={['goal', { wide: g.wide }]}>
-          <div class="goal-top">
-            <div class="goal-head">
-              <span class="stat goal-num" aria-hidden="true">
-                {g.num}
-              </span>
-              <h3>
-                <span class="goal-kicker">Goal {g.num}</span>
-                {g.name}
-              </h3>
-            </div>
+        <li class="goal" style={`--goal: var(--sdg-${g.num})`}>
+          <div class="goal-head">
+            <span class="goal-num" aria-hidden="true">
+              {g.num}
+            </span>
+            <h3>
+              <span class="goal-kicker">Goal {g.num}</span>
+              {g.name}
+            </h3>
+          </div>
+          <div class="goal-body">
             <ul class="targets">
               {g.targets.map((t) => (
                 <li>
@@ -134,42 +148,42 @@ const goals: Goal[] = [
                 </li>
               ))}
             </ul>
-          </div>
 
-          <dl class="facts">
-            <div>
-              <dt>
-                <Icon name="link" size={18} class="fact-icon" />
-                How it connects
-              </dt>
-              <dd>{g.how}</dd>
-            </div>
-            <div>
-              <dt>
-                <Icon name="users" size={18} class="fact-icon" />
-                Who benefits
-              </dt>
-              <dd>{g.who}</dd>
-            </div>
-            <div class="sofar">
-              <dt>
-                <Icon name="status-done" size={18} class="fact-icon" />
-                So far
-              </dt>
-              <dd>{g.sofar}</dd>
-            </div>
-            <div class="plan">
-              <dt>
-                <Icon name="status-planned" size={18} class="fact-icon" />
-                How we'll know <span class="plan-tag">Plan</span>
-              </dt>
-              <dd>{g.plan}</dd>
-            </div>
-          </dl>
+            <dl class="facts">
+              <div>
+                <dt>
+                  <Icon name="link" size={18} class="fact-icon" />
+                  How it connects
+                </dt>
+                <dd>{g.how}</dd>
+              </div>
+              <div>
+                <dt>
+                  <Icon name="users" size={18} class="fact-icon" />
+                  Who benefits
+                </dt>
+                <dd>{g.who}</dd>
+              </div>
+              <div class="sofar">
+                <dt>
+                  <Icon name="status-done" size={18} class="fact-icon" />
+                  So far
+                </dt>
+                <dd>{g.sofar}</dd>
+              </div>
+              <div class="plan">
+                <dt>
+                  <Icon name="status-planned" size={18} class="fact-icon" />
+                  How we'll know <span class="plan-tag">Plan</span>
+                </dt>
+                <dd>{g.plan}</dd>
+              </div>
+            </dl>
+          </div>
         </li>
       ))
     }
-  </ol>
+  </Rail>
 
   <div class="note">
     <h3>How we chose these</h3>
@@ -188,6 +202,16 @@ const goals: Goal[] = [
 <style>
   h2 {
     max-width: 22ch;
+    margin-top: var(--s-1);
+  }
+  /* Heading on the left, the Global Goals Week panel on the right from 1000 px. */
+  .community-head {
+    display: grid;
+    gap: var(--s-4);
+    align-items: start;
+  }
+  .community-head :global(.goals-week) {
+    margin-top: 0;
   }
   .intro {
     margin-top: var(--s-3);
@@ -204,53 +228,125 @@ const goals: Goal[] = [
     margin-top: 0.2em;
     color: var(--status-progress);
   }
-  .goals {
-    list-style: none;
-    margin-top: var(--s-6);
-    display: grid;
-    gap: var(--s-3);
+
+  /* One button per goal, in the goal's own color. Each jumps the row below to its card. */
+  .goal-jump {
+    margin-top: var(--s-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .goal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 0.875rem 0 0.375rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--t-hover) var(--ease),
+      border-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
+  }
+  .goal-chip-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.25rem;
+    border-radius: 999px;
+    background: var(--goal);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+  .goal-chip:hover {
+    border-color: var(--goal);
+  }
+  .goal-chip[aria-current='true'] {
+    background: var(--goal);
+    border-color: var(--goal);
+    color: #fff;
+  }
+  .goal-chip[aria-current='true'] .goal-chip-num {
+    background: #fff;
+    color: var(--goal);
+  }
+  @media (max-width: 639px) {
+    .goal-chip-name {
+      display: none;
+    }
+    .goal-chip {
+      padding: 0 0.375rem;
+    }
+  }
+
+  /* The goals: a row of cards that scrolls sideways. Each card's head is the goal's color. */
+  :global(#community .goals) {
+    margin-top: var(--s-3);
   }
   .goal {
+    display: flex;
+    flex-direction: column;
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--r-panel);
-    padding: var(--s-3) var(--s-2);
-    display: grid;
-    gap: var(--s-3);
-    align-content: start;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
   }
   .goal-head {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--s-2);
     align-items: center;
+    padding: var(--s-2) var(--s-3);
+    background: var(--goal);
+    color: #fff;
   }
   .goal-num {
-    font-size: clamp(2.75rem, 5vw, 3.5rem);
-    min-width: 2ch;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    font-size: 3rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    min-width: 1.5ch;
   }
   .goal-kicker {
     display: block;
     font-family: var(--font-sans);
-    font-size: var(--fs-body);
-    font-weight: 400;
+    font-size: var(--fs-small);
+    font-weight: 500;
     letter-spacing: 0;
-    color: var(--text);
     margin-bottom: 0.125rem;
   }
   .goal h3 {
     font-family: var(--font-serif);
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     line-height: 1.2;
     letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .goal-body {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    padding: var(--s-3);
   }
   .targets {
     list-style: none;
     display: grid;
-    gap: var(--s-2);
+    gap: var(--s-1);
   }
   .target-more > summary {
     gap: 0.5rem;
+    color: var(--goal);
   }
   .target-hint {
     font-weight: 500;
@@ -260,8 +356,8 @@ const goals: Goal[] = [
   }
   .target-id {
     display: inline-block;
-    background: var(--blue-tint);
-    color: var(--blue);
+    background: var(--goal);
+    color: #fff;
     font-weight: 500;
     padding: 0.125rem 0.625rem;
     border-radius: var(--r-control);
@@ -269,19 +365,19 @@ const goals: Goal[] = [
   }
   .target-text {
     display: block;
-    border-left: 2px solid var(--blue);
+    border-left: 2px solid var(--goal);
     padding-left: var(--s-2);
     color: var(--ink);
     font-family: var(--font-serif);
     font-style: italic;
-    font-size: var(--fs-body);
+    font-size: var(--fs-small);
   }
   .facts {
     margin: 0;
     display: grid;
     gap: var(--s-2);
     border-top: 1px solid var(--line);
-    padding-top: var(--s-3);
+    padding-top: var(--s-2);
   }
   .facts dt {
     display: flex;
@@ -289,9 +385,10 @@ const goals: Goal[] = [
     gap: 0.5rem;
     color: var(--ink);
     font-weight: 600;
+    font-size: var(--fs-small);
   }
   .facts dt :global(.fact-icon) {
-    color: var(--blue);
+    color: var(--goal);
   }
   .facts .sofar dt :global(.fact-icon) {
     color: var(--status-done);
@@ -303,6 +400,7 @@ const goals: Goal[] = [
     margin: 0.125rem 0 0 calc(18px + 0.5rem);
     color: var(--text);
     font-size: var(--fs-small);
+    line-height: 1.5;
   }
   .plan-tag {
     display: inline-block;
@@ -313,59 +411,29 @@ const goals: Goal[] = [
     font-weight: 400;
     color: var(--text);
   }
-  .goal-top {
-    display: grid;
-    gap: var(--s-3);
-    align-content: start;
-  }
   .note {
-    margin-top: var(--s-6);
+    margin-top: var(--s-5);
     border-top: 1px solid var(--line);
-    padding-top: var(--s-4);
+    padding-top: var(--s-3);
     display: grid;
     gap: var(--s-2);
   }
   .note h3 {
     grid-column: 1 / -1;
   }
+  .note p {
+    font-size: var(--fs-small);
+  }
   .note p + p {
     margin-top: 0;
   }
-  @media (min-width: 480px) {
-    .goal {
-      padding: var(--s-3);
-    }
-  }
-  @media (min-width: 900px) {
-    .goals {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--s-4);
-    }
-    .goal {
-      padding: var(--s-4);
-    }
-    .goal.wide {
-      grid-column: 1 / -1;
-    }
-    .goal.wide .goal-top {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-    }
-    .goal.wide .targets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--s-1) var(--s-3);
-    }
-    .goal.wide .facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--s-4);
-      row-gap: var(--s-3);
+  @media (min-width: 1000px) {
+    .community-head {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: var(--s-8);
     }
   }
   @media (min-width: 1100px) {
-    .goal.wide .facts {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
     .note {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: var(--s-6);
