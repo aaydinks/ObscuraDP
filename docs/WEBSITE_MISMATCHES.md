@@ -106,6 +106,22 @@ The benchmark has been run (`docs/PHASE5_BENCHMARK.md`). These wait for S22; non
 |---|---|---|---|---|
 | 38 | `website/src/sections/Results.astro`, `website/src/sections/Impact.astro`, `website/scripts/sync-data.mjs` | Measured values are typed into the page | Since S20 four of them are tied to their result files by `benchmarks/claims/claims.json` and checked with every change ("52–53%", "28 of 28", "4 of 4", "930 of 930"). The count of tests ("892") comes from no result file and is out of date. The page still reads no data file | In S22: let `sync-data.mjs` copy `benchmarks/results/site/benchmark.json` (built by `python -m benchmarks.analysis.build`) and draw the benchmark's charts from it; show the figures of `docs/figures/` or redraw them from the same file; drop the count of tests or have the build write it; register every further number the site shows |
 
+## Status after S22 (2026-12-02)
+
+Applied in the draft pull request of S22, which is **not online until the owner merges it**
+(`docs/GATE_RELEASE.md`):
+
+- 9: the research plan is linked (`benchmarks/PREREGISTRATION.md`), and the roadmap says it is published.
+- 22 and 38: the website's job now checks that its data files are in step with the stored results
+  (`npm run check:data`) and that every registered number matches its result file
+  (`npm run check:claims`). The benchmark's numbers on the page are read from
+  `website/src/data/benchmark.json`. The count of tests was removed.
+- 35: the roadmap shows the benchmark's runs and analysis as done; the research page names all five
+  datasets and says "five seeds each (three for Shakespeare, at one ε)".
+- 36: the handwriting result is shown, with the failure among few participants beside it.
+
+Still open: 18 (partly), 19, 20, 23, 24, 25, 29, 30 and 37.
+
 ## Checks to run after any edit
 
 ```bash

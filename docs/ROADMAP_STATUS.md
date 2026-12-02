@@ -30,8 +30,12 @@ file and `docs/RESULTS_OVERVIEW.md` are built by a script from the stored summar
 
 **Update (2026-12-02, last of the day): S21 is done.** A user guide of nine pages, a documentation site
 that builds from it, and the partner kit (`obscuradp doctor`, `obscuradp report label`, a declaration of
-columns in a file). **S22 is next and it is a gate**: release engineering and the website, then a stop
-for the owner before anything is published.
+columns in a file).
+
+**Update (2026-12-02, S22): prepared, and stopped at the gate.** The release checks and the website
+changes are in a draft pull request that the working session does not merge, because the website goes
+online from `main` by itself. **The next move is the owner's: `docs/GATE_RELEASE.md`** lists what is
+ready, the decisions, and the one-time setup that only the owner can do. Nothing has been published.
 
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
@@ -142,8 +146,56 @@ are a record of what was run and are not rewritten.
       aaydinks/ObscuraDP#49, merged as `9a0534c`
 - [x] S20, Phase 5: claims registry, figures, overview of results, seven dated corrections.
       aaydinks/ObscuraDP#52, merged as `9bc8863`
-- [x] S21, Phase 6: user guide, documentation site, partner kit. aaydinks/ObscuraDP#53
-- [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing
+- [x] S21, Phase 6: user guide, documentation site, partner kit. aaydinks/ObscuraDP#53, merged as
+      `3f530f2`
+- [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing. Prepared in a
+      draft pull request; waiting for the owner (`docs/GATE_RELEASE.md`)
+
+## S22 log (2026-12-02): prepared, waiting at the gate
+
+### What was done
+
+- **`docs/GATE_RELEASE.md`**: what is ready, eight decisions for the owner, the one-time setup of the
+  two package indexes, and the steps of a release.
+- **A fresh install on three systems** (`tools/check_fresh_install.py`, job "Fresh install and first
+  run"): the built wheel goes into an empty environment on Linux, macOS and Windows; the quickstart
+  runs; its report recomputes; a privacy label is written; `obscuradp doctor` is in order. The job fails
+  if the first run takes more than five minutes.
+- **A release workflow** (`.github/workflows/release.yml`), started by hand, which cannot publish
+  before the owner has set PyPI up for it.
+- **Website** (not online until merged): the benchmark's numbers are read from
+  `website/src/data/benchmark.json`, copied by `npm run sync-data`; two new checks in the website's job
+  (`check:data`, `check:claims`); the roadmap, the research page and the open-source section follow
+  the finished benchmark and link the plan, the guide and the overview of results.
+
+### What was verified and how
+
+- **The fresh install, on this machine**: installed in 19 seconds with the packages already downloaded,
+  first run 11 seconds against a limit of 300, the report recomputes, the installed package and not
+  the repository's source was the one imported.
+- **The website**: `npm run build` without errors, warnings or hints; `lint:copy`, `check:contrast`,
+  `check:data` and `check:claims` pass. The changed sections were looked at as rendered pictures at
+  1440 and 390 pixels width; the page does not scroll sideways.
+- `ruff check`, `ruff format --check`, the claims check (66 claims) pass.
+
+### Deviations from the plan
+
+- **The step stops before its end, as a gate should, and its pull request is not merged.** Earlier steps
+  were merged by the working session. This one would put website changes online.
+- **Nothing was uploaded to the test package index**, because that needs a setup only the owner can do.
+  The roadmap's install test "from the index on three systems" became an install of the built wheel on
+  three systems.
+- **Several website items stay open** (18 in part, 19, 20, 23, 24, 25, 29, 30, 37); the gate memo lists
+  them. The roadmap put all of 13 to 26 into this step; the feedback round had applied many of them
+  early, and the rest need new research-page content or wait for the release itself.
+- **The benchmark's figures are not drawn on the website.** Its data file is there; the page shows one
+  result from it in the existing design.
+- **The two PDFs were not rebuilt.**
+
+### Open items
+
+- **For the owner: the decisions of `docs/GATE_RELEASE.md`.**
+- After the gate: the open website items; hosting of the documentation site; an outside review.
 
 ## S21 log (2026-12-02)
 

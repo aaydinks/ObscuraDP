@@ -156,6 +156,14 @@ public interface.
   a model, written only from a report that recomputes; a declaration of columns as a JSON file
   (`obscuradp.tables.load_schema`, `schema_from_dict`, `schema_to_dict`, `made_up_rows`, and the
   template `docs/partner/feature_bounds_template.json`).
+- Release checks: every pull request installs the built wheel into an empty environment on Linux, macOS
+  and Windows, runs the quickstart and fails if that first run takes more than five minutes
+  (`tools/check_fresh_install.py`). `.github/workflows/release.yml` publishes to PyPI, by hand only and
+  only once the owner has set it up; `docs/GATE_RELEASE.md` lists what is ready and what waits.
+- Website: the benchmark's numbers are read from a data file built from the stored results
+  (`npm run sync-data`), and the website's job checks that the data files are current
+  (`npm run check:data`) and that every registered number matches its result file
+  (`npm run check:claims`).
 
 - Packaging for a first release: `examples/` with four small scripts that run offline in seconds
   (`quickstart.py`, `shared_noise.py`, `verify_report.py`, `synthetic_health.py`), each run by the tests
