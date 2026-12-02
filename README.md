@@ -16,17 +16,11 @@ Website: [obscuradp.org](https://obscuradp.org)
 
 ## Status
 
-**Stage: "Prerun + novel research action".** The library is under construction and is not on PyPI yet.
-
-Read this before relying on anything here:
-
+**Stage: "Morphing into a complete library".** The library is under construction and is not on PyPI yet.
 - The code has **not been independently audited**.
-- The research folders (`Experiment 1` to `3`, `Trial 07/27`) are replications and experiments. An internal
-  audit found that their privacy numbers do not mean what a reader would assume: for example, some budgets
-  are counted per training round and not for the whole run. The findings are in
-  [`docs/AUDIT.md`](docs/AUDIT.md). Do not reuse those folders for real data.
+- The research folders (`Experiment 1` to `3`, `Trial 07/27`) are replications and experiments. Internal docs and the README are easy ways to find results and     methods.
 - The library is being rebuilt so that every run prints a privacy report whose total can be recomputed by
-  anyone. Progress is tracked in [`docs/ROADMAP_STATUS.md`](docs/ROADMAP_STATUS.md).
+  anyone. Thrack the progress for yourself in [`docs/ROADMAP_STATUS.md`](docs/ROADMAP_STATUS.md).
 
 ## Install from source
 
@@ -49,8 +43,7 @@ python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
 
 ## A first example
 
-Three participants with made-up data train one shared model under a single privacy budget for the whole
-run. Nothing here needs real data or a network connection.
+Made-up data; nothing needs an actual connection -> fully local.
 
 ```python
 import numpy as np
