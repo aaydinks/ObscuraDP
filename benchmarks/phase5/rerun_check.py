@@ -51,7 +51,9 @@ def earlier_record(commit: str, name: str) -> dict[str, Any]:
 def same_report(earlier: Any, again: Any, key: str = "") -> bool:
     """Whether two privacy reports agree, apart from the two named exceptions."""
     if key == "caveats":
-        return bool(earlier == [text for text in again if text != CUTOFF_CAVEAT])
+        return [text for text in earlier if text != CUTOFF_CAVEAT] == [
+            text for text in again if text != CUTOFF_CAVEAT
+        ]
     if isinstance(earlier, dict) and isinstance(again, dict):
         return set(earlier) == set(again) and all(
             same_report(earlier[name], again[name], name) for name in earlier

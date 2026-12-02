@@ -14,6 +14,12 @@ The next stop for the owner is S22; nothing is published before it.
 S18 (fourth table below, and the log after the checklist). It applies some website wording early and
 packages the library as it stands. S18 is still next.
 
+**Update (2026-12-02): S18 is done.** The benchmark's runs, its attack tests and its results memo are in
+(`docs/PHASE5_BENCHMARK.md`, log below). Its main expectation, that shared noise beats local noise on
+the two harder tables from a budget of 1, was not confirmed; whole writers can be protected among 3,400
+and whole roles cannot among 644. S19 (the Flower adapter) is next. Commits of this step and of the
+following ones name the repository's owner as author, at the owner's request.
+
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
 | # | Decision | Answer |
@@ -63,6 +69,15 @@ are a record of what was run and are not rewritten.
 | 7 | Founder photo and statement | Supplied on 2026-12-02 and added |
 | 8 | Publishing the website | The owner asked on 2026-12-02 for this round to go live once its checks pass, ahead of S22 |
 
+## Decisions (plan for S18 to S22, answered by the owner on 2026-12-02)
+
+| # | Decision | Answer |
+|---|---|---|
+| 1 | The unfinished pull request of S18 (aaydinks/ObscuraDP#37) | **Replaced** by a new pull request from the working session's branch that carries its commits; #37 closed without merging |
+| 2 | The working session that was stopped during S18 | **Archived**, not woken. Its lost runs were made again |
+| 3 | Way of working | As before: one pull request per step, merged by the session when every check is green, stop at S22. **New: every commit names the repository's owner as author** (`aaydinks`); the working session stays the committer and signs, and each message says that it was written with Claude |
+| 4 | Who changes the website until S22 | The feedback round's session owns `website/` until it is finished; S18 to S21 only add items to `WEBSITE_MISMATCHES.md`; S22 follows it |
+
 ## Open questions for the owner (2026-12-01, updated 2026-12-02)
 
 - Answered: the extras are kept, the release label is `0.1.0a1`, the founder photo and statement are in.
@@ -107,12 +122,135 @@ are a record of what was run and are not rewritten.
 - [x] S17, Phase 5: datasets, made-up health table, tasks with several classes, runner, pilot, the
       written plan (`benchmarks/PREREGISTRATION.md`; the tag is for the owner to set).
       aaydinks/ObscuraDP#36, merged as `5b8e623`
-- [ ] S18, Phase 5: benchmark runs. In progress: the scripts and the plan's first amendments are in,
-      the runs follow. aaydinks/ObscuraDP#37
+- [x] S18, Phase 5: benchmark runs, attack tests, results memo. aaydinks/ObscuraDP#44 (replaces
+      aaydinks/ObscuraDP#37, closed without merging)
 - [ ] S19, Phase 5: Flower adapter
 - [ ] S20, Phase 5: analysis and claims registry
 - [ ] S21, Phase 6: documentation and partner kit
 - [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing
+
+## S18 log (2026-12-02)
+
+Begun on 2026-11-12 and 2026-11-13 by an earlier working session, which stored the scripts, the search
+and the table runs and was stopped by a usage limit. Finished on 2026-12-02 in aaydinks/ObscuraDP#44,
+which replaces aaydinks/ObscuraDP#37.
+
+### What was done
+
+- **All of the benchmark's runs** as `benchmarks/PREREGISTRATION.md` fixes them: 241 runs of the settings
+  search, 507 reported runs (480 on the three tables, 21 on handwriting, 6 on text), 6 runs of the small
+  case with the real secure sum, the attack tests on the health table by class (30 seeds for each model,
+  budgets 1 and 8) and one attack test on whole writers. About 12.5 hours of computing for the search
+  and the reported runs. Records are in `benchmarks/results/phase5/`.
+- **`benchmarks/phase5/`**: `search`, `main`, `audit`, `report`, `plan`, and `rerun_check` (compares runs
+  made a second time with the earlier records).
+- **`docs/PHASE5_BENCHMARK.md`**: the results in everyday words, with every deviation and the limits of
+  the evidence.
+- **Four dated amendments to the plan**, each written before the runs it concerns.
+- **Tests**: TESTSTOTAL in total.
+
+### Results in short (details and limits in `docs/PHASE5_BENCHMARK.md`)
+
+- **Expectation 1 was not confirmed**: shared noise beats local noise on the health and the stroke table
+  in 3 of 32 comparisons by the written rule. On the health table the two do equally well from a budget
+  of 1. On the stroke table the averages favour ordinary shared noise by about 0.02 to 0.04 AUC, and
+  five seeds do not show it.
+- **Expectations 2 and 3 were confirmed**: on the loan table no two protected arms differ by more than
+  0.01 (largest gap 0.005); at a budget of 8 shared noise is within 0.03 of no protection on all three
+  tables (largest gap 0.009).
+- **At a budget of 1 the default plan costs** about 0.004 to 0.014 AUC on the health and the loan table
+  and 0.05 to 0.06 on the stroke table.
+- **Whole writers can be protected among 3,400**: 73.1% of test images right at a budget of 8, 68.9% at
+  2 and 58.9% in the single run at 1, against 77.4% without protection.
+- **Whole roles cannot be protected among 644**: 9.5% of next symbols right at a budget of 8, against
+  44.1% without protection and 18% for always guessing a blank.
+- **Attack tests, health table**: the plan's attacker finds rows of the rare class with an advantage of
+  3.7% (network) and 7.4% (logistic regression) at a budget of 1 and 13.4% and 15.1% at 8; the other
+  rows at about 0.4% at a budget of 1. Proven limits 10.5% and 54.0%.
+- **Attack test on whole writers**: 11 of 20 guesses right, advantage 1.9%, nothing proven. The test
+  could have shown at most 1.28 of a budget of 7.99.
+- **No protected run went over its budget**, and every stored privacy report recomputes.
+
+### What was verified and how
+
+- `python -m benchmarks.phase5.report` exits with status 0: every planned run is present with the planned
+  settings, every protected run within its budget, every stored privacy report recomputed, every run
+  made by committed code that comes after the plan's commit, the plan's text above its amendments
+  unchanged.
+- TESTS311 tests pass in the pull-request selection with the pinned versions (Python 3.11, comparison
+  with the research code included), coverage of `src/obscuradp` COV; TESTS313 pass with the newest
+  versions (Python 3.13). The slow test that rebuilds the whole summary from the stored records was run
+  by hand and passes.
+- **The table runs made again are the same runs**: `python -m benchmarks.phase5.rerun_check d185aef`
+  compares all 480 with the earlier records: every score, the history, the noise levels, the message
+  sizes and the budget spent are exactly equal.
+- **The feedback round changed no result**: after aaydinks/ObscuraDP#43 and aaydinks/ObscuraDP#47 were
+  merged in, 51 table runs and one handwriting run were made again with the merged code and equal
+  their stored records exactly.
+- The memo's tables are generated by `report.headline_markdown` and a test checks that the memo contains
+  them exactly.
+- The test that failed on Python 3.11 in aaydinks/ObscuraDP#37 was reproduced there, fixed and passes.
+- `ruff check`, `ruff format --check`, strict `mypy` (with Python 3.11 and 3.13), the ignore-rule guard,
+  the research fingerprint check, the package build and the release-contents check pass.
+
+### Deviations from the plan
+
+- **The table runs were made twice, and a rule was changed after the fact.** The runs of 2026-11-13 did
+  not store recall, precision and F1 at the cut-off chosen on validation rows, which the plan lists; the
+  report script stopped on it. One setting that acts after training was switched on and the 480 runs
+  were made again. The amendment written before them asked for every earlier number to come out
+  exactly. Every measured number did. Two things did not: the reports carry one more caveat, and in 285
+  runs the proven limit on the attacker's advantage differs in its last digits (largest relative
+  difference $4.3 \cdot 10^{-14}$; it comes out of a numerical convolution and the earlier machine was
+  another). A further amendment names these two exceptions and accepts the runs. The earlier records
+  are in the history at `d185aef`.
+- **The handwriting runs and the health attack tests were made a second time.** The earlier session had
+  finished them without storing them. Nothing of them was kept.
+- **The step's first four commits were made again with the owner as author**, at the owner's request,
+  with identical content (`bac59e0` to `8f21285`, `ba8daf5` to `27d45dd`, `73daba9` to `a20f7cd`,
+  `bd55dca` to `d185aef`). The search's records name `bac59e0`, which stays reachable through
+  aaydinks/ObscuraDP#37. **The branch `claude/new-session-g4gck0` must not be deleted.**
+- **A table of recall, precision and F1 was added to the report after the results were in.**
+- **The pilot's times were three times too high.** A protected handwriting run takes 10 minutes, not 39.
+  No cut was needed.
+- **The machine restarted once**, when the last stage had just begun. Its runs were started again from
+  nothing.
+- **The tag `benchmark-plan-v1` is still not set.** The report script's check of the commits stands in
+  for it.
+
+### Environment
+
+- **Store the records of every stage at once.** The earlier session lost three hours of runs by keeping
+  them outside the repository until the end.
+- Runs are made in a second copy of the repository at a pushed commit (`git worktree add --detach`), with
+  `PYTHONPATH` pointing at that copy, so that the commit a record names is the code that made it.
+- A long job started with `setsid nohup` survives the two-hour limit of background commands. The session
+  has to stay active while it runs.
+- The environment for the comparison tests is built by hand as `.venv-legacy` (five minutes).
+- Both dataset archives are downloaded and converted again in every new session (about two minutes).
+
+### Open items
+
+- **For the owner: set the tag `benchmark-plan-v1`** on `5b8e623`, and keep the branch
+  `claude/new-session-g4gck0`.
+- **S19**: Flower needs `rich` below 15 and the development pins hold 15.0.0, so the adapter gets a
+  pinned environment of its own. Flower reports usage figures unless `FLWR_TELEMETRY_ENABLED=0` is set
+  before it is loaded; the adapter has to set it.
+- **S20**: the claims registry also has to cover the numbers typed into the website in
+  aaydinks/ObscuraDP#43 (`Results.astro`, the targets, the two PDFs, the count of tests). Seven small
+  slips in earlier memos wait for dated corrections: a doubly rounded F1 score in `GATE_PHASE2.md`
+  (0.19 ± 0.07 for 0.18 ± 0.06); two averages cut off instead of rounded in `PHASE4_ATTACK_TESTS.md`
+  (641 and 497 for 641.5 and 497.9); "10 to 40 times larger" for encrypted updates in `GATE_PHASE2.md`
+  and `KPI_MAPPING.md` where the stored values are 14 to 19, and 17 and 59; 56.3% in `KPI_MAPPING.md`
+  for a stored 56.4%; "nothing above 1%" in `PHASE4_MORE_ATTACKS.md` for a stored 1.003%; a range of
+  message sizes (0.38 to 0.41) in `PHASE3_RESULTS.md` and `KPI_MAPPING.md` that holds at a budget of 1
+  only. They were found by the earlier session and have not been checked again.
+- **S21**: say in the documentation that protecting whole participants needs thousands of them, with
+  the two results of this step as the example.
+- **S22**: items 35 to 37 of `WEBSITE_MISMATCHES.md`.
+- Whether more seeds would show the advantage of shared noise on the stroke table was not explored; the
+  plan forbids adding seeds to this benchmark afterwards.
+- Carried forward for the owner: the license field on the two Kaggle pages; TestPyPI setup before S22.
 
 ## Feedback round log (2026-12-01), aaydinks/ObscuraDP#43
 

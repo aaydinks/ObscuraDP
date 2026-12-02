@@ -11,7 +11,7 @@ the mitigation. Review this file at every gate.
 | 4 | Encryption backend exposes keys or has the wrong trust boundary | Medium | High | Pairwise masking is the default; CKKS is `research_only`; role objects with a cannot-decrypt test | S10 |
 | 5 | Phases 2 and 3 overrun | High | Medium | Split into 8 sessions; a named fallback per session; cut order in `docs/ROADMAP.md` | S7 to S14 |
 | 6 | Fragile dependencies: TenSEAL upkeep; OpenFHE ships one wheel for one Python and platform; `dp-accounting` pins an old `attrs`; Flower's privacy features are labelled preview; torch releases change random streams | High | Medium | Optional extras; lockfiles; a pinned environment for comparison tests; a scheduled job on the latest versions | S4 |
-| 7 | The benchmark exceeds the CPU budget | Medium | Medium | Timing pilot; cut order; plaintext-equivalent shortcut with a confirming subset; resumable runner | S17, S18 |
+| 7 | The benchmark exceeds the CPU budget | Medium | Medium | Timing pilot; cut order; plaintext-equivalent shortcut with a confirming subset; resumable runner. Outcome (S18): did not happen. The search and the reported runs took about 12.5 hours of computing against an estimate of 35, and no cut was made | S17, S18 |
 | 8 | A website target cannot be met as worded (attacker advantage, bytes) | High | Medium | Definitions fixed at the Phase 0 gate; measured values shown beside targets | S1, S14, S15 |
 | 9 | Context is lost between sessions | Medium | Medium | Status file; short decision records; bootstrap script; small pull requests | every session |
 | 10 | No independent security review before release | High | High | Release label "Prerun + novel research action" (owner's wording); README and docs state that there has been no independent audit; `SECURITY.md`; ask for outside review after release | S22 |
@@ -65,6 +65,25 @@ the mitigation. Review this file at every gate.
   whole.
 - **Risk 13:** the shadow-model attack was added as the second opinion. For an outsider with the final
   model it agrees with S15: nothing measurable behind the default plan.
+
+## Changes after S18 (2026-12-02)
+
+- **Risk 7** did not happen; see its row.
+- **Risk 9, context lost between sessions, has happened once.** A working session was stopped by a usage
+  limit with three hours of finished runs that it had not yet stored; they had to be made again. Since
+  then the records of every stage are stored in the repository as soon as the stage ends.
+- **Risk 2 in a new form: a planned measure was not stored.** The table runs of 2026-11-13 lacked recall,
+  precision and F1 at the cut-off chosen on validation rows. It was found only when the report script
+  first ran on all records. The runs were made again and reproduce every earlier number
+  (`docs/PHASE5_BENCHMARK.md`, "Deviations"). A test now checks that a table run stores these measures.
+- **Risk 8, attacker advantage:** unchanged. On the made-up health table the plan's attacker reaches 3.7%
+  and 7.4% for rows of the rare class at a total budget of 1 and about 0.4% for the others.
+- **New, low: results depend on the processor in their last digits.** The proven limit on the attacker's
+  advantage comes out of a numerical convolution and differed by up to $4.3 \cdot 10^{-14}$ (relative)
+  between two machines. Comparisons of stored reports need a tolerance for that one figure; everything
+  measured was bit for bit the same.
+- **Risk 6:** Flower 1.43 to 1.45 needs `rich` below 15, and the development pins hold 15.0.0. The
+  adapter (S19) gets a pinned environment of its own.
 
 ## Triggers that reopen a decision
 

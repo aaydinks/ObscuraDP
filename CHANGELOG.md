@@ -135,6 +135,9 @@ public interface.
   secure sum), `audit` (attack tests on the health table by class, and one on whole writers), `report`
   (checks and tables, judged by the written rule) and `plan` (a guard that the plan's text above its
   amendments is unchanged and that every run was made after it).
+- The benchmark's results (`benchmarks/results/phase5/`, `docs/PHASE5_BENCHMARK.md`): 507 reported runs
+  on five datasets, the settings search, a small case with the real secure sum and the attack tests.
+  `benchmarks/phase5/rerun_check` compares runs made a second time with their earlier records.
 
 - Packaging for a first release: `examples/` with four small scripts that run offline in seconds
   (`quickstart.py`, `shared_noise.py`, `verify_report.py`, `synthetic_health.py`), each run by the tests
