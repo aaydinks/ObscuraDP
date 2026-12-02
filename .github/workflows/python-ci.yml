@@ -120,7 +120,29 @@ jobs:
       - name: Types, with Flower's own type information
         run: mypy
       - name: The adapter gives the simulator's report and model; nothing loads Flower unasked
-        run: pytest tests/test_flower.py tests/test_package.py tests/test_examples.py -m "not slow" -rs
+        run: >-
+          pytest tests/test_flower.py tests/test_package.py tests/test_examples.py
+          tests/test_docs.py tests/test_partner_kit.py -m "not slow" -rs
+
+  docs:
+    name: Documentation site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NO_MKDOCS_2_WARNING: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints/dev.txt
+      - name: Install with the documentation tools
+        run: python -m pip install -c constraints/dev.txt -e ".[docs]"
+      - name: The site builds without a warning, and every link inside it leads somewhere
+        run: mkdocs build --strict
 
   build:
     name: Build and check the package
