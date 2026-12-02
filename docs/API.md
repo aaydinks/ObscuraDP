@@ -9,7 +9,7 @@ import obscuradp as odp
 
 **What is stable.** The names in `obscuradp.__all__` and in the `__all__` of the subpackages listed on this
 page are the public interface of version 0.1. Until version 1.0 any release may still change it, and the
-change will be listed in [`CHANGELOG.md`](../CHANGELOG.md). Modules not listed here (for example
+change will be listed in [`CHANGELOG.md`](https://github.com/aaydinks/ObscuraDP/blob/main/CHANGELOG.md). Modules not listed here (for example
 `obscuradp.mechanisms`, `obscuradp.compression`, `obscuradp.legacy`) are internal.
 
 ## Contents
@@ -205,6 +205,8 @@ declared in advance.
 | `synthetic_health(seed, *, sites=10, rows=20_000, positive_share=0.06, ...)` | The made-up health table, already encoded and cut per hospital: a list of `ClientData`. **No row describes a real person.** |
 | `synthetic_health_rows(seed, ...)` | The same table before encoding, as a `SyntheticTable` (`columns`, `outcome`, `site`). |
 | `SYNTHETIC_HEALTH_SCHEMA`, `SYNTHETIC_HEALTH_PRIOR` | The table's declared columns and its public outcome share (0.06), usable as a prior for class weights. |
+| `load_schema(path)`, `schema_from_dict(data)`, `schema_to_dict(schema)` | A `TableSchema` as a JSON file that a partner fills in and the others can read: one entry per column with its range or list and where that comes from. The template is `docs/partner/feature_bounds_template.json`. |
+| `made_up_rows(schema, rows, seed)` | Rows drawn at random from what a schema allows, for trying a declaration. No row describes anybody. |
 
 What the library cannot check: that your declared ranges and categories really are public knowledge.
 Reading them off the private rows leaks something no budget pays for.
@@ -268,6 +270,14 @@ noisy releases. `plan(scope, events)` reserves a whole run, `charge(scope, event
 must be called **before** it happens, `spent(scope)` and `remaining(scope)` read the totals, and
 `PrivacyReport.from_ledger(ledger)` turns it into a report. The events come from `obscuradp.accounting`.
 
+### A privacy label: `obscuradp.label.privacy_label(report, name="this model")`
+
+One page in plain words for a trained model, written from a stored report: what was promised, what was
+spent, the proven limit on what an attacker can find out, who is protected from whom, and what is not
+covered. It recomputes the report first and raises `LabelRefused` if the report does not recompute.
+`obscuradp.doctor.run_doctor(bounds=None)` is the dry run behind `obscuradp doctor`; it returns its
+checks as a list.
+
 ## 8. Errors and warnings
 
 | Name | When |
@@ -302,6 +312,8 @@ Installed as `obscuradp`; `python -m obscuradp` does the same.
 |---|---|
 | `obscuradp report verify FILE` | Recomputes a saved report. Exit status 0 if consistent, 1 if not, 2 if the file cannot be read. |
 | `obscuradp report show FILE` | Prints the stored figures without checking them. |
+| `obscuradp report label FILE [--name NAME] [--out FILE]` | Writes a one-page privacy label for a model from its report, after recomputing the report. Refuses, with status 1, for a report that does not recompute. |
+| `obscuradp doctor [--bounds FILE]` | A dry run on made-up rows: the installation, a private run and its report, a spent budget being refused and, with `--bounds`, a declaration of columns. Reads no table, writes no file, opens no network connection. Exit status 0 if everything is in order. |
 | `obscuradp audit self-test [--trials N]` | Shows the attack-based auditor a correct and a broken pipeline; it must tell them apart. Exit status 0 if it does. Takes under a minute on an ordinary computer. |
 | `obscuradp --version` | Prints the installed version. |
 

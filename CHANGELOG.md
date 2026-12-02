@@ -145,6 +145,17 @@ public interface.
   data file for the website's charts (`benchmarks/results/site/benchmark.json`) and the tables of
   `docs/RESULTS_OVERVIEW.md` from the stored summaries. A test fails if a stored file differs from what
   the script writes. The figures are written as plain SVG text, without a plotting library.
+- A user guide (`docs/guide/`): choosing a privacy budget, what is not protected, a recipe for a few
+  sites with small tables and one for many devices, slow connections, running across real machines, a
+  partner kit and a glossary. Every Python example in it is run by the tests, every command is read by
+  the command line's own parser, and its wording follows the website's rules.
+- A documentation site (`mkdocs.yml`, `docs/reference.md` built from the code's own descriptions), built
+  with `mkdocs build --strict` in a "Documentation site" job. It loads nothing from other servers.
+- Partner kit: `obscuradp doctor [--bounds FILE]`, a dry run on made-up rows that reads no table, writes
+  no file and opens no network connection; `obscuradp report label FILE`, a one-page privacy label for
+  a model, written only from a report that recomputes; a declaration of columns as a JSON file
+  (`obscuradp.tables.load_schema`, `schema_from_dict`, `schema_to_dict`, `made_up_rows`, and the
+  template `docs/partner/feature_bounds_template.json`).
 
 - Packaging for a first release: `examples/` with four small scripts that run offline in seconds
   (`quickstart.py`, `shared_noise.py`, `verify_report.py`, `synthetic_health.py`), each run by the tests
