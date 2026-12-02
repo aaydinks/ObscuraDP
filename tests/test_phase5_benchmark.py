@@ -951,9 +951,11 @@ def test_the_stored_search_chose_on_validation_rows_with_seeds_of_its_own() -> N
         assert "test" not in record["data"]
         assert record["data"]["within_budget"] in (True, None)  # None: a run without protection
     # What is stored as chosen is what the rule takes from the stored records.
+    # Means may differ in the last digit between Python versions (the built-in sum of floats
+    # is more exact from Python 3.12 on); what was chosen may not differ at all.
     fresh = search.collect(STORED / "search")
-    assert fresh["chosen"] == stored["chosen"]
-    assert fresh["tried"] == stored["tried"]
+    _assert_same(fresh["chosen"], stored["chosen"], "chosen")
+    _assert_same(fresh["tried"], stored["tried"], "tried")
     for key, rows in stored["tried"].items():
         best = search.choose(rows)
         assert stored["chosen"][key]["learning_rate"] == best["learning_rate"]
