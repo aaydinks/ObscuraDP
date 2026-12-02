@@ -288,3 +288,36 @@ above left open, so that they cannot be chosen after results are seen.
      below that of no protection, for both models on all three tables (12 comparisons).
 
    Reason: section 6 did not say which shared arm and which model a statement is about.
+
+### 2026-12-02, before the handwriting runs, the text runs, the small real case and the attack tests
+
+Written when step S18 was taken up again, after the search and the table runs and before any other run.
+None of these changes a dataset, an arm, a budget, a seed, a setting or the judging rule.
+
+1. **Who is named as author of the step's first four commits.** At the owner's request the four commits
+   of step S18 that existed on 2026-12-02 were made again with the repository's owner as author. Each
+   new commit has exactly the content of the one it replaces (the same tree):
+
+   | Made on 2026-11-12 and 2026-11-13 | Made again on 2026-12-02 |
+   |---|---|
+   | `bac59e0` | `8f21285` |
+   | `ba8daf5` | `27d45dd` |
+   | `73daba9` | `a20f7cd` |
+   | `bd55dca` | `d185aef` |
+
+   The records of the search name `bac59e0` and the records of the table runs name `73daba9`, the
+   commits that made them. No record was changed. Both commits come after the plan's commit and stay
+   reachable through pull request 37, which was closed without merging, and its branch
+   `claude/new-session-g4gck0`. Reason: the check of section 12 asks whether a run's commit comes after
+   the plan's, and that stays answerable for the commits the records name.
+2. **Runs that are made a second time.** The working session of 2026-11-13 had finished the handwriting
+   runs and the attack tests on the health table when it was stopped by a usage limit. It had not
+   stored them in the repository, and its machine no longer exists. These runs are made again with the
+   same seeds, the same settings and the same versions of the libraries (Python 3.13.18, torch
+   2.15.0+cpu, numpy 2.5.4, scipy 1.18.1). Nothing of the lost runs was kept, and nothing about them is
+   known to the session that makes them again. Reason: section 8 asks for a stopped run to be run again
+   with the same seed and for the stop to be recorded.
+3. **Order of the remaining stages.** Handwriting, then the small real case and the attack tests on the
+   health table, then the text dataset with the attack test on whole writers beside it. The records of
+   a stage are stored in the repository as soon as the stage ends. Reason: so that a stop loses one
+   stage at most. The order of cuts in section 9 is unchanged.
