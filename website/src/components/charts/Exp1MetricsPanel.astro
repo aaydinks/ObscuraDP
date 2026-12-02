@@ -44,7 +44,8 @@ const table = dataTable({
 <Figure
   id="fig-exp1-metrics"
   title="Recall, precision, F1 and AUC against the privacy budget"
-  caption="Mean over five seeds with ±1 standard deviation bands, both methods with SMOTETomek rebalancing. Axes start at 0.3. Recall falls as ε rises while precision stays roughly flat, so the drop in recall reflects a more conservative model, not a less accurate ranking (AUC moves little)."
+  caption="Recall falls as ε rises while precision stays roughly flat: a more conservative model, not a worse ranking (AUC moves little)."
+  notes="Mean over five seeds with ±1 standard deviation bands, both methods with SMOTETomek rebalancing. Axes start at 0.3."
   source={`Source: Experiment 1, <code>results/results_multiseed.json</code>. <a href="${EXPERIMENT_FOLDERS.exp1}" rel="noopener">Code and data on GitHub</a>.`}
   table={table}
 >
