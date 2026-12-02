@@ -16,7 +16,9 @@ The public website for Obscura DP. Built with Astro (static HTML, TypeScript isl
 | `npm run build` | Type-check (`astro check`) and build into `dist/`. |
 | `npm run preview` | Serve the build with the Cloudflare runtime (`wrangler dev`). |
 | `npm run deploy` | Deploy with Wrangler from your machine (`wrangler deploy`). |
-| `npm run sync-data` | Copy the experiment result JSON files from `../Experiment */results/` into `src/data/`. The copies are committed, so builds never depend on the parent folders. Re-run after new experiment results land. |
+| `npm run sync-data` | Copy the result JSON files from `../Experiment */results/` and `../benchmarks/results/site/` into `src/data/`. The copies are committed, so builds never depend on the parent folders. Re-run after new experiment results land. |
+| `npm run check:data` | Fail if a committed copy in `src/data/` differs from its source. Runs in CI. |
+| `npm run check:claims` | Check every registered number on the site against its result file (`../benchmarks/claims/`). Needs Python 3, no packages. Runs in CI. |
 | `npm run og` | Re-render `public/og.png` (1200×630) from `scripts/og/template.html` with Playwright. |
 | `npm run lint:copy` | Fail on em dashes and banned marketing words in site copy and built HTML. |
 | `npm run check:contrast` | Check every text/background pair for WCAG AA. |

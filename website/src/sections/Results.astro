@@ -4,8 +4,19 @@
 // it links to. Targets that are not yet met live in Impact.astro.
 import Section from '../components/Section.astro';
 import { SITE } from '../lib/site';
+import benchmark from '../data/benchmark.json';
 
 const blob = `${SITE.github}/blob/main`;
+
+// The benchmark's numbers are read from the data file that `npm run sync-data` copies from
+// benchmarks/results/site/benchmark.json, so none of them is typed in here.
+const percent = (share: number) => `${(100 * share).toFixed(1)}%`;
+const whole = (share: number) => `${Math.round(100 * share)}%`;
+const [writers, roles] = benchmark.whole_participants;
+const writersAt8 = writers.protected.find((point) => point.budget === 8)?.mean ?? NaN;
+const rolesAt8 = roles.protected.find((point) => point.budget === 8)?.mean ?? NaN;
+const confirmed = Object.values(benchmark.expectations).filter((found) => found.confirmed).length;
+const expected = Object.keys(benchmark.expectations).length;
 
 const results: {
   value: string;
@@ -43,12 +54,12 @@ const results: {
     source: 'docs/PHASE3_RESULTS.md',
   },
   {
-    value: '892',
-    spoken: '892',
-    meaning: 'automated tests, including checks against the original research code.',
-    conditions: 'The 882 that run on every change pass and cover 98% of the library code.',
-    more: 'Count after step S17.',
-    source: 'docs/ROADMAP_STATUS.md',
+    value: whole(writersAt8),
+    spoken: `${Math.round(100 * writersAt8)} percent`,
+    meaning: `of test images classified right with every writer protected as a whole, against ${whole(writers.unprotected.mean)} without protection.`,
+    conditions: 'Handwriting by 3,400 writers, a total budget of 8, five repeated runs.',
+    more: `Exactly ${percent(writersAt8)} against ${percent(writers.unprotected.mean)}. From a benchmark of ${benchmark.reported_runs} runs that was planned in writing before any of them was made; ${confirmed} of its ${expected} written expectations were confirmed. The same protection fails with few participants: among 644 speaking roles it reaches ${percent(rolesAt8)}, against ${percent(roles.unprotected.mean)} without protection.`,
+    source: 'docs/PHASE5_BENCHMARK.md',
   },
 ];
 ---
