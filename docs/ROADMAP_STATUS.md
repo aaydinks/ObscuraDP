@@ -22,8 +22,12 @@ owner as author, at the owner's request.
 
 **Update (2026-12-02, later): S19 is done.** `obscuradp.flower` runs the default plan across separate
 machines through Flower, and its privacy report equals the simulator's. The secure sum and the plans
-that share the noise are refused there and were cut from the step. S20 (analysis and claims registry)
-is next.
+that share the noise are refused there and were cut from the step.
+
+**Update (2026-12-02, later still): S20 is done.** Every number that the memos quote in their prose is
+tied to its result file and checked with the tests (`benchmarks/claims/`); figures, the website's data
+file and `docs/RESULTS_OVERVIEW.md` are built by a script from the stored summaries. S21 (documentation
+and partner kit) is next.
 
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
@@ -131,10 +135,82 @@ are a record of what was run and are not rewritten.
       merged by the owner as `3cd0ba8`) and aaydinks/ObscuraDP#48 (merged as `fa78286`); they replace
       aaydinks/ObscuraDP#37, closed without merging
 - [x] S19, Phase 5: Flower adapter for the default plan; secure sum and shared-noise plans cut.
-      aaydinks/ObscuraDP#49
-- [ ] S20, Phase 5: analysis and claims registry
+      aaydinks/ObscuraDP#49, merged as `9a0534c`
+- [x] S20, Phase 5: claims registry, figures, overview of results, seven dated corrections.
+      aaydinks/ObscuraDP#52
 - [ ] S21, Phase 6: documentation and partner kit
 - [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing
+
+## S20 log (2026-12-02)
+
+### What was done
+
+- **`benchmarks/claims/`**: a registry (`claims.json`) of 57 numbers that documents quote, each with the
+  result file and the field it comes from, and a check (`python -m benchmarks.claims.check`) that writes
+  every number the way its document does and fails when the document does not say exactly that. It
+  covers the prose of the memos of Phases 2 to 5, this file, the risk list, the website list and four
+  numbers on the website's page of measured results. It continues the claims check of the research code
+  (`Trial 07/27/verify_claims.py`) and takes one of that code's own results.
+- **`benchmarks/analysis/`**: `python -m benchmarks.analysis.build` writes eight figures
+  (`docs/figures/`), the data file for the website's charts (`benchmarks/results/site/benchmark.json`)
+  and the tables of `docs/RESULTS_OVERVIEW.md`, which puts cost, attack results and message sizes of all
+  phases side by side.
+- **Seven corrections**, each with a dated note under "Corrections" in its document.
+- `CONTRIBUTING.md` says how a number gets into a document.
+- **Tests**: 10 more.
+
+### What the check found
+
+- **In the Phase 5 memo, written the same day**: "about 0.004 to 0.014 AUC" for the cost of the default
+  plan at a budget of 1. The first figure had been taken from two rounded means; the stored means
+  differ by 0.003.
+- **Six points noted by the earlier working session of S18 were confirmed**: a doubly rounded F1 score
+  (0.19 ± 0.07 for 0.18 ± 0.06) and "10 to 40 times larger" for encrypted updates (17 and 59 times,
+  measured) in `GATE_PHASE2.md`; the same estimate, and message sizes said to hold "over the whole
+  comparison" that are those at a budget of 1, in `KPI_MAPPING.md`; two averages cut off instead of
+  rounded (641 and 497 for 641.5 and 497.9) in `PHASE4_ATTACK_TESTS.md`; "nothing above 1%" for a stored
+  1.003% in `PHASE4_MORE_ATTACKS.md`.
+- **One point was left as it is, with a note**: 56.3% in a reference table of `KPI_MAPPING.md` against
+  56.4% in the cells measured later. The table is a computation of its own.
+- **No result changed.**
+
+### What was verified and how
+
+- `python -m benchmarks.claims.check`: 57 claims checked, 0 failed. A test runs it with every change.
+- **The check can fail**: on a made-up document, a number edited in the text is caught, and so is a
+  result that changes under an unchanged text; a claim that cannot be read counts as failed.
+- `python -m benchmarks.analysis.build --check`: 10 files checked, 0 differ. A test runs it, and shows
+  that one number edited by hand in a figure is reported with the file's name.
+- **The figures were looked at** as rendered pictures: labels inside the frame, lines apart from each
+  other also without colour, the reference line named.
+- `ruff check`, `ruff format --check`, strict `mypy`, the ignore-rule guard pass; the new tests pass with
+  Python 3.11 and 3.13.
+
+### Deviations from the plan
+
+- **The figures are written without a plotting library.** The roadmap's `bench` extra holds matplotlib
+  for them. A plotting library does not promise the same output on every machine and version, and the
+  test compares stored figures with the script's output; eight small charts did not need one.
+- **The registry does not hold every number of every document.** The tables of the memos are already
+  written by scripts and tested. The registry holds prose, and numbers that one document quotes from
+  another. The roadmap says "claims registry migrated from `verify_claims.py`"; one claim reads the
+  research code's own results, the research code's verdict table stays where it is, checked by its own
+  script.
+- **The analysis the roadmap names for this step** (sample standard deviation, intervals, comparisons
+  seed by seed) was already part of S18's report script, because the written plan fixed it there.
+- **Nothing under `website/` changed.** The website's own build check against the registry is S22.
+
+### Open items
+
+- **S21**: documentation and partner kit. To carry over: protecting whole participants needs thousands
+  of them; class weighting concentrates the exposure on the rare class; the attack tests cannot confirm
+  a budget; what the Flower adapter covers; where a number in a document comes from.
+- **S22**: item 38 of `WEBSITE_MISMATCHES.md` (the website reads the data file; its numbers are checked
+  against the registry at build time).
+- Register further numbers as they are quoted; the status file's older logs are not covered.
+- Carried forward for the owner: the tag `benchmark-plan-v1` on `5b8e623`; the branch
+  `claude/new-session-g4gck0` must stay; the license field on the two Kaggle pages; TestPyPI setup
+  before S22.
 
 ## S19 log (2026-12-02)
 
