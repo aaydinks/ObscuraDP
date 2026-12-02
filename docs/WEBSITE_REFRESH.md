@@ -23,7 +23,7 @@ Asked on 2026-12-02. Two pull requests, so the redesign can be dropped without l
 | More color, beige | Sections alternate beige, light blue, white and one dark band. Teal and clay join blue. The five UN goals use their own colors. Every pair passes the contrast check. |
 | Sideways and moving parts | A slow band of phrases under the hero (with a pause button), a reading-progress line in the header, and card rows that scroll sideways: results, roadmap, targets, goals, screenshots, documents. |
 | Interactive | The framework is a five-step walk-through. "Why it matters" and Open source have tabs. Roadmap lines filter by status. Goal buttons jump to their card. |
-| Shorter | 23,181 to 16,516 px on a laptop (29% less), 35,805 to 23,428 px on a phone (35% less). Nothing was cut: long parts moved into tabs and rows. |
+| Shorter | 23,246 to 16,600 px on a laptop (29% less), 35,870 to 23,572 px on a phone (34% less). Nothing was cut: long parts moved into tabs and rows. |
 
 ## Findings
 
