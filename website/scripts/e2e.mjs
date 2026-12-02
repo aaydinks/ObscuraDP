@@ -22,7 +22,7 @@ const browser = await chromium.launch();
   await page.goto(base + '/', { waitUntil: 'networkidle' });
 
   // Nav links land with the heading visible below the header and the hash updates.
-  const ids = ['problem', 'framework', 'research', 'roadmap', 'impact', 'about', 'contact'];
+  const ids = ['results', 'problem', 'framework', 'research', 'roadmap', 'impact', 'community', 'about', 'open-source'];
   for (const id of ids) {
     await page.click(`.primary-nav a[data-nav="${id}"]`);
     await page.waitForTimeout(900);

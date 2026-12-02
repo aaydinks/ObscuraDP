@@ -131,11 +131,23 @@ public interface.
   `benchmarks/phase5/`: checked downloads of two public datasets, their readers, the runner and the
   timing pilot. New optional dependency in the `bench` extra: `h5py`.
 
+- Packaging for a first release: `examples/` with four small scripts that run offline in seconds
+  (`quickstart.py`, `shared_noise.py`, `verify_report.py`, `synthetic_health.py`), each run by the tests
+  and shipped in the source archive. `docs/QUICKSTART.md` (install, first run, reading the report,
+  choosing a plan) and `docs/API.md` (the public interface by purpose), linked from the README.
+- Top-level names `odp.PairwiseMasking`, `odp.load_report`, `odp.SmallFederationWarning` and the
+  subpackages `odp.models` and `odp.tasks`, so every plan in the README's table needs only
+  `import obscuradp as odp`. The earlier import paths keep working.
+- A project URL for the documentation, and more classifiers and keywords in the package metadata.
+
 ### Changed
 
 - Root `.gitignore` rules are anchored to the repository root so they can no longer hide source folders.
 - With `secure_noise=True` the choice of rows for every private step now comes from the operating system
   too, not only the noise. Runs with seeded noise are unchanged.
+- `obscuradp.imbalance`, `obscuradp.models` and `obscuradp.tasks` declare their public names in
+  `__all__`. Docstrings of the public classes and functions now say what each one protects and what it
+  does not.
 
 ### Security
 

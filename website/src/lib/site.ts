@@ -5,13 +5,13 @@ export const SITE = {
   url: 'https://obscuradp.org',
   title: 'Obscura DP: Mathematically guaranteed privacy for AI',
   description:
-    'Obscura DP is an open-source privacy framework for AI that combines differential privacy, federated learning and homomorphic encryption in one pipeline, free for any model training workflow. Research stage, open-source release planned for 2026-27.',
+    'Obscura DP is an open-source privacy framework for AI that combines differential privacy, federated learning and a secure sum in one pipeline, free for any model training workflow. Research stage, open-source release planned for 2026-27.',
   github: 'https://github.com/aaydinks/ObscuraDP',
   githubTree: 'https://github.com/aaydinks/ObscuraDP/tree/main',
   contactEmail: 'aayushdinker@gmail.com',
   preregistrationUrl: '', // Pre-registration link: empty until supplied
   founderLinks: [] as { label: string; href: string }[], // [FOUNDER LINKS]
-  statusLine: 'Research stage · Open-source release planned for 2026–27',
+  statusLine: 'Research stage, not yet independently audited · Open-source release planned for 2026–27',
   introVideo: {
     id: 'ez8MoY2MsYU',
     url: 'https://youtu.be/ez8MoY2MsYU',
@@ -20,13 +20,15 @@ export const SITE = {
 };
 
 export const NAV = [
+  { id: 'results', label: 'Results' },
   { id: 'problem', label: 'Problem' },
   { id: 'framework', label: 'Framework' },
   { id: 'research', label: 'Research' },
   { id: 'roadmap', label: 'Roadmap' },
   { id: 'impact', label: 'Impact' },
+  { id: 'community', label: 'Community' },
   { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'open-source', label: 'Open source' },
 ];
 
 export const EXPERIMENT_FOLDERS = {

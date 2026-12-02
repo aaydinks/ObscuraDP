@@ -50,6 +50,9 @@ const files = [
   ...walk(join(root, 'src'), ['.astro', '.ts', '.md']),
   ...walk(join(root, 'dist', 'client'), ['.html']),
   ...walk(join(root, 'scripts', 'og'), ['.html']),
+  // Templates for the technical overview PDF and the terminal screenshots.
+  ...walk(join(root, 'scripts', 'pdf'), ['.html', '.mjs']),
+  ...walk(join(root, 'scripts', 'screens'), ['.html', '.mjs', '.py']),
 ];
 
 let problems = 0;

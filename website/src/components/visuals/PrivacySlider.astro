@@ -1,7 +1,7 @@
 ---
 // The privacy dial: a native range input on a log scale, driving a Laplace demo.
 import { mulberry32 } from '../../lib/rng';
-import { releaseCount, attackerCeiling } from '../../lib/laplace';
+import { releaseCount, attackerCeiling, advantageCeiling } from '../../lib/laplace';
 
 const CLINICS = ['Clinic A', 'Clinic B', 'Clinic C', 'Clinic D', 'Clinic E', 'Clinic F'];
 const TRUE = [12, 25, 7, 18, 3, 21];
@@ -20,6 +20,7 @@ const band = iw / CLINICS.length;
 const barW = band * 0.42;
 const ticks = [0, 10, 20, 30, 40];
 const ceiling = attackerCeiling(EPS0);
+const advCeiling = advantageCeiling(EPS0);
 ---
 
 <div class="dial" data-privacy-slider data-true={JSON.stringify(TRUE)} data-max={maxY} data-ih={ih}>
@@ -87,13 +88,19 @@ const ceiling = attackerCeiling(EPS0);
       <dd><span class="mono" data-readout="error">± {(1 / EPS0).toFixed(1)}</span> people per clinic</dd>
     </div>
     <div>
-      <dt>Worst-case attacker confidence that you're in the data</dt>
-      <dd><span class="mono" data-readout="attacker">{(ceiling * 100).toFixed(0)}%</span></dd>
+      <dt>An attacker guessing if you're in the data is right at most</dt>
+      <dd>
+        <span class="mono" data-readout="attacker">{(ceiling * 100).toFixed(0)}%</span> of the time (coin flip: 50%)
+      </dd>
+    </div>
+    <div>
+      <dt>The same limit as advantage over a coin flip</dt>
+      <dd><span class="mono" data-readout="advantage">{(advCeiling * 100).toFixed(0)}%</span> at most (coin flip: 0%)</dd>
     </div>
   </dl>
   <p class="caption">
-    This is the proven worst case. Our target is at most 5% attacker advantage at ε = 1, to be measured in
-    attack tests we have not run yet.
+    Both are proven worst cases for any method at this ε. Our target and our attack tests use the advantage form:
+    target at most 5% at ε = 1, measured 0 to 9% depending on the table, so not yet met everywhere.
   </p>
 </div>
 
@@ -280,9 +287,12 @@ const ceiling = attackerCeiling(EPS0);
     color: var(--blue);
     font-weight: 500;
   }
+  .dial > .caption {
+    font-size: var(--fs-small);
+  }
   @media (min-width: 640px) {
     .readouts {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   @media (min-width: 1000px) {
@@ -320,7 +330,7 @@ const ceiling = attackerCeiling(EPS0);
 
 <script>
   import { mulberry32 } from '../../lib/rng';
-  import { releaseCount, attackerCeiling } from '../../lib/laplace';
+  import { releaseCount, attackerCeiling, advantageCeiling } from '../../lib/laplace';
 
   const root = document.querySelector<HTMLElement>('[data-privacy-slider]');
   if (root) {
@@ -332,6 +342,7 @@ const ceiling = attackerCeiling(EPS0);
     const bars = Array.from(root.querySelectorAll<SVGRectElement>('.released-bar'));
     const errOut = root.querySelector<HTMLElement>('[data-readout="error"]')!;
     const atkOut = root.querySelector<HTMLElement>('[data-readout="attacker"]')!;
+    const advOut = root.querySelector<HTMLElement>('[data-readout="advantage"]')!;
     const redraw = root.querySelector<HTMLButtonElement>('[data-redraw]')!;
     const LOG_MIN = Math.log10(0.1);
     const LOG_MAX = Math.log10(10);
@@ -358,6 +369,7 @@ const ceiling = attackerCeiling(EPS0);
       const err = 1 / eps;
       errOut.textContent = `± ${err >= 10 ? err.toFixed(0) : err.toFixed(1)}`;
       atkOut.textContent = `${(attackerCeiling(eps) * 100).toFixed(eps >= 5 ? 1 : 0)}%`;
+      advOut.textContent = `${(advantageCeiling(eps) * 100).toFixed(eps >= 5 ? 1 : 0)}%`;
     }
 
     range.addEventListener('input', () => render(false));

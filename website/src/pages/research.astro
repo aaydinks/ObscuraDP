@@ -14,6 +14,8 @@ import exp2 from '../data/exp2-results_multiseed.json';
 import exp3o from '../data/exp3-overhead.json';
 import exp3s from '../data/exp3-spe.json';
 import exp3a from '../data/exp3-accuracy.json';
+import overview from '../data/technical-overview.json';
+import mathDoc from '../data/math-and-models.json';
 
 // Experiment 2 tables
 type Agg2 = {
@@ -84,8 +86,15 @@ const toc = [
       <p class="lede">
         Three published studies, replicated end to end before anything new was built. Each section gives the question,
         the paper, the setup, every chart redrawn from the stored results, the result tables, the documented deviations
-        from the paper, and the commands to reproduce it. All code and data live in the
+        from the paper, and the commands to reproduce it. All code and data live in the{' '}
         <a href={SITE.github} rel="noopener">GitHub repository</a>.
+      </p>
+      <p class="caption">
+        These are the replications that came first. For the library built since, with its threat model, privacy report
+        and the attack tests measured so far, download the <a href={overview.file} download>technical overview</a>{' '}
+        {`(PDF, ${overview.pages} pages, ${Math.round(overview.bytes / 1024)} KB).`} The reasoning behind each formula is
+        in <a href={mathDoc.file} download>the mathematics and the models</a>{' '}
+        {`(PDF, ${mathDoc.pages} pages, ${(mathDoc.bytes / 1024 / 1024).toFixed(1)} MB).`}
       </p>
       <p class="caption">
         Means and standard deviations are over five seeds (42 to 46). The reported std is the population standard

@@ -18,7 +18,21 @@ FloatTable = npt.NDArray[np.float32]
 
 @dataclass(frozen=True)
 class ClientData:
-    """One participant's encoded rows, already cut into the three parts."""
+    """One participant's encoded rows, already cut into the three parts.
+
+    Usually made with ``make_client_data`` (or ``synthetic_health``) and handed to
+    ``Simulation``. Only the training rows are protected by the privacy budget; validation
+    and test rows are used for scoring and are not.
+
+    Attributes:
+        name: The participant's name. It is the participant's scope in the privacy report.
+        train_x: Training features, one row per record (float32).
+        train_y: Training labels, one per row: 0 or 1, or a class number counted from 0.
+        validation_x: Rows for choosing settings and the decision threshold.
+        validation_y: Their labels.
+        test_x: Rows scored once, at the end.
+        test_y: Their labels.
+    """
 
     name: str
     train_x: FloatTable
@@ -103,7 +117,22 @@ def make_client_data(
     seed: int,
     stratify: bool = True,
 ) -> ClientData:
-    """Cut one participant's encoded table into its three parts."""
+    """Cut one participant's encoded table into its three parts.
+
+    The cut happens on the participant's own machine and costs no privacy budget.
+
+    Args:
+        name: The participant's name (its scope in the privacy report).
+        features: The encoded table, one row per record (see ``TableSchema.encode``).
+        labels: One label per row.
+        validation: Share of rows set aside for choosing settings.
+        test: Share of rows set aside for the final score.
+        seed: Seed of the cut. The same seed gives the same cut.
+        stratify: Cut each class separately, so a rare class appears in every part.
+
+    Returns:
+        A ``ClientData`` with float32 features and labels.
+    """
     x = np.asarray(features, dtype=np.float32)
     y = np.asarray(labels, dtype=np.float32).ravel()
     if x.ndim != 2 or x.shape[0] != y.shape[0]:

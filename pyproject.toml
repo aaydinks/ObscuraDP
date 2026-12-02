@@ -11,11 +11,19 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Obscura DP contributors" }]
-keywords = ["differential privacy", "federated learning", "secure aggregation", "homomorphic encryption"]
+keywords = [
+  "differential privacy",
+  "federated learning",
+  "secure aggregation",
+  "privacy accounting",
+  "homomorphic encryption",
+]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Console",
   "Intended Audience :: Science/Research",
   "Intended Audience :: Developers",
+  "Intended Audience :: Healthcare Industry",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
@@ -41,15 +49,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Encryption backend (BFV, and CKKS for research use).
+# CKKS encryption backend (obscuradp.crypto.ckks), research only.
 he = ["tenseal>=0.3.16"]
 # Later optional backend. Its wheel is not portable yet, so it is never required.
 openfhe = ["openfhe>=1.6; python_version >= '3.12'"]
-# Adapter for real multi-machine deployments.
+# Adapter for real multi-machine deployments (S19, not built yet).
 flower = ["flwr>=1.43,<2", "flwr-datasets>=0.6"]
 # Attack tests.
 audit = ["scikit-learn>=1.5", "scipy>=1.13"]
-# Overhead benchmarks and larger models.
+# The benchmark scripts in the repository: dataset readers and figures.
 bench = ["torchvision>=0.18", "matplotlib>=3.9", "h5py>=3.10"]
 # What the old research code needs. Used only by the comparison tests.
 legacy = [
@@ -80,6 +88,7 @@ obscuradp = "obscuradp.cli:main"
 
 [project.urls]
 Homepage = "https://obscuradp.org"
+Documentation = "https://github.com/aaydinks/ObscuraDP/blob/main/docs/QUICKSTART.md"
 Repository = "https://github.com/aaydinks/ObscuraDP"
 Issues = "https://github.com/aaydinks/ObscuraDP/issues"
 Changelog = "https://github.com/aaydinks/ObscuraDP/blob/main/CHANGELOG.md"
@@ -88,10 +97,12 @@ Changelog = "https://github.com/aaydinks/ObscuraDP/blob/main/CHANGELOG.md"
 packages = ["src/obscuradp"]
 
 [tool.hatch.build.targets.sdist]
-# Ship the library and its tests only. Datasets, experiments, results and the website never go into a release.
+# Ship the library, its tests and its examples only. Datasets, experiments, results and the
+# website never go into a release.
 include = [
   "/src",
   "/tests",
+  "/examples",
   "/README.md",
   "/CHANGELOG.md",
   "/CITATION.cff",

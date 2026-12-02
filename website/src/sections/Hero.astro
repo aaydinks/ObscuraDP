@@ -1,6 +1,29 @@
 ---
 import HeroDemo from '../components/visuals/HeroDemo.astro';
+import Icon from '../components/Icon.astro';
 import { SITE } from '../lib/site';
+
+// The four selling points. Each must stay true of the repository: the status line above
+// them says the code is at the research stage and not independently audited
+// (docs/WEBSITE_MISMATCHES.md, item 18).
+const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string }[] = [
+  {
+    icon: 'shield',
+    title: 'Provable privacy',
+    text: 'A proven limit on what the model reveals about any one record, in a report anyone can recheck.',
+  },
+  { icon: 'code', title: 'Free and open', text: 'Apache 2.0 license. No fees to use it.' },
+  {
+    icon: 'network',
+    title: 'Learns across organizations',
+    text: 'One shared model. Each site keeps its own data.',
+  },
+  {
+    icon: 'verify',
+    title: 'Checked, not promised',
+    text: 'Published attack tests and a verify command you can run.',
+  },
+];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -9,33 +32,61 @@ import { SITE } from '../lib/site';
       <p class="label">Open-source privacy framework for AI</p>
       <h1 id="hero-title">Mathematically guaranteed privacy, free for every AI pipeline.</h1>
       <p class="lede">
-        Obscura DP lets anyone train AI models on sensitive data without exposing the people in it. It combines
-        three proven protections into one pipeline, with a single setting for how much privacy each use case
-        needs.
+        Train AI on sensitive data without exposing the people in it. Three proven protections in one pipeline, with
+        one setting for how much privacy each use needs.
       </p>
       <div class="hero-actions">
         <a href="#framework" class="btn btn-primary">See how it works</a>
         <a href="#research" class="arrow-link">Read the research</a>
         <a href="#video" class="arrow-link">Watch the intro</a>
       </div>
-      <p class="status">{SITE.statusLine}</p>
+      <div class="hero-notes">
+      <p class="hero-measured">
+        <span class="hero-badge">Measured</span> Uploads 52–53% smaller per round with the default secure sum.{' '}
+        <a href="#results">See results</a>
+      </p>
+      <p class="status">
+        <Icon name="alert" size={18} />
+        <span>{SITE.statusLine}</span>
+      </p>
+      </div>
     </div>
     <div class="hero-visual">
       <HeroDemo />
     </div>
+    <ul class="points" aria-label="Why Obscura DP">
+      {
+        points.map((p) => (
+          <li class="point icon-item">
+            <span class="icon-tile">
+              <Icon name={p.icon} />
+            </span>
+            <span>
+              <span class="icon-item-title">{p.title}</span>
+              <span class="icon-item-text">{p.text}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>
 
 <style>
   .hero {
-    padding-block: var(--s-8) var(--s-9);
+    padding-block: var(--s-6) var(--s-8);
   }
   .hero-grid {
     display: grid;
-    gap: var(--s-6);
+    gap: var(--s-5);
     align-items: center;
+    grid-template-areas:
+      'copy'
+      'points'
+      'visual';
   }
   .hero-copy {
+    grid-area: copy;
     display: flex;
     flex-direction: column;
     gap: var(--s-3);
@@ -53,25 +104,87 @@ import { SITE } from '../lib/site';
     gap: var(--s-2) var(--s-3);
     margin-top: var(--s-1);
   }
+  .hero-notes {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .hero-notes p + p {
+    margin-top: 0;
+  }
+  .hero-measured {
+    font-size: var(--fs-small);
+    color: var(--text);
+  }
+  .hero-measured a {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--blue-soft);
+  }
+  .hero-measured a:hover {
+    text-decoration-color: currentColor;
+  }
+  .hero-badge {
+    display: inline-block;
+    margin-right: 0.25rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--blue-tint);
+    color: var(--blue);
+    font-weight: 600;
+  }
   .status {
-    font-size: var(--fs-caption);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: var(--fs-small);
     color: var(--muted);
-    margin-top: var(--s-1);
+  }
+  .status :global(.icon) {
+    margin-top: 0.15em;
+    color: var(--status-progress);
   }
   .hero-visual {
+    grid-area: visual;
     display: flex;
     justify-content: center;
   }
+  .points {
+    grid-area: points;
+    list-style: none;
+    display: grid;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-3) 0 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 560px) {
+    .points {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--s-3);
+    }
+  }
   @media (min-width: 900px) {
     .hero {
-      padding-block: var(--s-12) var(--s-14);
+      padding-block: var(--s-9) var(--s-8);
     }
     .hero-grid {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: var(--s-8);
+      grid-template-areas:
+        'copy visual'
+        'points points';
+      column-gap: var(--s-8);
+      row-gap: var(--s-6);
     }
     .hero-visual {
       justify-content: flex-end;
+    }
+    .hero-copy h1 {
+      max-width: 19ch;
+    }
+  }
+  @media (min-width: 1100px) {
+    .points {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 </style>

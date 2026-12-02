@@ -10,9 +10,12 @@
     "deploy": "wrangler deploy",
     "sync-data": "node scripts/sync-data.mjs",
     "og": "node scripts/og/render.mjs",
+    "pdf:math": "node scripts/math-pdf/render.mjs",
     "lint:copy": "node scripts/lint-copy.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "screenshots": "node scripts/screenshots.mjs",
+    "screens": "node scripts/screens/render.mjs",
+    "pdf": "node scripts/pdf/render.mjs",
     "test:e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
