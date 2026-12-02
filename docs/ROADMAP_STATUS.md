@@ -147,7 +147,8 @@ which replaces aaydinks/ObscuraDP#37.
 - **`docs/PHASE5_BENCHMARK.md`**: the results in everyday words, with every deviation and the limits of
   the evidence.
 - **Four dated amendments to the plan**, each written before the runs it concerns.
-- **Tests**: TESTSTOTAL in total.
+- **Tests**: 917 in total, counting those the feedback round added; 14 of them are slow and run
+  nightly.
 
 ### Results in short (details and limits in `docs/PHASE5_BENCHMARK.md`)
 
@@ -177,8 +178,8 @@ which replaces aaydinks/ObscuraDP#37.
   settings, every protected run within its budget, every stored privacy report recomputed, every run
   made by committed code that comes after the plan's commit, the plan's text above its amendments
   unchanged.
-- TESTS311 tests pass in the pull-request selection with the pinned versions (Python 3.11, comparison
-  with the research code included), coverage of `src/obscuradp` COV; TESTS313 pass with the newest
+- 903 tests pass in the pull-request selection with the pinned versions (Python 3.11, comparison
+  with the research code included), coverage of `src/obscuradp` 98%; 741 pass with the newest
   versions (Python 3.13). The slow test that rebuilds the whole summary from the stored records was run
   by hand and passes.
 - **The table runs made again are the same runs**: `python -m benchmarks.phase5.rerun_check d185aef`
