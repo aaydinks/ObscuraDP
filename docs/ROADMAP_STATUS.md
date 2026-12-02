@@ -159,7 +159,7 @@ are a record of what was run and are not rewritten.
   rows; `obscuradp report label FILE` (`obscuradp.label`), a one-page privacy label; a declaration of
   columns as a JSON file (`obscuradp.tables.declaration`) with a template in `docs/partner/`.
 - **Nine more claims** for the numbers the guide quotes (66 in all).
-- **Tests**: 37 more, 1 of them slow.
+- **Tests**: 29 more, 1 of them slow.
 
 ### What the guide says that earlier steps asked for
 
