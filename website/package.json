@@ -9,6 +9,8 @@
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
     "sync-data": "node scripts/sync-data.mjs",
+    "check:data": "node scripts/sync-data.mjs --check",
+    "check:claims": "python3 ../benchmarks/claims/check.py",
     "og": "node scripts/og/render.mjs",
     "pdf:math": "node scripts/math-pdf/render.mjs",
     "lint:copy": "node scripts/lint-copy.mjs",

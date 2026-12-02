@@ -32,9 +32,9 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
         text: 'Privacy attack tests: membership inference, attribute inference and gradient inversion.',
         status: 'Done',
       },
-      { text: 'Benchmark research plan, written before it runs. To be published.', status: 'Done' },
-      { text: 'Benchmark runs, then the analysis.', status: 'In progress' },
-      { text: 'Permissively licensed open-source release.', status: 'Planned' },
+      { text: 'Benchmark research plan, written before the runs and published with them.', status: 'Done' },
+      { text: 'Benchmark runs and their analysis, on five datasets.', status: 'Done' },
+      { text: 'Permissively licensed open-source release.', status: 'In progress' },
       {
         text: 'First partners: small clinics or school systems without comprehensive data-protection law.',
         status: 'Planned',
@@ -59,8 +59,8 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
 const workstreams: { name: string; what: string; detail?: string; status: Status }[] = [
   {
     name: 'Research and benchmarking',
-    what: 'The first ε-versus-accuracy curve for the full stack, on three non-IID datasets.',
-    status: 'In progress',
+    what: 'What a privacy budget costs in accuracy for the full stack, measured on five non-IID datasets.',
+    status: 'Done',
   },
   {
     name: 'Core framework',
@@ -77,7 +77,7 @@ const workstreams: { name: string; what: string; detail?: string; status: Status
   {
     name: 'Release and deployment',
     what: 'Packaging, docs, open-source release, and a pilot with a health or education group in a country without comprehensive data law.',
-    status: 'Planned',
+    status: 'In progress',
   },
 ];
 

@@ -39,6 +39,12 @@ jobs:
       - name: Copy rules (no em dashes, no banned words)
         run: npm run lint:copy
 
+      - name: Data files are in step with the stored results
+        run: npm run check:data
+
+      - name: Every registered number on the site matches its result file
+        run: npm run check:claims
+
       - name: Color contrast (WCAG AA)
         run: npm run check:contrast
 

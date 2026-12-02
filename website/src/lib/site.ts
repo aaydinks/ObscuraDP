@@ -9,7 +9,8 @@ export const SITE = {
   github: 'https://github.com/aaydinks/ObscuraDP',
   githubTree: 'https://github.com/aaydinks/ObscuraDP/tree/main',
   contactEmail: 'aayushdinker@gmail.com',
-  preregistrationUrl: '', // Pre-registration link: empty until supplied
+  // The benchmark's plan, written before any of its runs and kept in the repository.
+  preregistrationUrl: 'https://github.com/aaydinks/ObscuraDP/blob/main/benchmarks/PREREGISTRATION.md',
   founderLinks: [] as { label: string; href: string }[], // [FOUNDER LINKS]
   statusLine: 'Research stage, not yet independently audited · Open-source release planned for 2026–27',
   introVideo: {
