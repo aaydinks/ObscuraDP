@@ -56,8 +56,9 @@ const labelOffsets: Record<string, [number, number]> = {
   id={id}
   title={isTime ? 'Encryption time per round grows linearly with model size' : 'Encrypted messages are about 14.4× larger at every size'}
   caption={isTime
-    ? 'Log-log axes. Encrypt plus aggregate time with CKKS, five clients, pure-Python TenSEAL on CPU. A slope of one means cost is proportional to parameter count.'
+    ? 'Log-log axes. CKKS with pure-Python TenSEAL on CPU, five clients.'
     : 'Log-log axes. Per-client message size, plaintext float32 versus CKKS ciphertext, five clients.'}
+  notes={isTime ? 'Time is encrypt plus aggregate per round. A slope of one means cost is proportional to parameter count.' : undefined}
   source={`Source: Experiment 3, <code>results/overhead.json</code>. <a href="${EXPERIMENT_FOLDERS.exp3}" rel="noopener">Code and data on GitHub</a>.`}
   table={table}
 >

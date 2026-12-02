@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import { SITE } from '../lib/site';
 
 const blob = `${SITE.github}/blob/main`;
-const partnerNote = 'Counted from what partners choose to report. The software sends nothing back.';
+const partnerNote = 'Counted only from what partners report. The software sends nothing back.';
 // Targets are goals. Where a measured value is recorded in the repository it
 // is shown beside the target, with a link to the document that holds it.
 // Attacker figures are all in the advantage form (true-positive rate minus
@@ -26,15 +26,15 @@ const targets: {
   },
   {
     value: '≤ 5%',
-    text: 'attacker advantage over a coin flip at ε = 1, for the whole training run, measured per record.',
-    state: { key: 'progress', label: 'Measured, not yet met' },
+    text: 'attacker advantage over a coin flip at ε = 1, per record.',
+    state: { key: 'progress', label: 'Not yet met' },
     measured: {
       value: '0–9%',
-      text: 'advantage for the strongest attack we ran, depending on the table and on the kind of row. Not yet met for any table as a whole.',
+      text: 'for our strongest attack. No table meets it as a whole yet.',
       source: 'docs/KPI_MAPPING.md',
     },
     explain:
-      'Advantage is the true-positive rate minus the false-positive rate; 0 is a coin flip. An advantage of 5% means the attacker is right 52.5% of the time. Proven limits at ε = 1, also as advantage: 46.2% for any method, 10.6% to 10.7% for the noise we add.',
+      'The target covers the whole training run. The measured advantage depends on the table and on the kind of row. Advantage is the true-positive rate minus the false-positive rate; 0 is a coin flip. An advantage of 5% means the attacker is right 52.5% of the time. Proven limits at ε = 1, also as advantage: 46.2% for any method, 10.6% to 10.7% for the noise we add.',
   },
   {
     value: '25–50',
@@ -44,20 +44,21 @@ const targets: {
   },
   {
     value: '≥ 50%',
-    text: 'fewer upload bytes per participant per round than sending the same model as 32-bit numbers.',
+    text: 'smaller uploads per participant per round than plain 32-bit numbers.',
     state: { key: 'done', label: 'Met for the default' },
     measured: {
       value: '52–53%',
-      text: 'fewer with the default secure sum (five participants), so the target is met there. The research-only encryption option makes uploads larger, not smaller.',
+      text: 'smaller with the default secure sum (five participants).',
       source: 'docs/GATE_PHASE2.md',
     },
+    explain: 'The research-only encryption option makes uploads larger, not smaller.',
   },
 ];
 ---
 
 <Section id="impact" tone="ink" labelledBy="impact-title">
   <h2 id="impact-title">Measure impact. Then make it the baseline.</h2>
-  <p class="label targets-label">Our targets, with the measured result beside each one we have measured.</p>
+  <p class="label targets-label">Our targets, with measured results where we have them.</p>
 
   <dl class="targets">
     {
@@ -88,7 +89,12 @@ const targets: {
                 </p>
               </div>
             )}
-            {t.explain && <p class="target-explain caption">{t.explain}</p>}
+            {t.explain && (
+              <details class="more target-explain">
+                <summary>Conditions</summary>
+                <p>{t.explain}</p>
+              </details>
+            )}
             {t.note && <p class="caption">{t.note}</p>}
           </dd>
         </div>
@@ -104,14 +110,14 @@ const targets: {
           <span class="icon-tile"><Icon name="chart" /></span>
           <span>
             <span class="icon-item-title">A reproducible benchmark</span>
-            <span class="icon-item-text">The first for the full stack under non-IID conditions, a reference point the field doesn't have yet.</span>
+            <span class="icon-item-text">The first for the full stack under non-IID conditions.</span>
           </span>
         </li>
         <li class="icon-item">
           <span class="icon-tile"><Icon name="code" /></span>
           <span>
             <span class="icon-item-title">A working library</span>
-            <span class="icon-item-text">Any developer can install it, free to use across borders.</span>
+            <span class="icon-item-text">Free for any developer to install, across borders.</span>
           </span>
         </li>
       </ul>
@@ -119,10 +125,7 @@ const targets: {
     <div>
       <h3>UN Sustainable Development Goals</h3>
       <div class="sdg-link">
-        <p>
-          Five goals, the exact UN targets behind each, who in a community stands to benefit, and how we plan to
-          check.
-        </p>
+        <p>Five goals, their UN targets, who benefits and how we'll check.</p>
         <a href="#community" class="arrow-link">See the goals and targets</a>
       </div>
     </div>

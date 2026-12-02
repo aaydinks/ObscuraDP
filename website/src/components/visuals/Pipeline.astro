@@ -12,7 +12,7 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
     name: 'Data entry',
     where: 'Stays local',
     steps: [
-      { icon: 'users', title: 'Participants', text: 'Clinics, schools or phones, each with its own records.' },
+      { icon: 'users', title: 'Participants', text: 'Clinics, schools or phones with their own records.' },
       { icon: 'data', title: 'Their own data', text: 'Never leaves the device or site.' },
     ],
   },
@@ -29,7 +29,7 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
     name: 'Results',
     where: 'Only the total',
     steps: [
-      { icon: 'sum', title: 'Combined update', text: 'The server adds them up and sees only the total.' },
+      { icon: 'sum', title: 'Combined update', text: 'The server sees only the total.' },
       { icon: 'report', title: 'Privacy report', text: 'States the budget spent. Anyone can recheck it.' },
     ],
   },
@@ -37,7 +37,7 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
     name: 'Continuous learning',
     where: 'Every round',
     steps: [
-      { icon: 'network', title: 'Shared model', text: 'The improved model goes back to every participant.' },
+      { icon: 'network', title: 'Shared model', text: 'The improved model goes back to everyone.' },
       { icon: 'loop', title: 'Next round', text: 'Training starts again from the new model.' },
     ],
   },
@@ -78,9 +78,8 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
     </div>
   </div>
   <figcaption class="caption pl-note">
-    This is the library's default plan; the library is still in development. Each participant adds its own noise, so
-    every update is protected before it leaves. The masking step is the library's secure sum, switched on with one
-    setting: with it, the server can read the total but no single update.
+    The library's default plan, still in development. Each participant adds its own noise before its update leaves.
+    Masking is the secure sum, switched on with one setting.
   </figcaption>
 </figure>
 

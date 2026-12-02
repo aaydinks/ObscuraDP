@@ -27,10 +27,10 @@ const goals: Goal[] = [
         text: 'By 2030, reduce by one third premature mortality from non-communicable diseases through prevention and treatment and promote mental health and well-being.',
       },
     ],
-    how: 'Stroke counts toward this target, and one small clinic has too few patients to train a stroke-risk model. Obscura DP is designed so clinics train one model together while every record stays at its own clinic.',
-    who: 'Small and rural clinics that cannot share patient records, and their patients.',
-    sofar: 'Tested on a public stroke table split across five simulated sites, with the accuracy cost of each privacy setting published. A made-up table of 10 hospitals is built for the next benchmark. No clinic uses it yet.',
-    plan: 'A pilot with a clinic network, reporting in the open the accuracy it gave up for privacy.',
+    how: 'Stroke counts toward this target. One small clinic has too few patients to train a model; clinics can train one together.',
+    who: 'Small and rural clinics that cannot share records, and their patients.',
+    sofar: 'Tested on a public stroke table across five simulated sites, with each setting’s accuracy cost published. No clinic uses it yet.',
+    plan: 'A clinic-network pilot that publishes the accuracy it gave up for privacy.',
   },
   {
     num: '4',
@@ -41,10 +41,10 @@ const goals: Goal[] = [
         text: 'By 2030, substantially increase the number of youth and adults who have relevant skills, including technical and vocational skills, for employment, decent jobs and entrepreneurship.',
       },
     ],
-    how: 'Private AI is hard to learn from papers alone. Free code, a worked example and plain-English notes let students learn it by running it.',
-    who: 'High school and university students who will build the next AI systems, and their teachers.',
-    sofar: 'Apache-2.0 code, a first example that runs on made-up data with no internet connection, and design notes written in everyday words.',
-    plan: "Count the students whose changes are merged, from the repository's public history.",
+    how: 'Free code, a worked example and plain-English notes let students learn private AI by running it.',
+    who: 'High school and university students, and their teachers.',
+    sofar: 'Apache-2.0 code, a first example that runs offline on made-up data, and plain-English design notes.',
+    plan: "Count students whose changes are merged, from the repository's public history.",
   },
   {
     num: '9',
@@ -55,10 +55,10 @@ const goals: Goal[] = [
         text: 'Enhance scientific research, upgrade the technological capabilities of industrial sectors in all countries, in particular developing countries, ...',
       },
     ],
-    how: 'Small labs, startups and nonprofits rarely have a privacy team. One free library with shared training, privacy noise, a secure sum and a checkable report is designed to let them add a privacy limit themselves.',
+    how: 'Small labs, startups and nonprofits rarely have a privacy team. One free library is designed to let them add a privacy limit.',
     who: 'Researchers, startups and NGOs, especially where privacy experts are scarce.',
     sofar: 'A Python library with hundreds of automated tests, and published attack tests, including where our own target was missed.',
-    plan: 'Publish the full benchmark on three datasets next to the plan written before it ran, then a first release anyone can install.',
+    plan: 'Publish the three-dataset benchmark beside the plan written before it ran, then a first installable release.',
   },
   {
     num: '16',
@@ -69,9 +69,9 @@ const goals: Goal[] = [
         text: 'Ensure public access to information and protect fundamental freedoms, in accordance with national legislation and international agreements.',
       },
     ],
-    how: 'Privacy is one of those freedoms. Where no data-privacy law exists, a proven limit on what a model reveals about any one record is designed to give people a floor that does not depend on the law.',
+    how: 'Privacy is one of those freedoms. Where no law protects it, a proven limit is designed to give people a floor anyway.',
     who: 'People in the 29% of countries with no data-privacy law in force.',
-    sofar: 'Every run prints a privacy report that anyone can recompute with one command. In our attack tests, no protected run leaked more than its report states.',
+    sofar: 'Every run prints a privacy report anyone can recompute. In our attack tests, no protected run leaked more than its report states.',
     plan: 'An outside review of the code, published in full. None has been done yet.',
   },
   {
@@ -88,20 +88,17 @@ const goals: Goal[] = [
         text: 'Encourage and promote effective public, public-private and civil society partnerships, building on the experience and resourcing strategies of partnerships.',
       },
     ],
-    how: 'Federated learning is a partnership by design: organizations pool what their data teaches, not the data. The terms, including how much each partner reveals, are written down and checkable. Free to use across borders.',
-    who: 'Hospitals, lenders or school systems that want to work together but cannot safely or legally share records.',
-    sofar: 'Tested with five simulated partners on stroke and loan tables. Each partner can set its own privacy budget, and a secure sum hides any one partner’s update from the server.',
-    plan: 'Count the organizations running it together, only from what they tell us. The software sends nothing back.',
+    how: 'Partners pool what their data teaches, not the data, on written, checkable terms. Free to use across borders.',
+    who: 'Hospitals, lenders or school systems that cannot safely or legally share records.',
+    sofar: 'Tested with five simulated partners on stroke and loan tables. Each sets its own budget, and a secure sum hides each update from the server.',
+    plan: 'Count organizations running it together, only from what they tell us. The software sends nothing back.',
   },
 ];
 ---
 
 <Section id="community" tone="surface" labelledBy="community-title">
   <h2 id="community-title">Who it's for, mapped to the UN Global Goals.</h2>
-  <p class="lede intro">
-    Five UN Sustainable Development Goals for 2030 where Obscura DP is designed to help: the exact target, who
-    benefits, what exists today and how we will check.
-  </p>
+  <p class="lede intro">Five UN Sustainable Development Goals for 2030 where Obscura DP is designed to help.</p>
   <p class="honesty">
     <Icon name="alert" size={18} />
     <span>Designed to help. No organization uses it in production yet.</span>
@@ -173,13 +170,10 @@ const goals: Goal[] = [
 
   <div class="note">
     <h3>How we chose these</h3>
-    <p>
-      We list a goal only where the code itself does something toward a named target. Being free and open is not, on
-      its own, reason enough.
-    </p>
+    <p>We list a goal only where the code itself does something toward a named target.</p>
     <p>
       "So far" is what the <a href={SITE.github} rel="noopener">public repository</a> holds today. "How we'll know" is
-      a plan, and the result will be published either way.
+      a plan; we will publish the result either way.
     </p>
     <p class="source credit">
       Goal and target wording from the United Nations,{' '}

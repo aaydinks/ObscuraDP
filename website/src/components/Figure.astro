@@ -4,11 +4,12 @@ interface Props {
   id: string;
   title?: string;
   caption?: string;
+  notes?: string; // longer method notes, shown behind a "Chart notes" disclosure
   source?: string; // may contain inline HTML (links)
   table: string; // HTML table string from dataTable()
   class?: string;
 }
-const { id, title, caption, source, table, class: cls } = Astro.props;
+const { id, title, caption, notes, source, table, class: cls } = Astro.props;
 ---
 
 <figure class:list={['figure', cls]} id={id}>
@@ -20,6 +21,14 @@ const { id, title, caption, source, table, class: cls } = Astro.props;
   <figcaption>
     {caption && <span class="caption">{caption}</span>}
     {source && <span class="source" set:html={source} />}
+    {
+      notes && (
+        <details class="more figure-notes">
+          <summary>Chart notes</summary>
+          <p>{notes}</p>
+        </details>
+      )
+    }
     <button class="view-data" type="button" aria-expanded="false" aria-controls={`${id}-table`}>
       View data
     </button>
@@ -71,6 +80,17 @@ const { id, title, caption, source, table, class: cls } = Astro.props;
   figcaption .caption,
   figcaption .source {
     flex: 1 1 100%;
+  }
+  .figure-notes {
+    flex: 0 1 auto;
+  }
+  .figure-notes[open] {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .figure-notes p {
+    max-width: 70ch;
+    color: var(--muted);
   }
   .view-data {
     background: none;

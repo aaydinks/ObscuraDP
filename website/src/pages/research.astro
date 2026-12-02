@@ -84,22 +84,19 @@ const toc = [
       <p class="label">Research</p>
       <h1>Full results and methods</h1>
       <p class="lede">
-        Three published studies, replicated end to end before anything new was built. Each section gives the question,
-        the paper, the setup, every chart redrawn from the stored results, the result tables, the documented deviations
-        from the paper, and the commands to reproduce it. All code and data live in the{' '}
+        Three published studies, replicated end to end before anything new was built. All code and data are in the{' '}
         <a href={SITE.github} rel="noopener">GitHub repository</a>.
       </p>
       <p class="caption">
-        These are the replications that came first. For the library built since, with its threat model, privacy report
-        and the attack tests measured so far, download the <a href={overview.file} download>technical overview</a>{' '}
-        {`(PDF, ${overview.pages} pages, ${Math.round(overview.bytes / 1024)} KB).`} The reasoning behind each formula is
-        in <a href={mathDoc.file} download>the mathematics and the models</a>{' '}
+        For the library built since, with its threat model, privacy report and attack tests, see the{' '}
+        <a href={overview.file} download>technical overview</a>{' '}
+        {`(PDF, ${overview.pages} pages, ${Math.round(overview.bytes / 1024)} KB)`} and{' '}
+        <a href={mathDoc.file} download>the mathematics and the models</a>{' '}
         {`(PDF, ${mathDoc.pages} pages, ${(mathDoc.bytes / 1024 / 1024).toFixed(1)} MB).`}
       </p>
       <p class="caption">
-        Means and standard deviations are over five seeds (42 to 46). The reported std is the population standard
-        deviation. Research plan for the next benchmark:{' '}
-        {SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">read it here</a> : <span>written before the benchmark runs, to be published (not public yet).</span>}
+        Means ± population standard deviation over five seeds (42 to 46). Next benchmark's research plan:{' '}
+        {SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">read it here</a> : <span>written before it runs, to be published (not public yet).</span>}
       </p>
     </header>
 
@@ -131,21 +128,25 @@ const toc = [
           </p>
 
           <h3>Setup</h3>
-          <div class="table-wrap">
-            <table class="setup">
-              <caption class="visually-hidden">Experiment 2 setup</caption>
-              <tbody>
-                <tr><th scope="row">Task</th><td>Predict whether a loan is approved (two classes) from 11 applicant features.</td></tr>
-                <tr><th scope="row">Data</th><td>Kaggle loan-approval dataset, 4,269 rows, 62.2% approved. Stratified 80/20 split: 3,415 train, 854 test.</td></tr>
-                <tr><th scope="row">Clients</th><td>5, each with 683 training rows, drawn at random (identically distributed).</td></tr>
-                <tr><th scope="row">Model</th><td>Small neural network, 11 → 32 → 16 → 1, 929 parameters.</td></tr>
-                <tr><th scope="row">Training</th><td>5 rounds, 5 local epochs per round, Adam, learning rate 0.005, batch 64, unweighted averaging.</td></tr>
-                <tr><th scope="row">Differential privacy</th><td>Opacus DP-SGD, clipping norm 1.0, δ = 10<sup>-5</sup>, RDP accounting. Noise multipliers 0.915, 1.194, 1.544 give cumulative ε of 14.13, 8.65 and 5.74 over 5 rounds.</td></tr>
-                <tr><th scope="row">Encryption</th><td>TenSEAL CKKS, polynomial degree 8192 (4,096 slots), modulus chain [60, 40, 40, 60], scale 2<sup>40</sup>. The server sums ciphertexts and scales by 1/N; only the mean is decrypted.</td></tr>
-                <tr><th scope="row">Seeds</th><td>42, 43, 44, 45, 46.</td></tr>
-              </tbody>
-            </table>
-          </div>
+          <p>Loan approval from 11 features, 4,269 rows across 5 clients; a 929-parameter network, 5 rounds, five seeds.</p>
+          <details class="more">
+            <summary>Full setup</summary>
+            <div class="table-wrap">
+              <table class="setup">
+                <caption class="visually-hidden">Experiment 2 setup</caption>
+                <tbody>
+                  <tr><th scope="row">Task</th><td>Predict whether a loan is approved (two classes) from 11 applicant features.</td></tr>
+                  <tr><th scope="row">Data</th><td>Kaggle loan-approval dataset, 4,269 rows, 62.2% approved. Stratified 80/20 split: 3,415 train, 854 test.</td></tr>
+                  <tr><th scope="row">Clients</th><td>5, each with 683 training rows, drawn at random (identically distributed).</td></tr>
+                  <tr><th scope="row">Model</th><td>Small neural network, 11 → 32 → 16 → 1, 929 parameters.</td></tr>
+                  <tr><th scope="row">Training</th><td>5 rounds, 5 local epochs per round, Adam, learning rate 0.005, batch 64, unweighted averaging.</td></tr>
+                  <tr><th scope="row">Differential privacy</th><td>Opacus DP-SGD, clipping norm 1.0, δ = 10<sup>-5</sup>, RDP accounting. Noise multipliers 0.915, 1.194, 1.544 give cumulative ε of 14.13, 8.65 and 5.74 over 5 rounds.</td></tr>
+                  <tr><th scope="row">Encryption</th><td>TenSEAL CKKS, polynomial degree 8192 (4,096 slots), modulus chain [60, 40, 40, 60], scale 2<sup>40</sup>. The server sums ciphertexts and scales by 1/N; only the mean is decrypted.</td></tr>
+                  <tr><th scope="row">Seeds</th><td>42, 43, 44, 45, 46.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
 
           <h3>Results</h3>
           <Exp2AccuracyDots />
@@ -178,32 +179,35 @@ const toc = [
               </tbody>
             </table>
           </div>
-          <div class="table-wrap">
-            <table>
-              <caption class="visually-hidden">Per-seed accuracy, percent</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Seed</th>
-                  {exp2Rows.map((r) => <th scope="col" class="num">{r.label}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {
-                  seeds2.map((s) => (
-                    <tr>
-                      <th scope="row">{s}</th>
-                      {['Standard FL', 'DP-FL (eps=14.13)', 'DP-FL (eps=8.65)', 'DP-FL (eps=5.74)', 'HE-FL'].map((k) => (
-                        <td class="num">{(perSeed2[String(s)][k].accuracy * 100).toFixed(2)}%</td>
-                      ))}
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-          </div>
+          <details class="more">
+            <summary>Accuracy by seed</summary>
+            <div class="table-wrap">
+              <table>
+                <caption class="visually-hidden">Per-seed accuracy, percent</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Seed</th>
+                    {exp2Rows.map((r) => <th scope="col" class="num">{r.label}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {
+                    seeds2.map((s) => (
+                      <tr>
+                        <th scope="row">{s}</th>
+                        {['Standard FL', 'DP-FL (eps=14.13)', 'DP-FL (eps=8.65)', 'DP-FL (eps=5.74)', 'HE-FL'].map((k) => (
+                          <td class="num">{(perSeed2[String(s)][k].accuracy * 100).toFixed(2)}%</td>
+                        ))}
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
           <p class="caption">
             Encrypted and standard accuracy are identical at every seed. Differential privacy is not monotone in ε at
-            every seed (seed 44 drops to 76.46% at ε = 5.74); only the means are.
+            every seed, only in the means: seed 44 drops to 76.46% at ε = 5.74.
           </p>
           <Exp2OverheadBars />
 
@@ -211,18 +215,21 @@ const toc = [
           <ul class="dev">
             <li>Standard and encrypted accuracy land near 93% versus the paper's roughly 91%, because the paper does not state every hyperparameter.</li>
             <li>The federation is simulated in one process rather than with the Flower framework, for determinism.</li>
-            <li>Wall-clock time per round barely separates the arms, because training dominates at 929 parameters. The encryption cost is therefore reported as aggregation latency and ciphertext size.</li>
-            <li>The learning rate was raised from the paper-style 0.001 to 0.005 for every arm. At 0.001 the DP arms collapse to predicting the 62% majority class.</li>
+            <li>Training dominates time per round at 929 parameters, so encryption cost is reported as aggregation latency and ciphertext size.</li>
+            <li>The learning rate was raised from the paper-style 0.001 to 0.005 for every arm; at 0.001 the DP arms collapse to predicting the 62% majority class.</li>
           </ul>
 
           <h3>Reproduce it</h3>
-          <pre><code>cd "Experiment 2"
+          <details class="more">
+            <summary>Show the commands</summary>
+            <pre><code>cd "Experiment 2"
 python3.11 -m venv ../fedprox_env && source ../fedprox_env/bin/activate
 pip install -r requirements.txt
 python smoke_test.py          # 1-round sanity check plus CKKS exactness
 python run_experiments.py     # single seed  -> results/results.json
 python run_multiseed.py       # 5 seeds      -> results/results_multiseed.json
 python plot_results.py</code></pre>
+          </details>
         </article>
 
         <!-- ============================ Experiment 3 ============================ -->
@@ -235,19 +242,23 @@ python plot_results.py</code></pre>
           </p>
 
           <h3>Setup</h3>
-          <div class="table-wrap">
-            <table class="setup">
-              <caption class="visually-hidden">Experiment 3 setup</caption>
-              <tbody>
-                <tr><th scope="row">Question 1</th><td>Overhead of encrypting and aggregating a full model update, for six models from 0.28M to 86M parameters.</td></tr>
-                <tr><th scope="row">Question 2</th><td>Overhead when only a chosen share of parameters (10% to 100%) is encrypted, for LSTM, ResNet-18 and ResNet-50.</td></tr>
-                <tr><th scope="row">Question 3</th><td>Whether encryption changes the trained model: ResNet-18 on CIFAR-10, 6 rounds, 5,000 training images, 2,000 test images.</td></tr>
-                <tr><th scope="row">Clients</th><td>5, identically distributed, FedAvg, one local epoch.</td></tr>
-                <tr><th scope="row">Encryption</th><td>TenSEAL CKKS, polynomial degree 8192 (4,096 slots), modulus chain [60, 40, 60], scale 2<sup>40</sup>. Each model is split into ceil(n / 4096) ciphertexts.</td></tr>
-                <tr><th scope="row">Hardware</th><td>Pure-Python TenSEAL on CPU. The paper used an optimized C++ and GPU stack, so absolute times are not comparable.</td></tr>
-              </tbody>
-            </table>
-          </div>
+          <p>CKKS encryption with TenSEAL across 5 clients, for six models from 0.28M to 86M parameters, on CPU.</p>
+          <details class="more">
+            <summary>Full setup</summary>
+            <div class="table-wrap">
+              <table class="setup">
+                <caption class="visually-hidden">Experiment 3 setup</caption>
+                <tbody>
+                  <tr><th scope="row">Question 1</th><td>Overhead of encrypting and aggregating a full model update, for six models from 0.28M to 86M parameters.</td></tr>
+                  <tr><th scope="row">Question 2</th><td>Overhead when only a chosen share of parameters (10% to 100%) is encrypted, for LSTM, ResNet-18 and ResNet-50.</td></tr>
+                  <tr><th scope="row">Question 3</th><td>Whether encryption changes the trained model: ResNet-18 on CIFAR-10, 6 rounds, 5,000 training images, 2,000 test images.</td></tr>
+                  <tr><th scope="row">Clients</th><td>5, identically distributed, FedAvg, one local epoch.</td></tr>
+                  <tr><th scope="row">Encryption</th><td>TenSEAL CKKS, polynomial degree 8192 (4,096 slots), modulus chain [60, 40, 60], scale 2<sup>40</sup>. Each model is split into ceil(n / 4096) ciphertexts.</td></tr>
+                  <tr><th scope="row">Hardware</th><td>Pure-Python TenSEAL on CPU. The paper used an optimized C++ and GPU stack, so absolute times are not comparable.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
 
           <h3>Results</h3>
           <Exp3OverheadScaling measure="time" />
@@ -288,8 +299,8 @@ python plot_results.py</code></pre>
             </table>
           </div>
           <p class="caption">
-            Encryption time alone (before aggregation) works out to 0.55–0.60 µs per parameter across all six models.
-            Time ratios fall with size only because plaintext averaging of large tensors is itself slow.
+            Encryption time alone (before aggregation): 0.55–0.60 µs per parameter for all six models. Time ratios fall
+            with size only because plaintext averaging of large tensors is itself slow.
           </p>
           <Exp3Spe />
           <div class="table-wrap">
@@ -324,9 +335,8 @@ python plot_results.py</code></pre>
             </table>
           </div>
           <p class="caption">
-            The selective-encryption sweep is a separate run from the overhead table above, so its 100% row for
-            ResNet-18 ({(s3['ResNet-18'].sweep[4].he_ms / 1000).toFixed(2)} s) differs slightly from the table's{' '}
-            {(o3[2].he_ms / 1000).toFixed(2)} s.
+            This sweep is a separate run, so its 100% ResNet-18 row ({(s3['ResNet-18'].sweep[4].he_ms / 1000).toFixed(2)} s)
+            differs slightly from the table above ({(o3[2].he_ms / 1000).toFixed(2)} s).
           </p>
           <Exp3AccuracyCurves />
           <div class="table-wrap">
@@ -345,14 +355,16 @@ python plot_results.py</code></pre>
           <h3>Deviations from the paper</h3>
           <ul class="dev">
             <li>The 5-client federation is simulated in one process with TenSEAL and torchvision, not through the full FedML framework.</li>
-            <li>The time penalty is 37× to 176× rather than the paper's roughly 15×, because this run uses pure-Python TenSEAL on CPU and the paper used an optimized C++ and GPU stack.</li>
-            <li>The size blow-up is 14.4× rather than roughly 15×. It depends on the modulus chain; a longer chain ([60, 40, 40, 60]) gives about 20×.</li>
-            <li>The accuracy run is shortened to 6 rounds on a 5,000-image training subset and a 2,000-image test set, instead of the paper's 100 rounds. Each round takes about 70 s of encrypted aggregation.</li>
-            <li>Final accuracies differ by 1.4 points between the three modes. The aggregates agree to 10<sup>-7</sup>, so the difference comes from floating-point nondeterminism in training (about 28 predictions flip between runs), not from encryption.</li>
+            <li>The time penalty is 37× to 176×, not the paper's roughly 15×: pure-Python TenSEAL on CPU here, an optimized C++ and GPU stack there.</li>
+            <li>The size blow-up is 14.4× rather than roughly 15×; a longer modulus chain ([60, 40, 40, 60]) gives about 20×.</li>
+            <li>The accuracy run has 6 rounds on 5,000 training and 2,000 test images, not the paper's 100 rounds. Each round takes about 70 s of encrypted aggregation.</li>
+            <li>Final accuracies differ by 1.4 points between the three modes. The aggregates agree to 10<sup>-7</sup>, so the gap is floating-point nondeterminism in training (about 28 predictions flip between runs), not encryption.</li>
           </ul>
 
           <h3>Reproduce it</h3>
-          <pre><code>cd "Experiment 3"
+          <details class="more">
+            <summary>Show the commands</summary>
+            <pre><code>cd "Experiment 3"
 python3.11 -m venv ../fedprox_env && source ../fedprox_env/bin/activate
 pip install -r requirements.txt
 python smoke_test.py
@@ -360,10 +372,11 @@ python run_overhead.py        # -> results/overhead.json  (about 2.5 min, includ
 python run_spe.py             # -> results/spe.json       (about 1.5 min)
 python run_accuracy.py        # -> results/accuracy.json  (needs CIFAR-10 in data/)
 python plot_results.py</code></pre>
-          <p class="caption">
-            For the accuracy run, place <code>cifar-10-python.tar.gz</code> from the CIFAR-10 site in <code>data/</code> first.
-            Without it, the script falls back to a synthetic 10-class dataset.
-          </p>
+            <p class="caption">
+              For the accuracy run, place <code>cifar-10-python.tar.gz</code> from the CIFAR-10 site in <code>data/</code> first.
+              Without it, the script falls back to a synthetic 10-class dataset.
+            </p>
+          </details>
         </article>
 
         <!-- ============================ Experiment 1 ============================ -->
@@ -376,22 +389,26 @@ python plot_results.py</code></pre>
           </p>
 
           <h3>Setup</h3>
-          <div class="table-wrap">
-            <table class="setup">
-              <caption class="visually-hidden">Experiment 1 setup</caption>
-              <tbody>
-                <tr><th scope="row">Task</th><td>Predict stroke (yes or no) from 15 patient features. Only 4.87% of patients had a stroke, so the model has to find rare cases.</td></tr>
-                <tr><th scope="row">Data</th><td>Public stroke-prediction dataset, 5,110 rows; 4,908 after dropping rows with missing BMI and one unusable row. Stratified 80/20 split: {meta1.data_info.n_train.toLocaleString('en-US')} train ({meta1.data_info.train_pos} strokes), balanced test set of {meta1.data_info.n_test_balanced} ({meta1.data_info.test_pos} strokes, {meta1.data_info.test_pos} non-strokes).</td></tr>
-                <tr><th scope="row">Clients</th><td>{cfg1.num_clients}, split unevenly (Dirichlet, α = {cfg1.dirichlet_alpha}) like hospitals of different sizes: {meta1.partition.sizes.join(', ')} patients with {meta1.partition.pos_counts.join(', ')} strokes each. Every client has at least 12 of both classes.</td></tr>
-                <tr><th scope="row">Rebalancing</th><td>SMOTETomek, applied on each client separately: it creates synthetic examples of the rare class and removes borderline pairs.</td></tr>
-                <tr><th scope="row">Methods</th><td>FedProx (μ = {cfg1.mu}, a term that keeps each client near the shared model) and FedAvg, both with rebalancing; FedAvg without rebalancing as the baseline.</td></tr>
-                <tr><th scope="row">Model</th><td>Feed-forward network 15 → 64 → 32 → 1.</td></tr>
-                <tr><th scope="row">Training</th><td>{cfg1.rounds} rounds, {cfg1.local_epochs} local epochs, Adam, learning rate {cfg1.lr}, batch {cfg1.batch_size}, decision threshold 0.5.</td></tr>
-                <tr><th scope="row">Differential privacy</th><td>Opacus DP-SGD, clipping norm {cfg1.max_grad_norm}, δ = 10<sup>-5</sup>. ε is a per-round budget across {eps1.join(', ')}.</td></tr>
-                <tr><th scope="row">Seeds</th><td>{exp1.seeds.join(', ')}.</td></tr>
-              </tbody>
-            </table>
-          </div>
+          <p>Stroke prediction (4.87% positive) across {cfg1.num_clients} uneven clients, {cfg1.rounds} rounds, per-round ε, five seeds.</p>
+          <details class="more">
+            <summary>Full setup</summary>
+            <div class="table-wrap">
+              <table class="setup">
+                <caption class="visually-hidden">Experiment 1 setup</caption>
+                <tbody>
+                  <tr><th scope="row">Task</th><td>Predict stroke (yes or no) from 15 patient features. Only 4.87% of patients had a stroke, so the model has to find rare cases.</td></tr>
+                  <tr><th scope="row">Data</th><td>Public stroke-prediction dataset, 5,110 rows; 4,908 after dropping rows with missing BMI and one unusable row. Stratified 80/20 split: {meta1.data_info.n_train.toLocaleString('en-US')} train ({meta1.data_info.train_pos} strokes), balanced test set of {meta1.data_info.n_test_balanced} ({meta1.data_info.test_pos} strokes, {meta1.data_info.test_pos} non-strokes).</td></tr>
+                  <tr><th scope="row">Clients</th><td>{cfg1.num_clients}, split unevenly (Dirichlet, α = {cfg1.dirichlet_alpha}) like hospitals of different sizes: {meta1.partition.sizes.join(', ')} patients with {meta1.partition.pos_counts.join(', ')} strokes each. Every client has at least 12 of both classes.</td></tr>
+                  <tr><th scope="row">Rebalancing</th><td>SMOTETomek, applied on each client separately: it creates synthetic examples of the rare class and removes borderline pairs.</td></tr>
+                  <tr><th scope="row">Methods</th><td>FedProx (μ = {cfg1.mu}, a term that keeps each client near the shared model) and FedAvg, both with rebalancing; FedAvg without rebalancing as the baseline.</td></tr>
+                  <tr><th scope="row">Model</th><td>Feed-forward network 15 → 64 → 32 → 1.</td></tr>
+                  <tr><th scope="row">Training</th><td>{cfg1.rounds} rounds, {cfg1.local_epochs} local epochs, Adam, learning rate {cfg1.lr}, batch {cfg1.batch_size}, decision threshold 0.5.</td></tr>
+                  <tr><th scope="row">Differential privacy</th><td>Opacus DP-SGD, clipping norm {cfg1.max_grad_norm}, δ = 10<sup>-5</sup>. ε is a per-round budget across {eps1.join(', ')}.</td></tr>
+                  <tr><th scope="row">Seeds</th><td>{exp1.seeds.join(', ')}.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
 
           <h3>Results</h3>
           <Exp1RecallCurve />
@@ -448,30 +465,34 @@ python plot_results.py</code></pre>
             </table>
           </div>
           <p class="caption">
-            Across all 45 paired comparisons (5 seeds × 9 ε), FedProx had higher recall than FedAvg in 27, tied in 18,
-            and was lower in none. The gaps (0.005 to 0.043) are small next to the seed-to-seed spread (±0.09 to ±0.15).
-            With 42 stroke cases in the test set, recall moves in steps of about 0.024.
+            In all 45 paired comparisons (5 seeds × 9 ε), FedProx had higher recall than FedAvg in 27, tied in 18, lower
+            in none. The gaps (0.005 to 0.043) are small next to the seed-to-seed spread (±0.09 to ±0.15).
           </p>
+          <p class="caption">With 42 stroke cases in the test set, recall moves in steps of about 0.024.</p>
 
           <h3>Deviations from the paper</h3>
           <ul class="dev">
             <li>The federation is simulated in one process rather than with the Flower framework.</li>
-            <li>The FedProx term is added to the gradient after Opacus has clipped and noised it, rather than to the loss. Added to the loss, the DP step would silently discard it. This does not weaken the privacy guarantee, because the term depends only on the public shared weights.</li>
-            <li>ε is a per-round budget. Cumulative privacy over 20 rounds is looser than the labelled ε. The noise multiplier is computed once and reused.</li>
+            <li>The FedProx term is added to the gradient after Opacus clips and noises it, not to the loss, where the DP step would silently discard it. This does not weaken privacy: the term uses only the public shared weights.</li>
+            <li>ε is a per-round budget, so cumulative privacy over 20 rounds is looser than the labelled ε. The noise multiplier is computed once and reused.</li>
             <li>SMOTETomek is computed once per client and cached, not re-run every round.</li>
             <li>The dataset comes from a public mirror, because Kaggle requires a login.</li>
-            <li>The paper frames recall as rising toward a knee near ε ≈ 9. Here recall declines smoothly as ε rises, because the model flags fewer patients as positive (the predicted-positive rate falls from 0.46 to 0.32 for FedProx). Precision stays roughly flat across ε in the five-seed means, although it rises in the single seed-42 run.</li>
-            <li>The no-rebalancing baseline was run at ε = 9 for all five seeds (recall 0.0 at every seed) and at ε = 0.5, 9 and 50 for one seed (recall 0.0 at each).</li>
+            <li>The paper has recall rising toward a knee near ε ≈ 9. Here it declines smoothly as ε rises, because the model flags fewer patients as positive (FedProx predicted-positive rate 0.46 to 0.32).</li>
+            <li>Precision stays roughly flat across ε in the five-seed means, though it rises in the single seed-42 run.</li>
+            <li>The no-rebalancing baseline ran at ε = 9 for all five seeds (recall 0.0 at every seed) and at ε = 0.5, 9 and 50 for one seed (recall 0.0 at each).</li>
           </ul>
 
           <h3>Reproduce it</h3>
-          <pre><code>cd "Experiment 1"
+          <details class="more">
+            <summary>Show the commands</summary>
+            <pre><code>cd "Experiment 1"
 python3.11 -m venv fedprox_env && source fedprox_env/bin/activate
 pip install -r requirements.txt
 python run_sweep.py                       # single seed (42) plus baselines, about 14 min
 python plot_results.py
 for s in 42 43 44 45 46; do python run_one_seed.py $s & done; wait   # five seeds, about 20 min
 python aggregate_seeds.py && python plot_multiseed.py</code></pre>
+          </details>
         </article>
 
         <!-- ============================ Next ============================ -->
@@ -479,9 +500,8 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
           <p class="label">Next</p>
           <h2>The benchmark plan</h2>
           <p>
-            The three replications establish a reproducible base. The next study benchmarks privacy against accuracy
-            for the full stack (differential privacy, federated learning and homomorphic encryption together) under
-            non-IID conditions, meaning each device's data looks different, as it does in real deployments.
+            The next study benchmarks privacy against accuracy for the full stack (differential privacy, federated
+            learning and homomorphic encryption together) under non-IID conditions: each device's data looks different.
           </p>
           <div class="table-wrap">
             <table class="setup">

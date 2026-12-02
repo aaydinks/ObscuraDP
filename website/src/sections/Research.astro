@@ -6,18 +6,6 @@ import Exp3OverheadScaling from '../components/charts/Exp3OverheadScaling.astro'
 import Exp1RecallCurve from '../components/charts/Exp1RecallCurve.astro';
 import Icon from '../components/Icon.astro';
 import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
-import exp2 from '../data/exp2-results_multiseed.json';
-
-type Agg = { accuracy: { mean: number; std: number } };
-const agg = exp2.aggregate as unknown as Record<string, Agg>;
-const acc = (k: string) => `${(agg[k].accuracy.mean * 100).toFixed(2)}% ± ${(agg[k].accuracy.std * 100).toFixed(2)}`;
-const accRows = [
-  ['Standard federated learning', acc('Standard FL')],
-  ['DP, ε = 14.13', acc('DP-FL (eps=14.13)')],
-  ['DP, ε = 8.65', acc('DP-FL (eps=8.65)')],
-  ['DP, ε = 5.74', acc('DP-FL (eps=5.74)')],
-  ['HE (encrypted)', acc('HE-FL')],
-];
 ---
 
 <Section id="research" tone="bg" labelledBy="research-title">
@@ -35,7 +23,7 @@ const accRows = [
       <Icon name="check" size={20} />
       <span>
         The plan for the next benchmark was written before it ran.{' '}
-        {SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">Read the research plan</a> : <span class="muted">(It will be published; it is not public yet.)</span>}
+        {SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">Read the research plan</a> : <span class="muted">(Not public yet.)</span>}
       </span>
     </li>
   </ul>
@@ -53,17 +41,12 @@ const accRows = [
         <div class="panel-chart"><Exp2AccuracyDots /></div>
         <div class="panel-copy">
           <p class="setup"><strong>Setup:</strong> credit-risk prediction across 5 clients, 5 rounds, mean ± std over 5 seeds.</p>
-          <table class="mini">
-            <caption class="visually-hidden">Accuracy by configuration</caption>
-            <thead><tr><th scope="col">Configuration</th><th scope="col" class="num">Accuracy</th></tr></thead>
-            <tbody>{accRows.map((r) => <tr><th scope="row">{r[0]}</th><td class="num">{r[1]}</td></tr>)}</tbody>
-          </table>
           <ul class="findings">
-            <li><strong>Encryption costs no accuracy:</strong> it matches standard training to the digit, at every seed.</li>
+            <li><strong>Encryption costs no accuracy:</strong> identical to standard training at every seed.</li>
             <li><strong>Differential privacy costs a few points,</strong> more as ε tightens.</li>
             <li>
-              <strong>Encryption's cost is overhead:</strong> aggregation was about 345× slower (0.066 ms to 22.7 ms per
-              round) and each client's upload about 90× larger (3.7 KB to 334 KB).
+              <strong>Encryption's cost is overhead:</strong> about 345× slower aggregation (0.066 to 22.7 ms per round)
+              and 90× larger uploads (3.7 KB to 334 KB).
             </li>
           </ul>
           <p class="refs">
@@ -79,13 +62,13 @@ const accRows = [
           <p class="setup"><strong>Setup:</strong> CKKS encryption with TenSEAL, 5 clients, six models from SmallCNN to ViT-B/16.</p>
           <ul class="findings">
             <li>
-              <strong>Cost grows in a straight line with model size,</strong> about 0.55–0.60 µs of encryption time per
-              parameter, from 0.28M to 86M parameters.
+              <strong>Cost grows in a straight line with model size:</strong> about 0.55–0.60 µs of encryption time per
+              parameter.
             </li>
             <li><strong>Encrypted messages are 14.4× the size</strong> of unencrypted ones.</li>
             <li>
               <strong>Encrypting only the most sensitive 25% of parameters</strong> cuts encryption time to about a
-              quarter and upload size to about 30%. For ResNet-18: 8.38 s to 2.03 s, and 642 MB to 194 MB.
+              quarter and upload size to about 30%.
             </li>
             <li>
               <strong>Encrypted aggregation matches the unencrypted result</strong> to within 1.4 × 10<sup>-7</sup>.
@@ -102,19 +85,18 @@ const accRows = [
         <div class="panel-chart"><Exp1RecallCurve /></div>
         <div class="panel-copy">
           <p class="setup">
-            <strong>Setup:</strong> stroke prediction on uneven, hospital-style data split across 5 clients. Recall is
-            the share of real stroke cases the model catches. Here ε is the budget for each of the 20 training rounds;
-            the total over the whole run is several times larger.
+            <strong>Setup:</strong> stroke prediction on uneven, hospital-style data across 5 clients. ε is per round
+            (20 rounds); the whole-run total is several times larger.
           </p>
           <ul class="findings">
             <li>
-              <strong>With rebalancing (SMOTETomek), FedProx caught slightly more true stroke cases than FedAvg</strong>{' '}
-              on average at every ε tested, and never fewer in any paired run.
+              <strong>With rebalancing (SMOTETomek), FedProx caught slightly more stroke cases than FedAvg</strong> on
+              average at every ε, and never fewer in any paired run.
             </li>
             <li><strong>Without rebalancing, the model caught none</strong> (recall 0.0 at a per-round ε of 9, all five seeds).</li>
             <li>
-              <strong>An honest note:</strong> in this setup, recall falls as ε rises because the model flags fewer
-              patients as positive. Precision stays roughly flat. <a href="/research#experiment-1">See the full results</a>.
+              <strong>An honest note:</strong> here recall falls as ε rises, because the model flags fewer patients as
+              positive; precision stays roughly flat. <a href="/research#experiment-1">Full results</a>.
             </li>
           </ul>
           <p class="refs">
@@ -134,8 +116,7 @@ const accRows = [
         The first ε-versus-accuracy curve for the full stack: differential privacy, federated learning and the secure sum.
       </p>
       <p class="next-detail">
-        Benchmark data: FEMNIST, Shakespeare and synthetic health data, under non-IID conditions, meaning each device's
-        data looks different, like in real life.
+        On FEMNIST, Shakespeare and synthetic health data, non-IID: each device's data looks different, as in real life.
       </p>
       <a href="/research" class="arrow-link">Full results and methods</a>
     </div>
@@ -170,9 +151,6 @@ const accRows = [
   }
   .setup {
     font-size: var(--fs-body);
-  }
-  .mini {
-    font-size: var(--fs-caption);
   }
   .findings {
     list-style: none;
