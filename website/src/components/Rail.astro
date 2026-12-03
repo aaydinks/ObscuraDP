@@ -110,14 +110,25 @@ const { label, id, class: cls, itemWidth = '22rem' } = Astro.props;
       border-color var(--t-hover) var(--ease),
       color var(--t-hover) var(--ease);
   }
-  .rail-btn:hover:not(:disabled) {
+  .rail-btn:hover:not(:disabled):not([aria-disabled='true']) {
     background: var(--ink);
     border-color: var(--ink);
     color: #fff;
   }
-  .rail-btn:disabled {
+  .rail-btn:disabled,
+  .rail-btn[aria-disabled='true'] {
     opacity: 0.4;
     cursor: default;
+  }
+  /* In print the cards wrap onto as many lines as they need, and the controls go. */
+  @media print {
+    .rail-track {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+    .rail-controls {
+      display: none;
+    }
   }
 </style>
 
@@ -144,19 +155,29 @@ const { label, id, class: cls, itemWidth = '22rem' } = Astro.props;
     };
     const go = (left: number) => track.scrollTo({ left, behavior: smooth() });
     // A jump button stays marked after its click, even when its card cannot reach the left
-    // edge (the last cards of a row). Any scroll the visitor starts by hand clears the mark.
+    // edge (the last cards of a row). Once the row comes to rest somewhere else, the mark goes.
     let pinned: number | null = null;
-    const unpin = () => {
-      pinned = null;
+    let settle = 0;
+    const checkPinned = () => {
+      const el = pinned === null ? undefined : items()[pinned];
+      if (!el) return;
+      const landing = Math.min(leftOf(el), track.scrollWidth - track.clientWidth);
+      if (Math.abs(track.scrollLeft - landing) > 8) {
+        pinned = null;
+        update();
+      }
     };
+    // The arrow buttons are marked aria-disabled rather than disabled, so they keep focus at
+    // the ends of the row.
+    const off = (b: HTMLButtonElement) => b.getAttribute('aria-disabled') === 'true';
 
     const update = () => {
       const max = track.scrollWidth - track.clientWidth;
       const fits = max <= 4;
       controls.hidden = fits;
       track.tabIndex = fits ? -1 : 0;
-      prev.disabled = track.scrollLeft <= 2;
-      next.disabled = track.scrollLeft >= max - 2;
+      prev.setAttribute('aria-disabled', String(track.scrollLeft <= 2));
+      next.setAttribute('aria-disabled', String(track.scrollLeft >= max - 2));
       const shown = track.scrollWidth > 0 ? track.clientWidth / track.scrollWidth : 1;
       const pos = max > 0 ? track.scrollLeft / max : 0;
       bar.style.width = `${Math.min(100, shown * 100)}%`;
@@ -176,18 +197,22 @@ const { label, id, class: cls, itemWidth = '22rem' } = Astro.props;
     };
 
     prev.addEventListener('click', () => {
-      unpin();
-      go(track.scrollLeft - step());
+      if (!off(prev)) go(track.scrollLeft - step());
     });
     next.addEventListener('click', () => {
-      unpin();
-      go(track.scrollLeft + step());
+      if (!off(next)) go(track.scrollLeft + step());
     });
-    track.addEventListener('scroll', update, { passive: true });
-    (['wheel', 'touchstart', 'pointerdown'] as const).forEach((type) => track.addEventListener(type, unpin, { passive: true }));
+    track.addEventListener(
+      'scroll',
+      () => {
+        update();
+        window.clearTimeout(settle);
+        settle = window.setTimeout(checkPinned, 150);
+      },
+      { passive: true },
+    );
     track.addEventListener('keydown', (e) => {
       if (e.target !== track) return;
-      unpin();
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         go(track.scrollLeft + step());
@@ -213,6 +238,8 @@ const { label, id, class: cls, itemWidth = '22rem' } = Astro.props;
       }),
     );
     if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
+    // Cards shown or hidden by a filter change what the row holds, so measure it again.
+    new MutationObserver(update).observe(track, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
     update();
   });
 </script>

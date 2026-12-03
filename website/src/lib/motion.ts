@@ -27,8 +27,11 @@ export function initMotion(): void {
     reveals.forEach((el) => io.observe(el));
   }
 
-  // Count up: every whole number in the element's text runs from 0 to its value, once.
-  const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-countup]'));
+  // Count up: every whole number in the element's text runs from 0 to its value, once. Text
+  // with a decimal point or a thousands comma in a number is left as written.
+  const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-countup]')).filter(
+    (el) => !/\d[.,]\d/.test(el.textContent ?? ''),
+  );
   if (!reduce && canObserve) {
     const run = (el: HTMLElement) => {
       const final = el.textContent ?? '';

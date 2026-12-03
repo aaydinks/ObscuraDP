@@ -112,6 +112,11 @@ const prefix = home ? '' : '/';
     transform: scaleX(0);
     transform-origin: left center;
   }
+  @media print {
+    .scroll-progress {
+      display: none;
+    }
+  }
   .header-inner {
     height: var(--header-h);
     display: flex;

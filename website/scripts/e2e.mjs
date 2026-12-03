@@ -48,6 +48,12 @@ const browser = await chromium.launch();
   check((await page.textContent('#framework-tabs [data-tabs-count]')) === '2', 'framework step counter reads 2');
   await page.click('#framework-tabs [data-tabs-prev]');
   check(await page.isVisible('#framework-tabs-panel-0'), 'framework Back returns to step 1');
+  // Next hides itself on the last step, so focus moves to Back instead of being lost.
+  await page.focus('#framework-tabs [data-tabs-next]');
+  const stepCount = await page.locator('#framework-tabs [role="tab"]').count();
+  for (let i = 1; i < stepCount; i++) await page.keyboard.press('Enter');
+  const handedTo = await page.evaluate(() => document.activeElement?.matches('#framework-tabs [data-tabs-prev]'));
+  check(handedTo === true, 'framework Next hands focus to Back on the last step');
 
   // Slider arrow keys. The dial is the second step of the framework.
   await page.click('#framework-tabs-tab-1');
@@ -89,24 +95,67 @@ const browser = await chromium.launch();
   await page.click(lastGoal);
   await page.waitForTimeout(900);
   check((await page.getAttribute(lastGoal, 'aria-current')) === 'true', 'goal button jumps to its card and is marked');
-  check(await page.locator('#goals-rail .goal').last().isVisible(), 'the last goal card is on screen after the jump');
+  const lastInRow = await page.evaluate(() => {
+    const row = document.querySelector('#goals-rail [data-rail-track]').getBoundingClientRect();
+    const card = Array.from(document.querySelectorAll('#goals-rail .goal')).pop().getBoundingClientRect();
+    return card.left >= row.left - 4 && card.right <= row.right + 4;
+  });
+  check(lastInRow, 'the last goal card lies inside the row after the jump');
 
-  // Roadmap filter: pressing a status keeps its lines bright, pressing it again shows all.
+  // Roadmap filter: pressing a status hides the lines of the others and says how many are left,
+  // pressing it again or pressing All shows everything.
+  const roadmapState = () =>
+    page.evaluate(() => {
+      const lines = Array.from(document.querySelectorAll('#roadmap [data-state]'));
+      const shown = (el) => getComputedStyle(el).display !== 'none';
+      return {
+        total: lines.length,
+        done: lines.filter((el) => el.dataset.state === 'done').length,
+        shownDone: lines.filter((el) => el.dataset.state === 'done' && shown(el)).length,
+        shownOther: lines.filter((el) => el.dataset.state !== 'done' && shown(el)).length,
+        shownAll: lines.filter(shown).length,
+        live: document.querySelector('#roadmap [data-roadmap-live]')?.textContent ?? '',
+        empties: Array.from(document.querySelectorAll('#roadmap [data-empty]')).filter(shown).length,
+      };
+    });
   await page.click('#roadmap [data-filter="done"]');
-  check((await page.getAttribute('#roadmap [data-roadmap]', 'data-show')) === 'done', 'roadmap filter sets the status shown');
   check((await page.getAttribute('#roadmap [data-filter="done"]', 'aria-pressed')) === 'true', 'roadmap filter button is pressed');
+  let rs = await roadmapState();
+  check(rs.shownOther === 0 && rs.shownDone === rs.done, `roadmap filter hides the other lines (${rs.shownDone} shown, ${rs.shownOther} others left)`);
+  check(rs.live === `Showing ${rs.done} done items`, `roadmap filter says what it shows: "${rs.live}"`);
   await page.click('#roadmap [data-filter="done"]');
-  check((await page.getAttribute('#roadmap [data-roadmap]', 'data-show')) === 'all', 'pressing the status again shows all');
+  rs = await roadmapState();
+  check(rs.shownAll === rs.total, `pressing the status again shows all (${rs.shownAll}/${rs.total})`);
+  await page.click('#roadmap [data-filter="planned"]');
+  rs = await roadmapState();
+  check(rs.empties > 0, `a phase with no planned lines says so (${rs.empties})`);
+  await page.click('#roadmap [data-filter="all"]');
+  rs = await roadmapState();
+  check(rs.shownAll === rs.total && rs.empties === 0 && rs.live === `Showing all ${rs.total} items`, `All shows everything again: "${rs.live}"`);
+  check((await page.getAttribute('#roadmap [data-filter="all"]', 'aria-pressed')) === 'true', 'All is pressed again');
 
   // Open source: the last tab holds the documents row.
   await page.click('#open-source-tabs [role="tab"]:last-child');
   check(await page.locator('#open-source .doc').first().isVisible(), 'documents tab shows the document cards');
 
-  // The moving band stops and starts from its button.
+  // The moving band stops and starts from its button, with the pointer moved away and the
+  // button no longer focused, so neither hover nor focus can be what holds it.
+  const bandState = () => page.evaluate(() => getComputedStyle(document.querySelector('.marquee-track')).animationPlayState);
+  const leaveBand = async () => {
+    await page.mouse.move(2, 2);
+    await page.evaluate(() => document.activeElement?.blur());
+  };
   await page.click('[data-marquee-toggle]');
+  await leaveBand();
   check((await page.getAttribute('[data-marquee-toggle]', 'aria-pressed')) === 'true', 'moving band pauses from its button');
-  const bandState = await page.evaluate(() => getComputedStyle(document.querySelector('.marquee-track')).animationPlayState);
-  check(bandState === 'paused', `moving band is paused (${bandState})`);
+  const paused = await bandState();
+  check(paused === 'paused', `moving band stays paused (${paused})`);
+  await page.click('[data-marquee-toggle]');
+  await leaveBand();
+  check((await page.getAttribute('[data-marquee-toggle]', 'aria-pressed')) === 'false', 'moving band starts again from its button');
+  const running = await bandState();
+  check(running === 'running', `moving band is running again (${running})`);
+  check((await page.getAttribute('[data-marquee-toggle]', 'aria-label')) === 'Pause the moving band', 'moving band button keeps one name');
 
   // Reading progress line fills as the page scrolls.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));

@@ -74,11 +74,20 @@ const jsonLd = {
         if (!window.__motion) document.documentElement.classList.remove('js');
       }, 3000);
     </script>
-    <!-- Without JavaScript every tab panel is shown, one after the other. -->
+    <!-- Without JavaScript every tab panel is shown, one after the other, and the buttons that
+         only work with it are taken away. -->
     <noscript>
       <style>
         [role='tabpanel'][hidden] {
           display: block !important;
+        }
+        [data-tabs] [role='tablist'],
+        [data-tabs] .steps,
+        [data-rail-controls],
+        [data-marquee-toggle],
+        [data-roadmap] .filter,
+        #community .goal-jump {
+          display: none !important;
         }
       </style>
     </noscript>
