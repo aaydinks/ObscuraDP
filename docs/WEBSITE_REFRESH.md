@@ -23,20 +23,20 @@ Asked on 2026-12-02. Two pull requests, so the redesign can be dropped without l
 | More color, beige | Sections alternate beige, light blue, white and one dark band. Teal and clay join blue. The five UN goals use their own colors. Every pair passes the contrast check. |
 | Sideways and moving parts | A slow band of phrases under the hero (with a pause button), a reading-progress line in the header, and card rows that scroll sideways: results, roadmap, targets, goals, screenshots, documents. |
 | Interactive | The framework is a five-step walk-through. "Why it matters" and Open source have tabs. Roadmap lines filter by status. Goal buttons jump to their card. |
-| Shorter | 23,246 to 16,600 px on a laptop (29% less), 35,870 to 23,572 px on a phone (34% less). Nothing was cut: long parts moved into tabs and rows. |
+| Shorter | 23,246 to 16,632 px on a laptop (28% less), 35,870 to 23,599 px on a phone (34% less). Nothing was cut: long parts moved into tabs and rows. |
 
 ## Findings
 
-- **Logo permission is not confirmed.** UNDP asks for written permission. Ask each owner before
-  going live, or delete a file in `website/src/assets/partners/` to drop a logo.
+- **Logo permission is not confirmed.** UNDP asks for written permission. Ask each owner first,
+  or delete a file in `website/src/assets/partners/` to drop a logo.
 - **Logo quality.** Small crops of the supplied image. The Global Goals Week logo was not in it, so its
   name shows as text (`website/CREDITS.md`).
 - **Learning Planet Festival.** Run each January by the Learning Planet Institute with UNESCO. The eighth
-  edition is 25 to 29 January 2027, smaller and curated with partners, so open event submission does not
+  edition is 25 to 29 January 2027, smaller and curated with partners, so open submissions do not
   appear to be offered. Ways in: the interest form on learning-planet.org, or
   festival@learningplanetinstitute.org. Its Youth Design Challenge (ages 15 to 26) fits a student project
   best. Checked by web search only.
-- **Two photo slots are still empty** (Problem, About) and show a labeled placeholder.
+- **Left open:** two empty photo slots (Problem, About), and chart text that is tiny on phones (7 to 11 px).
 
 ## Rolling back
 
@@ -44,4 +44,4 @@ Leave the second pull request unmerged, or press Revert on it after merging. The
 
 ## Checks run
 
-Build, copy rules, color contrast, data files, 66 registered numbers, 66 browser checks.
+Build, copy rules, color contrast, data files, 66 registered numbers, 76 browser checks.
