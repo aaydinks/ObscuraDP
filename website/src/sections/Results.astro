@@ -78,7 +78,7 @@ const accents = ['blue', 'teal', 'clay', 'green'];
     </p>
   </div>
 
-  <Rail label="Measured results" itemWidth="16rem" class="results-rail">
+  <Rail label="Measured results" itemWidth="16rem" wideItemWidth="13.25rem" class="results-rail">
     {
       results.map((r, i) => (
         <li class:list={['result', 'is-lift', `accent-${accents[i % accents.length]}`]} data-reveal style={`--reveal-delay: ${i * 90}ms`}>

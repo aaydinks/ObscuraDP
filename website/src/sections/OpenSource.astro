@@ -111,6 +111,7 @@ const docsSlot = `tab-${tabs.length - 1}`;
 
 <Section id="open-source" tone="bg" labelledBy="open-source-title" class="open-source">
   <div class="os-head">
+    <p class="kicker">The code</p>
     <h2 id="open-source-title">Open source. Check it yourself.</h2>
     <p class="lede">
       The library, the research code and this website are on GitHub under Apache 2.0. Run it and recompute the
@@ -259,6 +260,10 @@ const docsSlot = `tab-${tabs.length - 1}`;
     display: grid;
     gap: var(--s-3);
     max-width: 52rem;
+  }
+  /* The label sits as close to the heading as in the other sections. */
+  .os-head h2 {
+    margin-top: calc(var(--s-1) - var(--s-3));
   }
   .os-actions {
     display: flex;

@@ -64,7 +64,7 @@ const accents = ['clay', 'blue', 'teal', 'green'];
   <h2 id="impact-title">Measure impact. Then make it the baseline.</h2>
   <p class="label targets-label">Our targets, with measured results where we have them.</p>
 
-  <Rail label="Targets" itemWidth="16rem" class="targets">
+  <Rail label="Targets" itemWidth="16rem" wideItemWidth="13.25rem" class="targets">
     {
       targets.map((t, i) => (
         <li class:list={['target', `accent-${accents[i % accents.length]}`]}>

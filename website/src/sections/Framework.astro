@@ -230,6 +230,12 @@ const steps = [
     padding: var(--s-3);
     box-shadow: var(--shadow-card);
   }
+  /* Narrow phones: less side room in the card, so the whole formula fits. */
+  @media (max-width: 480px) {
+    .guarantee-math {
+      padding-inline: var(--s-2);
+    }
+  }
   .symbols {
     margin-top: var(--s-2);
   }
