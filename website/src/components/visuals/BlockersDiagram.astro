@@ -12,10 +12,25 @@ const boxY = 140;
 const boxW = 220;
 const boxH = 48;
 const boxX = (W - boxW) / 2;
+const svgLabel =
+  'Legal, economic and social blockers converge into one outcome: no universal baseline. An arrow points from that box to Obscura DP.';
+
+// Phone drawing, 320 units wide: the same diagram, drawn closer together.
+const CW = 320;
+const CH = 222;
+const cSources = [
+  { x: 50, label: 'Legal' },
+  { x: 160, label: 'Economic' },
+  { x: 270, label: 'Social' },
+];
+const cBoxY = 128;
+const cBoxW = 236;
+const cBoxH = 48;
+const cBoxX = (CW - cBoxW) / 2;
 ---
 
-<figure class="blockers" aria-labelledby="blockers-caption">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Legal, economic and social blockers converge into one outcome: no universal baseline. An arrow points from that box to Obscura DP.">
+<figure class="blockers chart-swap swap-520" aria-labelledby="blockers-caption">
+  <svg class="chart-wide" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={svgLabel}>
     <defs>
       <marker id="arrow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"></path>
@@ -35,6 +50,27 @@ const boxX = (W - boxW) / 2;
     <rect x={boxX} y={boxY} width={boxW} height={boxH} rx="6" class="box" />
     <text x={W / 2} y={boxY + boxH / 2} dy="0.35em" text-anchor="middle" class="box-label">No universal baseline</text>
     <line x1={W / 2} y1={boxY + boxH} x2={W / 2} y2={H - 56} class="blue-line" marker-end="url(#arrow-head)" />
+  </svg>
+  <svg class="chart-compact" viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={svgLabel}>
+    <defs>
+      <marker id="arrow-head-compact" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--blue)"></path>
+      </marker>
+    </defs>
+    {
+      cSources.map((s, i) => (
+        <g>
+          <text x={s.x} y="22" text-anchor="middle" class="src-label">
+            {String(i + 1).padStart(2, '0')} {s.label}
+          </text>
+          <line x1={s.x} y1="34" x2={s.x} y2="62" class="ink-line" />
+          <path d={`M${s.x},62 C${s.x},96 ${CW / 2},96 ${CW / 2},${cBoxY}`} class="ink-line" fill="none" />
+        </g>
+      ))
+    }
+    <rect x={cBoxX} y={cBoxY} width={cBoxW} height={cBoxH} rx="6" class="box" />
+    <text x={CW / 2} y={cBoxY + cBoxH / 2} dy="0.35em" text-anchor="middle" class="box-label">No universal baseline</text>
+    <line x1={CW / 2} y1={cBoxY + cBoxH} x2={CW / 2} y2={CH - 8} class="blue-line" marker-end="url(#arrow-head-compact)" />
   </svg>
   <div class="mark-slot">
     <Logo variant="mark" height={36} />
@@ -84,6 +120,22 @@ const boxX = (W - boxW) / 2;
     margin-top: -40px;
     color: var(--ink);
     font-size: var(--fs-body);
+  }
+  /* Phone drawing: labels take the size set on the drawing (base.css, "Phone drawings"),
+     and the mark sits under the arrow instead of being pulled up into the drawing. */
+  .blockers .chart-compact {
+    margin-inline: auto;
+  }
+  .chart-compact .src-label {
+    font-size: 1em;
+  }
+  .chart-compact .box-label {
+    font-size: 1.08em;
+  }
+  @container (max-width: 519.98px) {
+    .mark-slot {
+      margin-top: 4px;
+    }
   }
   .blockers figcaption {
     margin-top: var(--s-2);

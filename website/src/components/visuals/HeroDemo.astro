@@ -47,6 +47,27 @@ const chartW = W - chartX * 2;
 const barW = chartW / BINS.length;
 const maxCount = Math.max(...counts) + 4;
 const barH = (c: number) => (c / maxCount) * chartH;
+
+// Phone drawing, 320 units wide. The "You" label moves above the dots, the two chart titles
+// stack, and the age labels sit on two rows so each one has room at a readable size.
+const CW = 320;
+const cDotR = 6.5;
+const cGridX = 18;
+const cGridY = 46;
+const cGapX = (CW - cGridX * 2) / (COLS - 1);
+const cGapY = 24;
+const cYouX = cGridX + youCol * cGapX;
+const cYouY = cGridY + youRow * cGapY;
+const cLeaderX = cYouX + cGapX / 2; // runs up between two columns of dots
+const cChartTop = 216;
+const cChartH = 104;
+const cChartX = 8;
+const cChartW = CW - cChartX * 2;
+const cBarW = cChartW / BINS.length;
+const cBarH = (c: number) => (c / maxCount) * cChartH;
+const CH = cChartTop + cChartH + 46;
+const svgLabel =
+  'Sixty dots represent people in a dataset; one is labeled You. Below, a histogram of what the model reveals barely changes whether You are included or not.';
 ---
 
 <div class="hero-demo" data-hero-demo data-ages={JSON.stringify(ages)} data-you={YOU} data-eps={EPS} data-max={maxCount}>
@@ -54,7 +75,8 @@ const barH = (c: number) => (c / maxCount) * chartH;
     <span class="label">Illustration</span>
     <span class="caption">A dataset of {N} people</span>
   </div>
-  <svg class="demo-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Sixty dots represent people in a dataset; one is labeled You. Below, a histogram of what the model reveals barely changes whether You are included or not.">
+  <div class="demo-figure chart-swap swap-380">
+  <svg class="demo-svg chart-wide" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={svgLabel}>
     <g class="people">
       {
         ages.map((_, i) => {
@@ -68,7 +90,7 @@ const barH = (c: number) => (c / maxCount) * chartH;
       <text class="you-label" x={youX + 50} y={youY - 32}>You</text>
     </g>
 
-    <g class="reveal" transform={`translate(${chartX}, ${chartTop})`}>
+    <g class="reveal" data-h={chartH} transform={`translate(${chartX}, ${chartTop})`}>
       <text class="reveal-title" x="0" y="-12">What the model reveals</text>
       <text class="reveal-sub" x={chartW} y="-12" text-anchor="end">Ages, with privacy noise</text>
       <line class="axis" x1="0" x2={chartW} y1={chartH} y2={chartH} />
@@ -93,6 +115,54 @@ const barH = (c: number) => (c / maxCount) * chartH;
     </g>
   </svg>
 
+  <svg class="demo-svg chart-compact" viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={svgLabel}>
+    <g class="people">
+      {
+        ages.map((_, i) => {
+          const cx = cGridX + (i % COLS) * cGapX;
+          const cy = cGridY + Math.floor(i / COLS) * cGapY;
+          const isYou = i === YOU;
+          return <circle cx={cx} cy={cy} r={cDotR} class:list={['person', { you: isYou }]} data-i={i} />;
+        })
+      }
+      <polyline
+        class="leader"
+        points={`${cYouX + cDotR},${cYouY - cDotR} ${cLeaderX},${cYouY - cGapY / 2} ${cLeaderX},30`}
+      />
+      <text class="you-label" x={cLeaderX} y="22" text-anchor="middle">You</text>
+    </g>
+
+    <g class="reveal" data-h={cChartH} transform={`translate(${cChartX}, ${cChartTop})`}>
+      <text class="reveal-title" x="0" y="-36">What the model reveals</text>
+      <text class="reveal-sub" x="0" y="-14">Ages, with privacy noise</text>
+      <line class="axis" x1="0" x2={cChartW} y1={cChartH} y2={cChartH} />
+      {
+        initial.map((c, i) => {
+          const mid = i * cBarW + cBarW / 2;
+          const low = i % 2 === 1; // every second label drops to the lower row
+          return (
+            <g>
+              <rect
+                class="bar"
+                data-bin={i}
+                x={i * cBarW + 4}
+                width={cBarW - 8}
+                y={cChartH - cBarH(c)}
+                height={cBarH(c)}
+                rx="2"
+              />
+              {low && <line class="axis" x1={mid} x2={mid} y1={cChartH + 3} y2={cChartH + 22} />}
+              <text class="bin-label" x={mid} y={cChartH + (low ? 38 : 17)} text-anchor="middle">
+                {BINS[i]}
+              </text>
+            </g>
+          );
+        })
+      }
+    </g>
+  </svg>
+  </div>
+
   <div class="toggle" role="group" aria-label="Include you in the dataset">
     <button type="button" class="toggle-btn" data-mode="with" aria-pressed="true">With you</button>
     <button type="button" class="toggle-btn" data-mode="without" aria-pressed="false">Without you</button>
@@ -115,6 +185,9 @@ const barH = (c: number) => (c / maxCount) * chartH;
     align-items: baseline;
     margin-bottom: var(--s-1);
   }
+  .demo-figure {
+    overflow-x: auto;
+  }
   .demo-svg {
     width: 100%;
     height: auto;
@@ -136,6 +209,7 @@ const barH = (c: number) => (c / maxCount) * chartH;
   .leader {
     stroke: var(--ink);
     stroke-width: 1;
+    fill: none;
   }
   .you-label {
     font-family: var(--font-sans);
@@ -165,6 +239,27 @@ const barH = (c: number) => (c / maxCount) * chartH;
     font-family: var(--font-sans);
     font-size: 10px;
     fill: var(--muted);
+  }
+  /* Phone drawing: every label takes the size set on the drawing (base.css, "Phone drawings"). */
+  .chart-compact .you-label,
+  .chart-compact .reveal-sub,
+  .chart-compact .bin-label {
+    font-size: 1em;
+  }
+  .chart-compact .reveal-title {
+    font-size: 1.08em;
+  }
+  /* Under 900 px the hero is one column (Hero.astro) and this box is at most 470 px wide,
+     still too small for the wide drawing's labels. So the phone drawing is used at every
+     width there, centered once it reaches its largest size. */
+  @media (max-width: 899.98px) {
+    .demo-figure > .chart-wide {
+      display: none !important;
+    }
+    .demo-figure > .chart-compact {
+      display: block !important;
+      margin-inline: auto;
+    }
   }
   .toggle {
     display: inline-flex;
@@ -211,26 +306,32 @@ const barH = (c: number) => (c / maxCount) * chartH;
     const you = Number(root.dataset.you);
     const eps = Number(root.dataset.eps);
     const maxCount = Number(root.dataset.max);
-    const bars = Array.from(root.querySelectorAll<SVGRectElement>('.bar'));
-    const chartH = 120;
+    // One set of bars per drawing (wide and phone); both show the same release.
+    const charts = Array.from(root.querySelectorAll<SVGGElement>('.reveal')).map((g) => ({
+      h: Number(g.dataset.h),
+      bars: Array.from(g.querySelectorAll<SVGRectElement>('.bar')),
+    }));
+    const bins = charts[0]?.bars.length ?? 0;
     const bin = (a: number) => (a < 30 ? 0 : a >= 90 ? 7 : Math.floor((a - 30) / 10) + 1);
     let seed = 12;
     let mode: 'with' | 'without' = 'with';
     let touched = false;
 
     function render() {
-      const counts = new Array(bars.length).fill(0);
+      const counts = new Array(bins).fill(0);
       ages.forEach((a, i) => {
         if (mode === 'without' && i === you) return;
         counts[bin(a)] += 1;
       });
       const rng = mulberry32(seed++);
-      counts.forEach((c, i) => {
-        const released = Math.max(0, Math.round(c + laplace(rng, 1 / eps)));
-        const h = (released / maxCount) * chartH;
-        bars[i].setAttribute('y', String(chartH - h));
-        bars[i].setAttribute('height', String(h));
-      });
+      const released = counts.map((c) => Math.max(0, Math.round(c + laplace(rng, 1 / eps))));
+      for (const chart of charts) {
+        released.forEach((r, i) => {
+          const h = (r / maxCount) * chart.h;
+          chart.bars[i].setAttribute('y', String(chart.h - h));
+          chart.bars[i].setAttribute('height', String(h));
+        });
+      }
       root!.classList.toggle('is-without', mode === 'without');
       root!.querySelectorAll<HTMLButtonElement>('.toggle-btn').forEach((b) => {
         b.setAttribute('aria-pressed', String(b.dataset.mode === mode));

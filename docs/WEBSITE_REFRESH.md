@@ -25,6 +25,12 @@ Asked on 2026-12-02. Two pull requests, so the redesign can be dropped without l
 | Interactive | The framework is a five-step walk-through. "Why it matters" and Open source have tabs. Roadmap lines filter by status. Goal buttons jump to their card. |
 | Shorter | 23,246 to 16,632 px on a laptop (28% less), 35,870 to 23,599 px on a phone (34% less). Nothing was cut: long parts moved into tabs and rows. |
 
+## Chart text on phones (third pull request)
+
+| Asked | Changed |
+|---|---|
+| Chart text of 12 px or more at 390 and 360 px wide | Every chart carries a second, narrower drawing that takes over when its box is narrow. Labels measure 12.3 to 13.7 px on phones (were 6 to 11 px). The numbers, the source lines and the laptop drawings are unchanged. How to add one: `website/README.md`, "Charts on phones". |
+
 ## Findings
 
 - **Logo permission is not confirmed.** UNDP asks for written permission. Ask each owner first,
@@ -36,7 +42,8 @@ Asked on 2026-12-02. Two pull requests, so the redesign can be dropped without l
   appear to be offered. Ways in: the interest form on learning-planet.org, or
   festival@learningplanetinstitute.org. Its Youth Design Challenge (ages 15 to 26) fits a student project
   best. Checked by web search only.
-- **Left open:** two empty photo slots (Problem, About), and chart text that is tiny on phones (7 to 11 px).
+- **Left open:** two empty photo slots (Problem, About). On laptops the hero illustration's labels are
+  8 to 11 px and the dial's are 11.5 px; the phone fix below was asked to leave the laptop view as it was.
 
 ## Rolling back
 

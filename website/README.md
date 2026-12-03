@@ -74,6 +74,15 @@ On sand and sky, hairlines take the section's shade and icon tiles turn white. A
 - `Rail.astro`: a row of cards that scrolls sideways, with arrow buttons and a progress line that hide when everything fits. Pass the cards as `<li>` children. A button with `data-rail-go="2" data-rail-target="<rail id>"` jumps to the third card.
 - `Marquee.astro`: the band of phrases that drifts under the hero. It stops while the pointer rests on the phrases and from its own button. With reduced motion, without scripts and in print it stands still and wraps.
 
+**Charts on phones.** A chart is an SVG that scales with its box, so its text scales too. A chart that is too wide for a phone therefore carries two drawings: the wide one (class `chart-wide`) and a phone drawing (class `chart-compact`), which is 320 units wide and taller, with the same numbers. Rules for anyone adding or changing a chart:
+
+- In a `Figure`, put the phone drawing in the slot `compact` (`<svg slot="compact" class="chart chart-compact" ...>`) and add `chart-wide` to the first drawing. `swap` (480, 520 or 560, default 480) is the width of the box, in px, under which the phone drawing is shown. Outside a `Figure`, wrap both drawings in an element with the classes `chart-swap swap-N` (N is 380, 440, 480, 520 or 560; the rules are in `base.css`).
+- The switch reads the width of the box, not of the screen (a CSS container query), so a chart in a narrow column on a wide screen also gets the phone drawing. The hero illustration also uses its phone drawing at every width under 900 px, where the hero is one column.
+- Do not set a text size in px inside a phone drawing. `base.css` sizes its text so that it renders between 12 and 14 px at any width; `.tick`, `.axis-title` and `.value-label` take that size and `.series-label` is 8% larger. A phone drawing never renders narrower than 260 px (the box scrolls below that) or wider than 420 px.
+- Lay a phone drawing out for a text size of 15.2 units (16.4 for `.series-label`), which is what it gets at its narrowest. A label drawn inside the plot takes the class `halo` so gridlines do not run through it.
+- An interactive chart must update both drawings (see the scripts in `HeroDemo.astro` and `PrivacySlider.astro`).
+- Keep the data values, the `aria-label` and the `data-tip` texts the same in both drawings.
+
 **Motion.** `data-reveal` on a block makes it rise into place once when it scrolls into view. `data-countup` on a number makes it count up once. `.is-lift` raises a card on hover. With the visitor's reduced-motion setting on, none of these move and the band stands still.
 
 ## Brand assets
