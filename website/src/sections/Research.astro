@@ -8,7 +8,8 @@ import Icon from '../components/Icon.astro';
 import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 ---
 
-<Section id="research" tone="bg" labelledBy="research-title">
+<Section id="research" tone="bg" accent="teal" labelledBy="research-title">
+  <p class="kicker">The research</p>
   <h2 id="research-title">Reproducible from day one.</h2>
   <ul class="check-list intro">
     <li>
@@ -108,7 +109,7 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
     </Tabs>
   </div>
 
-  <div class="next">
+  <div class="next" data-reveal>
     <span class="icon-tile"><Icon name="target" /></span>
     <div class="next-copy">
       <p class="kicker">Now measured</p>
@@ -126,6 +127,7 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 <style>
   h2 {
     max-width: 20ch;
+    margin-top: var(--s-1);
   }
   .intro {
     margin-top: var(--s-3);
@@ -134,8 +136,11 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
   .muted {
     color: var(--muted);
   }
+  .intro :global(.icon) {
+    color: var(--teal);
+  }
   .tabs-block {
-    margin-top: var(--s-6);
+    margin-top: var(--s-5);
   }
   .panel {
     display: grid;
@@ -171,13 +176,18 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
   .refs a {
     display: inline;
   }
+  /* The newest result, as a sand card with a teal edge. */
   .next {
-    margin-top: var(--s-9);
-    border-top: 1px solid var(--line);
-    padding-top: var(--s-5);
+    margin-top: var(--s-6);
+    padding: var(--s-3);
+    background: var(--sand);
+    border: 1px solid var(--sand-line);
+    border-left: 4px solid var(--teal);
+    border-radius: var(--r-panel);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--s-2);
+    --tile-bg: #fff;
   }
   .next-copy {
     display: grid;

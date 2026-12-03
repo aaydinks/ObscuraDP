@@ -1,7 +1,8 @@
 // Behaviour checks against a running preview: nav links and hash updates, the
 // mobile menu, keyboard focus rings, the slider's arrow keys, chart keyboard
-// tooltips, the tabs, and the contact form's validation, success and error
-// states (with the network call mocked).
+// tooltips, the tabs and steppers, the sideways rows, the roadmap filter, the
+// moving band, scroll reveals with and without motion, and the contact form's
+// validation, success and error states (with the network call mocked).
 // Usage: node scripts/e2e.mjs [baseUrl]
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -41,7 +42,41 @@ const browser = await chromium.launch();
   await page.waitForTimeout(900);
   check((await page.getAttribute('.primary-nav a[data-nav="roadmap"]', 'aria-current')) === 'true', 'current section marked in nav');
 
-  // Slider arrow keys.
+  // Framework stepper: Next and Back walk through the five steps.
+  await page.click('#framework-tabs [data-tabs-next]');
+  check(await page.isVisible('#framework-tabs-panel-1'), 'framework Next shows step 2');
+  check((await page.textContent('#framework-tabs [data-tabs-count]')) === '2', 'framework step counter reads 2');
+  await page.click('#framework-tabs [data-tabs-prev]');
+  check(await page.isVisible('#framework-tabs-panel-0'), 'framework Back returns to step 1');
+  // Next hides itself on the last step, so focus moves to Back instead of being lost.
+  await page.focus('#framework-tabs [data-tabs-next]');
+  const stepCount = await page.locator('#framework-tabs [role="tab"]').count();
+  for (let i = 1; i < stepCount; i++) await page.keyboard.press('Enter');
+  const handedTo = await page.evaluate(() => document.activeElement?.matches('#framework-tabs [data-tabs-prev]'));
+  check(handedTo === true, 'framework Next hands focus to Back on the last step');
+  // Next pressed further down the page brings the tab row back just under the header.
+  await page.click('#framework-tabs-tab-1');
+  await page.evaluate(() => {
+    const s = document.querySelector('#framework-tabs .steps');
+    window.scrollTo({ top: window.scrollY + s.getBoundingClientRect().top - 250, behavior: 'instant' });
+  });
+  await page.click('#framework-tabs [data-tabs-next]');
+  await page.evaluate(async () => {
+    let last = -1;
+    for (let same = 0; same < 5; ) {
+      await new Promise((r) => setTimeout(r, 100));
+      same = window.scrollY === last ? same + 1 : 0;
+      last = window.scrollY;
+    }
+  });
+  const rowAt = await page.evaluate(() => ({
+    row: document.querySelector('#framework-tabs [role="tablist"]').getBoundingClientRect().top,
+    header: document.getElementById('site-header').getBoundingClientRect().bottom,
+  }));
+  check(rowAt.row >= rowAt.header && rowAt.row < rowAt.header + 40, `framework Next brings the tab row under the header (${Math.round(rowAt.row)}px, header ${Math.round(rowAt.header)}px)`);
+
+  // Slider arrow keys. The dial is the second step of the framework.
+  await page.click('#framework-tabs-tab-1');
   await page.focus('#eps-range');
   const before = await page.inputValue('#eps-range');
   await page.keyboard.press('ArrowRight');
@@ -66,6 +101,87 @@ const browser = await chromium.launch();
   await page.focus('#research-tabs-tab-1');
   await page.keyboard.press('ArrowRight');
   check(await page.isVisible('#research-tabs-panel-2'), 'tabs move with arrow keys');
+
+  // Why it matters: the two buttons switch the card.
+  await page.click('#stakes-tabs-tab-1');
+  check((await page.isVisible('#stakes-tabs-panel-1')) && (await page.isHidden('#stakes-tabs-panel-0')), 'stakes buttons switch to the blockers');
+
+  // Sideways rows: the arrow button moves the goals, and a goal button jumps to its card.
+  await page.click('#goals-rail [data-rail-next]');
+  await page.waitForTimeout(700);
+  const railLeft = await page.locator('#goals-rail [data-rail-track]').evaluate((el) => el.scrollLeft);
+  check(railLeft > 50, `rail arrow scrolls the goals sideways (${Math.round(railLeft)}px)`);
+  const lastGoal = '[data-rail-go="4"][data-rail-target="goals-rail"]';
+  await page.click(lastGoal);
+  await page.waitForTimeout(900);
+  check((await page.getAttribute(lastGoal, 'aria-current')) === 'true', 'goal button jumps to its card and is marked');
+  const lastInRow = await page.evaluate(() => {
+    const row = document.querySelector('#goals-rail [data-rail-track]').getBoundingClientRect();
+    const card = Array.from(document.querySelectorAll('#goals-rail .goal')).pop().getBoundingClientRect();
+    return card.left >= row.left - 4 && card.right <= row.right + 4;
+  });
+  check(lastInRow, 'the last goal card lies inside the row after the jump');
+
+  // Roadmap filter: pressing a status hides the lines of the others and says how many are left,
+  // pressing it again or pressing All shows everything.
+  const roadmapState = () =>
+    page.evaluate(() => {
+      const lines = Array.from(document.querySelectorAll('#roadmap [data-state]'));
+      const shown = (el) => getComputedStyle(el).display !== 'none';
+      return {
+        total: lines.length,
+        done: lines.filter((el) => el.dataset.state === 'done').length,
+        shownDone: lines.filter((el) => el.dataset.state === 'done' && shown(el)).length,
+        shownOther: lines.filter((el) => el.dataset.state !== 'done' && shown(el)).length,
+        shownAll: lines.filter(shown).length,
+        live: document.querySelector('#roadmap [data-roadmap-live]')?.textContent ?? '',
+        empties: Array.from(document.querySelectorAll('#roadmap [data-empty]')).filter(shown).length,
+      };
+    });
+  await page.click('#roadmap [data-filter="done"]');
+  check((await page.getAttribute('#roadmap [data-filter="done"]', 'aria-pressed')) === 'true', 'roadmap filter button is pressed');
+  let rs = await roadmapState();
+  check(rs.shownOther === 0 && rs.shownDone === rs.done, `roadmap filter hides the other lines (${rs.shownDone} shown, ${rs.shownOther} others left)`);
+  check(rs.live === `Showing ${rs.done} done items`, `roadmap filter says what it shows: "${rs.live}"`);
+  await page.click('#roadmap [data-filter="done"]');
+  rs = await roadmapState();
+  check(rs.shownAll === rs.total, `pressing the status again shows all (${rs.shownAll}/${rs.total})`);
+  await page.click('#roadmap [data-filter="planned"]');
+  rs = await roadmapState();
+  check(rs.empties > 0, `a phase with no planned lines says so (${rs.empties})`);
+  await page.click('#roadmap [data-filter="all"]');
+  rs = await roadmapState();
+  check(rs.shownAll === rs.total && rs.empties === 0 && rs.live === `Showing all ${rs.total} items`, `All shows everything again: "${rs.live}"`);
+  check((await page.getAttribute('#roadmap [data-filter="all"]', 'aria-pressed')) === 'true', 'All is pressed again');
+
+  // Open source: the last tab holds the documents row.
+  await page.click('#open-source-tabs [role="tab"]:last-child');
+  check(await page.locator('#open-source .doc').first().isVisible(), 'documents tab shows the document cards');
+
+  // The moving band stops and starts from its button, with the pointer moved away and the
+  // button no longer focused, so neither hover nor focus can be what holds it.
+  const bandState = () => page.evaluate(() => getComputedStyle(document.querySelector('.marquee-track')).animationPlayState);
+  const leaveBand = async () => {
+    await page.mouse.move(2, 2);
+    await page.evaluate(() => document.activeElement?.blur());
+  };
+  await page.click('[data-marquee-toggle]');
+  await leaveBand();
+  check((await page.getAttribute('[data-marquee-toggle]', 'aria-pressed')) === 'true', 'moving band pauses from its button');
+  const paused = await bandState();
+  check(paused === 'paused', `moving band stays paused (${paused})`);
+  await page.click('[data-marquee-toggle]');
+  await leaveBand();
+  check((await page.getAttribute('[data-marquee-toggle]', 'aria-pressed')) === 'false', 'moving band starts again from its button');
+  const running = await bandState();
+  check(running === 'running', `moving band is running again (${running})`);
+  check((await page.getAttribute('[data-marquee-toggle]', 'aria-label')) === 'Pause the moving band', 'moving band button keeps one name');
+
+  // Reading progress line fills as the page scrolls.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+  await page.waitForTimeout(300);
+  const progress = await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('[data-scroll-progress]')).transform).a);
+  check(progress > 0.3 && progress < 0.7, `reading progress is about half way (${progress.toFixed(2)})`);
 
   // Chart keyboard tooltips.
   await page.focus('#fig-exp1-recall .chart');
@@ -93,6 +209,33 @@ const browser = await chromium.launch();
     check(src?.startsWith('https://www.youtube-nocookie.com/embed/ez8MoY2MsYU') ?? false, `play inserts the no-cookie player: ${src}`);
     check((await vpage.locator('#video .video-facade').count()) === 0, 'video poster is replaced by the player');
     await vpage.close();
+  }
+
+  // Scroll reveals: every block that starts hidden is shown once it has been scrolled to.
+  {
+    const rpage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await rpage.goto(base + '/', { waitUntil: 'networkidle' });
+    const total = await rpage.evaluate(() => document.querySelectorAll('[data-reveal]').length);
+    const left = await rpage.evaluate(async () => {
+      const shown = (el) => el.offsetParent !== null;
+      for (const el of Array.from(document.querySelectorAll('[data-reveal]')).filter(shown)) {
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      return Array.from(document.querySelectorAll('[data-reveal]:not(.is-in)')).filter(shown).length;
+    });
+    check(total > 5 && left === 0, `scroll reveals: ${total} blocks, ${left} still hidden after scrolling`);
+    await rpage.close();
+
+    // With reduced motion nothing starts hidden and the band does not move.
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const still = await ctx.newPage();
+    await still.goto(base + '/', { waitUntil: 'networkidle' });
+    const dim = await still.evaluate(() => Array.from(document.querySelectorAll('[data-reveal]')).filter((el) => getComputedStyle(el).opacity !== '1').length);
+    check(dim === 0, `reduced motion: no block starts hidden (${dim})`);
+    const anim = await still.evaluate(() => getComputedStyle(document.querySelector('.marquee-track')).animationName);
+    check(anim === 'none', `reduced motion: the band does not move (${anim})`);
+    await ctx.close();
   }
 
   // Keyboard pass: every focusable element gets a visible focus ring.
@@ -163,6 +306,15 @@ const browser = await chromium.launch();
     return { status: r.status, body: await r.json() };
   });
   check(res.status === 422 && res.body.fields?.email, `server validation returns 422 with field errors`);
+  await page.close();
+}
+
+// ---------- 1024 ----------
+{
+  // The four results fit side by side, so their row has no arrows or progress line.
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  check(await page.isHidden('.results-rail [data-rail-controls]'), 'results row has no controls at 1024px');
   await page.close();
 }
 

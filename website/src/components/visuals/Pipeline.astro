@@ -95,7 +95,15 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
     --pl-behind: var(--surface);
     --pl-gap: 2.5rem;
     --pl-side: 2.25rem;
+    /* The step icons sit on the figure's own cards, so they keep their tinted tile. */
+    --tile-bg: initial;
     margin: 0;
+  }
+  :global(.tone-sky) .pipeline {
+    --pl-behind: var(--blue-tint);
+  }
+  :global(.tone-sand) .pipeline {
+    --pl-behind: var(--sand);
   }
   :global(.tone-bg) .pipeline {
     --pl-card: var(--surface);

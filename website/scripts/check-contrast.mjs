@@ -22,6 +22,20 @@ const tokens = {
   statusPlanned: '#a11043',
   statusPlannedTint: '#fde7ef',
   statusPlannedAccent: '#f49ac1',
+  sand: '#f7f1e6',
+  sandDeep: '#efe5d3',
+  teal: '#0b6b63',
+  tealTint: '#d8f1ec',
+  clay: '#b0470d',
+  clayTint: '#fbe9dc',
+  gold: '#f3c26b',
+  tealOnDark: '#7fd6c9',
+  greenOnDark: '#75e0a7',
+  sdg3: '#3a7f2a',
+  sdg4: '#c5192d',
+  sdg9: '#c2470a',
+  sdg16: '#00689d',
+  sdg17: '#19486a',
 };
 
 const lum = (hex) => {
@@ -76,6 +90,39 @@ const pairs = [
   ['statusProgress', 'blueTint', 3, 'caveat mark on the open-source status box (non-text)'],
   // Uppercase blue kickers above blocks: blue text on white and surface is covered above; the
   // soft-blue kicker on the dark section is covered by 'numbers on dark section'.
+
+  // Sand (beige) sections: headings, body, links, the two accents and the status marks.
+  ['ink', 'sand', 4.5, 'headings on sand'],
+  ['text', 'sand', 4.5, 'body on sand'],
+  ['blue', 'sand', 4.5, 'links on sand'],
+  ['blueDeep', 'sand', 4.5, 'link hover on sand'],
+  ['teal', 'sand', 4.5, 'teal kicker and links on sand'],
+  ['clay', 'sand', 4.5, 'clay kicker and numbers on sand'],
+  ['statusDone', 'sand', 4.5, 'Done mark on sand'],
+  ['statusProgress', 'sand', 4.5, 'In progress and caveat marks on sand'],
+  ['statusPlanned', 'sand', 4.5, 'Planned mark on sand'],
+  ['ink', 'sandDeep', 4.5, 'label on the photo placeholder'],
+  ['text', 'sandDeep', 4.5, 'body on the photo placeholder'],
+  // Sky (blue tint) sections.
+  ['ink', 'blueTint', 4.5, 'headings on sky'],
+  ['text', 'blueTint', 4.5, 'body on sky'],
+  ['statusDone', 'blueTint', 4.5, 'check marks on sky'],
+  // Accents on white and on their own tint (kickers, numbers, numbered chips, card labels).
+  ['teal', 'bg', 4.5, 'teal on white'],
+  ['teal', 'tealTint', 4.5, 'teal on its tint'],
+  ['clay', 'bg', 4.5, 'clay on white'],
+  ['clay', 'clayTint', 4.5, 'clay on its tint'],
+  // Dark sections, the moving band and the footer.
+  ['sand', 'ink', 4.5, 'sand text on dark (band, footer)'],
+  ['gold', 'ink', 4.5, 'gold kicker and numbers on dark'],
+  ['tealOnDark', 'ink', 4.5, 'light teal numbers on dark'],
+  ['greenOnDark', 'ink', 4.5, 'light green numbers on dark'],
+  // UN goal colors: white text on each card head and chip, and the color itself as text on white.
+  ['white', 'sdg3', 4.5, 'white on goal 3 green'],
+  ['white', 'sdg4', 4.5, 'white on goal 4 red'],
+  ['white', 'sdg9', 4.5, 'white on goal 9 orange'],
+  ['white', 'sdg16', 4.5, 'white on goal 16 blue'],
+  ['white', 'sdg17', 4.5, 'white on goal 17 navy'],
 ];
 
 let failed = 0;

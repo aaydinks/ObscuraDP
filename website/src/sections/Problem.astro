@@ -3,15 +3,25 @@ import Section from '../components/Section.astro';
 import WorldMap from '../components/visuals/WorldMap.astro';
 import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
+
+const affected: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string; accent: string }[] = [
+  { icon: 'users', title: 'Patients and students', text: 'Their own records train the models that judge them.', accent: 'clay' },
+  { icon: 'building', title: 'Under-resourced organizations', text: 'Startups, labs and NGOs with no privacy team.', accent: 'teal' },
+  { icon: 'globe', title: 'Unprotected populations', text: 'No law means no floor to stand on.', accent: 'blue' },
+];
 ---
 
-<Section id="problem" tone="surface" labelledBy="problem-title">
+<Section id="problem" tone="sand" accent="clay" labelledBy="problem-title">
+  <p class="kicker">The problem</p>
   <h2 id="problem-title">Privacy law is regional. AI models are global.</h2>
 
-  <div class="stat-block">
+  <div class="stat-block" data-reveal>
     <div class="stat-map" aria-hidden="true"><WorldMap /></div>
     <div class="stat-copy">
-      <p class="stat stat-xl">29%</p>
+      <p class="stat stat-xl">
+        <span aria-hidden="true" data-countup>29%</span>
+        <span class="visually-hidden">29 percent</span>
+      </p>
       <p class="stat-text">of countries have no data-privacy law in force.</p>
       <p class="source">Source: UNCTAD, <em>Data Protection and Privacy Legislation Worldwide</em> (June 2024).</p>
       <p class="stat-explain">There, no law limits how personal data trains AI.</p>
@@ -19,51 +29,40 @@ import Icon from '../components/Icon.astro';
   </div>
 
   <div class="affected">
-    <div>
-      <h3>Who's affected</h3>
-      <ul class="rows icon-rows">
-        <li class="icon-item">
-          <span class="icon-tile"><Icon name="users" /></span>
-          <span>
-            <strong class="icon-item-title">Patients and students</strong>
-            <span class="icon-item-text">Their own records train the models that judge them.</span>
-          </span>
-        </li>
-        <li class="icon-item">
-          <span class="icon-tile"><Icon name="building" /></span>
-          <span>
-            <strong class="icon-item-title">Under-resourced organizations</strong>
-            <span class="icon-item-text">Startups, labs and NGOs with no privacy team.</span>
-          </span>
-        </li>
-        <li class="icon-item">
-          <span class="icon-tile"><Icon name="globe" /></span>
-          <span>
-            <strong class="icon-item-title">Unprotected populations</strong>
-            <span class="icon-item-text">No law means no floor to stand on.</span>
-          </span>
-        </li>
-      </ul>
-    </div>
-    <Photo
-      name="photo-a"
-      alt="A community health worker talking with a patient at a clinic."
-      description="A health worker or clinic scene in a low- or middle-income country, in natural light, people shown with dignity."
-      credit="Photo via Unsplash"
-    />
+    <h3>Who's affected</h3>
+    <ul class="affected-grid">
+      {
+        affected.map((a, i) => (
+          <li class:list={['affected-card', 'is-lift', `accent-${a.accent}`]} data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+            <span class="icon-tile"><Icon name={a.icon} /></span>
+            <strong class="icon-item-title">{a.title}</strong>
+            <span class="icon-item-text">{a.text}</span>
+          </li>
+        ))
+      }
+      <li class="affected-photo">
+        <Photo
+          name="photo-a"
+          alt="A community health worker talking with a patient at a clinic."
+          description="A health worker or clinic scene in a low- or middle-income country, in natural light, people shown with dignity."
+          credit="Photo via Unsplash"
+        />
+      </li>
+    </ul>
   </div>
 </Section>
 
 <style>
   h2 {
     max-width: 20ch;
+    margin-top: var(--s-1);
   }
   .stat-block {
     position: relative;
-    margin-top: var(--s-6);
+    margin-top: var(--s-4);
     display: grid;
     align-items: center;
-    min-height: 320px;
+    min-height: 280px;
   }
   .stat-map {
     position: absolute;
@@ -74,8 +73,13 @@ import Icon from '../components/Icon.astro';
     pointer-events: none;
   }
   .stat-map :global(svg) {
-    width: min(100%, 720px);
+    width: min(100%, 680px);
     margin-left: auto;
+    opacity: 0.9;
+  }
+  /* On sand the dots take a clay shade, so the map reads as warm ground. */
+  .stat-map :global(path) {
+    stroke: #d49a6a;
   }
   .stat-copy {
     position: relative;
@@ -85,6 +89,7 @@ import Icon from '../components/Icon.astro';
   }
   .stat-xl {
     font-size: clamp(4rem, 10vw, 7.5rem);
+    color: var(--clay);
   }
   .stat-text {
     font-family: var(--font-serif);
@@ -97,27 +102,50 @@ import Icon from '../components/Icon.astro';
     margin-top: var(--s-1);
   }
   .affected {
-    margin-top: var(--s-12);
-    display: grid;
-    gap: var(--s-5);
-    align-items: center;
+    margin-top: var(--block-gap);
   }
   .affected h3 {
     margin-bottom: var(--s-3);
   }
-  .icon-rows > li {
-    padding: var(--s-2) 0;
+  /* Three white cards and the photo. One column on phones, two from 640 px, one row from 1000 px. */
+  .affected-grid {
+    list-style: none;
+    display: grid;
+    gap: var(--s-2);
   }
-  .icon-rows .icon-item-text {
+  .affected-card {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: var(--s-3);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--r-panel);
+    --tile-bg: initial;
+  }
+  .affected-card .icon-item-text {
     font-size: var(--fs-body);
   }
-  @media (min-width: 900px) {
-    .affected {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      gap: var(--s-8);
+  .affected-photo :global(.photo-placeholder) {
+    background: var(--sand-deep);
+  }
+  @media (min-width: 640px) {
+    .affected-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1000px) {
+    .affected-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr);
+      gap: var(--s-3);
+      align-items: start;
+    }
+    .affected-card {
+      height: 100%;
     }
     .stat-block {
-      min-height: 400px;
+      min-height: 330px;
     }
   }
 </style>

@@ -1,28 +1,45 @@
 ---
 import HeroDemo from '../components/visuals/HeroDemo.astro';
 import Icon from '../components/Icon.astro';
+import Marquee from '../components/Marquee.astro';
 import { SITE } from '../lib/site';
 
 // The four selling points. Each must stay true of the repository: the status line above
 // them says the code is at the research stage and not independently audited
 // (docs/WEBSITE_MISMATCHES.md, item 18).
-const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string }[] = [
+const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string; accent: string }[] = [
   {
     icon: 'shield',
     title: 'Provable privacy',
     text: 'A proven limit on what the model reveals about any one record.',
+    accent: 'blue',
   },
-  { icon: 'code', title: 'Free and open', text: 'Apache 2.0 license. No fees to use it.' },
+  { icon: 'code', title: 'Free and open', text: 'Apache 2.0 license. No fees to use it.', accent: 'teal' },
   {
     icon: 'network',
     title: 'Learns across organizations',
     text: 'One shared model. Each site keeps its own data.',
+    accent: 'clay',
   },
   {
     icon: 'verify',
     title: 'Checked, not promised',
     text: 'Published attack tests and a verify command you can run.',
+    accent: 'green',
   },
+];
+
+// The moving band under the hero. Every phrase restates something the page says in full below.
+const band = [
+  'Differential privacy',
+  'Federated learning',
+  'Secure sum',
+  'Free under Apache 2.0',
+  'A privacy report you can recheck',
+  'Published attack tests',
+  'Three studies replicated',
+  'Research stage, not yet audited',
+  'Since 2025',
 ];
 ---
 
@@ -65,7 +82,7 @@ const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: s
     <ul class="points" aria-label="Why Obscura DP">
       {
         points.map((p) => (
-          <li class="point icon-item">
+          <li class:list={['point', 'icon-item', 'is-lift', `accent-${p.accent}`]}>
             <span class="icon-tile">
               <Icon name={p.icon} />
             </span>
@@ -79,10 +96,17 @@ const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: s
     </ul>
   </div>
 </section>
+<Marquee items={band} label="Obscura DP in short" />
 
 <style>
+  /* Sand, with a soft blue glow behind the demo. Hairlines and tiles take the warm shades. */
   .hero {
-    padding-block: var(--s-6) var(--s-8);
+    padding-block: var(--s-6) var(--s-6);
+    background:
+      radial-gradient(60% 70% at 88% 12%, rgba(26, 92, 244, 0.1), transparent 70%),
+      radial-gradient(45% 55% at 0% 100%, rgba(176, 71, 13, 0.07), transparent 70%),
+      var(--sand);
+    --line: var(--sand-line);
   }
   .hero-grid {
     display: grid;
@@ -130,10 +154,12 @@ const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: s
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 50%;
-    background: var(--blue-tint);
+    background: var(--bg);
+    border: 1px solid var(--line);
     color: var(--blue);
     transition:
       background-color var(--t-hover) var(--ease),
+      border-color var(--t-hover) var(--ease),
       color var(--t-hover) var(--ease);
   }
   .icon-link-mark.is-play :global(.icon) {
@@ -146,6 +172,7 @@ const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: s
   }
   .icon-link:hover .icon-link-mark {
     background: var(--blue);
+    border-color: var(--blue);
     color: #fff;
   }
   .hero-notes {
@@ -173,8 +200,8 @@ const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: s
     margin-right: 0.25rem;
     padding: 0 0.5rem;
     border-radius: 999px;
-    background: var(--blue-tint);
-    color: var(--blue);
+    background: var(--status-done-tint);
+    color: var(--status-done);
     font-weight: 600;
   }
   .status {
@@ -193,23 +220,28 @@ const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: s
     display: flex;
     justify-content: center;
   }
+  /* Four white cards, each with its own accent color on the top edge and the icon. */
   .points {
     grid-area: points;
     list-style: none;
     display: grid;
-    gap: var(--s-2) var(--s-4);
-    padding: var(--s-3) 0 0;
-    border-top: 1px solid var(--line);
+    gap: var(--s-2);
+  }
+  .point {
+    padding: var(--s-2);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--r-panel);
   }
   @media (min-width: 560px) {
     .points {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: var(--s-3);
     }
   }
   @media (min-width: 900px) {
     .hero {
-      padding-block: var(--s-9) var(--s-8);
+      padding-block: var(--s-8) var(--s-6);
     }
     .hero-grid {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -217,7 +249,7 @@ const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: s
         'copy visual'
         'points points';
       column-gap: var(--s-8);
-      row-gap: var(--s-6);
+      row-gap: var(--s-5);
     }
     .hero-visual {
       justify-content: flex-end;
