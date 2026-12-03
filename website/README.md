@@ -72,7 +72,7 @@ On sand and sky, hairlines take the section's shade and icon tiles turn white. A
 
 - `Tabs.astro`: `variant="lines"` (the experiments) or `variant="pills"` (a row of rounded buttons that scrolls sideways on phones). `stepper` adds Back and Next under the panel. Panels go in slots `tab-0` to `tab-5`. Without JavaScript every panel is shown.
 - `Rail.astro`: a row of cards that scrolls sideways, with arrow buttons and a progress line that hide when everything fits. Pass the cards as `<li>` children. A button with `data-rail-go="2" data-rail-target="<rail id>"` jumps to the third card.
-- `Marquee.astro`: the band of phrases that drifts under the hero. It stops on hover, on focus and from its own button.
+- `Marquee.astro`: the band of phrases that drifts under the hero. It stops while the pointer rests on the phrases and from its own button. With reduced motion, without scripts and in print it stands still and wraps.
 
 **Motion.** `data-reveal` on a block makes it rise into place once when it scrolls into view. `data-countup` on a number makes it count up once. `.is-lift` raises a card on hover. With the visitor's reduced-motion setting on, none of these move and the band stands still.
 
