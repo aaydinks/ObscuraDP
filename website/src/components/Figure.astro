@@ -8,14 +8,19 @@ interface Props {
   source?: string; // may contain inline HTML (links)
   table: string; // HTML table string from dataTable()
   class?: string;
+  // Box width in px below which the narrow drawing in the "compact" slot replaces the wide one.
+  swap?: 480 | 520 | 560;
 }
-const { id, title, caption, notes, source, table, class: cls } = Astro.props;
+const { id, title, caption, notes, source, table, class: cls, swap = 480 } = Astro.props;
+// A chart may pass a second, narrow drawing for phones (see "Phone drawings" in base.css).
+const hasCompact = Astro.slots.has('compact');
 ---
 
 <figure class:list={['figure', cls]} id={id}>
   {title && <p class="figure-title">{title}</p>}
-  <div class="figure-body">
+  <div class:list={['figure-body', hasCompact && `chart-swap swap-${swap}`]}>
     <slot />
+    <slot name="compact" />
   </div>
   <span class="figure-live visually-hidden" aria-live="polite"></span>
   <figcaption>
@@ -55,6 +60,10 @@ const { id, title, caption, notes, source, table, class: cls } = Astro.props;
   }
   .figure-body :global(.chart) {
     min-width: var(--chart-min, 480px);
+  }
+  .figure-body :global(.chart-compact) {
+    min-width: 260px;
+    max-width: 420px;
   }
   .figure-body :global(.chart:focus-visible) {
     outline: 2px solid var(--blue);

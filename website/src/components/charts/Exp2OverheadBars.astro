@@ -44,6 +44,13 @@ const panels = [
 const pw = 300;
 const f = frame(pw, 170, { top: 28, right: 16, bottom: 30, left: 110 });
 const barH = 22;
+const label = `Two paired bar charts on logarithmic axes. Aggregation time per round: plaintext ${plainMs.toFixed(3)} milliseconds versus encrypted ${heMs.toFixed(1)} milliseconds, about ${Math.round(timeRatio)} times slower. Upload per client: plaintext ${plainKB.toFixed(1)} kilobytes versus encrypted ${heKB.toFixed(0)} kilobytes, about ${Math.round(sizeRatio)} times larger.`;
+
+// Phone drawing, 320 units wide: the two panels stack, and each bar has its name and value
+// on one line with the bar below.
+const c = { width: 320, left: 18, right: 20, pitch: 178, rowTop: 48, rowPitch: 46, barH: 18 };
+const cInnerW = c.width - c.left - c.right;
+const cHeight = c.pitch * (panels.length - 1) + 160;
 const table = dataTable({
   caption: 'Encryption overhead, mean over 5 seeds',
   columns: ['Measure', 'Plaintext', 'Encrypted (CKKS)', 'Ratio'],
@@ -61,14 +68,7 @@ const table = dataTable({
   source={`Source: Experiment 2, <code>results/results_multiseed.json</code>. <a href="${EXPERIMENT_FOLDERS.exp2}" rel="noopener">Code and data on GitHub</a>.`}
   table={table}
 >
-  <svg
-    class="chart"
-    viewBox={`0 0 ${pw * 2 + 24} ${f.height}`}
-    role="img"
-    tabindex="0"
-    aria-label={`Two paired bar charts on logarithmic axes. Aggregation time per round: plaintext ${plainMs.toFixed(3)} milliseconds versus encrypted ${heMs.toFixed(1)} milliseconds, about ${Math.round(timeRatio)} times slower. Upload per client: plaintext ${plainKB.toFixed(1)} kilobytes versus encrypted ${heKB.toFixed(0)} kilobytes, about ${Math.round(sizeRatio)} times larger.`}
-    data-animate
-  >
+  <svg class="chart chart-wide" viewBox={`0 0 ${pw * 2 + 24} ${f.height}`} role="img" tabindex="0" aria-label={label} data-animate>
     {
       panels.map((p, pi) => {
         const x = scaleLog().domain(p.domain).range([0, f.innerW]);
@@ -101,6 +101,54 @@ const table = dataTable({
               );
             })}
             <text class="tick" x={f.innerW} y={f.innerH + 32} text-anchor="end">
+              {p.unit}, log scale · {p.ratio}
+            </text>
+          </g>
+        );
+      })
+    }
+  </svg>
+
+  <svg
+    slot="compact"
+    class="chart chart-compact"
+    viewBox={`0 0 ${c.width} ${cHeight}`}
+    role="img"
+    tabindex="0"
+    aria-label={label}
+    data-animate
+  >
+    {
+      panels.map((p, pi) => {
+        const x = scaleLog().domain(p.domain).range([0, cInnerW]);
+        const lastBar = c.rowTop + (p.bars.length - 1) * c.rowPitch + c.barH;
+        return (
+          <g transform={`translate(${c.left},${pi * c.pitch})`}>
+            <text class="series-label fill-ink" x={4 - c.left} y="16">
+              {p.title}
+            </text>
+            {p.bars.map((b, bi) => {
+              const yy = c.rowTop + bi * c.rowPitch;
+              const w = Math.max(2, r2(x(b.v)));
+              return (
+                <g>
+                  <text class="tick" x={4 - c.left} y={yy - 7}>
+                    {b.label}
+                  </text>
+                  <text class="value-label fill-ink" x={cInnerW + c.right - 4} y={yy - 7} text-anchor="end">
+                    {b.fmt}
+                  </text>
+                  {p.ticks.map((t) => <line class="grid-line" x1={r2(x(t))} x2={r2(x(t))} y1={yy - 3} y2={yy + c.barH + 3} />)}
+                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-blue']} x="0" y={yy} width={w} height={c.barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
+                </g>
+              );
+            })}
+            {p.ticks.map((t) => (
+              <text class="tick" x={r2(x(t))} y={lastBar + 20} text-anchor="middle">
+                {t}
+              </text>
+            ))}
+            <text class="tick" x={4 - c.left} y={lastBar + 42}>
               {p.unit}, log scale · {p.ratio}
             </text>
           </g>
