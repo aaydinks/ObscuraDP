@@ -51,7 +51,7 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
         <button type="button" class="btn btn-outline step-btn" data-tabs-prev hidden>
           <span aria-hidden="true">←</span> Back
         </button>
-        <p class="steps-count">
+        <p class="steps-count" aria-live="polite">
           Step <span data-tabs-count>1</span> of {tabs.length}
         </p>
         <button type="button" class="btn btn-primary step-btn" data-tabs-next>
@@ -251,6 +251,13 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
       display: inline;
     }
   }
+  /* In print every panel shows (see base.css), so the buttons have nothing to do. */
+  @media print {
+    .tabs .tablist,
+    .tabs .steps {
+      display: none;
+    }
+  }
 </style>
 
 <script>
@@ -281,8 +288,12 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
       }
       // Charts inside a previously hidden panel need their draw-in triggered.
       panels[i].querySelectorAll('.chart[data-animate]').forEach((c) => c.classList.add('is-visible'));
+      // A step button that hides itself while it has focus hands focus to the other one.
+      const had = document.activeElement;
       if (prev) prev.hidden = i === 0;
       if (next) next.hidden = i === tabs.length - 1;
+      if (next?.hidden && had === next) prev?.focus();
+      if (prev?.hidden && had === prev) next?.focus();
       if (count) count.textContent = String(i + 1);
       if (nextLabel) nextLabel.textContent = tabs[i + 1]?.querySelector('.tab-label')?.textContent ?? '';
     };

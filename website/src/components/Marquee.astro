@@ -1,39 +1,34 @@
 ---
 // A band of short phrases that drifts sideways under the hero. The phrases are read once by
-// screen readers (the repeated copy is hidden from them), the band stops while the pointer or
-// keyboard focus is on it, and the button at its end stops and starts it. With reduced motion
-// it does not move at all.
+// screen readers (the repeated copies are hidden from them), the band stops while the pointer
+// rests on the phrases, and the button at its end stops and starts it. It moves only once its
+// script has started it. With reduced motion, without scripts and in print it stands still and
+// shows the phrases once, wrapped onto as many lines as they need.
 interface Props {
   items: string[];
   label: string;
 }
 const { items, label } = Astro.props;
 const dots = ['is-blue', 'is-teal', 'is-gold', 'is-pink'];
+// Four copies, so the band has no gap on very wide screens. The first is the real list.
+const copies = [0, 1, 2, 3];
 ---
 
 <div class="marquee" data-marquee>
   <div class="marquee-window">
     <div class="marquee-track">
-      <ul class="marquee-list" aria-label={label}>
-        {
-          items.map((text, i) => (
-            <li>
-              <span class:list={['marquee-dot', dots[i % dots.length]]} aria-hidden="true" />
-              {text}
-            </li>
-          ))
-        }
-      </ul>
-      <ul class="marquee-list" aria-hidden="true">
-        {
-          items.map((text, i) => (
-            <li>
-              <span class:list={['marquee-dot', dots[i % dots.length]]} />
-              {text}
-            </li>
-          ))
-        }
-      </ul>
+      {
+        copies.map((copy) => (
+          <ul class="marquee-list" aria-label={copy === 0 ? label : undefined} aria-hidden={copy === 0 ? undefined : 'true'}>
+            {items.map((text, i) => (
+              <li>
+                <span class:list={['marquee-dot', dots[i % dots.length]]} aria-hidden={copy === 0 ? 'true' : undefined} />
+                {text}
+              </li>
+            ))}
+          </ul>
+        ))
+      }
     </div>
   </div>
   <button type="button" class="marquee-toggle" data-marquee-toggle aria-pressed="false" aria-label="Pause the moving band">
@@ -55,28 +50,27 @@ const dots = ['is-blue', 'is-teal', 'is-gold', 'is-pink'];
     min-width: 0;
     overflow: hidden;
     contain: inline-size;
-    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
   }
   .marquee-track {
     display: flex;
-    width: max-content;
-    animation: marquee 48s linear infinite;
   }
-  .marquee:hover .marquee-track,
-  .marquee:focus-within .marquee-track,
-  .marquee.is-paused .marquee-track {
-    animation-play-state: paused;
-  }
+  /* Standing still: the real list only, wrapped onto a few tight lines and centered. */
   .marquee-list {
     list-style: none;
     display: flex;
-    flex: none;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0.625rem var(--side);
+  }
+  .marquee-list[aria-hidden='true'] {
+    display: none;
   }
   .marquee-list li {
     display: inline-flex;
     align-items: center;
     gap: 0.625rem;
-    padding: 0.875rem 1.5rem;
+    padding: 0.1875rem 0.5rem;
     font-size: var(--fs-small);
     font-weight: 500;
     letter-spacing: 0.01em;
@@ -101,7 +95,7 @@ const dots = ['is-blue', 'is-teal', 'is-gold', 'is-pink'];
   }
   .marquee-toggle {
     flex: none;
-    display: inline-grid;
+    display: none;
     place-items: center;
     width: 44px;
     height: 44px;
@@ -131,30 +125,55 @@ const dots = ['is-blue', 'is-teal', 'is-gold', 'is-pink'];
       transform: translateX(-50%);
     }
   }
-  /* Reduced motion: one still row that can be swiped, and no button. */
-  @media (prefers-reduced-motion: reduce) {
-    .marquee-track {
-      animation: none;
+  /* Moving: one row of all four copies, slid along by two copies at a time. Only once the
+     script has started the band, and never in print. */
+  @media screen {
+    .marquee.is-live .marquee-window {
+      mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
     }
-    .marquee-window {
-      overflow-x: auto;
-      scrollbar-width: none;
-      mask-image: none;
+    .marquee.is-live .marquee-track {
+      width: max-content;
+      animation: marquee 96s linear infinite;
     }
-    .marquee-list[aria-hidden='true'],
-    .marquee-toggle {
-      display: none;
+    .marquee.is-live .marquee-list {
+      flex: none;
+      flex-wrap: nowrap;
+      padding: 0;
+    }
+    .marquee.is-live .marquee-list li {
+      padding: 0.875rem 1.5rem;
+    }
+    .marquee.is-live .marquee-list[aria-hidden='true'] {
+      display: flex;
+    }
+    .marquee.is-live .marquee-toggle {
+      display: inline-grid;
+    }
+    .marquee.is-paused .marquee-track {
+      animation-play-state: paused;
+    }
+  }
+  /* Resting the pointer on the phrases stops them. Not on touch screens, where a tap would
+     leave the band stuck. */
+  @media screen and (hover: hover) {
+    .marquee-window:hover .marquee-track {
+      animation-play-state: paused;
     }
   }
 </style>
 
 <script>
+  // The band moves only while the visitor has not asked for reduced motion. The button keeps
+  // one name and is marked pressed while the band is paused.
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
   document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((root) => {
     const btn = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+    const start = () => root.classList.toggle('is-live', motion.matches);
+    start();
+    motion.addEventListener('change', start);
     btn?.addEventListener('click', () => {
       const paused = root.classList.toggle('is-paused');
       btn.setAttribute('aria-pressed', String(paused));
-      btn.setAttribute('aria-label', paused ? 'Start the moving band' : 'Pause the moving band');
     });
   });
 </script>

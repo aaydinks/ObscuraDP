@@ -107,6 +107,7 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
         ))
       }
     </div>
+    <p class="visually-hidden" aria-live="polite" data-roadmap-live></p>
 
     <Rail label="Roadmap phases" itemWidth="18rem" class="timeline">
       {
@@ -134,6 +135,9 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
                 );
               })}
             </ul>
+            <p class="phase-empty" data-empty hidden>
+              Nothing with this status here.
+            </p>
           </li>
         ))
       }
@@ -164,6 +168,9 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
           ))
         }
       </Rail>
+      <p class="phase-empty" data-empty hidden>
+        Nothing with this status here.
+      </p>
     </div>
   </div>
 </Section>
@@ -173,7 +180,7 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
     max-width: 22ch;
     margin-top: var(--s-1);
   }
-  /* Status buttons: press one to keep its lines bright and fade the rest. */
+  /* Status buttons: press one to show only its lines and workstreams. */
   .filter {
     display: flex;
     flex-wrap: wrap;
@@ -210,14 +217,6 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-weight: 500;
-  }
-  [data-roadmap] [data-state] {
-    transition: opacity 240ms var(--ease);
-  }
-  [data-roadmap][data-show='done'] [data-state]:not([data-state='done']),
-  [data-roadmap][data-show='progress'] [data-state]:not([data-state='progress']),
-  [data-roadmap][data-show='planned'] [data-state]:not([data-state='planned']) {
-    opacity: 0.3;
   }
 
   /* Phases: three white cards. They sit side by side when they fit and scroll sideways when not. */
@@ -293,6 +292,11 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
   .item-mark.is-planned :global(circle) {
     fill: var(--status-planned-accent);
   }
+  .phase-empty {
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--muted);
+  }
   /* A phase with many lines is wider on large screens and sets them in two columns. */
   @media (min-width: 1200px) {
     .phase.is-long {
@@ -333,21 +337,43 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
     font-size: var(--fs-body);
     line-height: 1.3;
   }
+  .ws[hidden] {
+    display: none;
+  }
   .ws-what {
     font-size: var(--fs-small);
     line-height: 1.5;
   }
+  @media print {
+    .filter {
+      display: none;
+    }
+  }
 </style>
 
 <script>
+  const names: Record<string, string> = { done: 'done', progress: 'in progress', planned: 'planned' };
+
   document.querySelectorAll<HTMLElement>('[data-roadmap]').forEach((root) => {
     const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-state]'));
+    const groups = Array.from(root.querySelectorAll<HTMLElement>('.phase, .workstreams'));
+    const live = root.querySelector<HTMLElement>('[data-roadmap-live]');
     buttons.forEach((b) =>
       b.addEventListener('click', () => {
         // Pressing the active status again goes back to showing everything.
         const want = b.getAttribute('aria-pressed') === 'true' ? 'all' : (b.dataset.filter ?? 'all');
         root.dataset.show = want;
         buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filter === want)));
+        // Lines and workstreams of other statuses are hidden. Phases stay, so the timeline
+        // keeps its shape, and say so when none of their lines is left. So do the workstreams.
+        lines.forEach((el) => (el.hidden = want !== 'all' && el.dataset.state !== want));
+        groups.forEach((p) => {
+          const empty = p.querySelector<HTMLElement>('[data-empty]');
+          if (empty) empty.hidden = p.querySelector('[data-state]:not([hidden])') !== null;
+        });
+        const n = lines.filter((el) => !el.hidden).length;
+        if (live) live.textContent = want === 'all' ? `Showing all ${n} items` : `Showing ${n} ${names[want] ?? want} ${n === 1 ? 'item' : 'items'}`;
       }),
     );
   });

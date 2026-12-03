@@ -746,6 +746,19 @@ figcaption a:hover {
   }
 }
 
+/* In print, blocks that have not been scrolled to yet show anyway, and so does every tab panel. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  [role='tabpanel'][hidden] {
+    display: block !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
