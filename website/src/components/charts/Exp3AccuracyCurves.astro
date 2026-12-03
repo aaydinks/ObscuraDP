@@ -17,6 +17,14 @@ const x = scaleLinear().domain([1, rounds]).range([0, f.innerW]);
 const y = scaleLinear().domain([15, 45]).range([f.innerH, 0]);
 const yTicks = [15, 20, 25, 30, 35, 40, 45];
 const agreement = (data.agreement as { he_vs_plain_max_abs: number }).he_vs_plain_max_abs;
+const label = `Line chart of test accuracy over six rounds for plaintext, fully encrypted and selectively encrypted training. All three start at 19.95 percent and end between ${(Math.min(...series.map((s) => curves[s.key][rounds - 1])) * 100).toFixed(1)} and ${(Math.max(...series.map((s) => curves[s.key][rounds - 1])) * 100).toFixed(1)} percent.`;
+
+// Phone drawing, 320 units wide: the three line names, each with its last value, move from
+// the right edge to a key above the plot.
+const c = frame(320, 318, { top: 82, right: 12, bottom: 46, left: 42 });
+const cx = scaleLinear().domain([1, rounds]).range([0, c.innerW]);
+const cy = scaleLinear().domain([15, 45]).range([c.innerH, 0]);
+const cMid = c.innerW / 2 - (c.margin.left - c.margin.right) / 2; // middle of the whole drawing
 
 const table = dataTable({
   caption: 'Test accuracy by round, ResNet-18 on CIFAR-10',
@@ -33,14 +41,7 @@ const table = dataTable({
   source={`Source: Experiment 3, <code>results/accuracy.json</code>. <a href="${EXPERIMENT_FOLDERS.exp3}" rel="noopener">Code and data on GitHub</a>.`}
   table={table}
 >
-  <svg
-    class="chart"
-    viewBox={`0 0 ${f.width} ${f.height}`}
-    role="img"
-    tabindex="0"
-    aria-label={`Line chart of test accuracy over six rounds for plaintext, fully encrypted and selectively encrypted training. All three start at 19.95 percent and end between ${(Math.min(...series.map((s) => curves[s.key][rounds - 1])) * 100).toFixed(1)} and ${(Math.max(...series.map((s) => curves[s.key][rounds - 1])) * 100).toFixed(1)} percent.`}
-    data-animate
-  >
+  <svg class="chart chart-wide" viewBox={`0 0 ${f.width} ${f.height}`} role="img" tabindex="0" aria-label={label} data-animate>
     <g transform={`translate(${f.margin.left},${f.margin.top})`}>
       {
         yTicks.map((t) => (
@@ -79,6 +80,64 @@ const table = dataTable({
         })
       }
       <text class="axis-title" x={f.innerW / 2} y={f.innerH + 38} text-anchor="middle">Federated round</text>
+    </g>
+  </svg>
+
+  <svg
+    slot="compact"
+    class="chart chart-compact"
+    viewBox={`0 0 ${c.width} ${c.height}`}
+    role="img"
+    tabindex="0"
+    aria-label={label}
+    data-animate
+  >
+    <g>
+      {
+        series.map((s, si) => (
+          <g>
+            <line class={`stroke-${s.cls}`} x1="4" x2="26" y1={13 + si * 22} y2={13 + si * 22} stroke-width={s.cls === 'blue' ? 2 : 1.5} />
+            <circle class={`fill-${s.cls}`} cx="15" cy={13 + si * 22} r="4" stroke="#fff" stroke-width="1.5" />
+            <text class={`series-label fill-${s.cls === 'soft' ? 'muted' : s.cls}`} x="32" y={13 + si * 22} dy="0.35em">
+              {s.label} {(curves[s.key][rounds - 1] * 100).toFixed(1)}%
+            </text>
+          </g>
+        ))
+      }
+    </g>
+    <g transform={`translate(${c.margin.left},${c.margin.top})`}>
+      {
+        yTicks.map((t) => (
+          <g>
+            <line class="grid-line" x1="0" x2={c.innerW} y1={r2(cy(t))} y2={r2(cy(t))} />
+            <text class="tick" x="-8" y={r2(cy(t))} dy="0.32em" text-anchor="end">
+              {t}%
+            </text>
+          </g>
+        ))
+      }
+      {
+        Array.from({ length: rounds }, (_, i) => (
+          <text class="tick" x={r2(cx(i + 1))} y={c.innerH + 20} text-anchor="middle">
+            {i + 1}
+          </text>
+        ))
+      }
+      <line class="axis-line" x1="0" x2={c.innerW} y1={c.innerH} y2={c.innerH} />
+      {
+        series.map((s) => {
+          const pts = curves[s.key].map((v, i) => [cx(i + 1), cy(v * 100)] as [number, number]);
+          return (
+            <g>
+              <path class={`draw-line stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.cls === 'blue' ? 2 : 1.5} />
+              {curves[s.key].map((v, i) => (
+                <circle class={`draw-fade fill-${s.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${s.label}, round ${i + 1}: ${(v * 100).toFixed(2)}%`} />
+              ))}
+            </g>
+          );
+        })
+      }
+      <text class="axis-title" x={cMid} y={c.innerH + 40} text-anchor="middle">Federated round</text>
     </g>
   </svg>
 </Figure>
