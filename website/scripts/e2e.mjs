@@ -54,6 +54,26 @@ const browser = await chromium.launch();
   for (let i = 1; i < stepCount; i++) await page.keyboard.press('Enter');
   const handedTo = await page.evaluate(() => document.activeElement?.matches('#framework-tabs [data-tabs-prev]'));
   check(handedTo === true, 'framework Next hands focus to Back on the last step');
+  // Next pressed further down the page brings the tab row back just under the header.
+  await page.click('#framework-tabs-tab-1');
+  await page.evaluate(() => {
+    const s = document.querySelector('#framework-tabs .steps');
+    window.scrollTo({ top: window.scrollY + s.getBoundingClientRect().top - 250, behavior: 'instant' });
+  });
+  await page.click('#framework-tabs [data-tabs-next]');
+  await page.evaluate(async () => {
+    let last = -1;
+    for (let same = 0; same < 5; ) {
+      await new Promise((r) => setTimeout(r, 100));
+      same = window.scrollY === last ? same + 1 : 0;
+      last = window.scrollY;
+    }
+  });
+  const rowAt = await page.evaluate(() => ({
+    row: document.querySelector('#framework-tabs [role="tablist"]').getBoundingClientRect().top,
+    header: document.getElementById('site-header').getBoundingClientRect().bottom,
+  }));
+  check(rowAt.row >= rowAt.header && rowAt.row < rowAt.header + 40, `framework Next brings the tab row under the header (${Math.round(rowAt.row)}px, header ${Math.round(rowAt.header)}px)`);
 
   // Slider arrow keys. The dial is the second step of the framework.
   await page.click('#framework-tabs-tab-1');
@@ -286,6 +306,15 @@ const browser = await chromium.launch();
     return { status: r.status, body: await r.json() };
   });
   check(res.status === 422 && res.body.fields?.email, `server validation returns 422 with field errors`);
+  await page.close();
+}
+
+// ---------- 1024 ----------
+{
+  // The four results fit side by side, so their row has no arrows or progress line.
+  const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  check(await page.isHidden('.results-rail [data-rail-controls]'), 'results row has no controls at 1024px');
   await page.close();
 }
 

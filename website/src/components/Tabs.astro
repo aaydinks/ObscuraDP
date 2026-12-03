@@ -64,9 +64,6 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
 </div>
 
 <style>
-  .tabs {
-    scroll-margin-top: calc(var(--header-h) + 16px);
-  }
   .tab {
     text-align: left;
     background: none;
@@ -301,8 +298,15 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
     const step = (delta: number) => {
       const i = Math.min(tabs.length - 1, Math.max(0, current + delta));
       select(i, false);
-      // Bring the top of the new panel back under the header if it scrolled away.
-      if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+      // Once the new panel is laid out, bring the tab row back just under the header if it is
+      // out of sight. The page height changes with the panel, so this waits a frame.
+      requestAnimationFrame(() => {
+        const headerH = document.getElementById('site-header')?.offsetHeight ?? 0;
+        const row = (list ?? root).getBoundingClientRect();
+        if (row.top >= headerH && row.bottom <= window.innerHeight) return;
+        const top = window.scrollY + root.getBoundingClientRect().top - headerH - 16;
+        window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+      });
     };
     prev?.addEventListener('click', () => step(-1));
     next?.addEventListener('click', () => step(1));

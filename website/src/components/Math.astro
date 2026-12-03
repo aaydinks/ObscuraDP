@@ -26,9 +26,10 @@ const html = katex.renderToString(tex, { displayMode: display, throwOnError: tru
   .math-inline {
     color: var(--ink);
   }
+  /* Small enough on phones that a one-line formula fits at 360 px, and still about 15 px. */
   @media (max-width: 480px) {
     .math-display {
-      font-size: 0.95rem;
+      font-size: 0.78rem;
       padding-inline: 0;
     }
   }

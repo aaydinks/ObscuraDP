@@ -145,7 +145,7 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
 
     <div class="workstreams">
       <h3>Workstreams</h3>
-      <Rail label="Workstreams" itemWidth="16rem">
+      <Rail label="Workstreams" itemWidth="16rem" wideItemWidth="13.25rem">
         {
           workstreams.map((w, i) => (
             <li class:list={['ws', `is-${statusKey(w.status)}`]} data-state={statusKey(w.status)}>
@@ -180,14 +180,16 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
     max-width: 22ch;
     margin-top: var(--s-1);
   }
-  /* Status buttons: press one to show only its lines and workstreams. */
+  /* Status buttons: press one to show only its lines and workstreams. They sit inline so their
+     lines can be balanced, with no button left alone on the last. */
   .filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     margin-top: var(--s-4);
+    margin-bottom: -0.5rem;
+    text-wrap: balance;
   }
   .filter-btn {
+    vertical-align: top;
+    margin: 0 0.5rem 0.5rem 0;
     min-height: 36px;
     cursor: pointer;
     transition:
@@ -359,6 +361,8 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
     const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-state]'));
     const groups = Array.from(root.querySelectorAll<HTMLElement>('.phase, .workstreams'));
     const live = root.querySelector<HTMLElement>('[data-roadmap-live]');
+    const phases = Array.from(root.querySelectorAll<HTMLElement>('.phase'));
+    const row = root.querySelector<HTMLElement>('.timeline [data-rail-track]');
     buttons.forEach((b) =>
       b.addEventListener('click', () => {
         // Pressing the active status again goes back to showing everything.
@@ -374,6 +378,14 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
         });
         const n = lines.filter((el) => !el.hidden).length;
         if (live) live.textContent = want === 'all' ? `Showing all ${n} items` : `Showing ${n} ${names[want] ?? want} ${n === 1 ? 'item' : 'items'}`;
+        // When the phases scroll sideways, bring the first one that still has a line to the
+        // left of the row, or go back to the start for all. The page itself does not move.
+        if (row && row.scrollWidth > row.clientWidth) {
+          const first = want === 'all' ? undefined : phases.find((p) => p.querySelector('[data-state]:not([hidden])'));
+          const left = first && phases[0] ? first.offsetLeft - phases[0].offsetLeft : 0;
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          row.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
+        }
       }),
     );
   });

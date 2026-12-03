@@ -229,15 +229,17 @@ const goals: Goal[] = [
     color: var(--status-progress);
   }
 
-  /* One button per goal, in the goal's own color. Each jumps the row below to its card. */
+  /* One button per goal, in the goal's own color. Each jumps the row below to its card. The
+     buttons sit inline so their lines can be balanced, with no button left alone on the last. */
   .goal-jump {
     margin-top: var(--s-5);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    margin-bottom: -0.5rem;
+    text-wrap: balance;
   }
   .goal-chip {
     display: inline-flex;
+    vertical-align: top;
+    margin: 0 0.5rem 0.5rem 0;
     align-items: center;
     gap: 0.5rem;
     min-height: 44px;

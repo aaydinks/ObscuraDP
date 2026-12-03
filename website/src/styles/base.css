@@ -691,41 +691,42 @@ figcaption a:hover {
   fill: var(--chart-gray);
 }
 
-/* One-time draw-in when the figure scrolls into view */
+/* One-time draw-in when the figure scrolls into view. Like data-reveal below, the start
+   states need the `js` class, so without JavaScript the charts are drawn in full. */
 @media (prefers-reduced-motion: no-preference) {
-  .chart[data-animate] .draw-bar {
+  .js .chart[data-animate] .draw-bar {
     transform-box: fill-box;
     transform-origin: left center;
     transform: scaleX(0);
     transition: transform 700ms var(--ease);
   }
 
-  .chart[data-animate] .draw-bar.vertical {
+  .js .chart[data-animate] .draw-bar.vertical {
     transform-origin: center bottom;
     transform: scaleY(0);
   }
 
-  .chart[data-animate] .draw-line {
+  .js .chart[data-animate] .draw-line {
     stroke-dasharray: 2000;
     stroke-dashoffset: 2000;
     transition: stroke-dashoffset 1100ms var(--ease);
   }
 
-  .chart[data-animate] .draw-fade {
+  .js .chart[data-animate] .draw-fade {
     opacity: 0;
     transition: opacity 600ms var(--ease) 500ms;
   }
 
-  .chart[data-animate].is-visible .draw-bar,
-  .chart[data-animate].is-visible .draw-bar.vertical {
+  .js .chart[data-animate].is-visible .draw-bar,
+  .js .chart[data-animate].is-visible .draw-bar.vertical {
     transform: none;
   }
 
-  .chart[data-animate].is-visible .draw-line {
+  .js .chart[data-animate].is-visible .draw-line {
     stroke-dashoffset: 0;
   }
 
-  .chart[data-animate].is-visible .draw-fade {
+  .js .chart[data-animate].is-visible .draw-fade {
     opacity: 1;
   }
 }

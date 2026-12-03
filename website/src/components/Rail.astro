@@ -13,11 +13,14 @@ interface Props {
   class?: string;
   // Width of one card as a CSS length. Narrow screens show one card and a peek of the next.
   itemWidth?: string;
+  // A narrower card width from 900 px up, so a short row fits without scrolling there.
+  wideItemWidth?: string;
 }
-const { label, id, class: cls, itemWidth = '22rem' } = Astro.props;
+const { label, id, class: cls, itemWidth = '22rem', wideItemWidth } = Astro.props;
+const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wideItemWidth}` : `--rail-item: ${itemWidth}`;
 ---
 
-<div class:list={['rail', cls]} data-rail id={id} style={`--rail-item: ${itemWidth}`}>
+<div class:list={['rail', cls]} data-rail id={id} style={vars}>
   <ul class="rail-track" tabindex="0" aria-label={label} data-rail-track>
     <slot />
   </ul>
@@ -66,6 +69,29 @@ const { label, id, class: cls, itemWidth = '22rem' } = Astro.props;
     flex: 1 0 min(var(--rail-item), 84%);
     min-width: 0;
     scroll-snap-align: start;
+  }
+  @media (min-width: 900px) {
+    .rail-track > :global(*) {
+      flex-basis: min(var(--rail-item-wide, var(--rail-item)), 84%);
+    }
+  }
+  /* On phones each card is as tall as its own content. */
+  @media (max-width: 639px) {
+    .rail-track {
+      align-items: flex-start;
+    }
+  }
+  /* From 768 px the edge with more cards beyond it fades out instead of cutting a card. */
+  @media screen and (min-width: 768px) {
+    .rail[data-more='right'] .rail-track {
+      mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    }
+    .rail[data-more='left'] .rail-track {
+      mask-image: linear-gradient(to right, transparent, #000 3rem);
+    }
+    .rail[data-more='both'] .rail-track {
+      mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+    }
   }
   .rail-controls {
     margin-top: var(--s-1);
@@ -176,8 +202,12 @@ const { label, id, class: cls, itemWidth = '22rem' } = Astro.props;
       const fits = max <= 4;
       controls.hidden = fits;
       track.tabIndex = fits ? -1 : 0;
-      prev.setAttribute('aria-disabled', String(track.scrollLeft <= 2));
-      next.setAttribute('aria-disabled', String(track.scrollLeft >= max - 2));
+      const atStart = track.scrollLeft <= 2;
+      const atEnd = track.scrollLeft >= max - 2;
+      prev.setAttribute('aria-disabled', String(atStart));
+      next.setAttribute('aria-disabled', String(atEnd));
+      // Which edges have more cards beyond them, for the fade.
+      root.dataset.more = fits ? 'none' : atStart ? 'right' : atEnd ? 'left' : 'both';
       const shown = track.scrollWidth > 0 ? track.clientWidth / track.scrollWidth : 1;
       const pos = max > 0 ? track.scrollLeft / max : 0;
       bar.style.width = `${Math.min(100, shown * 100)}%`;

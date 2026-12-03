@@ -74,8 +74,8 @@ const jsonLd = {
         if (!window.__motion) document.documentElement.classList.remove('js');
       }, 3000);
     </script>
-    <!-- Without JavaScript every tab panel is shown, one after the other, and the buttons that
-         only work with it are taken away. -->
+    <!-- Without JavaScript every tab panel is shown, one after the other with a rule between
+         them, and the controls that only work with it are taken away. -->
     <noscript>
       <style>
         [role='tabpanel'][hidden] {
@@ -86,8 +86,16 @@ const jsonLd = {
         [data-rail-controls],
         [data-marquee-toggle],
         [data-roadmap] .filter,
-        #community .goal-jump {
+        #community .goal-jump,
+        [data-privacy-slider] input[type='range'],
+        [data-privacy-slider] .dial-ends,
+        [data-privacy-slider] [data-redraw] {
           display: none !important;
+        }
+        [role='tabpanel'] + [role='tabpanel'] {
+          margin-top: var(--s-5);
+          padding-top: var(--s-5);
+          border-top: 1px solid var(--line);
         }
       </style>
     </noscript>

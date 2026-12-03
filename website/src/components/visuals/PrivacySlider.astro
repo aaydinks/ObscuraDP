@@ -21,13 +21,15 @@ const barW = band * 0.42;
 const ticks = [0, 10, 20, 30, 40];
 const ceiling = attackerCeiling(EPS0);
 const advCeiling = advantageCeiling(EPS0);
+// The same wording the script writes when the dial moves.
+const words = (e: number) => (e < 1 ? 'strong privacy' : e < 3 ? 'moderate privacy' : 'weaker privacy, higher accuracy');
 ---
 
 <div class="dial" data-privacy-slider data-true={JSON.stringify(TRUE)} data-max={maxY} data-ih={ih}>
   <div class="dial-control">
     <div class="dial-head">
       <label for="eps-range" class="dial-label">Privacy budget ε</label>
-      <output for="eps-range" class="dial-value mono" id="eps-value">1.0</output>
+      <output for="eps-range" class="dial-value mono" id="eps-value">{EPS0.toFixed(1)}</output>
     </div>
     <input
       type="range"
@@ -38,8 +40,8 @@ const advCeiling = advantageCeiling(EPS0);
       value="500"
       aria-valuemin="0.1"
       aria-valuemax="10"
-      aria-valuenow="1"
-      aria-valuetext="epsilon 1.0, strong privacy"
+      aria-valuenow={EPS0.toFixed(2)}
+      aria-valuetext={`epsilon ${EPS0.toFixed(1)}, ${words(EPS0)}`}
     />
     <div class="dial-ends">
       <span>Health records · ε &lt; 1</span>
@@ -349,7 +351,8 @@ const advCeiling = advantageCeiling(EPS0);
     let seed = 2027;
 
     const toEps = (pos: number) => 10 ** (LOG_MIN + (pos / 1000) * (LOG_MAX - LOG_MIN));
-    const fmt = (e: number) => (e >= 10 ? e.toFixed(0) : e >= 1 ? e.toFixed(1) : e.toFixed(2));
+    // Epsilon and the error always show one decimal place, percentages none.
+    const fmt = (e: number) => e.toFixed(1);
     const words = (e: number) => (e < 1 ? 'strong privacy' : e < 3 ? 'moderate privacy' : 'weaker privacy, higher accuracy');
 
     function render(fresh: boolean) {
@@ -367,9 +370,9 @@ const advCeiling = advantageCeiling(EPS0);
         bars[i].setAttribute('data-tip', `${r} released (true ${t})`);
       });
       const err = 1 / eps;
-      errOut.textContent = `± ${err >= 10 ? err.toFixed(0) : err.toFixed(1)}`;
-      atkOut.textContent = `${(attackerCeiling(eps) * 100).toFixed(eps >= 5 ? 1 : 0)}%`;
-      advOut.textContent = `${(advantageCeiling(eps) * 100).toFixed(eps >= 5 ? 1 : 0)}%`;
+      errOut.textContent = `± ${err.toFixed(1)}`;
+      atkOut.textContent = `${(attackerCeiling(eps) * 100).toFixed(0)}%`;
+      advOut.textContent = `${(advantageCeiling(eps) * 100).toFixed(0)}%`;
     }
 
     range.addEventListener('input', () => render(false));
