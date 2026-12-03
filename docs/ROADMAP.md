@@ -205,6 +205,9 @@ Gate decisions: see `docs/ROADMAP_STATUS.md`, "Decisions needed".
 
 ## Phase 7, after release (added)
 
+**Continued in `docs/ROADMAP_V1.md`** (proposed 2026-12-03): what is still missing for a complete
+library, and sessions S23 to S36 up to version 1.0. The paragraph below is the first sketch.
+
 An "Adopters" page and a no-telemetry template for partners to report protected record counts; issue
 templates and starter issues for student contributors; a JOSS paper draft; v0.2 scope (threshold encryption
 through OpenFHE once its Python wheel is portable, dropout-tolerant secure sums, accounted hyperparameter
