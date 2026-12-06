@@ -3,6 +3,7 @@
 // number here must appear, with the same conditions, in the source document
 // it links to. Targets that are not yet met live in Impact.astro.
 import Section from '../components/Section.astro';
+import GitHubMark from '../components/GitHubMark.astro';
 import { SITE } from '../lib/site';
 import benchmark from '../data/benchmark.json';
 
@@ -69,7 +70,8 @@ const results: {
     <p class="label"><span class="badge">Measured</span> Recorded in the repository</p>
     <h2 id="results-title">What we have measured so far.</h2>
     <p class="results-lede">
-      Each number links to its source. Targets not yet reached are under <a href="#impact">Impact</a>.
+      The GitHub mark under each number opens its source. Targets not yet reached are under{' '}
+      <a href="#impact">Impact</a>.
     </p>
   </div>
 
@@ -92,8 +94,14 @@ const results: {
               <p>{r.more}</p>
             </details>
           )}
-          <a class="result-source" href={`${blob}/${r.source}`} rel="noopener">
-            Source: {r.source.replace('docs/', '')}
+          <a
+            class="result-source"
+            href={`${blob}/${r.source}`}
+            rel="noopener"
+            aria-label={`Source on GitHub: ${r.source.replace('docs/', '')}`}
+            title={`Source on GitHub: ${r.source.replace('docs/', '')}`}
+          >
+            <GitHubMark size={22} />
           </a>
         </li>
       ))
@@ -161,18 +169,27 @@ const results: {
     font-size: var(--fs-small);
     color: var(--muted);
   }
+  /* The source of each number: the GitHub mark, linked to the document that records it. */
   .result-source {
     margin-top: auto;
-    padding-top: var(--s-1);
-    font-size: var(--fs-small);
-    font-weight: 500;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--blue-soft);
-    overflow-wrap: anywhere;
+    align-self: flex-start;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--ink);
+    transition:
+      border-color var(--t-hover) var(--ease),
+      background-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
   }
   .result-source:hover {
-    text-decoration-color: currentColor;
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
   }
   @media (min-width: 640px) {
     .results-grid {

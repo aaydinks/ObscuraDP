@@ -20,11 +20,14 @@ export const SITE = {
   },
 };
 
-export const NAV = [
-  { id: 'results', label: 'Results' },
+// The header links follow the project's story in time order: the problem, what was built,
+// the research, what it measured, then what comes next. The page itself keeps its own
+// order (results come right after the hero), so `featured` marks the link that jumps back up.
+export const NAV: { id: string; label: string; featured?: boolean }[] = [
   { id: 'problem', label: 'Problem' },
   { id: 'framework', label: 'Framework' },
   { id: 'research', label: 'Research' },
+  { id: 'results', label: 'Results', featured: true },
   { id: 'roadmap', label: 'Roadmap' },
   { id: 'impact', label: 'Impact' },
   { id: 'community', label: 'Community' },

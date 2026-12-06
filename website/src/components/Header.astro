@@ -21,7 +21,8 @@ const prefix = home ? '' : '/';
         {
           NAV.map((item) => (
             <li>
-              <a href={`${prefix}#${item.id}`} data-nav={item.id}>
+              <a href={`${prefix}#${item.id}`} data-nav={item.id} class:list={{ 'is-featured': item.featured }}>
+                {item.featured && <span class="featured-dot" aria-hidden="true" />}
                 {item.label}
               </a>
             </li>
@@ -57,8 +58,9 @@ const prefix = home ? '' : '/';
         {
           NAV.map((item) => (
             <li>
-              <a href={`${prefix}#${item.id}`} data-nav={item.id}>
+              <a href={`${prefix}#${item.id}`} data-nav={item.id} class:list={{ 'is-featured': item.featured }}>
                 {item.label}
+                {item.featured && <span class="featured-tag">Measured</span>}
               </a>
             </li>
           ))
@@ -143,6 +145,37 @@ const prefix = home ? '' : '/';
   }
   .primary-nav a[aria-current='true']::after {
     transform: scaleX(1);
+  }
+  /* The featured link (Results) is a filled pill with a green "measured" dot, so it stands
+     out from the plain links around it. Its current-section line sits inside the pill. */
+  .primary-nav a.is-featured {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--blue-tint);
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
+  }
+  .primary-nav a.is-featured:hover,
+  .primary-nav a.is-featured[aria-current='true'] {
+    background: var(--blue);
+    color: #fff;
+  }
+  .primary-nav a.is-featured::after {
+    display: none;
+  }
+  .featured-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--status-done-accent);
+    box-shadow: 0 0 0 2px #fff;
   }
   .header-actions {
     margin-left: auto;
@@ -235,10 +268,23 @@ const prefix = home ? '' : '/';
     color: var(--ink);
     font-weight: 500;
   }
-  .mobile-menu li a.menu-gh {
+  .mobile-menu li a.menu-gh,
+  .mobile-menu li a.is-featured {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+  .mobile-menu li a.is-featured {
+    color: var(--blue);
+    font-weight: 600;
+  }
+  .featured-tag {
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--status-done-tint);
+    color: var(--status-done);
+    font-size: var(--fs-small);
+    font-weight: 600;
   }
   .mobile-menu .btn {
     width: 100%;

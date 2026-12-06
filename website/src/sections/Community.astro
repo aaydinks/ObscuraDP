@@ -1,6 +1,7 @@
 ---
 import Section from '../components/Section.astro';
 import Icon from '../components/Icon.astro';
+import GoalsWeek from '../components/GoalsWeek.astro';
 import { SITE } from '../lib/site';
 
 // Goal names and target wording are from the United Nations (https://sdgs.un.org/goals).
@@ -103,6 +104,8 @@ const goals: Goal[] = [
     <Icon name="alert" size={18} />
     <span>Designed to help. No organization uses it in production yet.</span>
   </p>
+
+  <GoalsWeek />
 
   <ol class="goals">
     {

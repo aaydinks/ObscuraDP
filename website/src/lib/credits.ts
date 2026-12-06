@@ -62,6 +62,24 @@ export const ICON_CREDITS: IconCredit[] = [
   },
 ];
 
+// Logos of other organizations (src/assets/partners/), shown in the Community section to
+// name the creators of Global Goals Week. Mirrored in CREDITS.md.
+export interface LogoCredit {
+  owner: string;
+  file: string;
+  url: string;
+}
+
+export const LOGO_CREDITS: LogoCredit[] = [
+  { owner: 'Project Everyone', file: 'src/assets/partners/project-everyone.png', url: 'https://www.project-everyone.org/' },
+  { owner: 'United Nations Foundation', file: 'src/assets/partners/un-foundation.png', url: 'https://unfoundation.org/' },
+  {
+    owner: 'United Nations Development Programme (UNDP)',
+    file: 'src/assets/partners/undp.png',
+    url: 'https://www.undp.org/',
+  },
+];
+
 // Openly licensed figures reprinted in the two PDFs (public/downloads/). Full
 // details, file hashes and the plots of the project's own results are in
 // scripts/pdf-figures/SOURCES.md.
