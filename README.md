@@ -1,8 +1,8 @@
 # Obscura DP
 
-**Obscura DP is a Python library built for privacy, `obscuradp`.**
-The goal: let several organizations train a shared machine-learning model on sensitive data without handing that data to anyone,
-with a stated, checkable limit on how much the result can reveal about any one record.
+**Obscura DP is a Python library built for privacy, `obscuradp`.** The goal: let several
+organizations train a shared machine-learning model on sensitive data without handing that data to
+anyone, with a stated, checkable limit on how much the result can reveal about any one record.
 
 It combines three modules. **Federated learning:** Each participant trains on its own data and only sends model updates.
 **Differential privacy:** The influence of each data entry on the set as a whole is capped with clipped noise being added.
@@ -16,11 +16,14 @@ Website: [obscuradp.org](https://obscuradp.org)
 
 ## Status
 
-**Stage: "Morphing into a complete library".** The library is under construction and is not on PyPI yet.
+**Stage: "Morphing into a complete library".** The library is under construction and is not on PyPI
+yet.
 - The code has **not been independently audited**.
-- The research folders (`Experiment 1` to `3`, `Trial 07/27`) are replications and experiments. Internal docs and the README are easy ways to find results and     methods.
-- The library is being rebuilt so that every run prints a privacy report whose total can be recomputed by
-  anyone. Thrack the progress for yourself in [`docs/ROADMAP_STATUS.md`](docs/ROADMAP_STATUS.md).
+- The research folders (`Experiment 1` to `3`, `Trial 07/27`) are replications and experiments.
+  Internal docs and the README are easy ways to find results and methods.
+- The library is being rebuilt so that every run prints a privacy report whose total can be
+  recomputed by anyone. Thrack the progress for yourself in
+  [`docs/ROADMAP_STATUS.md`](docs/ROADMAP_STATUS.md).
 
 ## Install from source
 
@@ -34,8 +37,8 @@ git clone https://github.com/aaydinks/ObscuraDP.git
 cd ObscuraDP && bash tools/bootstrap.sh
 ```
 
-The bootstrap script creates `.venv`, installs a CPU-only build of PyTorch when it can reach the download
-server, and installs the package with its development tools. To do it by hand:
+The bootstrap script creates `.venv`, installs a CPU-only build of PyTorch when it can reach the
+download server, and installs the package with its development tools. To do it by hand:
 
 ```bash
 python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
@@ -87,13 +90,14 @@ The report stores every noisy release that was made, so anyone can recompute its
 obscuradp report verify privacy_report.json
 ```
 
-Settings that would quietly break the promise (for example making synthetic rows from real ones before
-private training) are refused unless you pass `allow_unsafe=True`, and are then named in the report.
+Settings that would quietly break the promise (for example making synthetic rows from real ones
+before private training) are refused unless you pass `allow_unsafe=True`, and are then named in the
+report.
 
-This example is also in [`examples/quickstart.py`](examples/quickstart.py), next to three more: shared
-noise through a secure sum, checking a saved report, and hospitals with a rare outcome on a made-up health
-table. [`docs/QUICKSTART.md`](docs/QUICKSTART.md) walks through installing, reading the report and choosing
-a plan.
+This example is also in [`examples/quickstart.py`](examples/quickstart.py), next to three more:
+shared noise through a secure sum, checking a saved report, and hospitals with a rare outcome on a
+made-up health table. [`docs/QUICKSTART.md`](docs/QUICKSTART.md) walks through installing, reading
+the report and choosing a plan.
 
 ## Three ways to add the noise
 
@@ -107,13 +111,13 @@ The example above uses `LocalDPSGD`. The `dp` setting of a `Plan` chooses who ad
 | `ClientLevelDP(sampling_rate=q, max_colluding=t)` with `PrivacyPolicy(unit="client")` and the secure sum | Every participant adds a slice, every round | As for `DistributedDPSGD` | Protects a whole participant, not one row. Only useful with a thousand participants or more; the library warns below that |
 | `CentralDPSGD()` with `allow_unsafe=True` | The server, which sees every participant's clean sums | The server, completely | A baseline for comparisons only |
 
-`DistributedDPSGD` is refused without a secure sum, because a single message would carry only a slice of
-the noise. The argument for its budget, and the one step that is argued and not yet machine-proven, are
-in [`docs/SHARED_NOISE.md`](docs/SHARED_NOISE.md). Whether sharing the noise gives better models at the
-same budget was measured on two small tables: on the harder one it does from a total budget of 1 or 2
-upwards, on the easier one it makes no real difference, and it always uploads more in total
-([`docs/PHASE3_RESULTS.md`](docs/PHASE3_RESULTS.md)). Local noise stays the default; the reasons are in
-[`docs/adr/0005-default-plan.md`](docs/adr/0005-default-plan.md).
+`DistributedDPSGD` is refused without a secure sum, because a single message would carry only a
+slice of the noise. The argument for its budget, and the one step that is argued and not yet
+machine-proven, are in [`docs/SHARED_NOISE.md`](docs/SHARED_NOISE.md). Whether sharing the noise
+gives better models at the same budget was measured on two small tables: on the harder one it does
+from a total budget of 1 or 2 upwards, on the easier one it makes no real difference, and it always
+uploads more in total ([`docs/PHASE3_RESULTS.md`](docs/PHASE3_RESULTS.md)). Local noise stays the
+default; the reasons are in [`docs/adr/0005-default-plan.md`](docs/adr/0005-default-plan.md).
 
 Every name in the table can be reached from the top level, for example `odp.DistributedDPSGD` and
 `odp.PairwiseMasking`.
@@ -149,9 +153,9 @@ Each experiment folder has its own README with setup, with info on how to reprod
 
 ## Documentation for users
 
-[`docs/guide/index.md`](docs/guide/index.md): User guide. Builds into a site with `pip install -e ".[docs]"` and `mkdocs build --strict`.
-[`docs/QUICKSTART.md`](docs/QUICKSTART.md): Install, a first run, etc.
-[`docs/API.md`](docs/API.md): Public interface.
+[`docs/guide/index.md`](docs/guide/index.md): User guide. Builds into a site with
+`pip install -e ".[docs]"` and `mkdocs build --strict`. [`docs/QUICKSTART.md`](docs/QUICKSTART.md):
+Install, a first run, etc. [`docs/API.md`](docs/API.md): Public interface.
 [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): Scope + who's affected.
 
 ## Documentation for contributors
@@ -163,7 +167,7 @@ Each experiment folder has its own README with setup, with info on how to reprod
 
 ## Privacy of this project
 
-No telemetry. 
+No telemetry.
 
 ## License
 

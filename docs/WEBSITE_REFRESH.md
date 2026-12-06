@@ -33,21 +33,23 @@ Asked on 2026-12-02. Two pull requests, so the redesign can be dropped without l
 
 ## Findings
 
-- **Logo permission is not confirmed.** UNDP asks for written permission. Ask each owner first,
-  or delete a file in `website/src/assets/partners/` to drop a logo.
-- **Logo quality.** Small crops of the supplied image. The Global Goals Week logo was not in it, so its
-  name shows as text (`website/CREDITS.md`).
-- **Learning Planet Festival.** Run each January by the Learning Planet Institute with UNESCO. The eighth
-  edition is 25 to 29 January 2027, smaller and curated with partners, so open submissions do not
-  appear to be offered. Ways in: the interest form on learning-planet.org, or
-  festival@learningplanetinstitute.org. Its Youth Design Challenge (ages 15 to 26) fits a student project
-  best. Checked by web search only.
-- **Left open:** two empty photo slots (Problem, About). On laptops the hero illustration's labels are
-  8 to 11 px and the dial's are 11.5 px; the phone fix below was asked to leave the laptop view as it was.
+- **Logo permission is not confirmed.** UNDP asks for written permission. Ask each owner first, or
+  delete a file in `website/src/assets/partners/` to drop a logo.
+- **Logo quality.** Small crops of the supplied image. The Global Goals Week logo was not in it, so
+  its name shows as text (`website/CREDITS.md`).
+- **Learning Planet Festival.** Run each January by the Learning Planet Institute with UNESCO. The
+  eighth edition is 25 to 29 January 2027, smaller and curated with partners, so open submissions do
+  not appear to be offered. Ways in: the interest form on learning-planet.org, or
+  festival@learningplanetinstitute.org. Its Youth Design Challenge (ages 15 to 26) fits a student
+  project best. Checked by web search only.
+- **Left open:** two empty photo slots (Problem, About). On laptops the hero illustration's labels
+  are 8 to 11 px and the dial's are 11.5 px; the phone fix below was asked to leave the laptop view
+  as it was.
 
 ## Rolling back
 
-Leave the second pull request unmerged, or press Revert on it after merging. The fixes are not affected.
+Leave the second pull request unmerged, or press Revert on it after merging. The fixes are not
+affected.
 
 ## Checks run
 

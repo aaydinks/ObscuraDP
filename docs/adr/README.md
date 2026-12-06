@@ -1,7 +1,7 @@
 # Decision records
 
-Short notes on decisions that later sessions should not reopen without new evidence. One file per decision.
-Status is one of: proposed (waiting for the owner), accepted, replaced.
+Short notes on decisions that later sessions should not reopen without new evidence. One file per
+decision. Status is one of: proposed (waiting for the owner), accepted, replaced.
 
 | # | Decision | Status |
 |---|---|---|

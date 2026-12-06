@@ -1,25 +1,25 @@
 # Recipe: many devices
 
-For an app or a service with thousands of users, where everything a user holds should be protected at
-once and not only single rows.
+For an app or a service with thousands of users, where everything a user holds should be protected
+at once and not only single rows.
 
 ## What changes
 
 In the default plan the protected unit is one row. With `ClientLevelDP` the unit is a **whole
-participant**: the report's promise then covers everything that participant contributes to training. That
-is a much stronger promise, and it is paid for with the number of participants. Hiding one participant
-takes noise of about the size of everything one participant contributes, and that noise only averages out
-over many of them.
+participant**: the report's promise then covers everything that participant contributes to training.
+That is a much stronger promise, and it is paid for with the number of participants. Hiding one
+participant takes noise of about the size of everything one participant contributes, and that noise
+only averages out over many of them.
 
-**It needs thousands of participants.** In our measurements it worked among 3,400 writers (73.1% of test
-images right at a budget of 8, against 77.4% without protection) and failed among 644 speaking roles, where
-the protected model did worse than always giving the most common answer. The library warns below 1,000
-participants.
+**It needs thousands of participants.** In our measurements it worked among 3,400 writers (73.1% of
+test images right at a budget of 8, against 77.4% without protection) and failed among 644 speaking
+roles, where the protected model did worse than always giving the most common answer. The library
+warns below 1,000 participants.
 
 ## How a round goes
 
-1. In every round each participant takes part or not by a secret coin of its own
-   (`sampling_rate` is the chance).
+1. In every round each participant takes part or not by a secret coin of its own (`sampling_rate` is
+   the chance).
 2. Those who take part train without noise and shorten their change to the shared model to a fixed
    length (`clip_norm`).
 3. The changes go through a secure sum together with a slice of noise from every participant, so the
@@ -27,9 +27,9 @@ participants.
 
 ## A small run to see the pieces
 
-Twelve made-up participants are far too few for a useful model. The run below only shows the settings
-and the report (it takes about half a minute). With so few, the library warns, and the example says
-that it knows.
+Twelve made-up participants are far too few for a useful model. The run below only shows the
+settings and the report (it takes about half a minute). With so few, the library warns, and the
+example says that it knows.
 
 ```python
 import warnings
@@ -68,14 +68,14 @@ with warnings.catch_warnings():
 print(result.report.summary())
 ```
 
-The report says what one unit is ("one participant"), how many participants are assumed to work with the
-server, and that the secure sum was simulated in this run.
+The report says what one unit is ("one participant"), how many participants are assumed to work with
+the server, and that the secure sum was simulated in this run.
 
 ## What to decide
 
-- **How many participants may work with the server** (`max_colluding`). The report shows the budget for
-  every number, so you can see what happens if the assumption fails.
+- **How many participants may work with the server** (`max_colluding`). The report shows the budget
+  for every number, so you can see what happens if the assumption fails.
 - **Whether you have enough participants.** Below a few thousand, expect little accuracy. Protecting
   single rows with the default plan may then be the more honest choice.
-- **Across real machines** this plan is not available yet: the Flower adapter runs the default plan only
-  ([Across real machines](across-machines.md)).
+- **Across real machines** this plan is not available yet: the Flower adapter runs the default plan
+  only ([Across real machines](across-machines.md)).

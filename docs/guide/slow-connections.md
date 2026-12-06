@@ -1,7 +1,7 @@
 # Slow connections
 
-For participants on slow, metered or unreliable links. What counts is how many bytes a participant has
-to upload in a round, and how many rounds there are.
+For participants on slow, metered or unreliable links. What counts is how many bytes a participant
+has to upload in a round, and how many rounds there are.
 
 ## What a participant uploads
 
@@ -9,8 +9,8 @@ Without any measure, a participant uploads its whole model as 32-bit numbers in 
 library's secure sum sends whole numbers of a few bits each and so roughly halves that, while also
 hiding single updates from the server.
 
-Measured per round, against the same update as plain 32-bit numbers (the table is in
-[Results at a glance](../RESULTS_OVERVIEW.md)):
+Measured per round, against the same update as plain 32-bit numbers (the table is in [Results at a
+glance](../RESULTS_OVERVIEW.md)):
 
 - **The default plan through the secure sum** (12-bit values): a little under half the plain size on
   two tables with five participants.
@@ -61,17 +61,18 @@ print('sent once, at the start:', int(masked['setup_bytes']), 'bytes')
 ## What to change first
 
 1. **Fewer rounds.** Every round is one upload and one download. With the default plan a participant
-   can train several times over its rows in one round (`local_epochs`), so a run needs tens of rounds,
-   not hundreds.
-2. **A smaller model.** The upload grows with the number of numbers in the model. Logistic regression
-   on a table is a few dozen numbers.
-3. **The secure sum.** It halves the upload and hides single updates. `PairwiseMasking(value_bits=8)`
-   sends fewer bits still, which cost some accuracy in one of our comparisons.
+   can train several times over its rows in one round (`local_epochs`), so a run needs tens of
+   rounds, not hundreds.
+2. **A smaller model.** The upload grows with the number of numbers in the model. Logistic
+   regression on a table is a few dozen numbers.
+3. **The secure sum.** It halves the upload and hides single updates.
+   `PairwiseMasking(value_bits=8)` sends fewer bits still, which cost some accuracy in one of our
+   comparisons.
 4. **Not the shared-noise plans, if the total matters.** They send less per round and need many more
    rounds.
 
 ## What the library does not do yet
 
-- A round in which a participant drops out fails; nothing is repeated for free. Links that drop often
-  will lose rounds.
+- A round in which a participant drops out fails; nothing is repeated for free. Links that drop
+  often will lose rounds.
 - Downloads are not made smaller: every participant receives the whole model in every round.

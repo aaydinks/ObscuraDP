@@ -1,7 +1,7 @@
 # Recipe: a few sites with small tables
 
-For three to ten clinics, schools or offices that each hold a table of a few hundred to a few thousand
-rows and want one shared model for a yes/no outcome.
+For three to ten clinics, schools or offices that each hold a table of a few hundred to a few
+thousand rows and want one shared model for a yes/no outcome.
 
 ## Before any real row is read
 
@@ -12,17 +12,17 @@ rows and want one shared model for a yes/no outcome.
    obscuradp doctor --bounds my_columns.json
    ```
 
-2. **Agree on the budget** ([Choosing your privacy budget](choosing-a-budget.md)) and on how common the
-   outcome is, again from public knowledge (a published rate, not a count of your own rows).
+2. **Agree on the budget** ([Choosing your privacy budget](choosing-a-budget.md)) and on how common
+   the outcome is, again from public knowledge (a published rate, not a count of your own rows).
 3. **Use a simple model.** For tables of a few thousand rows, logistic regression is the better
-   protected choice: it has few numbers to hide noise in, and in our measurements it did better than a
-   small network at strict budgets.
+   protected choice: it has few numbers to hide noise in, and in our measurements it did better than
+   a small network at strict budgets.
 
 ## A first run on made-up rows
 
-The example below plays three sites on one machine with the library's made-up health table. No row in
-it describes a real person. It uses logistic regression (a network without hidden layers), the default
-plan and class weighting for a rare outcome.
+The example below plays three sites on one machine with the library's made-up health table. No row
+in it describes a real person. It uses logistic regression (a network without hidden layers), the
+default plan and class weighting for a rare outcome.
 
 ```python
 import obscuradp as odp
@@ -49,17 +49,18 @@ print('AUC on test rows:', round(result.test['auc'], 3))
 result.report.to_json('privacy_report.json')
 ```
 
-For real rows, pass `secure_noise=True` to `Simulation`, so that the noise does not come from a seed.
+For real rows, pass `secure_noise=True` to `Simulation`, so that the noise does not come from a
+seed.
 
 ## Which plan
 
 - **The default plan** (`LocalDPSGD`): each site adds all of its own noise. What leaves a site is
   protected from everybody, including the server. Start here.
-- **Shared noise** (`DistributedDPSGD` with a secure sum): the sites split the noise, which needs less
-  of it. In our measurements on a small table with five sites the averages favoured it, though five
-  repeated runs could not show the difference by our written rule. In exchange you have to trust that
-  no more than the assumed number of sites work together with the server, and the keys are not checked
-  yet ([What this does not protect against](not-protected.md)).
+- **Shared noise** (`DistributedDPSGD` with a secure sum): the sites split the noise, which needs
+  less of it. In our measurements on a small table with five sites the averages favoured it, though
+  five repeated runs could not show the difference by our written rule. In exchange you have to
+  trust that no more than the assumed number of sites work together with the server, and the keys
+  are not checked yet ([What this does not protect against](not-protected.md)).
 
 The quickstart's section "Choose a plan" lists all plans side by side.
 
@@ -76,6 +77,6 @@ The quickstart's section "Choose a plan" lists all plans side by side.
 
 ## What to tell the people whose records are used
 
-Say what the label says, in the same order: what one protected unit is, the budget, the proven limit on
-what an attacker can find out, who is protected from whom, and what is not covered. Do not say "your
-data cannot be identified": the promise is a limit, not an impossibility.
+Say what the label says, in the same order: what one protected unit is, the budget, the proven limit
+on what an attacker can find out, who is protected from whom, and what is not covered. Do not say
+"your data cannot be identified": the promise is a limit, not an impossibility.

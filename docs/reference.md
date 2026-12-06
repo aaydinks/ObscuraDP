@@ -1,8 +1,8 @@
 # Reference from the code
 
-This page is built from the descriptions written in the code itself, so it cannot fall behind it. For
-the same names grouped by what they are for, with more words around them, see
-[Reference by purpose](API.md).
+This page is built from the descriptions written in the code itself, so it cannot fall behind it.
+For the same names grouped by what they are for, with more words around them, see [Reference by
+purpose](API.md).
 
 ## The promise and the plan
 
