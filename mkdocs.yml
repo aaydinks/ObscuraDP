@@ -11,6 +11,7 @@ site_dir: site
 # status, audit, decision records) stay in the repository and are linked from there.
 exclude_docs: |
   ROADMAP.md
+  ROADMAP_V1.md
   ROADMAP_STATUS.md
   NEXT_STEPS_PROMPT.md
   AUDIT.md
