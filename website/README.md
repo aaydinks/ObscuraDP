@@ -38,9 +38,9 @@ src/
   assets/photos/   photo-a.jpg, photo-b.jpg (add these; placeholders render until then)
   assets/partners/ logos of the Global Goals Week creators (see CREDITS.md before replacing or adding one)
   styles/          tokens.css (design tokens), base.css, fonts.css
-  lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), rng.ts, laplace.ts
+  lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), motion.ts (scroll reveals, count-up, reading progress), rng.ts, laplace.ts
   layouts/         Base.astro (head, header, footer, JSON-LD, Open Graph)
-  components/      Header, Footer, Figure, Tabs, Math, Photo, Logo, ContactForm, visuals/, charts/
+  components/      Header, Footer, Section, Figure, Tabs, Rail, Marquee, Math, Photo, Logo, ContactForm, visuals/, charts/
   sections/        One file per home-page section
   pages/           index, research, credits, 404, api/contact.ts
 scripts/           sync-data, og/, extract-brand.py, make-icons, lint-copy, check-contrast, screenshots, e2e
@@ -49,6 +49,32 @@ scripts/           sync-data, og/, extract-brand.py, make-icons, lint-copy, chec
 Everything that still needs a real value is in `src/lib/site.ts`: `contactEmail`, `preregistrationUrl`, `founderLinks`.
 
 The header links (`NAV` in `src/lib/site.ts`) follow the project's story in time order (problem, framework, research, results, roadmap), not the order of the sections on the page: Results sits right after the hero, and its header link is drawn as a pill (`featured: true`) so it is easy to find.
+
+## Design system
+
+Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared classes are in `src/styles/base.css`. Add a token before adding a new raw value, and add its text and background pair to `scripts/check-contrast.mjs`.
+
+**Section backgrounds.** `Section.astro` takes a `tone`. The home page alternates them so no two neighbors match:
+
+| Tone | Background | Used for |
+|---|---|---|
+| `bg` | white | Results, Mission, Research, Community, Open source |
+| `sand` | beige (`--sand`) | Hero, Problem, Roadmap, About |
+| `sky` | light blue (`--blue-tint`) | Video, Why it matters, Framework, Contact |
+| `ink` | dark (`--ink`) | Impact, the moving band, the footer |
+| `surface` | cool gray | the research and credits pages |
+
+On sand and sky, hairlines take the section's shade and icon tiles turn white. A white card inside one of them (`.panel-card`, or `--tile-bg: initial` on the card) gives the tiles their tint back. Do not put blue or clay text on `--sand-deep`: it fails contrast.
+
+**Accents.** Blue is the default. `accent="teal"` (or `clay`, `green`) on a `Section`, or the class `accent-teal` on any element, changes the color of kickers, icon tiles and card edges inside it. Gold (`--gold`) is for dark backgrounds only. The five UN goal colors are `--sdg-3` to `--sdg-17`, darkened where needed so white text passes on each.
+
+**Components.**
+
+- `Tabs.astro`: `variant="lines"` (the experiments) or `variant="pills"` (a row of rounded buttons that scrolls sideways on phones). `stepper` adds Back and Next under the panel. Panels go in slots `tab-0` to `tab-5`. Without JavaScript every panel is shown.
+- `Rail.astro`: a row of cards that scrolls sideways, with arrow buttons and a progress line that hide when everything fits. Pass the cards as `<li>` children. A button with `data-rail-go="2" data-rail-target="<rail id>"` jumps to the third card.
+- `Marquee.astro`: the band of phrases that drifts under the hero. It stops while the pointer rests on the phrases and from its own button. With reduced motion, without scripts and in print it stands still and wraps.
+
+**Motion.** `data-reveal` on a block makes it rise into place once when it scrolls into view. `data-countup` on a number makes it count up once. `.is-lift` raises a card on hover. With the visitor's reduced-motion setting on, none of these move and the band stands still.
 
 ## Brand assets
 
@@ -139,7 +165,7 @@ npx wrangler deploy
 
 ## Continuous integration
 
-`.github/workflows/website-ci.yml` runs on every pull request and every push to `main`: install, `npm run build` (type-check and build), copy lint, contrast check, and `wrangler deploy --dry-run`. It deploys nothing and needs no secrets. This is the check that shows a pull request is safe to merge.
+`.github/workflows/website-ci.yml` runs on every pull request and every push to `main`: install, `npm run build` (type-check and build), copy lint, data and claims checks, contrast check, and `wrangler deploy --dry-run`. It deploys nothing and needs no secrets. This is the check that shows a pull request is safe to merge.
 
 Cloudflare's own preview builds (the "Workers Builds: obscura-dp" check) can fail independently of the code: Workers Builds has open bugs where non-production builds ignore the saved Previews Base settings. If that check stays red while this workflow is green, turn off non-production branch builds in the Worker's Settings → Builds. Production deploys from `main` are not affected.
 

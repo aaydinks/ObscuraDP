@@ -37,14 +37,10 @@ changes are in a draft pull request that the working session does not merge, bec
 online from `main` by itself. **The next move is the owner's: `docs/GATE_RELEASE.md`** lists what is
 ready, the decisions, and the one-time setup that only the owner can do. Nothing has been published.
 
-**Update (2026-12-03): S22's pull request is merged; a plan for what comes next is proposed.** The
-owner merged aaydinks/ObscuraDP#54 as `f9fb38b` on 2026-12-02, so its website changes are online
-(decision 1 of `docs/GATE_RELEASE.md`). No answer to decisions 2 to 8 is recorded, and nothing has been
-published: the package is on neither index, and the repository has no tag and no release. A check of
-the whole repository on this day found the library in good order and not yet complete;
-**`docs/ROADMAP_V1.md`** lists what is missing and proposes sessions S23 to S36 up to version 1.0. It
-is a proposal until the owner accepts it; S23 is the release itself and starts with the owner's
-one-time setup.
+**Update (2026-12-02, website refresh).** Outside the numbered stages: the owner's list of website changes
+is in two draft pull requests, small fixes first and a redesign on top of it (more color, sideways rows,
+tabs, a shorter page). What was asked, changed and found is in `docs/WEBSITE_REFRESH.md`. Neither is
+merged, because the website goes online from `main` by itself.
 
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 

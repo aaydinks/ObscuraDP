@@ -231,11 +231,11 @@ figcaption a:hover {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--blue);
+  color: var(--accent, var(--blue));
 }
 
 .tone-ink .kicker {
-  color: var(--blue-soft);
+  color: var(--accent-on-dark, var(--blue-soft));
 }
 
 .eyebrow {
@@ -275,6 +275,54 @@ figcaption a:hover {
   letter-spacing: -0.02em;
   line-height: 1;
   color: var(--blue);
+}
+
+/* Accent: a section, a card or one row can switch its kicker and icon-tile color.
+   Blue is the default; teal, clay and green are the three others. */
+.accent-blue {
+  --accent: var(--blue);
+  --accent-tint: var(--blue-tint);
+  --accent-on-dark: var(--blue-soft);
+}
+
+.accent-teal {
+  --accent: var(--teal);
+  --accent-tint: var(--teal-tint);
+  --accent-on-dark: #7fd6c9;
+}
+
+.accent-clay {
+  --accent: var(--clay);
+  --accent-tint: var(--clay-tint);
+  --accent-on-dark: var(--gold);
+}
+
+.accent-green {
+  --accent: var(--status-done);
+  --accent-tint: var(--status-done-tint);
+  --accent-on-dark: #75e0a7;
+}
+
+/* A white card that sits on a sand or sky section. `.is-lift` raises it on hover. */
+.panel-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  padding: var(--s-3);
+  /* Icon tiles inside a white card go back to their tinted fill. */
+  --tile-bg: initial;
+}
+
+.is-lift {
+  transition:
+    transform var(--t-hover) var(--ease),
+    box-shadow var(--t-hover) var(--ease),
+    border-color var(--t-hover) var(--ease);
+}
+
+.is-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
 }
 
 /* Buttons */
@@ -324,6 +372,11 @@ figcaption a:hover {
   color: var(--ink);
 }
 
+.tone-sand .btn-outline,
+.tone-sky .btn-outline {
+  background: var(--bg);
+}
+
 .btn[disabled],
 .btn[aria-disabled='true'] {
   opacity: 0.6;
@@ -371,13 +424,13 @@ figcaption a:hover {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: var(--r-control);
-  background: var(--blue-tint);
-  color: var(--blue);
+  background: var(--tile-bg, var(--accent-tint, var(--blue-tint)));
+  color: var(--accent, var(--blue));
 }
 
 .tone-ink .icon-tile {
   background: rgba(143, 192, 248, 0.14);
-  color: var(--blue-soft);
+  color: var(--accent-on-dark, var(--blue-soft));
 }
 
 .icon-tile.is-small {
@@ -638,42 +691,72 @@ figcaption a:hover {
   fill: var(--chart-gray);
 }
 
-/* One-time draw-in when the figure scrolls into view */
+/* One-time draw-in when the figure scrolls into view. Like data-reveal below, the start
+   states need the `js` class, so without JavaScript the charts are drawn in full. */
 @media (prefers-reduced-motion: no-preference) {
-  .chart[data-animate] .draw-bar {
+  .js .chart[data-animate] .draw-bar {
     transform-box: fill-box;
     transform-origin: left center;
     transform: scaleX(0);
     transition: transform 700ms var(--ease);
   }
 
-  .chart[data-animate] .draw-bar.vertical {
+  .js .chart[data-animate] .draw-bar.vertical {
     transform-origin: center bottom;
     transform: scaleY(0);
   }
 
-  .chart[data-animate] .draw-line {
+  .js .chart[data-animate] .draw-line {
     stroke-dasharray: 2000;
     stroke-dashoffset: 2000;
     transition: stroke-dashoffset 1100ms var(--ease);
   }
 
-  .chart[data-animate] .draw-fade {
+  .js .chart[data-animate] .draw-fade {
     opacity: 0;
     transition: opacity 600ms var(--ease) 500ms;
   }
 
-  .chart[data-animate].is-visible .draw-bar,
-  .chart[data-animate].is-visible .draw-bar.vertical {
+  .js .chart[data-animate].is-visible .draw-bar,
+  .js .chart[data-animate].is-visible .draw-bar.vertical {
     transform: none;
   }
 
-  .chart[data-animate].is-visible .draw-line {
+  .js .chart[data-animate].is-visible .draw-line {
     stroke-dashoffset: 0;
   }
 
-  .chart[data-animate].is-visible .draw-fade {
+  .js .chart[data-animate].is-visible .draw-fade {
     opacity: 1;
+  }
+}
+
+/* Blocks marked data-reveal rise into place once, the first time they scroll into view.
+   The `js` class is set in the page head, so nothing is hidden without JavaScript. The page
+   script removes the attribute when the move is over, which hands hover effects back. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    transition:
+      opacity 600ms var(--ease) var(--reveal-delay, 0ms),
+      transform 600ms var(--ease) var(--reveal-delay, 0ms);
+  }
+
+  .js [data-reveal]:not(.is-in) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* In print, blocks that have not been scrolled to yet show anyway, and so does every tab panel. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  [role='tabpanel'][hidden] {
+    display: block !important;
   }
 }
 
