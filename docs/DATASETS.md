@@ -1,10 +1,11 @@
 # The two dataset files in this repository
 
-Written in step S12 (2026-11-11) after the owner's decision that the files stay in the repository with a
-note on where they come from. This note lives outside the research folders because those are frozen.
+Written in step S12 (2026-11-11) after the owner's decision that the files stay in the repository
+with a note on where they come from. This note lives outside the research folders because those are
+frozen.
 
-**No dataset is part of the `obscuradp` package.** `tools/check_release_contents.py` fails a release that
-contains any `.csv` file or any folder named `data`, and it runs on every pull request.
+**No dataset is part of the `obscuradp` package.** `tools/check_release_contents.py` fails a release
+that contains any `.csv` file or any folder named `data`, and it runs on every pull request.
 
 ## What is here
 
@@ -19,9 +20,9 @@ contains any `.csv` file or any folder named `data`, and it runs on every pull r
 | sha256 of the file as stored | `644d473b05d2797006bd94865e4f8bb057f0c721617911613c82c8fcfc707420` | `4b5cd093d178378f4cfa8c107adb6e599b88be9d8a3b51f3b99c0d5914154e54` |
 | Used by | Experiment 1, Trial 07/27, the Phase 2 runs (`benchmarks/phase2/tables.py`) | Experiment 2, Trial 07/27, the Phase 2 runs |
 
-The fingerprint list of the frozen folders (`tests/golden/research_manifest.json`) shows a different value
-for the loan file (`7fd55001...`). That list converts CRLF line endings to LF before hashing, so that a
-checkout on Windows gives the same result. The file itself has not changed.
+The fingerprint list of the frozen folders (`tests/golden/research_manifest.json`) shows a different
+value for the loan file (`7fd55001...`). That list converts CRLF line endings to LF before hashing,
+so that a checkout on Windows gives the same result. The file itself has not changed.
 
 ## Where the files come from
 
@@ -36,13 +37,14 @@ What the research notes in this repository say:
 
 What was checked on 2026-11-11 and what was not:
 
-- The row counts above equal the ones the research notes give for the Kaggle tables (5,110 and 4,269). The
-  loan file has the 11 feature columns those notes mention, plus an identifier and the outcome.
-- The two source pages could **not** be opened from the working session (the host is outside the network
-  rules of the cloud environment). The page addresses above are the usual addresses of those two Kaggle
-  entries and were not confirmed by opening them.
-- Because the mirror is unknown and the pages were not opened, it is **not confirmed** that the files here
-  are the same, byte for byte, as the files on Kaggle.
+- The row counts above equal the ones the research notes give for the Kaggle tables (5,110 and
+  4,269). The loan file has the 11 feature columns those notes mention, plus an identifier and the
+  outcome.
+- The two source pages could **not** be opened from the working session (the host is outside the
+  network rules of the cloud environment). The page addresses above are the usual addresses of those
+  two Kaggle entries and were not confirmed by opening them.
+- Because the mirror is unknown and the pages were not opened, it is **not confirmed** that the
+  files here are the same, byte for byte, as the files on Kaggle.
 
 ## License
 
@@ -50,25 +52,26 @@ What was checked on 2026-11-11 and what was not:
 |---|---|---|
 | License | **not found** | **not found** |
 
-A web search on 2026-11-11 did not show the license field of either Kaggle page, and other sites that copy
-the tables give no dependable statement. Nothing is assumed here. Whoever can open the two pages while
-logged in can read the license field there and replace "not found" in this note.
+A web search on 2026-11-11 did not show the license field of either Kaggle page, and other sites
+that copy the tables give no dependable statement. Nothing is assumed here. Whoever can open the two
+pages while logged in can read the license field there and replace "not found" in this note.
 
 Until then:
 
-- Treat both files as third-party data with unknown terms. They are kept only so that the research results
-  in this repository can be reproduced.
-- Do not copy them into other projects on the strength of this repository's own license (Apache-2.0). That
-  license covers the code and documents, not these two files.
-- The benchmark of Phase 5 downloads its further datasets from their sources with checksums (last section
-  of this note). For the stroke and loan tables it still reads these copies: the source pages cannot be
-  reached from the working sessions and no mirror address was recorded. The copies cannot change unnoticed
-  (the fingerprint list of the frozen folders is checked on every pull request).
+- Treat both files as third-party data with unknown terms. They are kept only so that the research
+  results in this repository can be reproduced.
+- Do not copy them into other projects on the strength of this repository's own license
+  (Apache-2.0). That license covers the code and documents, not these two files.
+- The benchmark of Phase 5 downloads its further datasets from their sources with checksums (last
+  section of this note). For the stroke and loan tables it still reads these copies: the source
+  pages cannot be reached from the working sessions and no mirror address was recorded. The copies
+  cannot change unnoticed (the fingerprint list of the frozen folders is checked on every pull
+  request).
 
 ## Datasets of the benchmark that are not in this repository (added in S17, 2026-11-12)
 
-The benchmark of Phase 5 uses three more datasets. None of them is stored here, and none is part of the
-package.
+The benchmark of Phase 5 uses three more datasets. None of them is stored here, and none is part of
+the package.
 
 | | Made-up health table | Handwriting (Federated EMNIST) | Text (Shakespeare) |
 |---|---|---|---|
@@ -81,10 +84,11 @@ package.
 | Checked on 2026-11-12 | Same seed gives the same table (tested) | Size and md5 equal the values the storage service states for the file; the sha256 above was computed from that download | The same |
 
 How they are fetched: `benchmarks/phase5/fetch.py` downloads a file once into a folder outside the
-repository (`~/.cache/obscuradp-benchmarks`, or what `OBSCURADP_BENCHMARK_CACHE` names), compares its sha256
-with the value above and refuses a file that differs. The library itself never opens a network connection.
+repository (`~/.cache/obscuradp-benchmarks`, or what `OBSCURADP_BENCHMARK_CACHE` names), compares
+its sha256 with the value above and refuses a file that differs. The library itself never opens a
+network connection.
 
-What was not checked: the license statements above are those of the two projects as generally published;
-their license files were not opened from the working session. The archive of the text dataset holds 715
-roles, not the 1,129 that the roadmap named from another packaging of the same plays; 644 of them have
-enough text for at least two reading windows and are used.
+What was not checked: the license statements above are those of the two projects as generally
+published; their license files were not opened from the working session. The archive of the text
+dataset holds 715 roles, not the 1,129 that the roadmap named from another packaging of the same
+plays; 644 of them have enough text for at least two reading windows and are used.

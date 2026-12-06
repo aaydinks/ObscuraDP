@@ -56,11 +56,11 @@ class Attribute:
 
     def __post_init__(self) -> None:
         if len(self.values) < 2:
-            raise ValueError("a hidden column needs at least two possible values")
+            raise ValueError('a hidden column needs at least two possible values')
         if len(self.labels) != len(self.values):
-            raise ValueError("one label per value is needed")
+            raise ValueError('one label per value is needed')
         if any(len(value) != len(self.columns) for value in self.values):
-            raise ValueError("every value needs one number per encoded column")
+            raise ValueError('every value needs one number per encoded column')
 
     def read(self, features: npt.ArrayLike) -> IntVector:
         """Which value each record has (the index into ``values``; -1 if none of them)."""
@@ -79,7 +79,9 @@ class Attribute:
     def without(self, features: npt.ArrayLike) -> FloatTable:
         """The records without the hidden column."""
         table = np.asarray(features, dtype=np.float64)
-        keep = [column for column in range(table.shape[1]) if column not in self.columns]
+        keep = [
+            column for column in range(table.shape[1]) if column not in self.columns
+        ]
         return table[:, keep]
 
 
@@ -95,7 +97,7 @@ def attribute_from_schema(schema: TableSchema, name: str) -> Attribute:
         if feature.name == name:
             columns = tuple(range(position, position + width))
             if isinstance(feature, NumericFeature):
-                return Attribute(name, columns, ((-1.0,), (1.0,)), ("low", "high"))
+                return Attribute(name, columns, ((-1.0,), (1.0,)), ('low', 'high'))
             assert isinstance(feature, CategoricalFeature)
             values = tuple(
                 tuple(1.0 if other == index else 0.0 for other in range(width))
@@ -103,7 +105,7 @@ def attribute_from_schema(schema: TableSchema, name: str) -> Attribute:
             )
             return Attribute(name, columns, values, tuple(feature.categories))
         position += width
-    raise KeyError(f"the table has no column {name!r}")
+    raise KeyError(f'the table has no column {name!r}')
 
 
 def balanced_accuracy(truth: npt.ArrayLike, guess: npt.ArrayLike, values: int) -> float:
@@ -111,18 +113,20 @@ def balanced_accuracy(truth: npt.ArrayLike, guess: npt.ArrayLike, values: int) -
     real = np.asarray(truth, dtype=np.int64)
     said = np.asarray(guess, dtype=np.int64)
     if real.shape != said.shape:
-        raise ValueError("one guess per record is needed")
+        raise ValueError('one guess per record is needed')
     shares = [
         float(np.mean(said[real == value] == value))
         for value in range(values)
         if np.any(real == value)
     ]
     if not shares:
-        raise ValueError("no record has a known value")
+        raise ValueError('no record has a known value')
     return float(np.mean(shares))
 
 
-def _fit_logistic(inputs: FloatTable, target: npt.NDArray[np.float64], ridge: float) -> FloatTable:
+def _fit_logistic(
+    inputs: FloatTable, target: npt.NDArray[np.float64], ridge: float
+) -> FloatTable:
     """Weights of a ridge-penalized logistic regression (Newton steps), bias last."""
     design = np.column_stack([inputs, np.ones(inputs.shape[0])])
     weights = np.zeros(design.shape[1])
@@ -131,7 +135,9 @@ def _fit_logistic(inputs: FloatTable, target: npt.NDArray[np.float64], ridge: fl
     for _ in range(50):
         probability = 1.0 / (1.0 + np.exp(-np.clip(design @ weights, -30.0, 30.0)))
         gradient = design.T @ (probability - target) + penalty @ weights
-        curvature = (design * (probability * (1.0 - probability))[:, None]).T @ design + penalty
+        curvature = (
+            design * (probability * (1.0 - probability))[:, None]
+        ).T @ design + penalty
         step = np.linalg.solve(curvature + 1e-9 * np.eye(design.shape[1]), gradient)
         weights = weights - step
         if float(np.max(np.abs(step))) < 1e-8:
@@ -151,21 +157,29 @@ class Imputer:
     weights: FloatTable
     use_labels: bool
 
-    def _inputs(self, features: npt.ArrayLike, labels: npt.ArrayLike | None) -> FloatTable:
+    def _inputs(
+        self, features: npt.ArrayLike, labels: npt.ArrayLike | None
+    ) -> FloatTable:
         rest = self.attribute.without(features)
         if not self.use_labels:
             return rest
         if labels is None:
-            raise ValueError("this imputer was fitted with labels and needs them")
+            raise ValueError('this imputer was fitted with labels and needs them')
         return np.column_stack([rest, np.asarray(labels, dtype=np.float64)])
 
-    def log_odds(self, features: npt.ArrayLike, labels: npt.ArrayLike | None = None) -> FloatTable:
+    def log_odds(
+        self, features: npt.ArrayLike, labels: npt.ArrayLike | None = None
+    ) -> FloatTable:
         inputs = self._inputs(features, labels)
         design = np.column_stack([inputs, np.ones(inputs.shape[0])])
         return np.asarray(design @ self.weights.T, dtype=np.float64)
 
-    def guess(self, features: npt.ArrayLike, labels: npt.ArrayLike | None = None) -> IntVector:
-        return np.asarray(np.argmax(self.log_odds(features, labels), axis=1), dtype=np.int64)
+    def guess(
+        self, features: npt.ArrayLike, labels: npt.ArrayLike | None = None
+    ) -> IntVector:
+        return np.asarray(
+            np.argmax(self.log_odds(features, labels), axis=1), dtype=np.int64
+        )
 
 
 def fit_imputer(
@@ -186,11 +200,13 @@ def fit_imputer(
     truth = attribute.read(features)
     known = truth >= 0
     if int(known.sum()) < 2 * len(attribute.values):
-        raise ValueError("too few rows with a known value to learn from")
+        raise ValueError('too few rows with a known value to learn from')
     use_labels = labels is not None
     rest = attribute.without(features)
     inputs = (
-        np.column_stack([rest, np.asarray(labels, dtype=np.float64)]) if use_labels else rest
+        np.column_stack([rest, np.asarray(labels, dtype=np.float64)])
+        if use_labels
+        else rest
     )[known]
     weights = np.stack(
         [
@@ -224,10 +240,14 @@ def outcome_log_likelihood(
     try:
         with torch.no_grad():
             for index in range(len(attribute.values)):
-                output = model(torch.as_tensor(attribute.write(features, index))).double()
+                output = model(
+                    torch.as_tensor(attribute.write(features, index))
+                ).double()
                 probability = torch.sigmoid(output) if from_logits else output
                 probability = probability.clamp(_EDGE, 1.0 - _EDGE).numpy()
-                columns.append(np.log(np.where(positive, probability, 1.0 - probability)))
+                columns.append(
+                    np.log(np.where(positive, probability, 1.0 - probability))
+                )
     finally:
         model.train(was_training)
     return np.column_stack(columns)
@@ -249,7 +269,9 @@ def infer_with_model(
     if prior_log_odds is not None:
         prior = np.asarray(prior_log_odds, dtype=np.float64)
         if prior.shape != total.shape:
-            raise ValueError("the prior needs one column per value and one row per record")
+            raise ValueError(
+                'the prior needs one column per value and one row per record'
+            )
         # Log-odds of "this value against the rest" to a log-probability.
         total = total - np.logaddexp(0.0, -prior)
     return np.asarray(np.argmax(total, axis=1), dtype=np.int64)

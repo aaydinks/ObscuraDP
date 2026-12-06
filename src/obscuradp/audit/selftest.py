@@ -26,7 +26,12 @@ import torch
 
 from obscuradp.accounting.events import SubsampledGaussianEvent
 from obscuradp.audit.mechanism import audit_local_step
-from obscuradp.audit.membership import ATTACK_UPDATES, audit_run, summarize, summarize_run
+from obscuradp.audit.membership import (
+    ATTACK_UPDATES,
+    audit_run,
+    summarize,
+    summarize_run,
+)
 from obscuradp.client.trainer import train_private_round
 from obscuradp.ledger import PrivacyLedger
 from obscuradp.models import TabularMLP
@@ -76,7 +81,7 @@ def made_up_participants(seed: int = 0) -> list[ClientData]:
         outcome = features @ rule + generator.logistic(size=ROWS)
         clients.append(
             ClientData(
-                name=f"site-{index}",
+                name=f'site-{index}',
                 train_x=features,
                 train_y=(outcome > 0).astype(np.float32),
                 validation_x=empty_x,
@@ -92,7 +97,9 @@ def _model() -> TabularMLP:
     return TabularMLP(WIDTH, (16,))
 
 
-def correct_pipeline(clients: Sequence[ClientData], declared: Mapping[str, int]) -> Simulation:
+def correct_pipeline(
+    clients: Sequence[ClientData], declared: Mapping[str, int]
+) -> Simulation:
     """The default plan with a budget of 1: every participant adds all of its own noise."""
     return Simulation(
         model_fn=_model,
@@ -108,7 +115,9 @@ def correct_pipeline(clients: Sequence[ClientData], declared: Mapping[str, int])
     )
 
 
-def silent_pipeline(clients: Sequence[ClientData], declared: Mapping[str, int]) -> Simulation:
+def silent_pipeline(
+    clients: Sequence[ClientData], declared: Mapping[str, int]
+) -> Simulation:
     """Training without any noise. The self-test pretends it states a budget of 1."""
     return Simulation(
         model_fn=_model,
@@ -137,7 +146,9 @@ def half_noise_round(
     **settings: Any,
 ) -> Any:
     """A broken training round: it reports its noise to the ledger and adds half of it."""
-    ledger.charge(scope, SubsampledGaussianEvent(noise_multiplier, sampling_rate, steps))
+    ledger.charge(
+        scope, SubsampledGaussianEvent(noise_multiplier, sampling_rate, steps)
+    )
     unread = PrivacyLedger(PrivacyPolicy(1e9, ledger.policy.delta))
     return train_private_round(
         model,
@@ -168,17 +179,35 @@ def self_test(*, trials: int = 2000, seed: int = 0) -> list[SelfTestCheck]:
         clients = made_up_participants(seed)
         checks = []
         for name, build, must_flag in (
-            ("whole run, correct pipeline (default plan, budget 1)", correct_pipeline, False),
-            ("whole run, no noise added but a budget of 1 stated", silent_pipeline, True),
+            (
+                'whole run, correct pipeline (default plan, budget 1)',
+                correct_pipeline,
+                False,
+            ),
+            (
+                'whole run, no noise added but a budget of 1 stated',
+                silent_pipeline,
+                True,
+            ),
         ):
             run = summarize_run(audit_run(build, clients, seed))
             found = summarize(
                 [run], ATTACK_UPDATES, 1.0, claimed_epsilon=CLAIMED_EPSILON, delta=DELTA
             )
-            checks.append(SelfTestCheck(name, must_flag, found.flagged, found.describe()))
+            checks.append(
+                SelfTestCheck(name, must_flag, found.flagged, found.describe())
+            )
         for name, train_round, must_flag in (
-            ("single step, the library's private training step", train_private_round, False),
-            ("single step, half the noise its ledger is told about", half_noise_round, True),
+            (
+                "single step, the library's private training step",
+                train_private_round,
+                False,
+            ),
+            (
+                'single step, half the noise its ledger is told about',
+                half_noise_round,
+                True,
+            ),
         ):
             step = audit_local_step(trials, train_round=train_round)
             checks.append(SelfTestCheck(name, must_flag, step.flagged, step.describe()))

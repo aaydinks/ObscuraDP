@@ -9,10 +9,12 @@ from obscuradp.state import count_parameters, get_state
 
 
 @pytest.mark.parametrize(
-    ("in_features", "hidden", "expected"),
+    ('in_features', 'hidden', 'expected'),
     [(15, (64, 32), 3137), (11, (32, 16), 929), (15, (), 16), (4, (8, 8, 8), 193)],
 )
-def test_parameter_counts(in_features: int, hidden: tuple[int, ...], expected: int) -> None:
+def test_parameter_counts(
+    in_features: int, hidden: tuple[int, ...], expected: int
+) -> None:
     assert count_parameters(TabularMLP(in_features, hidden)) == expected
 
 
@@ -21,12 +23,12 @@ def test_layout_and_keys_match_the_research_network() -> None:
     kinds = [type(layer) for layer in model.net]
     assert kinds == [nn.Linear, nn.ReLU, nn.Linear, nn.ReLU, nn.Linear, nn.Sigmoid]
     assert list(get_state(model)) == [
-        "net.0.weight",
-        "net.0.bias",
-        "net.2.weight",
-        "net.2.bias",
-        "net.4.weight",
-        "net.4.bias",
+        'net.0.weight',
+        'net.0.bias',
+        'net.2.weight',
+        'net.2.bias',
+        'net.4.weight',
+        'net.4.bias',
     ]
 
 
@@ -55,7 +57,9 @@ def test_no_layer_mixes_rows() -> None:
     assert torch.allclose(together, alone, atol=1e-7)
 
 
-@pytest.mark.parametrize(("in_features", "hidden"), [(0, (4,)), (3, (0,)), (3, (4, -1))])
+@pytest.mark.parametrize(
+    ('in_features', 'hidden'), [(0, (4,)), (3, (0,)), (3, (4, -1))]
+)
 def test_bad_sizes_are_refused(in_features: int, hidden: tuple[int, ...]) -> None:
-    with pytest.raises(ValueError, match="at least 1"):
+    with pytest.raises(ValueError, match='at least 1'):
         TabularMLP(in_features, hidden)

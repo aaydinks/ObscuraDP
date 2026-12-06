@@ -6,7 +6,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from torch import nn
 
-from obscuradp.accounting import SubsampledGaussianEvent, calibrate_noise_multiplier, total_steps
+from obscuradp.accounting import (
+    SubsampledGaussianEvent,
+    calibrate_noise_multiplier,
+    total_steps,
+)
 from obscuradp.client import (
     RoundStats,
     clipped_sum_step,
@@ -16,7 +20,12 @@ from obscuradp.client import (
     train_private_round,
 )
 from obscuradp.ledger import BudgetExceeded, PrivacyLedger
-from obscuradp.mechanisms import clipped_sum, gaussian_noise, per_record_gradients, poisson_sample
+from obscuradp.mechanisms import (
+    clipped_sum,
+    gaussian_noise,
+    per_record_gradients,
+    poisson_sample,
+)
 from obscuradp.models import TabularMLP
 from obscuradp.policy import PrivacyPolicy
 from obscuradp.state import get_state
@@ -41,21 +50,23 @@ def _model(d: int = 4, seed: int = 0) -> TabularMLP:
 
 
 def _ledger(epsilon: float = 1e6) -> PrivacyLedger:
-    return PrivacyLedger(PrivacyPolicy(epsilon, DELTA, accountant="rdp"))
+    return PrivacyLedger(PrivacyPolicy(epsilon, DELTA, accountant='rdp'))
 
 
-def _round(model: nn.Module, x: torch.Tensor, y: torch.Tensor, **overrides: object) -> RoundStats:
+def _round(
+    model: nn.Module, x: torch.Tensor, y: torch.Tensor, **overrides: object
+) -> RoundStats:
     arguments: dict[str, object] = {
-        "loss_fn": nn.BCELoss(),
-        "optimizer": torch.optim.SGD(model.parameters(), lr=0.1),
-        "ledger": _ledger(),
-        "scope": "client-0",
-        "sampling_rate": 0.25,
-        "steps": 5,
-        "clip_norm": 1.0,
-        "noise_multiplier": 1.0,
-        "sampling_generator": _generator(1),
-        "noise_generator": _generator(2),
+        'loss_fn': nn.BCELoss(),
+        'optimizer': torch.optim.SGD(model.parameters(), lr=0.1),
+        'ledger': _ledger(),
+        'scope': 'client-0',
+        'sampling_rate': 0.25,
+        'steps': 5,
+        'clip_norm': 1.0,
+        'noise_multiplier': 1.0,
+        'sampling_generator': _generator(1),
+        'noise_generator': _generator(2),
         **overrides,
     }
     return train_private_round(model, x, y, **arguments)  # type: ignore[arg-type]
@@ -80,7 +91,9 @@ def test_the_round_is_charged_before_any_data_is_used() -> None:
             noise_generator=noise,
         )
     assert ledger.scopes == ()
-    assert all(torch.equal(before[name], value) for name, value in get_state(model).items())
+    assert all(
+        torch.equal(before[name], value) for name, value in get_state(model).items()
+    )
     # Not a single random number was drawn: the refusal came first.
     assert torch.equal(sampling.get_state(), untouched[0])
     assert torch.equal(noise.get_state(), untouched[1])
@@ -90,12 +103,14 @@ def test_a_round_records_exactly_what_it_did() -> None:
     x, y = _table()
     model = _model()
     ledger = _ledger()
-    stats = _round(model, x, y, ledger=ledger, sampling_rate=0.3, steps=7, noise_multiplier=1.3)
+    stats = _round(
+        model, x, y, ledger=ledger, sampling_rate=0.3, steps=7, noise_multiplier=1.3
+    )
     assert stats.steps == 7
     assert 0 <= stats.empty_batches <= 7
-    assert ledger.events("client-0") == (SubsampledGaussianEvent(1.3, 0.3, 7),)
+    assert ledger.events('client-0') == (SubsampledGaussianEvent(1.3, 0.3, 7),)
     _round(model, x, y, ledger=ledger, sampling_rate=0.3, steps=7, noise_multiplier=1.3)
-    assert ledger.events("client-0") == (SubsampledGaussianEvent(1.3, 0.3, 14),)
+    assert ledger.events('client-0') == (SubsampledGaussianEvent(1.3, 0.3, 14),)
 
 
 def test_every_step_matches_the_formula_and_uses_poisson_batches() -> None:
@@ -114,13 +129,17 @@ def test_every_step_matches_the_formula_and_uses_poisson_batches() -> None:
         steps=6,
         clip_norm=clip,
         noise_multiplier=sigma,
-        on_step=lambda step, indices, noisy: seen.append((step, indices.tolist(), noisy)),
+        on_step=lambda step, indices, noisy: seen.append(
+            (step, indices.tolist(), noisy)
+        ),
     )
     assert [step for step, _, _ in seen] == list(range(6))
     sampling, noise = _generator(1), _generator(2)
     sizes = []
     for _, indices, noisy in seen:
-        expected = torch.nonzero(torch.rand(30, generator=sampling, dtype=torch.float64) < rate)
+        expected = torch.nonzero(
+            torch.rand(30, generator=sampling, dtype=torch.float64) < rate
+        )
         assert indices == expected.flatten().tolist()
         sizes.append(len(indices))
         total = clipped_sum(
@@ -128,8 +147,11 @@ def test_every_step_matches_the_formula_and_uses_poisson_batches() -> None:
         )
         with torch.no_grad():
             for name, parameter in shadow.named_parameters():
-                draw = torch.normal(0.0, sigma * clip, size=parameter.shape, generator=noise)
-                gradient = (total[name] + draw) / (rate * 30)  # never the actual batch size
+                draw = torch.normal(
+                    0.0, sigma * clip, size=parameter.shape, generator=noise
+                )
+                # never the actual batch size
+                gradient = (total[name] + draw) / (rate * 30)
                 assert torch.allclose(noisy[name], gradient, atol=1e-6), name
                 parameter -= lr * gradient
     assert len(set(sizes)) > 1  # batch sizes vary, as Poisson sampling requires
@@ -155,7 +177,9 @@ def test_empty_batches_still_take_a_noisy_step() -> None:
     )
     assert observed == [0, 0, 0, 0]
     assert stats == RoundStats(steps=4, empty_batches=4, records_drawn=0)
-    assert any(not torch.equal(before[name], value) for name, value in get_state(model).items())
+    assert any(
+        not torch.equal(before[name], value) for name, value in get_state(model).items()
+    )
 
 
 def test_the_declared_size_sets_the_divisor() -> None:
@@ -173,7 +197,7 @@ def test_the_declared_size_sets_the_divisor() -> None:
             declared_records=declared,
             on_step=lambda step, indices, noisy, sink=grabbed: sink.append(noisy),
         )
-        scales[declared] = grabbed[0]["net.0.weight"]
+        scales[declared] = grabbed[0]['net.0.weight']
     assert torch.allclose(scales[None], scales[80] * 4.0, atol=1e-6)
 
 
@@ -183,7 +207,7 @@ def test_same_seeds_same_result_and_other_noise_other_result() -> None:
     for noise_seed in (2, 2, 3):
         model = _model()
         _round(model, x, y, noise_generator=_generator(noise_seed))
-        results.append(get_state(model)["net.0.weight"])
+        results.append(get_state(model)['net.0.weight'])
     assert torch.equal(results[0], results[1])
     assert not torch.equal(results[0], results[2])
 
@@ -214,7 +238,9 @@ def test_other_optimizers_work() -> None:
     model = _model()
     before = get_state(model)
     _round(model, x, y, optimizer=torch.optim.Adam(model.parameters(), lr=0.01))
-    assert any(not torch.equal(before[name], value) for name, value in get_state(model).items())
+    assert any(
+        not torch.equal(before[name], value) for name, value in get_state(model).items()
+    )
 
 
 def test_private_training_learns_when_the_noise_allows_it() -> None:
@@ -259,7 +285,7 @@ def test_a_whole_run_stays_inside_a_total_budget() -> None:
             steps=steps // rounds,
             noise_multiplier=sigma,
         )
-    assert 0.99 < ledger.spent("client-0") <= 1.0
+    assert 0.99 < ledger.spent('client-0') <= 1.0
     with pytest.raises(BudgetExceeded):
         _round(
             model,
@@ -273,14 +299,14 @@ def test_a_whole_run_stays_inside_a_total_budget() -> None:
 
 
 @pytest.mark.parametrize(
-    ("overrides", "message"),
+    ('overrides', 'message'),
     [
-        ({"steps": -1}, "steps"),
-        ({"proximal_mu": -0.1}, "proximal_mu"),
-        ({"proximal_mu": 0.1}, "reference weights are required"),
-        ({"declared_records": 0}, "declared_records"),
-        ({"sampling_rate": 0.0}, "sampling_rate"),
-        ({"noise_multiplier": 0.0}, "noise_multiplier"),
+        ({'steps': -1}, 'steps'),
+        ({'proximal_mu': -0.1}, 'proximal_mu'),
+        ({'proximal_mu': 0.1}, 'reference weights are required'),
+        ({'declared_records': 0}, 'declared_records'),
+        ({'sampling_rate': 0.0}, 'sampling_rate'),
+        ({'noise_multiplier': 0.0}, 'noise_multiplier'),
     ],
 )
 def test_bad_settings_are_refused_before_anything_is_charged(
@@ -296,12 +322,14 @@ def test_bad_settings_are_refused_before_anything_is_charged(
 def test_bad_data_or_models_are_refused_before_anything_is_charged() -> None:
     x, y = _table()
     ledger = _ledger()
-    with pytest.raises(ValueError, match="at least one record"):
+    with pytest.raises(ValueError, match='at least one record'):
         _round(_model(), x[:0], y[:0], ledger=ledger)
-    with pytest.raises(ValueError, match="same number of records"):
+    with pytest.raises(ValueError, match='same number of records'):
         _round(_model(), x, y[:5], ledger=ledger)
-    mixing = nn.Sequential(nn.Linear(4, 4), nn.BatchNorm1d(4), nn.Linear(4, 1), nn.Flatten(0))
-    with pytest.raises(ValueError, match="mixes the records"):
+    mixing = nn.Sequential(
+        nn.Linear(4, 4), nn.BatchNorm1d(4), nn.Linear(4, 1), nn.Flatten(0)
+    )
+    with pytest.raises(ValueError, match='mixes the records'):
         _round(
             mixing,
             x,
@@ -320,7 +348,9 @@ def test_a_round_of_zero_steps_does_nothing() -> None:
     ledger = _ledger()
     assert _round(model, x, y, ledger=ledger, steps=0) == RoundStats(0, 0, 0)
     assert ledger.scopes == ()
-    assert all(torch.equal(before[name], value) for name, value in get_state(model).items())
+    assert all(
+        torch.equal(before[name], value) for name, value in get_state(model).items()
+    )
 
 
 # --------------------------------------------------------------------------- per-record limits
@@ -357,13 +387,15 @@ def test_the_trainer_applies_per_record_clipping_factors() -> None:
 # --------------------------------------------------------------------------- the plain trainer
 
 
-def _plain(model: nn.Module, x: torch.Tensor, y: torch.Tensor, **overrides: object) -> int:
+def _plain(
+    model: nn.Module, x: torch.Tensor, y: torch.Tensor, **overrides: object
+) -> int:
     arguments: dict[str, object] = {
-        "loss_fn": nn.BCELoss(reduction="none"),
-        "optimizer": torch.optim.SGD(model.parameters(), lr=0.5),
-        "epochs": 1.0,
-        "batch_size": 16,
-        "generator": _generator(1),
+        'loss_fn': nn.BCELoss(reduction='none'),
+        'optimizer': torch.optim.SGD(model.parameters(), lr=0.5),
+        'epochs': 1.0,
+        'batch_size': 16,
+        'generator': _generator(1),
         **overrides,
     }
     return train_plain_round(model, x, y, **arguments)  # type: ignore[arg-type]
@@ -388,9 +420,10 @@ def test_plain_training_visits_every_row_once_per_pass() -> None:
 
     def recording_loss(output: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
         seen.extend(target.int().tolist())
-        return nn.BCELoss(reduction="none")(output, target)
+        return nn.BCELoss(reduction='none')(output, target)
 
-    marked = torch.arange(10, dtype=torch.float32) % 2  # targets double as row markers here
+    # targets double as row markers here
+    marked = torch.arange(10, dtype=torch.float32) % 2
     _plain(_model(), x, marked, loss_fn=recording_loss, epochs=2.0, batch_size=4)
     assert len(seen) == 20  # 3 batches per pass: 4 + 4 + 2 rows, twice
     assert sum(seen) == 10  # each of the five rows marked 1 was seen exactly twice
@@ -401,14 +434,18 @@ def test_plain_training_is_repeatable_and_supports_the_proximal_term() -> None:
     first, second = _model(), _model()
     _plain(first, x, y)
     _plain(second, x, y)
-    assert all(torch.equal(v, get_state(second)[n]) for n, v in get_state(first).items())
+    assert all(
+        torch.equal(v, get_state(second)[n]) for n, v in get_state(first).items()
+    )
 
     # One full-batch step with the reference one unit above the start: the term adds lr * mu.
     lr, mu = 0.1, 0.5
     plain, pulled = _model(), _model()
     reference = {name: value + 1.0 for name, value in get_state(plain).items()}
-    one_step = {"epochs": 1.0, "batch_size": 40}
-    _plain(plain, x, y, optimizer=torch.optim.SGD(plain.parameters(), lr=lr), **one_step)
+    one_step = {'epochs': 1.0, 'batch_size': 40}
+    _plain(
+        plain, x, y, optimizer=torch.optim.SGD(plain.parameters(), lr=lr), **one_step
+    )
     _plain(
         pulled,
         x,
@@ -423,38 +460,42 @@ def test_plain_training_is_repeatable_and_supports_the_proximal_term() -> None:
 
 
 @pytest.mark.parametrize(
-    ("overrides", "message"),
+    ('overrides', 'message'),
     [
-        ({"epochs": 0.0}, "epochs"),
-        ({"batch_size": 0}, "batch_size"),
-        ({"proximal_mu": -1.0}, "proximal_mu"),
-        ({"proximal_mu": 1.0}, "reference weights are required"),
+        ({'epochs': 0.0}, 'epochs'),
+        ({'batch_size': 0}, 'batch_size'),
+        ({'proximal_mu': -1.0}, 'proximal_mu'),
+        ({'proximal_mu': 1.0}, 'reference weights are required'),
     ],
 )
-def test_plain_training_refuses_bad_settings(overrides: dict[str, object], message: str) -> None:
+def test_plain_training_refuses_bad_settings(
+    overrides: dict[str, object], message: str
+) -> None:
     x, y = _table()
     with pytest.raises(ValueError, match=message):
         _plain(_model(), x, y, **overrides)
-    with pytest.raises(ValueError, match="at least one record"):
+    with pytest.raises(ValueError, match='at least one record'):
         _plain(_model(), x[:0], y[:0])
-    with pytest.raises(ValueError, match="same number of records"):
+    with pytest.raises(ValueError, match='same number of records'):
         _plain(_model(), x, y[:3])
 
 
 # --------------------------------------------------------------------------- one shared step
 
 
-def _share(model: nn.Module, x: torch.Tensor, y: torch.Tensor, **overrides: object) -> torch.Tensor:
+def _share(
+    model: nn.Module, x: torch.Tensor, y: torch.Tensor, **overrides: object
+) -> torch.Tensor:
     arguments: dict[str, object] = {
-        "loss_fn": nn.BCELoss(),
-        "ledger": _ledger(),
-        "scope": "client-0",
-        "sampling_rate": 0.5,
-        "clip_norm": 1.0,
-        "noise_multiplier": 2.0,
-        "share_std": 1.0,
-        "sampling_generator": _generator(1),
-        "noise_generator": _generator(2),
+        'loss_fn': nn.BCELoss(),
+        'ledger': _ledger(),
+        'scope': 'client-0',
+        'sampling_rate': 0.5,
+        'clip_norm': 1.0,
+        'noise_multiplier': 2.0,
+        'share_std': 1.0,
+        'sampling_generator': _generator(1),
+        'noise_generator': _generator(2),
         **overrides,
     }
     return private_sum_step(model, x, y, **arguments)  # type: ignore[arg-type]
@@ -465,9 +506,16 @@ def test_the_shared_step_is_charged_before_any_data_is_used() -> None:
     model = _model()
     sampling, noise = _generator(1), _generator(2)
     untouched = (sampling.get_state().clone(), noise.get_state().clone())
-    tight = PrivacyLedger(PrivacyPolicy(0.01, DELTA, accountant="rdp"))
+    tight = PrivacyLedger(PrivacyPolicy(0.01, DELTA, accountant='rdp'))
     with pytest.raises(BudgetExceeded):
-        _share(model, x, y, ledger=tight, sampling_generator=sampling, noise_generator=noise)
+        _share(
+            model,
+            x,
+            y,
+            ledger=tight,
+            sampling_generator=sampling,
+            noise_generator=noise,
+        )
     assert tight.scopes == ()
     assert torch.equal(sampling.get_state(), untouched[0])
     assert torch.equal(noise.get_state(), untouched[1])
@@ -475,7 +523,7 @@ def test_the_shared_step_is_charged_before_any_data_is_used() -> None:
     ledger = _ledger()
     _share(model, x, y, ledger=ledger)
     # One release at the noise of all honest slices together, not at this slice's size.
-    assert ledger.events("client-0") == (SubsampledGaussianEvent(2.0, 0.5, 1),)
+    assert ledger.events('client-0') == (SubsampledGaussianEvent(2.0, 0.5, 1),)
 
 
 def test_the_shared_step_is_the_clipped_sum_plus_one_slice() -> None:
@@ -519,11 +567,11 @@ def test_a_shared_step_without_rows_still_sends_its_slice() -> None:
 
 def test_a_shared_step_needs_noise_and_rows() -> None:
     x, y = _table()
-    with pytest.raises(ValueError, match="without noise is not private"):
+    with pytest.raises(ValueError, match='without noise is not private'):
         _share(_model(), x, y, share_std=0.0)
-    with pytest.raises(ValueError, match="at least one record"):
+    with pytest.raises(ValueError, match='at least one record'):
         _share(_model(), x[:0], y[:0])
-    with pytest.raises(ValueError, match="same number of records"):
+    with pytest.raises(ValueError, match='same number of records'):
         clipped_sum_step(
             _model(),
             x,
@@ -533,9 +581,9 @@ def test_a_shared_step_needs_noise_and_rows() -> None:
             clip_norm=1.0,
             sampling_generator=_generator(1),
         )
-    with pytest.raises(ValueError, match="sum_bound must be positive"):
+    with pytest.raises(ValueError, match='sum_bound must be positive'):
         _share(_model(), x, y, sum_bound=0.0)
-    with pytest.raises(ValueError, match="no trainable parameter"):
+    with pytest.raises(ValueError, match='no trainable parameter'):
         flatten_gradients({})
 
 

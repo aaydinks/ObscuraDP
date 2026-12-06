@@ -100,19 +100,19 @@ from obscuradp.tables.split import ClientData
 from obscuradp.tasks import ManyClasses, Task, YesNo
 from obscuradp.unsafe import UnsafeFlags
 
-OPTIMIZERS = ("sgd", "adam")
+OPTIMIZERS = ('sgd', 'adam')
 # Rows scored in one pass through the model. Every table of the earlier phases is smaller.
 SCORING_CHUNK = 16_384
 # The ledger scope of a run that protects whole participants: one budget for the group.
-GROUP_SCOPE = "all participants"
+GROUP_SCOPE = 'all participants'
 
 
 # What a round's messages are: each participant's change to the shared model after its local
 # training, or one clipped gradient sum per participant (the one-step modes), or each
 # participant's shortened change (whole participants protected).
-RECORD_MODELS = "model changes"
-RECORD_SUMS = "gradient sums"
-RECORD_CHANGES = "shortened changes"
+RECORD_MODELS = 'model changes'
+RECORD_SUMS = 'gradient sums'
+RECORD_CHANGES = 'shortened changes'
 
 
 @dataclass(frozen=True)
@@ -199,18 +199,22 @@ class SimulationResult:
     def to_record(self, directory: str | None = None) -> dict[str, Any]:
         """A result record with the code version, machine, settings fingerprint and seed."""
         data: dict[str, Any] = {
-            "history": list(self.history),
-            "validation": self.validation,
-            "test": self.test,
-            "test_at_chosen_threshold": self.test_at_chosen_threshold,
-            "threshold": self.threshold,
-            "noise_multipliers": self.noise_multipliers,
-            "communication": self.communication,
-            "seconds": self.seconds,
-            "privacy_report": None if self.report is None else self.report.to_dict(),
+            'history': list(self.history),
+            'validation': self.validation,
+            'test': self.test,
+            'test_at_chosen_threshold': self.test_at_chosen_threshold,
+            'threshold': self.threshold,
+            'noise_multipliers': self.noise_multipliers,
+            'communication': self.communication,
+            'seconds': self.seconds,
+            'privacy_report': None if self.report is None else self.report.to_dict(),
         }
         return make_result(
-            kind="simulation", config=self.config, seeds=[self.seed], data=data, directory=directory
+            kind='simulation',
+            config=self.config,
+            seeds=[self.seed],
+            data=data,
+            directory=directory,
         )
 
 
@@ -301,7 +305,7 @@ class Simulation:
     local_epochs: float = 1.0
     batch_size: int = 32
     learning_rate: float = 0.05
-    optimizer: str = "sgd"
+    optimizer: str = 'sgd'
     weighted_average: bool = True
     evaluate_every: int = 1
     choose_threshold: bool = False
@@ -319,50 +323,60 @@ class Simulation:
     def __post_init__(self) -> None:
         self.clients = tuple(self.clients)
         if len(self.clients) == 0:
-            raise ValueError("need at least one participant")
+            raise ValueError('need at least one participant')
         names = [client.name for client in self.clients]
         if len(set(names)) != len(names):
-            raise ValueError("participant names must be distinct")
+            raise ValueError('participant names must be distinct')
         if len({client.train_x.shape[1] for client in self.clients}) != 1:
-            raise ValueError("all participants must have the same columns")
+            raise ValueError('all participants must have the same columns')
         if self.rounds < 1:
-            raise ValueError("rounds must be at least 1")
+            raise ValueError('rounds must be at least 1')
         if not self.local_epochs > 0:
-            raise ValueError("local_epochs must be positive")
+            raise ValueError('local_epochs must be positive')
         if self.batch_size < 1:
-            raise ValueError("batch_size must be at least 1")
+            raise ValueError('batch_size must be at least 1')
         if not self.learning_rate > 0:
-            raise ValueError("learning_rate must be positive")
+            raise ValueError('learning_rate must be positive')
         if self.optimizer not in OPTIMIZERS:
-            raise ValueError(f"optimizer must be one of {OPTIMIZERS}")
+            raise ValueError(f'optimizer must be one of {OPTIMIZERS}')
         if self.evaluate_every < 0:
-            raise ValueError("evaluate_every must not be negative")
-        if self.outputs not in (None, "probability", "logit"):
+            raise ValueError('evaluate_every must not be negative')
+        if self.outputs not in (None, 'probability', 'logit'):
             raise ValueError("outputs must be 'probability' or 'logit'")
         if not 0.0 < self.participation <= 1.0:
-            raise ValueError("participation must be in (0, 1]")
-        if self.participation < 1.0 and (self.plan.dp is not None or self.plan.secure_sum):
+            raise ValueError('participation must be in (0, 1]')
+        if self.participation < 1.0 and (
+            self.plan.dp is not None or self.plan.secure_sum
+        ):
             raise ValueError(
-                "participation is for plans without protection and without a secure sum; "
-                "in ClientLevelDP who takes part is set by its sampling_rate"
+                'participation is for plans without protection and without a secure sum; '
+                'in ClientLevelDP who takes part is set by its sampling_rate'
             )
         if not self.crypto_in_loop and not (
             isinstance(self.plan.dp, ClientLevelDP) and self.plan.secure_sum is not None
         ):
             raise ValueError(
-                "only the secure sum of ClientLevelDP can be simulated (crypto_in_loop=False)"
+                'only the secure sum of ClientLevelDP can be simulated (crypto_in_loop=False)'
             )
         if not self.crypto_in_loop and self.dropouts:
-            raise ValueError("missing participants cannot be played with a simulated secure sum")
+            raise ValueError(
+                'missing participants cannot be played with a simulated secure sum'
+            )
         if isinstance(self.task, ManyClasses):
-            if self.outputs == "probability":
-                raise ValueError("with several classes the model returns raw scores, one per class")
+            if self.outputs == 'probability':
+                raise ValueError(
+                    'with several classes the model returns raw scores, one per class'
+                )
             if self.choose_threshold:
-                raise ValueError("a decision threshold only exists for a yes/no outcome")
+                raise ValueError(
+                    'a decision threshold only exists for a yes/no outcome'
+                )
             if not isinstance(self.plan.imbalance, NoRebalancing):
-                raise ValueError("class weighting and oversampling are written for yes/no outcomes")
+                raise ValueError(
+                    'class weighting and oversampling are written for yes/no outcomes'
+                )
             for client in self.clients:
-                for part in ("train_y", "validation_y", "test_y"):
+                for part in ('train_y', 'validation_y', 'test_y'):
                     labels = getattr(client, part)
                     if labels.size and not (
                         bool(np.all(labels == np.round(labels)))
@@ -370,77 +384,81 @@ class Simulation:
                         and float(np.max(labels)) < self.task.classes
                     ):
                         raise ValueError(
-                            f"{client.name}: labels must be whole numbers from 0 to "
-                            f"{self.task.classes - 1}"
+                            f'{client.name}: labels must be whole numbers from 0 to '
+                            f'{self.task.classes - 1}'
                         )
         if self.plan.dp is not None and self.policy is None:
-            raise ValueError("a private plan needs a PrivacyPolicy with the total budget")
+            raise ValueError(
+                'a private plan needs a PrivacyPolicy with the total budget'
+            )
         if self.plan.dp is None and self.policy is not None:
             raise ValueError(
-                "a privacy budget was given but the plan adds no noise; use Plan(dp=LocalDPSGD()) "
-                "or pass policy=None for an unprotected baseline"
+                'a privacy budget was given but the plan adds no noise; use Plan(dp=LocalDPSGD()) '
+                'or pass policy=None for an unprotected baseline'
             )
         if self.declared_rows is not None:
             if isinstance(self.plan.imbalance, UnsafeOversampling):
-                raise ValueError("declared_rows cannot be combined with oversampling")
+                raise ValueError('declared_rows cannot be combined with oversampling')
             if set(self.declared_rows) != set(names):
-                raise ValueError("declared_rows must name every participant exactly once")
+                raise ValueError(
+                    'declared_rows must name every participant exactly once'
+                )
             for client in self.clients:
                 declared = self.declared_rows[client.name]
                 if isinstance(declared, bool) or not isinstance(declared, int):
-                    raise ValueError("declared_rows must hold whole numbers")
+                    raise ValueError('declared_rows must hold whole numbers')
                 if declared < client.n_train:
                     raise ValueError(
-                        f"{client.name} declares {declared} rows but has {client.n_train}; "
-                        "a declared size must not be smaller than the real one"
+                        f'{client.name} declares {declared} rows but has {client.n_train}; '
+                        'a declared size must not be smaller than the real one'
                     )
             self.declared_rows = dict(self.declared_rows)
         whole = isinstance(self.plan.dp, ClientLevelDP)
-        if self.policy is not None and whole != (self.policy.unit == "client"):
+        if self.policy is not None and whole != (self.policy.unit == 'client'):
             raise ValueError(
                 "a budget for whole participants (PrivacyPolicy(unit='client')) goes with "
                 "ClientLevelDP, and a budget for single rows (unit='record') with the other "
-                "plans"
+                'plans'
             )
         if whole and self.policy is not None and self.policy.per_scope_epsilon:
             raise ValueError(
-                "a budget for whole participants is one budget for the group; "
-                "per_scope_epsilon does not apply"
+                'a budget for whole participants is one budget for the group; '
+                'per_scope_epsilon does not apply'
             )
         if whole and len(self.clients) < 2:
-            raise ValueError("protecting whole participants needs at least two of them")
+            raise ValueError('protecting whole participants needs at least two of them')
         if self.plan.secure_sum is not None and len(self.clients) < 2:
-            raise ValueError("a secure sum needs at least two participants")
+            raise ValueError('a secure sum needs at least two participants')
         if self.plan.single_step:
             if self.local_epochs != 1.0:
                 raise ValueError(
-                    "this plan takes one step per round at the shared model; leave "
-                    "local_epochs at 1 and use more rounds"
+                    'this plan takes one step per round at the shared model; leave '
+                    'local_epochs at 1 and use more rounds'
                 )
             if not self.weighted_average:
                 raise ValueError(
-                    "this plan draws every row of every participant with the same "
-                    "probability, which is the weighted average; weighted_average=False is "
-                    "not available"
+                    'this plan draws every row of every participant with the same '
+                    'probability, which is the weighted average; weighted_average=False is '
+                    'not available'
                 )
         if isinstance(self.plan.dp, ClientLevelDP):
             if self.plan.secure_sum is not None:
                 self.plan.dp.honest_shares(len(self.clients))
             if len(self.clients) < SMALL_FEDERATION:
                 warnings.warn(
-                    f"protecting whole participants with only {len(self.clients)} of them: "
-                    "the noise has to hide one participant among the others, which leaves "
-                    f"little to learn from below about {SMALL_FEDERATION} participants",
+                    f'protecting whole participants with only {len(self.clients)} of them: '
+                    'the noise has to hide one participant among the others, which leaves '
+                    f'little to learn from below about {SMALL_FEDERATION} participants',
                     SmallFederationWarning,
                     stacklevel=3,
                 )
         if isinstance(self.plan.dp, DistributedDPSGD):
             self.plan.dp.honest_shares(len(self.clients))
             rows = sum(self._public_size(client) for client in self.clients)
-            if self.plan.dp.noise == "skellam" and self.batch_size < rows:
+            if self.plan.dp.noise == 'skellam' and self.batch_size < rows:
                 raise ValueError(
-                    "whole-number noise is counted for rounds in which every row takes part; "
-                    f"set batch_size to at least the number of training rows ({rows}), or "
+                    'whole-number noise is counted for rounds in which every row takes part; '
+                    f'set batch_size to at least the number of training rows ({rows}), or '
                     "use noise='gaussian'"
                 )
         self._missing = self._check_dropouts(names)
@@ -462,20 +480,24 @@ class Simulation:
         )
         if not shared:
             raise ValueError(
-                "dropouts can only be played where the participants share the noise "
-                "(DistributedDPSGD, or ClientLevelDP with a secure sum)"
+                'dropouts can only be played where the participants share the noise '
+                '(DistributedDPSGD, or ClientLevelDP with a secure sum)'
             )
         missing: dict[int, frozenset[str]] = {}
         for attempt, absent in self.dropouts.items():
             if isinstance(attempt, bool) or not isinstance(attempt, int):
-                raise ValueError("dropouts must map round numbers to participant names")
+                raise ValueError('dropouts must map round numbers to participant names')
             if not 0 <= attempt < self.rounds:
-                raise ValueError(f"dropouts names round {attempt}, outside 0 to {self.rounds - 1}")
+                raise ValueError(
+                    f'dropouts names round {attempt}, outside 0 to {self.rounds - 1}'
+                )
             if isinstance(absent, str):
-                raise ValueError("dropouts must map each round to a collection of names")
+                raise ValueError(
+                    'dropouts must map each round to a collection of names'
+                )
             unknown = sorted(set(absent) - set(names))
             if unknown:
-                raise ValueError(f"dropouts names unknown participants: {unknown}")
+                raise ValueError(f'dropouts names unknown participants: {unknown}')
             if absent:
                 missing[attempt] = frozenset(absent)
         return missing
@@ -486,7 +508,7 @@ class Simulation:
         if isinstance(self.plan.dp, CentralDPSGD) or (
             isinstance(self.plan.dp, ClientLevelDP) and self.plan.secure_sum is None
         ):
-            self._flags.raise_or_record("trusted_server")
+            self._flags.raise_or_record('trusted_server')
         code = self.plan.imbalance.unsafe_code
         if code is not None:
             self._flags.raise_or_record(code)
@@ -494,14 +516,19 @@ class Simulation:
             # The unit is a participant: delta has to be small against their number.
             if self.policy.delta_is_weak_for(len(self.clients)):
                 self._flags.raise_or_record(
-                    "weak_delta",
-                    f"delta = {self.policy.delta:g} with {len(self.clients)} participants",
+                    'weak_delta',
+                    f'delta = {self.policy.delta:g} with {len(self.clients)} participants',
                 )
             return
-        weak = [c.name for c in self.clients if self.policy.delta_is_weak_for(self._public_size(c))]
+        weak = [
+            c.name
+            for c in self.clients
+            if self.policy.delta_is_weak_for(self._public_size(c))
+        ]
         if weak:
             self._flags.raise_or_record(
-                "weak_delta", f"delta = {self.policy.delta:g}; affected: {', '.join(weak)}"
+                'weak_delta',
+                f'delta = {self.policy.delta:g}; affected: {", ".join(weak)}',
             )
 
     # ------------------------------------------------------------------ planning
@@ -524,10 +551,16 @@ class Simulation:
         """The whole-number grid for this model: it depends on the model's size only."""
         model = self.model_fn()
         return plan_integer_step(
-            sum(int(value.numel()) for value in model.parameters() if value.requires_grad)
+            sum(
+                int(value.numel())
+                for value in model.parameters()
+                if value.requires_grad
+            )
         )
 
-    def _calibrate(self, sizes: Sequence[int]) -> dict[str, Calibration | SkellamCalibration]:
+    def _calibrate(
+        self, sizes: Sequence[int]
+    ) -> dict[str, Calibration | SkellamCalibration]:
         if self.policy is None:
             return {}
         if isinstance(self.plan.dp, ClientLevelDP):
@@ -544,14 +577,19 @@ class Simulation:
         if self.plan.single_step:
             # One release per round, one noise level for everybody: the strictest budget
             # among the participants decides.
-            strictest = min(self.policy.epsilon_for(client.name) for client in self.clients)
+            strictest = min(
+                self.policy.epsilon_for(client.name) for client in self.clients
+            )
             rate = self.sampling_rate(sum(sizes))
             shared: Calibration | SkellamCalibration
-            if isinstance(self.plan.dp, DistributedDPSGD) and self.plan.dp.noise == "skellam":
+            if (
+                isinstance(self.plan.dp, DistributedDPSGD)
+                and self.plan.dp.noise == 'skellam'
+            ):
                 if rate < 1.0:
                     raise ValueError(
-                        "whole-number noise is counted for rounds in which every row takes "
-                        f"part; set batch_size to at least {sum(sizes)}"
+                        'whole-number noise is counted for rounds in which every row takes '
+                        f'part; set batch_size to at least {sum(sizes)}'
                     )
                 step = self._integer_step()
                 shared = calibrate_skellam(
@@ -599,13 +637,18 @@ class Simulation:
         for index, client in enumerate(self.clients):
             x, y = client.train_x, client.train_y
             if isinstance(self.plan.imbalance, UnsafeOversampling):
-                x, y = self.plan.imbalance.resample(x, y, derive_seed(seed, "data", index))
+                x, y = self.plan.imbalance.resample(
+                    x, y, derive_seed(seed, 'data', index)
+                )
             tables.append(
                 (
                     torch.as_tensor(np.asarray(x, dtype=np.float32)),
                     torch.as_tensor(
                         np.asarray(
-                            y, dtype=np.int64 if isinstance(self.task, ManyClasses) else np.float32
+                            y,
+                            dtype=np.int64
+                            if isinstance(self.task, ManyClasses)
+                            else np.float32,
                         )
                     ),
                 )
@@ -617,8 +660,11 @@ class Simulation:
         if dp is None:
             return None
         if isinstance(dp, LocalDPSGD):
-            return {"clip_norm": dp.clip_norm}
-        settings: dict[str, Any] = {"kind": type(dp).__name__, "clip_norm": dp.clip_norm}
+            return {'clip_norm': dp.clip_norm}
+        settings: dict[str, Any] = {
+            'kind': type(dp).__name__,
+            'clip_norm': dp.clip_norm,
+        }
         if isinstance(dp, DistributedDPSGD):
             settings.update(
                 max_colluding=dp.max_colluding,
@@ -626,8 +672,9 @@ class Simulation:
                 noise=dp.noise,
                 sum_bound=dp.sum_bound,
             )
-            settings["dropouts"] = {
-                str(attempt): sorted(absent) for attempt, absent in sorted(self._missing.items())
+            settings['dropouts'] = {
+                str(attempt): sorted(absent)
+                for attempt, absent in sorted(self._missing.items())
             }
         if isinstance(dp, ClientLevelDP):
             settings.update(
@@ -635,48 +682,57 @@ class Simulation:
                 max_colluding=dp.max_colluding,
                 max_dropouts=dp.max_dropouts,
             )
-            settings["dropouts"] = {
-                str(attempt): sorted(absent) for attempt, absent in sorted(self._missing.items())
+            settings['dropouts'] = {
+                str(attempt): sorted(absent)
+                for attempt, absent in sorted(self._missing.items())
             }
         return settings
 
     def config(self) -> dict[str, Any]:
         """The settings of this simulation, for result records."""
         return {
-            "rounds": self.rounds,
-            "local_epochs": self.local_epochs,
-            "batch_size": self.batch_size,
-            "learning_rate": self.learning_rate,
-            "optimizer": self.optimizer,
-            "weighted_average": self.weighted_average,
-            "choose_threshold": self.choose_threshold,
-            "secure_noise": self.secure_noise,
-            "allow_unsafe": self.allow_unsafe,
-            "plan": {
-                "dp": self._dp_config(),
-                "imbalance": type(self.plan.imbalance).__name__,
-                "positive_prior": getattr(self.plan.imbalance, "positive_prior", None),
-                "proximal_mu": self.plan.proximal_mu,
-                "secure_sum": None
+            'rounds': self.rounds,
+            'local_epochs': self.local_epochs,
+            'batch_size': self.batch_size,
+            'learning_rate': self.learning_rate,
+            'optimizer': self.optimizer,
+            'weighted_average': self.weighted_average,
+            'choose_threshold': self.choose_threshold,
+            'secure_noise': self.secure_noise,
+            'allow_unsafe': self.allow_unsafe,
+            'plan': {
+                'dp': self._dp_config(),
+                'imbalance': type(self.plan.imbalance).__name__,
+                'positive_prior': getattr(self.plan.imbalance, 'positive_prior', None),
+                'proximal_mu': self.plan.proximal_mu,
+                'secure_sum': None
                 if self.plan.secure_sum is None
                 else {
-                    "kind": type(self.plan.secure_sum).__name__,
-                    "value_bits": self.plan.secure_sum.value_bits,
-                    "value_range": self.plan.secure_sum.value_range,
+                    'kind': type(self.plan.secure_sum).__name__,
+                    'value_bits': self.plan.secure_sum.value_bits,
+                    'value_range': self.plan.secure_sum.value_range,
                 },
             },
-            "policy": None if self.policy is None else self.policy.to_dict(),
-            "clients": {client.name: client.n_train for client in self.clients},
+            'policy': None if self.policy is None else self.policy.to_dict(),
+            'clients': {client.name: client.n_train for client in self.clients},
             # Only present when it is not the default: earlier records keep their fingerprint.
             **(
-                {"task": {"classes": self.task.classes}}
+                {'task': {'classes': self.task.classes}}
                 if isinstance(self.task, ManyClasses)
                 else {}
             ),
-            **({} if self.participation == 1.0 else {"participation": self.participation}),
-            **({} if self.crypto_in_loop else {"crypto_in_loop": False}),
+            **(
+                {}
+                if self.participation == 1.0
+                else {'participation': self.participation}
+            ),
+            **({} if self.crypto_in_loop else {'crypto_in_loop': False}),
             # Only present when it was set, so that earlier records keep their fingerprint.
-            **({} if self.declared_rows is None else {"declared_rows": dict(self.declared_rows)}),
+            **(
+                {}
+                if self.declared_rows is None
+                else {'declared_rows': dict(self.declared_rows)}
+            ),
         }
 
     # ------------------------------------------------------------------ running
@@ -696,7 +752,7 @@ class Simulation:
             ValueError: If no noise level can meet the budget.
         """
         started = time.perf_counter()
-        torch.manual_seed(derive_seed(seed, "init"))
+        torch.manual_seed(derive_seed(seed, 'init'))
         shared = self.model_fn()
         worker = self.model_fn()
         from_logits = self._from_logits(shared)
@@ -720,12 +776,12 @@ class Simulation:
         names = [client.name for client in self.clients]
         length = state_size(state)
         communication: dict[str, float] = {
-            "upload_bytes_per_round": float(float32_size(length)),
-            "plain_bytes_per_round": float(float32_size(length)),
-            "ratio": 1.0,
-            "bits_per_value": 32.0,
-            "setup_bytes": 0.0,
-            "saturated_share": 0.0,
+            'upload_bytes_per_round': float(float32_size(length)),
+            'plain_bytes_per_round': float(float32_size(length)),
+            'ratio': 1.0,
+            'bits_per_value': 32.0,
+            'setup_bytes': 0.0,
+            'saturated_share': 0.0,
         }
         maskers: dict[str, MaskingClient] = {}
         aggregator: MaskingAggregator | None = None
@@ -779,7 +835,9 @@ class Simulation:
                     if float(
                         torch.rand(
                             1,
-                            generator=torch_generator(seed, "sampling", round_index, index, 1),
+                            generator=torch_generator(
+                                seed, 'sampling', round_index, index, 1
+                            ),
                             dtype=torch.float64,
                         )
                     )
@@ -788,7 +846,7 @@ class Simulation:
             for index in present:
                 client = self.clients[index]
                 set_state(worker, state)
-                torch.manual_seed(derive_seed(seed, "train", round_index, index))
+                torch.manual_seed(derive_seed(seed, 'train', round_index, index))
                 self._train_one(
                     worker,
                     tables[index],
@@ -808,12 +866,16 @@ class Simulation:
             if not updates:
                 pass  # nobody took part: the model stays where it is
             elif aggregator is None:
-                state = aggregate_states(updates, taking_part, weighted=self.weighted_average)
+                state = aggregate_states(
+                    updates, taking_part, weighted=self.weighted_average
+                )
             else:
                 state, saturated = self._secure_average(
                     state, updates, sizes, maskers, aggregator, seed, round_index
                 )
-                communication["saturated_share"] = max(communication["saturated_share"], saturated)
+                communication['saturated_share'] = max(
+                    communication['saturated_share'], saturated
+                )
             if observer is not None:
                 origin = flatten_state(start)
                 factors = (
@@ -827,7 +889,8 @@ class Simulation:
                         kind=RECORD_MODELS,
                         start=start,
                         messages={
-                            names[index]: factors[index] * (flatten_state(update) - origin)
+                            names[index]: factors[index]
+                            * (flatten_state(update) - origin)
                             for index, update in zip(present, updates, strict=True)
                         },
                         masked=aggregator is not None,
@@ -835,25 +898,31 @@ class Simulation:
                     )
                 )
             last = round_index == self.rounds - 1
-            due = self.evaluate_every > 0 and (round_index + 1) % self.evaluate_every == 0
-            if (due or last) and self._has_rows("validation"):
+            due = (
+                self.evaluate_every > 0 and (round_index + 1) % self.evaluate_every == 0
+            )
+            if (due or last) and self._has_rows('validation'):
                 set_state(shared, state)
-                scores = self._score(shared, "validation", from_logits)
-                history.append({"round": round_index + 1, **scores[0]})
+                scores = self._score(shared, 'validation', from_logits)
+                history.append({'round': round_index + 1, **scores[0]})
 
         set_state(shared, state)
         validation: dict[str, float] = {}
         threshold = 0.5
-        if self._has_rows("validation"):
-            validation, probabilities, labels = self._score(shared, "validation", from_logits)
+        if self._has_rows('validation'):
+            validation, probabilities, labels = self._score(
+                shared, 'validation', from_logits
+            )
             if self.choose_threshold:
                 threshold = best_threshold(probabilities, labels)
         test: dict[str, float] = {}
         test_at_chosen: dict[str, float] | None = None
-        if self._has_rows("test"):
-            test, probabilities, labels = self._score(shared, "test", from_logits)
+        if self._has_rows('test'):
+            test, probabilities, labels = self._score(shared, 'test', from_logits)
             if self.choose_threshold:
-                test_at_chosen = binary_metrics(probabilities, labels, threshold=threshold)
+                test_at_chosen = binary_metrics(
+                    probabilities, labels, threshold=threshold
+                )
 
         report = None
         if ledger is not None and self.plan.dp is not None:
@@ -871,7 +940,9 @@ class Simulation:
             test=test,
             test_at_chosen_threshold=test_at_chosen,
             threshold=threshold,
-            noise_multipliers={name: c.noise_multiplier for name, c in calibrations.items()},
+            noise_multipliers={
+                name: c.noise_multiplier for name, c in calibrations.items()
+            },
             communication=communication,
             state=state,
             seed=seed,
@@ -895,7 +966,7 @@ class Simulation:
     ) -> None:
         features, targets = table
         optimizer: torch.optim.Optimizer
-        if self.optimizer == "adam":
+        if self.optimizer == 'adam':
             optimizer = torch.optim.Adam(model.parameters(), lr=self.learning_rate)
         else:
             optimizer = torch.optim.SGD(model.parameters(), lr=self.learning_rate)
@@ -909,12 +980,12 @@ class Simulation:
                 optimizer=optimizer,
                 epochs=self.local_epochs,
                 batch_size=self.batch_size,
-                generator=torch_generator(seed, "sampling", round_index, index),
+                generator=torch_generator(seed, 'sampling', round_index, index),
                 proximal_mu=mu,
                 reference=reference if mu > 0 else None,
             )
             return
-        noise = self._torch_stream(seed, "noise", round_index, index)
+        noise = self._torch_stream(seed, 'noise', round_index, index)
         train_private_round(
             model,
             features,
@@ -928,7 +999,7 @@ class Simulation:
             clip_norm=self.plan.dp.clip_norm,
             noise_multiplier=calibration.noise_multiplier,
             # The budget counts on the choice of rows being secret, like the noise.
-            sampling_generator=self._torch_stream(seed, "sampling", round_index, index),
+            sampling_generator=self._torch_stream(seed, 'sampling', round_index, index),
             noise_generator=noise,
             declared_records=declared,
             clip_scale=self.plan.imbalance.clip_scale,
@@ -1000,7 +1071,9 @@ class Simulation:
                     if dp.sum_bound is None
                     else max(1, math.ceil(dp.sum_bound / unit))
                 )
-                grid = plan_integer_grid(unit, integer_bound, math.sqrt(share_variance), len(names))
+                grid = plan_integer_grid(
+                    unit, integer_bound, math.sqrt(share_variance), len(names)
+                )
             else:
                 share = dp.clip_norm * dp.share_noise_multiplier(sigma, len(names))
                 grid = plan_sum_grid(share, bound, len(names))
@@ -1023,10 +1096,12 @@ class Simulation:
                 for index, client in enumerate(self.clients):
                     if client.name in absent:
                         continue
-                    torch.manual_seed(derive_seed(seed, "train", attempt, index))
-                    rounding = self._numpy_stream(seed, "quantize", attempt, index)
+                    torch.manual_seed(derive_seed(seed, 'train', attempt, index))
+                    rounding = self._numpy_stream(seed, 'quantize', attempt, index)
                     local: dict[str, float] = {}
-                    if integer is not None and isinstance(calibration, SkellamCalibration):
+                    if integer is not None and isinstance(
+                        calibration, SkellamCalibration
+                    ):
                         whole = integer_sum_step(
                             shared,
                             *tables[index],
@@ -1038,7 +1113,9 @@ class Simulation:
                             variance=calibration.variance,
                             share_variance=share_variance,
                             rounding_generator=rounding,
-                            noise_generator=self._numpy_stream(seed, "noise", attempt, index),
+                            noise_generator=self._numpy_stream(
+                                seed, 'noise', attempt, index
+                            ),
                             clip_scale=self.plan.imbalance.clip_scale,
                             sum_bound=integer_bound,
                             diagnostics=local,
@@ -1056,25 +1133,33 @@ class Simulation:
                             clip_norm=dp.clip_norm,
                             noise_multiplier=sigma,
                             share_std=share,
-                            sampling_generator=self._torch_stream(seed, "sampling", attempt, index),
-                            noise_generator=self._torch_stream(seed, "noise", attempt, index),
+                            sampling_generator=self._torch_stream(
+                                seed, 'sampling', attempt, index
+                            ),
+                            noise_generator=self._torch_stream(
+                                seed, 'noise', attempt, index
+                            ),
                             clip_scale=self.plan.imbalance.clip_scale,
                             sum_bound=bound,
                             diagnostics=local,
                         ).numpy()
                         encoded = grid.encode(vector, rounding)
-                    communication["saturated_share"] = max(
-                        communication["saturated_share"],
+                    communication['saturated_share'] = max(
+                        communication['saturated_share'],
                         grid.outside_share(vector),
-                        local.get("limited_share", 0.0),
+                        local.get('limited_share', 0.0),
                     )
                     if observer is not None:
                         # The message as the sum will count it: on the grid, before masking.
                         sent[client.name] = grid.decode_sum(encoded)
                     # Every attempt has its own sum index: masks are never used twice.
-                    messages[client.name] = maskers[client.name].protect(attempt, encoded)
+                    messages[client.name] = maskers[client.name].protect(
+                        attempt, encoded
+                    )
                 try:
-                    total = grid.decode_sum(aggregator.combine(attempt, messages, length))
+                    total = grid.decode_sum(
+                        aggregator.combine(attempt, messages, length)
+                    )
                 except MissingParticipants:
                     # The sum stays closed and the model does not move. Those who sent a
                     # message stay charged: if the missing participant works with the
@@ -1083,7 +1168,7 @@ class Simulation:
             else:
                 sums = []
                 for index, client in enumerate(self.clients):
-                    torch.manual_seed(derive_seed(seed, "train", attempt, index))
+                    torch.manual_seed(derive_seed(seed, 'train', attempt, index))
                     ledger.charge(client.name, event)
                     sums.append(
                         clipped_sum_step(
@@ -1092,20 +1177,23 @@ class Simulation:
                             loss_fn=loss_fn,
                             sampling_rate=rate,
                             clip_norm=dp.clip_norm,
-                            sampling_generator=self._torch_stream(seed, "sampling", attempt, index),
+                            sampling_generator=self._torch_stream(
+                                seed, 'sampling', attempt, index
+                            ),
                             clip_scale=self.plan.imbalance.clip_scale,
                         )
                     )
                 noise = gaussian_noise(
                     (length,),
                     sigma * dp.clip_norm,
-                    self._torch_stream(seed, "noise", attempt, len(names)),
+                    self._torch_stream(seed, 'noise', attempt, len(names)),
                     dtype=torch.float64,
                 )
                 total = (torch.stack(sums).sum(dim=0) + noise).numpy()
                 if observer is not None:
                     sent = {
-                        name: clean.numpy().copy() for name, clean in zip(names, sums, strict=True)
+                        name: clean.numpy().copy()
+                        for name, clean in zip(names, sums, strict=True)
                     }
 
             if observer is not None and start is not None:
@@ -1129,10 +1217,10 @@ class Simulation:
                 and self.evaluate_every > 0
                 and completed % self.evaluate_every == 0
             )
-            scored = bool(history) and history[-1]["round"] == completed
-            if (due or last) and not scored and self._has_rows("validation"):
-                scores = self._score(shared, "validation", from_logits)
-                history.append({"round": completed, **scores[0]})
+            scored = bool(history) and history[-1]['round'] == completed
+            if (due or last) and not scored and self._has_rows('validation'):
+                scores = self._score(shared, 'validation', from_logits)
+                history.append({'round': completed, **scores[0]})
 
         if isinstance(dp, DistributedDPSGD):
             assert grid is not None
@@ -1187,7 +1275,9 @@ class Simulation:
         names = [client.name for client in self.clients]
         rate, sigma = dp.sampling_rate, calibration.noise_multiplier
         # Public weights: a participant counts by its share of the largest declared table.
-        weights = [size / max(sizes) if self.weighted_average else 1.0 for size in sizes]
+        weights = [
+            size / max(sizes) if self.weighted_average else 1.0 for size in sizes
+        ]
         divisor = rate * sum(weights)
         trainable = [value for value in shared.parameters() if value.requires_grad]
         length = sum(int(value.numel()) for value in trainable)
@@ -1227,12 +1317,14 @@ class Simulation:
             for index, client in enumerate(self.clients):
                 if client.name in absent:
                     continue
-                coin = self._torch_stream(seed, "sampling", attempt, index)
-                takes_part = bool(torch.rand(1, generator=coin, dtype=torch.float64) < rate)
+                coin = self._torch_stream(seed, 'sampling', attempt, index)
+                takes_part = bool(
+                    torch.rand(1, generator=coin, dtype=torch.float64) < rate
+                )
                 change: torch.Tensor | None = None
                 if takes_part:
                     set_state(worker, state)
-                    torch.manual_seed(derive_seed(seed, "train", attempt, index))
+                    torch.manual_seed(derive_seed(seed, 'train', attempt, index))
                     mu = self.plan.proximal_mu
                     train_plain_round(
                         worker,
@@ -1245,44 +1337,54 @@ class Simulation:
                         proximal_mu=mu,
                         reference=state if mu > 0 else None,
                     )
-                    change = clipped_model_change(worker, start, dp.clip_norm, weights[index])
+                    change = clipped_model_change(
+                        worker, start, dp.clip_norm, weights[index]
+                    )
                 if grid is None or simulated:
                     # A participant that sits the round out changes nothing in a plain sum.
                     if change is not None:
                         total += change
                     if observer is not None and not simulated:
                         sent[client.name] = (
-                            np.zeros(length) if change is None else change.numpy().copy()
+                            np.zeros(length)
+                            if change is None
+                            else change.numpy().copy()
                         )
                     continue
                 noise = gaussian_noise(
                     (length,),
                     share,
-                    self._torch_stream(seed, "noise", attempt, index),
+                    self._torch_stream(seed, 'noise', attempt, index),
                     dtype=torch.float64,
                 )
                 vector = (noise if change is None else change + noise).numpy()
-                communication["saturated_share"] = max(
-                    communication["saturated_share"], grid.outside_share(vector)
+                communication['saturated_share'] = max(
+                    communication['saturated_share'], grid.outside_share(vector)
                 )
-                encoded = grid.encode(vector, self._numpy_stream(seed, "quantize", attempt, index))
+                encoded = grid.encode(
+                    vector, self._numpy_stream(seed, 'quantize', attempt, index)
+                )
                 if observer is not None:
                     sent[client.name] = grid.decode_sum(encoded)
                 messages[client.name] = maskers[client.name].protect(attempt, encoded)
             opened: np.ndarray[Any, Any] | None
             if grid is not None and aggregator is not None:
                 try:
-                    opened = grid.decode_sum(aggregator.combine(attempt, messages, length))
+                    opened = grid.decode_sum(
+                        aggregator.combine(attempt, messages, length)
+                    )
                 except MissingParticipants:
                     opened = None
             else:
                 # A trusted server adds all the noise. A simulated secure sum adds what the
                 # slices of all participants would have added together.
-                deviation = share * math.sqrt(len(names)) if simulated else sigma * dp.clip_norm
+                deviation = (
+                    share * math.sqrt(len(names)) if simulated else sigma * dp.clip_norm
+                )
                 server_noise = gaussian_noise(
                     (length,),
                     deviation,
-                    self._torch_stream(seed, "noise", attempt, len(names)),
+                    self._torch_stream(seed, 'noise', attempt, len(names)),
                     dtype=torch.float64,
                 )
                 opened = (total + server_noise).numpy()
@@ -1315,10 +1417,10 @@ class Simulation:
                 and self.evaluate_every > 0
                 and completed % self.evaluate_every == 0
             )
-            scored = bool(history) and history[-1]["round"] == completed
-            if (due or last) and not scored and self._has_rows("validation"):
-                scores = self._score(shared, "validation", from_logits)
-                history.append({"round": completed, **scores[0]})
+            scored = bool(history) and history[-1]['round'] == completed
+            if (due or last) and not scored and self._has_rows('validation'):
+                scores = self._score(shared, 'validation', from_logits)
+                history.append({'round': completed, **scores[0]})
 
         shared_noise = grid is not None
         mode = ModeReport(
@@ -1330,7 +1432,7 @@ class Simulation:
             max_colluding=dp.max_colluding if shared_noise else None,
             max_dropouts=dp.max_dropouts if shared_noise else None,
             steps_per_share=share / grid.step if grid is not None else None,
-            noise="gaussian" if shared_noise else None,
+            noise='gaussian' if shared_noise else None,
             table=collusion_table(
                 {GROUP_SCOPE: ledger.events(GROUP_SCOPE)},
                 ledger.policy.delta,
@@ -1350,7 +1452,7 @@ class Simulation:
         return numpy_generator(seed, purpose, *path)
 
     def _make_optimizer(self, model: nn.Module) -> torch.optim.Optimizer:
-        if self.optimizer == "adam":
+        if self.optimizer == 'adam':
             return torch.optim.Adam(model.parameters(), lr=self.learning_rate)
         return torch.optim.SGD(model.parameters(), lr=self.learning_rate)
 
@@ -1366,7 +1468,9 @@ class Simulation:
         with torch.no_grad():
             for value in trainable:
                 size = int(value.numel())
-                piece = torch.as_tensor(gradient[offset : offset + size], dtype=value.dtype)
+                piece = torch.as_tensor(
+                    gradient[offset : offset + size], dtype=value.dtype
+                )
                 value.grad = piece.view_as(value).to(value.device)
                 offset += size
         optimizer.step()
@@ -1388,15 +1492,19 @@ class Simulation:
         the weighted average change.
         """
         assert self.plan.secure_sum is not None
-        quantizer = Quantizer(self.plan.secure_sum.value_bits, self.plan.secure_sum.value_range)
+        quantizer = Quantizer(
+            self.plan.secure_sum.value_bits, self.plan.secure_sum.value_range
+        )
         weights = fedavg_weights(sizes, weighted=self.weighted_average)
         start = flatten_state(state)
         messages: dict[str, bytes] = {}
         saturated = 0.0
-        for index, (client, update) in enumerate(zip(self.clients, updates, strict=True)):
+        for index, (client, update) in enumerate(
+            zip(self.clients, updates, strict=True)
+        ):
             change = weights[index] * (flatten_state(update) - start)
             saturated = max(saturated, quantizer.saturated_share(change))
-            rounding = numpy_generator(seed, "quantize", round_index, index)
+            rounding = numpy_generator(seed, 'quantize', round_index, index)
             messages[client.name] = maskers[client.name].protect(
                 round_index, quantizer.quantize(change, rounding)
             )
@@ -1423,11 +1531,13 @@ class Simulation:
 
     # ------------------------------------------------------------------ scoring
 
-    def _loss(self, from_logits: bool) -> Callable[[torch.Tensor, torch.Tensor], torch.Tensor]:
+    def _loss(
+        self, from_logits: bool
+    ) -> Callable[[torch.Tensor, torch.Tensor], torch.Tensor]:
         """The loss of one batch, one value per row."""
         if isinstance(self.task, ManyClasses):
             return lambda output, target: nn.functional.cross_entropy(
-                output, target.long(), reduction="none"
+                output, target.long(), reduction='none'
             )
         return self.plan.imbalance.loss(from_logits=from_logits)
 
@@ -1435,17 +1545,21 @@ class Simulation:
         if isinstance(self.task, ManyClasses):
             return True
         if self.outputs is not None:
-            return self.outputs == "logit"
-        return not bool(getattr(model, "probability_output", True))
+            return self.outputs == 'logit'
+        return not bool(getattr(model, 'probability_output', True))
 
     def _has_rows(self, part: str) -> bool:
-        return any(getattr(client, f"{part}_x").shape[0] > 0 for client in self.clients)
+        return any(getattr(client, f'{part}_x').shape[0] > 0 for client in self.clients)
 
     def _score(
         self, model: nn.Module, part: str, from_logits: bool
     ) -> tuple[dict[str, float], np.ndarray[Any, Any], np.ndarray[Any, Any]]:
-        features = np.concatenate([getattr(client, f"{part}_x") for client in self.clients])
-        labels = np.concatenate([getattr(client, f"{part}_y") for client in self.clients])
+        features = np.concatenate(
+            [getattr(client, f'{part}_x') for client in self.clients]
+        )
+        labels = np.concatenate(
+            [getattr(client, f'{part}_y') for client in self.clients]
+        )
         was_training = model.training
         model.eval()
         try:
@@ -1467,44 +1581,50 @@ class Simulation:
 
     def _caveats(self) -> tuple[str, ...]:
         caveats = [
-            "Validation and test rows are not protected by this budget; only training rows are."
+            'Validation and test rows are not protected by this budget; only training rows are.'
         ]
         if isinstance(self.plan.dp, ClientLevelDP):
             caveats = [
                 "A participant's validation and test rows are not protected by this budget; "
-                "only what it contributes to training is."
+                'only what it contributes to training is.'
             ]
         if not self.secure_noise:
             caveats.append(
                 "The noise was drawn from the run's seed so that the experiment can be repeated. "
-                "Anyone who knows the seed can remove it. Real data needs secure_noise=True."
+                'Anyone who knows the seed can remove it. Real data needs secure_noise=True.'
             )
-        if isinstance(self.plan.dp, DistributedDPSGD) and self.plan.dp.noise == "skellam":
+        if (
+            isinstance(self.plan.dp, DistributedDPSGD)
+            and self.plan.dp.noise == 'skellam'
+        ):
             caveats.append(
                 "The whole-number noise is drawn with numpy's Poisson routine, which has not "
-                "been certified as an exact sampler."
+                'been certified as an exact sampler.'
             )
-        if isinstance(self.plan.dp, ClientLevelDP) and len(self.clients) < SMALL_FEDERATION:
+        if (
+            isinstance(self.plan.dp, ClientLevelDP)
+            and len(self.clients) < SMALL_FEDERATION
+        ):
             caveats.append(
-                f"With {len(self.clients)} participants, hiding one whole participant takes "
-                "noise of about the size of everything one participant contributes. Expect "
-                f"little accuracy below about {SMALL_FEDERATION} participants."
+                f'With {len(self.clients)} participants, hiding one whole participant takes '
+                'noise of about the size of everything one participant contributes. Expect '
+                f'little accuracy below about {SMALL_FEDERATION} participants.'
             )
         if not self.crypto_in_loop:
             caveats.append(
                 "The secure sum was simulated: the participants' changes were added up in the "
-                "clear and the noise of all slices was drawn in one piece. The result is that "
-                "of the protected protocol up to rounding, but in this run nothing was hidden "
-                "from the machine that ran it."
+                'clear and the noise of all slices was drawn in one piece. The result is that '
+                'of the protected protocol up to rounding, but in this run nothing was hidden '
+                'from the machine that ran it.'
             )
         if isinstance(self.plan.dp, DistributedDPSGD) or (
             isinstance(self.plan.dp, ClientLevelDP) and self.plan.secure_sum is not None
         ):
             caveats.append(
                 "The participants' public keys are not checked. A server that swaps them could "
-                "read single messages, and a single message carries only a slice of the noise: "
-                "the stated budget would then not hold."
+                'read single messages, and a single message carries only a slice of the noise: '
+                'the stated budget would then not hold.'
             )
         if self.choose_threshold:
-            caveats.append("The decision threshold was chosen on validation rows.")
+            caveats.append('The decision threshold was chosen on validation rows.')
         return tuple(caveats)

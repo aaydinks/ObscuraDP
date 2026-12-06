@@ -29,7 +29,9 @@ def made_up_table(name: str, rows: int, seed: int) -> odp.tables.ClientData:
     """Six numeric columns and a yes/no outcome. No row describes a real person."""
     generator = np.random.default_rng(seed)
     features = generator.normal(size=(rows, 6)).astype(np.float32)
-    outcome = (features[:, 0] + 0.5 * generator.normal(size=rows) > 0.8).astype(np.float32)
+    outcome = (features[:, 0] + 0.5 * generator.normal(size=rows) > 0.8).astype(
+        np.float32
+    )
     return odp.tables.make_client_data(name, features, outcome, seed=seed)
 
 
@@ -42,15 +44,15 @@ def main() -> None:
         rounds=3,
     )
     tables = [
-        made_up_table("east", 300, 1),
-        made_up_table("north", 420, 2),
-        made_up_table("south", 260, 3),
+        made_up_table('east', 300, 1),
+        made_up_table('north', 420, 2),
+        made_up_table('south', 260, 3),
     ]
     for table in tables:
         # A ledger file left by an earlier run would refuse this one: its budget is spent.
-        Path(f"ledger_{table.name}.json").unlink(missing_ok=True)
+        Path(f'ledger_{table.name}.json').unlink(missing_ok=True)
     participants = [
-        flower.Participant(table, settings, ledger_path=f"ledger_{table.name}.json")
+        flower.Participant(table, settings, ledger_path=f'ledger_{table.name}.json')
         for table in tables
     ]
     grid = flower.LocalGrid([flower.participant_app(one) for one in participants])
@@ -59,10 +61,10 @@ def main() -> None:
 
     assert result.report is not None
     print(result.report.summary())
-    result.report.to_json("flower_report.json")
+    result.report.to_json('flower_report.json')
     print("Flower's usage reports are switched off:", flower.telemetry_is_off())
-    print("Check the report with: obscuradp report verify flower_report.json")
+    print('Check the report with: obscuradp report verify flower_report.json')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

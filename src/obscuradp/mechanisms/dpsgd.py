@@ -46,18 +46,22 @@ def check_per_record_model(model: nn.Module) -> None:
     """Refuse models in which one record's output depends on the other records of a batch."""
     for name, module in model.named_modules():
         mixes = isinstance(module, _MIXING_LAYERS) or (
-            isinstance(module, nn.modules.instancenorm._InstanceNorm) and module.track_running_stats
+            isinstance(module, nn.modules.instancenorm._InstanceNorm)
+            and module.track_running_stats
         )
         if mixes:
             raise ValueError(
-                f"layer {name or '(root)'!r} ({type(module).__name__}) mixes the records of a "
+                f'layer {name or "(root)"!r} ({type(module).__name__}) mixes the records of a '
                 "batch, so per-record clipping cannot limit one record's influence; use "
-                "GroupNorm or LayerNorm instead"
+                'GroupNorm or LayerNorm instead'
             )
 
 
 def per_record_gradients(
-    model: nn.Module, loss_fn: LossFunction, features: torch.Tensor, targets: torch.Tensor
+    model: nn.Module,
+    loss_fn: LossFunction,
+    features: torch.Tensor,
+    targets: torch.Tensor,
 ) -> Gradients:
     """The gradient of the loss for each record separately.
 
@@ -72,12 +76,17 @@ def per_record_gradients(
         For every trainable parameter, a tensor whose first dimension runs over the records.
     """
     if features.shape[0] != targets.shape[0]:
-        raise ValueError("features and targets must have the same number of records")
+        raise ValueError('features and targets must have the same number of records')
     parameters = {
-        name: value.detach() for name, value in model.named_parameters() if value.requires_grad
+        name: value.detach()
+        for name, value in model.named_parameters()
+        if value.requires_grad
     }
     if features.shape[0] == 0:
-        return {name: value.new_zeros((0, *value.shape)) for name, value in parameters.items()}
+        return {
+            name: value.new_zeros((0, *value.shape))
+            for name, value in parameters.items()
+        }
     buffers = {name: value.detach() for name, value in model.named_buffers()}
 
     def loss_of_one(
@@ -87,17 +96,19 @@ def per_record_gradients(
         result: torch.Tensor = loss_fn(output, y.unsqueeze(0)).sum()
         return result
 
-    gradients: Gradients = vmap(grad(loss_of_one), in_dims=(None, 0, 0), randomness="different")(
-        parameters, features, targets
-    )
+    gradients: Gradients = vmap(
+        grad(loss_of_one), in_dims=(None, 0, 0), randomness='different'
+    )(parameters, features, targets)
     return gradients
 
 
 def record_norms(gradients: Mapping[str, torch.Tensor]) -> torch.Tensor:
     """Length of each record's gradient over all parameters together (64-bit)."""
-    squares = [value.double().flatten(1).pow(2).sum(dim=1) for value in gradients.values()]
+    squares = [
+        value.double().flatten(1).pow(2).sum(dim=1) for value in gradients.values()
+    ]
     if not squares:
-        raise ValueError("the model has no trainable parameter")
+        raise ValueError('the model has no trainable parameter')
     return torch.stack(squares).sum(dim=0).sqrt()
 
 
@@ -135,16 +146,16 @@ def _clip_factors(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """For each record: the factor that shortens its gradient, and whether it is finite."""
     if not clip_norm > 0.0:
-        raise ValueError("clip_norm must be positive")
+        raise ValueError('clip_norm must be positive')
     norms = record_norms(gradients)
     finite = torch.isfinite(norms)
     limit: torch.Tensor | float = clip_norm * (1.0 - CLIP_MARGIN)
     if clip_scale is not None:
         scale = clip_scale.detach().double().flatten().to(norms.device)
         if scale.shape != norms.shape:
-            raise ValueError("clip_scale needs exactly one factor per record")
+            raise ValueError('clip_scale needs exactly one factor per record')
         if scale.numel() > 0 and not bool(((scale > 0.0) & (scale <= 1.0)).all()):
-            raise ValueError("every clip_scale factor must be in (0, 1]")
+            raise ValueError('every clip_scale factor must be in (0, 1]')
         limit = limit * scale
     factors = torch.where(finite, (limit / norms.clamp_min(1e-300)).clamp(max=1.0), 0.0)
     return factors, finite
@@ -163,8 +174,10 @@ def clipped_records(
     """
     factors, finite = _clip_factors(gradients, clip_norm, clip_scale)
     if not gradients:
-        raise ValueError("the model has no trainable parameter")
-    rows = torch.cat([value.detach().double().flatten(1) for value in gradients.values()], dim=1)
+        raise ValueError('the model has no trainable parameter')
+    rows = torch.cat(
+        [value.detach().double().flatten(1) for value in gradients.values()], dim=1
+    )
     rows = torch.where(finite.view(-1, 1), rows, torch.zeros_like(rows))
     return rows * factors.view(-1, 1)
 
@@ -199,9 +212,9 @@ def private_gradient(
             always sized for the full clipping norm.
     """
     if not noise_multiplier > 0.0:
-        raise ValueError("noise_multiplier must be positive")
+        raise ValueError('noise_multiplier must be positive')
     if not expected_batch_size > 0.0:
-        raise ValueError("expected_batch_size must be positive")
+        raise ValueError('expected_batch_size must be positive')
     total = clipped_sum(
         per_record_gradients(model, loss_fn, features, targets), clip_norm, clip_scale
     )

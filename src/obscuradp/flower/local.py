@@ -20,7 +20,7 @@ def _claim_identity() -> None:
         from flwr.supercore.task_identity import TaskIdentity
     except ImportError:  # pragma: no cover - other versions of Flower need no identity
         return
-    for name, value in (("_run_id", _RUN), ("_node_id", _SERVER), ("_task_id", 0)):
+    for name, value in (('_run_id', _RUN), ('_node_id', _SERVER), ('_task_id', 0)):
         if getattr(TaskIdentity, name, None) is None:
             setattr(TaskIdentity, name, value)
 
@@ -43,7 +43,11 @@ class LocalGrid(Grid):  # type: ignore[misc,unused-ignore]
         self._apps = {number: app for number, app in enumerate(apps, start=1)}
         self._contexts = {
             number: Context(
-                run_id=_RUN, node_id=number, node_config={}, state=RecordDict(), run_config={}
+                run_id=_RUN,
+                node_id=number,
+                node_config={},
+                state=RecordDict(),
+                run_config={},
             )
             for number in self._apps
         }
@@ -57,7 +61,7 @@ class LocalGrid(Grid):  # type: ignore[misc,unused-ignore]
     @property
     def run(self) -> Any:
         if self._run is None:
-            raise RuntimeError("a LocalGrid belongs to no Flower run")
+            raise RuntimeError('a LocalGrid belongs to no Flower run')
         return self._run
 
     def create_message(
@@ -74,8 +78,8 @@ class LocalGrid(Grid):  # type: ignore[misc,unused-ignore]
         return list(self._apps)
 
     def _stamp(self, message: Message) -> str:
-        identifier = f"local-{next(self._numbers)}"
-        message.metadata.__dict__["_message_id"] = identifier
+        identifier = f'local-{next(self._numbers)}'
+        message.metadata.__dict__['_message_id'] = identifier
         return identifier
 
     def push_messages(self, messages: Iterable[Message]) -> Iterable[str]:
@@ -85,11 +89,14 @@ class LocalGrid(Grid):  # type: ignore[misc,unused-ignore]
             node = message.metadata.dst_node_id
             try:
                 if node not in self._apps:
-                    raise LookupError(f"no participant has the number {node}")
+                    raise LookupError(f'no participant has the number {node}')
                 reply = self._apps[node](message, self._contexts[node])
             except Exception as error:
                 reply = Message(
-                    Error(code=_CLIENT_APP_RAISED, reason=f"{type(error).__name__}: {error}"),
+                    Error(
+                        code=_CLIENT_APP_RAISED,
+                        reason=f'{type(error).__name__}: {error}',
+                    ),
                     reply_to=message,
                 )
             self._stamp(reply)
@@ -103,7 +110,9 @@ class LocalGrid(Grid):  # type: ignore[misc,unused-ignore]
         *,
         message_ids: Iterable[str] | None = None,
     ) -> Iterable[Message]:
-        asked = reply_to_message_ids if reply_to_message_ids is not None else message_ids
+        asked = (
+            reply_to_message_ids if reply_to_message_ids is not None else message_ids
+        )
         wanted = list(self._replies) if asked is None else list(asked)
         return [self._replies.pop(name) for name in wanted if name in self._replies]
 

@@ -3,9 +3,9 @@
 `obscuradp` trains a shared model on tables or devices that stay where they are, under **one stated
 privacy budget for the whole training run**, and writes a privacy report that anyone can recompute.
 
-**Read this first.** The library is at the stage "Prerun + novel research action", version 0.1. Its code
-has **not been checked by anybody outside the project**. Use it to learn, to compare settings and to try
-a setup on made-up rows. Do not rely on it alone to protect real people's records.
+**Read this first.** The library is at the stage "Prerun + novel research action", version 0.1. Its
+code has **not been checked by anybody outside the project**. Use it to learn, to compare settings
+and to try a setup on made-up rows. Do not rely on it alone to protect real people's records.
 
 ## Where to start
 
@@ -29,7 +29,9 @@ a setup on made-up rows. Do not rely on it alone to protect real people's record
    touched, and every release is written into a ledger before it happens. A run that cannot fit is
    refused. Check: `obscuradp report verify <report file>` recomputes the spend from the recorded
    releases.
-2. **Nothing is sent anywhere.** The library opens no network connection and counts nothing. Check: its
-   tests run with network access switched off, and `obscuradp doctor` says so at the end of its run.
-3. **Numbers in these pages come from stored results.** Every figure quoted here is tied to the result
-   file it comes from, and a test fails when the two disagree (`benchmarks/claims/` in the repository).
+2. **Nothing is sent anywhere.** The library opens no network connection and counts nothing. Check:
+   its tests run with network access switched off, and `obscuradp doctor` says so at the end of its
+   run.
+3. **Numbers in these pages come from stored results.** Every figure quoted here is tied to the
+   result file it comes from, and a test fails when the two disagree (`benchmarks/claims/` in the
+   repository).

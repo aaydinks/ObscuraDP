@@ -29,28 +29,28 @@ from benchmarks.phase5.run import RESULTS
 
 # What a run made again must reproduce exactly. The time it took, the cut-off and the
 # scores at the cut-off are what may differ; the privacy report is compared by same_report.
-SAME = ("validation", "test", "history", "noise_multipliers", "communication")
-CUTOFF_CAVEAT = "The decision threshold was chosen on validation rows."
+SAME = ('validation', 'test', 'history', 'noise_multipliers', 'communication')
+CUTOFF_CAVEAT = 'The decision threshold was chosen on validation rows.'
 LAST_DIGITS = 1e-12
-TABLES = ("health_", "stroke_", "loan_")
+TABLES = ('health_', 'stroke_', 'loan_')
 
 
 def earlier_record(commit: str, name: str) -> dict[str, Any]:
     """The record ``name`` as ``commit`` stored it."""
-    git = shutil.which("git")
+    git = shutil.which('git')
     if git is None:
-        raise RuntimeError("git is needed to read the earlier records")
-    path = f"{commit}:benchmarks/results/phase5/runs/{name}"
+        raise RuntimeError('git is needed to read the earlier records')
+    path = f'{commit}:benchmarks/results/phase5/runs/{name}'
     shown = subprocess.run(  # noqa: S603 - fixed arguments, no shell
-        [git, "show", path], capture_output=True, cwd=RESULTS, check=True, timeout=30
+        [git, 'show', path], capture_output=True, cwd=RESULTS, check=True, timeout=30
     )
     record: dict[str, Any] = json.loads(shown.stdout)
     return record
 
 
-def same_report(earlier: Any, again: Any, key: str = "") -> bool:
+def same_report(earlier: Any, again: Any, key: str = '') -> bool:
     """Whether two privacy reports agree, apart from the two named exceptions."""
-    if key == "caveats":
+    if key == 'caveats':
         return [text for text in earlier if text != CUTOFF_CAVEAT] == [
             text for text in again if text != CUTOFF_CAVEAT
         ]
@@ -60,39 +60,46 @@ def same_report(earlier: Any, again: Any, key: str = "") -> bool:
         )
     if isinstance(earlier, list) and isinstance(again, list):
         return len(earlier) == len(again) and all(
-            same_report(first, second, key) for first, second in zip(earlier, again, strict=True)
+            same_report(first, second, key)
+            for first, second in zip(earlier, again, strict=True)
         )
-    if key == "attacker_advantage_ceiling" and isinstance(earlier, float):
-        return isinstance(again, float) and math.isclose(earlier, again, rel_tol=LAST_DIGITS)
+    if key == 'attacker_advantage_ceiling' and isinstance(earlier, float):
+        return isinstance(again, float) and math.isclose(
+            earlier, again, rel_tol=LAST_DIGITS
+        )
     return bool(earlier == again)
 
 
 def differences(earlier: dict[str, Any], again: dict[str, Any]) -> list[str]:
     """Where a run made again differs from the earlier record, apart from what may differ."""
-    found = [part for part in SAME if earlier["data"][part] != again["data"][part]]
-    if not same_report(earlier["data"]["privacy_report"], again["data"]["privacy_report"]):
-        found.append("privacy_report")
-    before = {**earlier["config"], "choose_threshold": True}
-    if before != again["config"]:
-        found.append("config")
-    if again["data"]["test_at_chosen_threshold"] is None:
-        found.append("no scores at the chosen cut-off")
+    found = [part for part in SAME if earlier['data'][part] != again['data'][part]]
+    if not same_report(
+        earlier['data']['privacy_report'], again['data']['privacy_report']
+    ):
+        found.append('privacy_report')
+    before = {**earlier['config'], 'choose_threshold': True}
+    if before != again['config']:
+        found.append('config')
+    if again['data']['test_at_chosen_threshold'] is None:
+        found.append('no scores at the chosen cut-off')
     return found
 
 
 def main(arguments: list[str] | None = None) -> int:
     commit, folder = sys.argv[1:3] if arguments is None else arguments
-    files = sorted(path for path in Path(folder).glob("*.json") if path.name.startswith(TABLES))
+    files = sorted(
+        path for path in Path(folder).glob('*.json') if path.name.startswith(TABLES)
+    )
     failed = 0
     for path in files:
-        again = json.loads(path.read_text(encoding="utf-8"))
+        again = json.loads(path.read_text(encoding='utf-8'))
         found = differences(earlier_record(commit, path.name), again)
         if found:
             failed += 1
-            print(f"{path.name}: differs in {', '.join(found)}")
-    print(f"{len(files)} runs compared, {failed} differ")
+            print(f'{path.name}: differs in {", ".join(found)}')
+    print(f'{len(files)} runs compared, {failed} differ')
     return 1 if failed or not files else 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

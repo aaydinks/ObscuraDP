@@ -31,16 +31,18 @@ from obscuradp.mechanisms import (
 
 
 @pytest.mark.parametrize(
-    ("participants", "colluding", "dropouts"),
+    ('participants', 'colluding', 'dropouts'),
     [(2, 0, 0), (5, 1, 0), (5, 0, 2), (5, 2, 2), (10, 3, 1), (3, 2, 0)],
 )
-def test_slice_size_matches_the_formula(participants: int, colluding: int, dropouts: int) -> None:
+def test_slice_size_matches_the_formula(
+    participants: int, colluding: int, dropouts: int
+) -> None:
     sigma, clip = 3.2, 0.5
     honest = participants - colluding - dropouts
     assert honest_shares(participants, colluding, dropouts) == honest
-    assert share_noise_multiplier(sigma, participants, colluding, dropouts) == pytest.approx(
-        sigma / math.sqrt(honest)
-    )
+    assert share_noise_multiplier(
+        sigma, participants, colluding, dropouts
+    ) == pytest.approx(sigma / math.sqrt(honest))
     assert share_std(sigma, clip, participants, colluding, dropouts) == pytest.approx(
         sigma * clip / math.sqrt(honest)
     )
@@ -51,14 +53,14 @@ def test_five_participants_and_one_colluder_halve_the_slice() -> None:
 
 
 @pytest.mark.parametrize(
-    ("participants", "colluding", "dropouts", "message"),
+    ('participants', 'colluding', 'dropouts', 'message'),
     [
-        (5, 5, 0, "nobody is left"),
-        (5, 3, 2, "nobody is left"),
-        (5, -1, 0, "must not be negative"),
-        (5, 0, -1, "must not be negative"),
-        (1, 0, 0, "at least two participants"),
-        (5, True, 0, "whole number"),
+        (5, 5, 0, 'nobody is left'),
+        (5, 3, 2, 'nobody is left'),
+        (5, -1, 0, 'must not be negative'),
+        (5, 0, -1, 'must not be negative'),
+        (1, 0, 0, 'at least two participants'),
+        (5, True, 0, 'whole number'),
     ],
 )
 def test_impossible_groups_are_refused(
@@ -71,9 +73,9 @@ def test_impossible_groups_are_refused(
 
 
 def test_slice_arguments_are_checked() -> None:
-    with pytest.raises(ValueError, match="noise_multiplier"):
+    with pytest.raises(ValueError, match='noise_multiplier'):
         share_noise_multiplier(0.0, 5, 1, 0)
-    with pytest.raises(ValueError, match="clip_norm"):
+    with pytest.raises(ValueError, match='clip_norm'):
         share_std(1.0, 0.0, 5, 1, 0)
 
 
@@ -107,14 +109,18 @@ def test_the_effective_noise_falls_as_more_participants_collude() -> None:
     assert values == sorted(values, reverse=True)
     assert values[0] == pytest.approx(sigma * math.sqrt(5 / 4))
     # One honest participant left: only its own slice protects it.
-    assert values[-1] == pytest.approx(share_noise_multiplier(sigma, participants, colluding, 0))
+    assert values[-1] == pytest.approx(
+        share_noise_multiplier(sigma, participants, colluding, 0)
+    )
     # An allowance for missing participants makes every slice larger.
-    assert effective_noise_multiplier(sigma, 5, 1, 1, 1) == pytest.approx(sigma * math.sqrt(4 / 3))
-    with pytest.raises(ValueError, match="between 0 and participants - 1"):
+    assert effective_noise_multiplier(sigma, 5, 1, 1, 1) == pytest.approx(
+        sigma * math.sqrt(4 / 3)
+    )
+    with pytest.raises(ValueError, match='between 0 and participants - 1'):
         effective_noise_multiplier(sigma, 5, 1, 0, 5)
-    with pytest.raises(ValueError, match="whole number"):
+    with pytest.raises(ValueError, match='whole number'):
         effective_noise_multiplier(sigma, 5, 1, 0, 1.5)  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="noise_multiplier"):
+    with pytest.raises(ValueError, match='noise_multiplier'):
         effective_noise_multiplier(-1.0, 5, 1, 0, 1)
 
 
@@ -129,10 +135,10 @@ def test_the_limit_of_a_clipped_sum_uses_public_numbers_only() -> None:
     assert bound < 1600
     assert default_sum_bound(1.0, 0.9, 12) == 12.0
     for arguments, message in (
-        ((0.0, 0.5, 10), "clip_norm"),
-        ((1.0, 0.0, 10), "sampling_rate"),
-        ((1.0, 1.5, 10), "sampling_rate"),
-        ((1.0, 0.5, 0), "largest_table"),
+        ((0.0, 0.5, 10), 'clip_norm'),
+        ((1.0, 0.0, 10), 'sampling_rate'),
+        ((1.0, 1.5, 10), 'sampling_rate'),
+        ((1.0, 0.5, 0), 'largest_table'),
     ):
         with pytest.raises(ValueError, match=message):
             default_sum_bound(*arguments)
@@ -154,20 +160,20 @@ def test_the_grid_is_planned_from_the_slice_and_the_limit() -> None:
 
 
 def test_a_grid_that_would_need_too_many_bits_is_refused() -> None:
-    with pytest.raises(ValueError, match="too small for the sums it protects"):
+    with pytest.raises(ValueError, match='too small for the sums it protects'):
         plan_sum_grid(share_std=1e-6, sum_bound=100.0, participants=3)
     for arguments, message in (
-        ((0.0, 1.0, 3), "share_std"),
-        ((1.0, 0.0, 3), "sum_bound"),
-        ((math.inf, 1.0, 3), "share_std"),
+        ((0.0, 1.0, 3), 'share_std'),
+        ((1.0, 0.0, 3), 'sum_bound'),
+        ((math.inf, 1.0, 3), 'share_std'),
     ):
         with pytest.raises(ValueError, match=message):
             plan_sum_grid(*arguments)
     for grid_arguments, message in (
-        ((0.0, 8, 3), "step must be positive"),
-        ((1.0, 1, 3), "value_bits"),
-        ((1.0, MAX_VALUE_BITS + 1, 3), "value_bits"),
-        ((1.0, 8, 0), "participants"),
+        ((0.0, 8, 3), 'step must be positive'),
+        ((1.0, 1, 3), 'value_bits'),
+        ((1.0, MAX_VALUE_BITS + 1, 3), 'value_bits'),
+        ((1.0, 8, 0), 'participants'),
     ):
         with pytest.raises(ValueError, match=message):
             SumGrid(*grid_arguments)
@@ -190,9 +196,9 @@ def test_rounding_is_right_on_average() -> None:
 def test_encode_refuses_what_it_cannot_represent() -> None:
     grid = SumGrid(step=1e-6, value_bits=8, participants=2)
     generator = np.random.default_rng(0)
-    with pytest.raises(ValueError, match="finite"):
+    with pytest.raises(ValueError, match='finite'):
         grid.encode([math.nan], generator)
-    with pytest.raises(ValueError, match="too large"):
+    with pytest.raises(ValueError, match='too large'):
         grid.encode([1e12], generator)
     assert grid.outside_share([]) == 0.0
     assert grid.outside_share([0.0, 1.0, -1.0, 1e-5]) == 0.5
@@ -225,15 +231,16 @@ def test_wrapping_single_values_never_changes_the_sum(
 
 
 def test_the_masked_sum_opens_to_the_plain_sum() -> None:
-    names = ["a", "b", "c", "d"]
+    names = ['a', 'b', 'c', 'd']
     grid = plan_sum_grid(share_std=1.5, sum_bound=40.0, participants=len(names))
     clients, aggregator = setup_pairwise_masking(names, grid.modulus_bits)
     generator = np.random.default_rng(1)
     values = {name: generator.normal(scale=20.0, size=300) for name in names}
-    values["a"][:5] = 5.0 * grid.reach  # far outside one participant's range
-    values["b"][:5] = -5.0 * grid.reach
+    values['a'][:5] = 5.0 * grid.reach  # far outside one participant's range
+    values['b'][:5] = -5.0 * grid.reach
     messages = {
-        name: clients[name].protect(0, grid.encode(values[name], generator)) for name in names
+        name: clients[name].protect(0, grid.encode(values[name], generator))
+        for name in names
     }
     assert all(len(message) == grid.message_bytes(300) for message in messages.values())
     opened = grid.decode_sum(aggregator.combine(0, messages, 300))
@@ -249,7 +256,9 @@ def test_cutting_values_off_would_erase_noise_and_the_grid_does_not() -> None:
     kept = cut.dequantize_sum(cut.quantize(slices, generator), 1)
     assert kept.std() < 1.0  # most of the slice is gone
     grid = plan_sum_grid(share_std=2.5, sum_bound=1.0, participants=3)
-    assert grid.decode_sum(grid.encode(slices, generator)).std() == pytest.approx(2.5, rel=0.02)
+    assert grid.decode_sum(grid.encode(slices, generator)).std() == pytest.approx(
+        2.5, rel=0.02
+    )
 
 
 # --------------------------------------------------------------------------- rounding
@@ -265,7 +274,9 @@ def _rounded_pmf(mean: float, std: float, points: np.ndarray) -> np.ndarray:
 
     def partial(a: np.ndarray) -> np.ndarray:
         z = (mean - a) / std
-        return (mean - a) * ndtr(z) + std * np.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
+        return (mean - a) * ndtr(z) + std * np.exp(-0.5 * z * z) / math.sqrt(
+            2.0 * math.pi
+        )
 
     return partial(points - 1) - 2 * partial(points) + partial(points + 1)
 
@@ -281,7 +292,10 @@ def _smoothed_pmf(mean: float, std: float, hats: int, points: np.ndarray) -> np.
     weight = np.exp(-2.0 * math.pi**2 * std**2 * xi**2) * np.sinc(xi) ** (2 * hats)
     width = xi[1] - xi[0]
     return np.array(
-        [np.sum(weight * np.cos(2.0 * math.pi * xi * (k - mean))) * width for k in points]
+        [
+            np.sum(weight * np.cos(2.0 * math.pi * xi * (k - mean))) * width
+            for k in points
+        ]
     )
 
 
@@ -310,8 +324,13 @@ def _distance_to_one_rounding(slice_steps: float, offsets: tuple[float, ...]) ->
 
 
 @pytest.mark.parametrize(
-    "offsets",
-    [(0.0, 0.0), (0.3, -0.41, 0.77), (0.5, 0.5, 0.5, 0.25), (17.2, -3.9, 0.01, 4.4, -8.6)],
+    'offsets',
+    [
+        (0.0, 0.0),
+        (0.3, -0.41, 0.77),
+        (0.5, 0.5, 0.5, 0.25),
+        (17.2, -3.9, 0.01, 4.4, -8.6),
+    ],
 )
 def test_separately_rounded_messages_reveal_no_more_than_the_noisy_sum(
     offsets: tuple[float, ...],

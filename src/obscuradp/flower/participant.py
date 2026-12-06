@@ -23,9 +23,9 @@ from obscuradp.seeding import derive_seed
 from obscuradp.state import State, get_state, set_state
 from obscuradp.tables import ClientData
 
-ARRAYS = "arrays"
-CONFIG = "config"
-REPLY = "obscuradp"
+ARRAYS = 'arrays'
+CONFIG = 'config'
+REPLY = 'obscuradp'
 
 
 def values_of(message: Message, part: str) -> dict[str, Any]:
@@ -70,7 +70,9 @@ class Participant:
         self.settings = settings
         self.ledger_path = None if ledger_path is None else Path(ledger_path)
         self._simulation = settings.simulation(data)
-        self._loss = self._simulation._loss(self._simulation._from_logits(settings.model_fn()))
+        self._loss = self._simulation._loss(
+            self._simulation._from_logits(settings.model_fn())
+        )
         self._next_round = 0
         self._ledger: PrivacyLedger | None = None
         self._calibration = None
@@ -94,19 +96,23 @@ class Participant:
         assert policy is not None
         if self.ledger_path is None or not self.ledger_path.exists():
             return PrivacyLedger(policy)
-        stored = PrivacyLedger.from_dict(json.loads(self.ledger_path.read_text(encoding="utf-8")))
+        stored = PrivacyLedger.from_dict(
+            json.loads(self.ledger_path.read_text(encoding='utf-8'))
+        )
         if stored.policy != policy:
             raise ValueError(
-                f"{self.ledger_path} was kept under another policy; a budget cannot be "
-                "changed by starting again with a new one"
+                f'{self.ledger_path} was kept under another policy; a budget cannot be '
+                'changed by starting again with a new one'
             )
         return stored
 
     def _store_ledger(self) -> None:
         if self.ledger_path is None or self._ledger is None:
             return
-        scratch = self.ledger_path.with_name(self.ledger_path.name + ".part")
-        scratch.write_text(json.dumps(self._ledger.to_dict(), indent=1) + "\n", encoding="utf-8")
+        scratch = self.ledger_path.with_name(self.ledger_path.name + '.part')
+        scratch.write_text(
+            json.dumps(self._ledger.to_dict(), indent=1) + '\n', encoding='utf-8'
+        )
         scratch.replace(self.ledger_path)
 
     def describe(self) -> dict[str, Any]:
@@ -114,12 +120,12 @@ class Participant:
         simulation = self._simulation
         private = self.settings.policy is not None and self.settings.plan.dp is not None
         return {
-            "name": self.name,
-            "rows": int(self.data.n_train),
-            "settings": json.dumps(self.settings.described(), sort_keys=True),
-            "protection": list(simulation._protection()) if private else [],
-            "caveats": list(simulation._caveats()) if private else [],
-            "flags": list(simulation._flags.messages),
+            'name': self.name,
+            'rows': int(self.data.n_train),
+            'settings': json.dumps(self.settings.described(), sort_keys=True),
+            'protection': list(simulation._protection()) if private else [],
+            'caveats': list(simulation._caveats()) if private else [],
+            'flags': list(simulation._flags.messages),
         }
 
     def train(self, state: State, round_index: int, index: int, seed: int) -> State:
@@ -132,13 +138,13 @@ class Participant:
         """
         if round_index != self._next_round:
             raise ValueError(
-                f"{self.name!r} expected round {self._next_round} and was asked for round "
-                f"{round_index}; a round is trained once"
+                f'{self.name!r} expected round {self._next_round} and was asked for round '
+                f'{round_index}; a round is trained once'
             )
         simulation = self._simulation
         worker = self.settings.model_fn()
         set_state(worker, state)
-        torch.manual_seed(derive_seed(seed, "train", round_index, index))
+        torch.manual_seed(derive_seed(seed, 'train', round_index, index))
         table = simulation._training_tables(seed)[0]
         simulation._train_one(
             worker,
@@ -182,15 +188,15 @@ def participant_app(participant: Participant) -> ClientApp:
     @app.train()  # type: ignore[untyped-decorator,unused-ignore]
     def train(message: Message, context: Context) -> Message:
         config = values_of(message, CONFIG)
-        round_index = int(config["round"])
+        round_index = int(config['round'])
         trained = participant.train(
-            state_of(message), round_index, int(config["index"]), int(config["seed"])
+            state_of(message), round_index, int(config['index']), int(config['seed'])
         )
         reply = ConfigRecord(
             {
-                "name": participant.name,
-                "round": round_index,
-                "spent": json.dumps(participant.spent()),
+                'name': participant.name,
+                'round': round_index,
+                'spent': json.dumps(participant.spent()),
             }
         )
         return Message(

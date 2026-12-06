@@ -26,9 +26,9 @@ def poisson_sample(
         A sorted 1-D tensor of indices. It may be empty.
     """
     if n_records < 0:
-        raise ValueError("n_records must not be negative")
+        raise ValueError('n_records must not be negative')
     if not 0.0 < sampling_rate <= 1.0:
-        raise ValueError("sampling_rate must be in (0, 1]")
+        raise ValueError('sampling_rate must be in (0, 1]')
     # float64 draws lie in [0, 1), so a rate of exactly 1 always includes every record.
     draws = torch.rand(n_records, generator=generator, dtype=torch.float64)
     return torch.nonzero(draws < sampling_rate).flatten()

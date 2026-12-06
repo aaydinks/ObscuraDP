@@ -27,22 +27,22 @@ from typing import Any
 import numpy as np
 import torch
 
-SCHEMA = "obscuradp.result/1"
+SCHEMA = 'obscuradp.result/1'
 
 # Libraries whose versions can change numerical results. Missing ones are recorded as None.
 _TRACKED_PACKAGES = (
-    "obscuradp",
-    "numpy",
-    "torch",
-    "dp-accounting",
-    "opacus",
-    "tenseal",
-    "scikit-learn",
-    "pandas",
-    "scipy",
-    "imbalanced-learn",
-    "cryptography",
-    "flwr",
+    'obscuradp',
+    'numpy',
+    'torch',
+    'dp-accounting',
+    'opacus',
+    'tenseal',
+    'scikit-learn',
+    'pandas',
+    'scipy',
+    'imbalanced-learn',
+    'cryptography',
+    'flwr',
 )
 
 
@@ -72,13 +72,13 @@ def to_jsonable(obj: Any) -> Any:
         return obj.as_posix()
     if obj is None or isinstance(obj, (int, str)):
         return obj
-    raise TypeError(f"cannot store a value of type {type(obj).__name__} in a result")
+    raise TypeError(f'cannot store a value of type {type(obj).__name__} in a result')
 
 
 def config_hash(config: Any) -> str:
     """A sha256 fingerprint of a configuration, independent of key order."""
-    canonical = json.dumps(to_jsonable(config), sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    canonical = json.dumps(to_jsonable(config), sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
 
 
 def git_commit(directory: str | os.PathLike[str] | None = None) -> str | None:
@@ -87,13 +87,13 @@ def git_commit(directory: str | os.PathLike[str] | None = None) -> str | None:
     A trailing ``+dirty`` marks uncommitted changes. Returns ``None`` outside a checkout or
     when git is not installed. This reads local files only; nothing is sent anywhere.
     """
-    git = shutil.which("git")
+    git = shutil.which('git')
     if git is None:
         return None
     cwd = os.fspath(directory) if directory is not None else None
     try:
         head = subprocess.run(  # noqa: S603 - fixed arguments, no shell
-            [git, "rev-parse", "HEAD"],
+            [git, 'rev-parse', 'HEAD'],
             capture_output=True,
             text=True,
             cwd=cwd,
@@ -103,7 +103,7 @@ def git_commit(directory: str | os.PathLike[str] | None = None) -> str | None:
         if head.returncode != 0:
             return None
         status = subprocess.run(  # noqa: S603 - fixed arguments, no shell
-            [git, "status", "--porcelain", "--untracked-files=no"],
+            [git, 'status', '--porcelain', '--untracked-files=no'],
             capture_output=True,
             text=True,
             cwd=cwd,
@@ -113,7 +113,11 @@ def git_commit(directory: str | os.PathLike[str] | None = None) -> str | None:
     except (OSError, subprocess.SubprocessError):
         return None
     commit = head.stdout.strip()
-    return f"{commit}+dirty" if status.returncode == 0 and status.stdout.strip() else commit
+    return (
+        f'{commit}+dirty'
+        if status.returncode == 0 and status.stdout.strip()
+        else commit
+    )
 
 
 def _package_versions() -> dict[str, str | None]:
@@ -126,18 +130,20 @@ def _package_versions() -> dict[str, str | None]:
     return versions
 
 
-def environment_manifest(directory: str | os.PathLike[str] | None = None) -> dict[str, Any]:
+def environment_manifest(
+    directory: str | os.PathLike[str] | None = None,
+) -> dict[str, Any]:
     """Describe the code and machine a result is being produced on."""
     return {
-        "git_commit": git_commit(directory),
-        "packages": _package_versions(),
-        "python": platform.python_version(),
-        "implementation": sys.implementation.name,
-        "platform": platform.platform(),
-        "machine": platform.machine(),
-        "cpu_count": os.cpu_count(),
-        "torch_threads": int(torch.get_num_threads()),
-        "created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        'git_commit': git_commit(directory),
+        'packages': _package_versions(),
+        'python': platform.python_version(),
+        'implementation': sys.implementation.name,
+        'platform': platform.platform(),
+        'machine': platform.machine(),
+        'cpu_count': os.cpu_count(),
+        'torch_threads': int(torch.get_num_threads()),
+        'created_utc': datetime.now(UTC).isoformat(timespec='seconds'),
     }
 
 
@@ -159,53 +165,53 @@ def make_result(
         directory: Where to look for a git checkout (default: the working directory).
     """
     if not kind:
-        raise ValueError("kind must not be empty")
+        raise ValueError('kind must not be empty')
     stored_config = to_jsonable(config)
     return {
-        "schema": SCHEMA,
-        "kind": kind,
-        "manifest": {
+        'schema': SCHEMA,
+        'kind': kind,
+        'manifest': {
             **environment_manifest(directory),
-            "config_sha256": config_hash(stored_config),
-            "seeds": [int(seed) for seed in seeds],
+            'config_sha256': config_hash(stored_config),
+            'seeds': [int(seed) for seed in seeds],
         },
-        "config": stored_config,
-        "data": to_jsonable(data),
+        'config': stored_config,
+        'data': to_jsonable(data),
     }
 
 
 def validate_result(record: Mapping[str, Any]) -> None:
     """Raise ``ValueError`` if ``record`` is not a well-formed, self-consistent result."""
-    if record.get("schema") != SCHEMA:
-        raise ValueError(f"not a {SCHEMA} record (schema is {record.get('schema')!r})")
-    for key in ("kind", "manifest", "config", "data"):
+    if record.get('schema') != SCHEMA:
+        raise ValueError(f'not a {SCHEMA} record (schema is {record.get("schema")!r})')
+    for key in ('kind', 'manifest', 'config', 'data'):
         if key not in record:
-            raise ValueError(f"result record is missing {key!r}")
-    manifest = record["manifest"]
+            raise ValueError(f'result record is missing {key!r}')
+    manifest = record['manifest']
     for key in (
-        "git_commit",
-        "packages",
-        "python",
-        "platform",
-        "cpu_count",
-        "config_sha256",
-        "seeds",
+        'git_commit',
+        'packages',
+        'python',
+        'platform',
+        'cpu_count',
+        'config_sha256',
+        'seeds',
     ):
         if key not in manifest:
-            raise ValueError(f"result manifest is missing {key!r}")
-    if manifest["config_sha256"] != config_hash(record["config"]):
-        raise ValueError("the stored settings do not match their fingerprint")
+            raise ValueError(f'result manifest is missing {key!r}')
+    if manifest['config_sha256'] != config_hash(record['config']):
+        raise ValueError('the stored settings do not match their fingerprint')
 
 
 def write_result(path: str | os.PathLike[str], record: Mapping[str, Any]) -> None:
     """Validate ``record`` and write it as strict, sorted JSON."""
     validate_result(record)
     text = json.dumps(record, indent=1, sort_keys=True, allow_nan=False)
-    Path(path).write_text(text + "\n", encoding="utf-8")
+    Path(path).write_text(text + '\n', encoding='utf-8')
 
 
 def read_result(path: str | os.PathLike[str]) -> dict[str, Any]:
     """Read a result file and check that it is well formed."""
-    record: dict[str, Any] = json.loads(Path(path).read_text(encoding="utf-8"))
+    record: dict[str, Any] = json.loads(Path(path).read_text(encoding='utf-8'))
     validate_result(record)
     return record

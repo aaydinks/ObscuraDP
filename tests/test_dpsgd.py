@@ -40,7 +40,9 @@ def _one_at_a_time(
     model: nn.Module, loss_fn: nn.Module, x: torch.Tensor, y: torch.Tensor
 ) -> Gradients:
     """The slow, obviously correct way: one backward pass per record."""
-    rows: dict[str, list[torch.Tensor]] = {name: [] for name, _ in model.named_parameters()}
+    rows: dict[str, list[torch.Tensor]] = {
+        name: [] for name, _ in model.named_parameters()
+    }
     for i in range(x.shape[0]):
         model.zero_grad(set_to_none=True)
         loss_fn(model(x[i : i + 1]), y[i : i + 1]).sum().backward()
@@ -52,18 +54,20 @@ def _one_at_a_time(
 
 
 def _length(gradients: Gradients) -> float:
-    return math.sqrt(sum(float(value.double().pow(2).sum()) for value in gradients.values()))
+    return math.sqrt(
+        sum(float(value.double().pow(2).sum()) for value in gradients.values())
+    )
 
 
 # --------------------------------------------------------------------------- per-record gradients
 
 
 @pytest.mark.parametrize(
-    ("probability_output", "loss_fn"),
+    ('probability_output', 'loss_fn'),
     [
         (True, nn.BCELoss()),
-        (True, nn.BCELoss(reduction="sum")),
-        (True, nn.BCELoss(reduction="none")),
+        (True, nn.BCELoss(reduction='sum')),
+        (True, nn.BCELoss(reduction='none')),
         (False, nn.BCEWithLogitsLoss()),
         (False, nn.MSELoss()),
     ],
@@ -100,28 +104,32 @@ def test_empty_batches_frozen_parameters_and_bad_input() -> None:
     model = _model()
     x, y = _data(4, 5, seed=4)
     empty = per_record_gradients(model, nn.BCELoss(), x[:0], y[:0])
-    assert {name: value.shape[0] for name, value in empty.items()} == dict.fromkeys(empty, 0)
-    assert empty["net.0.weight"].shape == (0, 8, 5)
+    assert {name: value.shape[0] for name, value in empty.items()} == dict.fromkeys(
+        empty, 0
+    )
+    assert empty['net.0.weight'].shape == (0, 8, 5)
 
     model.net[0].weight.requires_grad_(False)
-    assert "net.0.weight" not in per_record_gradients(model, nn.BCELoss(), x, y)
-    with pytest.raises(ValueError, match="same number of records"):
+    assert 'net.0.weight' not in per_record_gradients(model, nn.BCELoss(), x, y)
+    with pytest.raises(ValueError, match='same number of records'):
         per_record_gradients(model, nn.BCELoss(), x, y[:3])
 
 
 def test_dropout_gets_its_own_draw_for_every_record() -> None:
     torch.manual_seed(0)
-    model = nn.Sequential(nn.Linear(5, 16), nn.Dropout(0.5), nn.Linear(16, 1), nn.Flatten(0))
+    model = nn.Sequential(
+        nn.Linear(5, 16), nn.Dropout(0.5), nn.Linear(16, 1), nn.Flatten(0)
+    )
     model.train()
     x, y = _data(1, 5, seed=5)
     same_x, same_y = x.repeat(8, 1), y.repeat(8)
     gradients = per_record_gradients(model, nn.BCEWithLogitsLoss(), same_x, same_y)
     # Identical records, different dropout masks: their gradients differ.
-    assert not torch.allclose(gradients["0.weight"][0], gradients["0.weight"][1])
+    assert not torch.allclose(gradients['0.weight'][0], gradients['0.weight'][1])
 
 
 @pytest.mark.parametrize(
-    ("layer", "refused"),
+    ('layer', 'refused'),
     [
         (nn.BatchNorm1d(4), True),
         (nn.LazyBatchNorm1d(), True),
@@ -135,7 +143,7 @@ def test_dropout_gets_its_own_draw_for_every_record() -> None:
 def test_layers_that_mix_records_are_refused(layer: nn.Module, refused: bool) -> None:
     model = nn.Sequential(nn.Linear(3, 4), layer, nn.Linear(4, 1))
     if refused:
-        with pytest.raises(ValueError, match="mixes the records of a batch"):
+        with pytest.raises(ValueError, match='mixes the records of a batch'):
             check_per_record_model(model)
     else:
         check_per_record_model(model)
@@ -151,38 +159,40 @@ def test_norms_are_taken_over_all_parameters_together() -> None:
     norms = record_norms(gradients)
     assert norms.dtype == torch.float64
     for i in range(5):
-        by_hand = math.sqrt(sum(float(v[i].double().pow(2).sum()) for v in gradients.values()))
+        by_hand = math.sqrt(
+            sum(float(v[i].double().pow(2).sum()) for v in gradients.values())
+        )
         assert float(norms[i]) == pytest.approx(by_hand, rel=1e-12)
     # Larger than any single layer's norm: clipping layer by layer would be a different rule.
-    assert float(norms[0]) > float(gradients["net.0.weight"][0].norm())
-    with pytest.raises(ValueError, match="no trainable parameter"):
+    assert float(norms[0]) > float(gradients['net.0.weight'][0].norm())
+    with pytest.raises(ValueError, match='no trainable parameter'):
         record_norms({})
 
 
 def test_long_gradients_are_shrunk_and_short_ones_left_alone() -> None:
     gradients = {
-        "a": torch.tensor([[3.0, 0.0], [0.1, 0.0], [0.0, 0.0]]),
-        "b": torch.tensor([[4.0], [0.0], [0.0]]),
+        'a': torch.tensor([[3.0, 0.0], [0.1, 0.0], [0.0, 0.0]]),
+        'b': torch.tensor([[4.0], [0.0], [0.0]]),
     }
     assert record_norms(gradients).tolist() == pytest.approx([5.0, 0.1, 0.0])
     total = clipped_sum(gradients, clip_norm=1.0)
     scale = (1.0 - CLIP_MARGIN) / 5.0
-    assert total["a"].tolist() == pytest.approx([3.0 * scale + 0.1, 0.0])
-    assert total["b"].tolist() == pytest.approx([4.0 * scale])
+    assert total['a'].tolist() == pytest.approx([3.0 * scale + 0.1, 0.0])
+    assert total['b'].tolist() == pytest.approx([4.0 * scale])
     # With a generous limit nothing is shrunk: the result is the plain sum.
     plain = clipped_sum(gradients, clip_norm=100.0)
-    assert plain["a"].tolist() == pytest.approx([3.1, 0.0])
-    for bad in (0.0, -1.0, float("nan")):
-        with pytest.raises(ValueError, match="clip_norm"):
+    assert plain['a'].tolist() == pytest.approx([3.1, 0.0])
+    for bad in (0.0, -1.0, float('nan')):
+        with pytest.raises(ValueError, match='clip_norm'):
             clipped_sum(gradients, bad)
 
 
 def test_a_record_with_a_broken_gradient_contributes_nothing() -> None:
     gradients = {
-        "a": torch.tensor([[float("nan"), 1.0], [float("inf"), 0.0], [0.3, 0.4]]),
+        'a': torch.tensor([[float('nan'), 1.0], [float('inf'), 0.0], [0.3, 0.4]]),
     }
     total = clipped_sum(gradients, clip_norm=1.0)
-    assert total["a"].tolist() == pytest.approx([0.3, 0.4])
+    assert total['a'].tolist() == pytest.approx([0.3, 0.4])
 
 
 @settings(max_examples=40, deadline=None)
@@ -203,7 +213,9 @@ def test_one_record_never_moves_the_sum_by_more_than_the_clipping_norm(
     gradients = per_record_gradients(model, nn.BCELoss(), x, y)
     with_all = clipped_sum(gradients, clip_norm)
     keep = [i for i in range(n) if i != drop % n]
-    without_one = clipped_sum({name: value[keep] for name, value in gradients.items()}, clip_norm)
+    without_one = clipped_sum(
+        {name: value[keep] for name, value in gradients.items()}, clip_norm
+    )
     moved = _length({name: with_all[name] - without_one[name] for name in with_all})
     # float32 sums of up to 12 terms: allow a few rounding errors on top of the exact bound.
     assert moved <= clip_norm * (1.0 + 1e-5)
@@ -239,17 +251,26 @@ def test_per_record_limits_never_raise_the_influence_of_a_record(
 # --------------------------------------------------------------------------- the noisy step
 
 
-def test_the_private_gradient_is_the_clipped_sum_plus_noise_over_a_fixed_divisor() -> None:
+def test_the_private_gradient_is_the_clipped_sum_plus_noise_over_a_fixed_divisor() -> (
+    None
+):
     model = _model()
     x, y = _data(6, 5, seed=7)
-    settings_ = {"clip_norm": 0.5, "noise_multiplier": 1.5, "expected_batch_size": 3.7}
-    noisy = private_gradient(model, nn.BCELoss(), x, y, generator=_generator(8), **settings_)
+    settings_ = {'clip_norm': 0.5, 'noise_multiplier': 1.5, 'expected_batch_size': 3.7}
+    noisy = private_gradient(
+        model, nn.BCELoss(), x, y, generator=_generator(8), **settings_
+    )
     total = clipped_sum(per_record_gradients(model, nn.BCELoss(), x, y), 0.5)
     replay = _generator(8)
-    for name, value in total.items():  # the noise is drawn parameter by parameter, in order
+    for (
+        name,
+        value,
+    ) in total.items():  # the noise is drawn parameter by parameter, in order
         noise = torch.normal(0.0, 1.5 * 0.5, size=value.shape, generator=replay)
         assert torch.allclose(noisy[name], (value + noise) / 3.7, atol=1e-7), name
-    again = private_gradient(model, nn.BCELoss(), x, y, generator=_generator(8), **settings_)
+    again = private_gradient(
+        model, nn.BCELoss(), x, y, generator=_generator(8), **settings_
+    )
     assert all(torch.equal(noisy[name], again[name]) for name in noisy)
 
 
@@ -322,7 +343,7 @@ def test_a_step_without_noise_or_without_a_divisor_is_refused() -> None:
     model = _model()
     x, y = _data(3, 5, seed=12)
     for sigma in (0.0, -1.0):
-        with pytest.raises(ValueError, match="noise_multiplier"):
+        with pytest.raises(ValueError, match='noise_multiplier'):
             private_gradient(
                 model,
                 nn.BCELoss(),
@@ -333,7 +354,7 @@ def test_a_step_without_noise_or_without_a_divisor_is_refused() -> None:
                 expected_batch_size=2.0,
                 generator=_generator(0),
             )
-    with pytest.raises(ValueError, match="expected_batch_size"):
+    with pytest.raises(ValueError, match='expected_batch_size'):
         private_gradient(
             model,
             nn.BCELoss(),

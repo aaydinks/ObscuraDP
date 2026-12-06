@@ -1,7 +1,7 @@
 # Risk register (Phase 0)
 
-Likelihood and impact are rated low, medium or high. "Owner" is the session in `docs/ROADMAP.md` that carries
-the mitigation. Review this file at every gate.
+Likelihood and impact are rated low, medium or high. "Owner" is the session in `docs/ROADMAP.md`
+that carries the mitigation. Review this file at every gate.
 
 | # | Risk | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|---|
@@ -22,73 +22,77 @@ the mitigation. Review this file at every gate.
 
 ## Changes at the Phase 2 gate (2026-11-10)
 
-- **Risk 3 has happened, in part.** Correct accounting reverses the stroke headline (better recall with
-  stricter privacy) and lowers stroke quality at strict budgets (AUC 0.74 to 0.78 at a total budget of 1
-  against 0.84 to 0.85 without protection). The loan result holds. Old and new numbers are published side
-  by side in `docs/GATE_PHASE2.md`. The planned recovery (participants sharing the noise, S12 and S14) is
-  now the main open question; its impact stays medium until that is measured.
+- **Risk 3 has happened, in part.** Correct accounting reverses the stroke headline (better recall
+  with stricter privacy) and lowers stroke quality at strict budgets (AUC 0.74 to 0.78 at a total
+  budget of 1 against 0.84 to 0.85 without protection). The loan result holds. Old and new numbers
+  are published side by side in `docs/GATE_PHASE2.md`. The planned recovery (participants sharing
+  the noise, S12 and S14) is now the main open question; its impact stays medium until that is
+  measured.
 - **Risk 8, bytes:** the target is met by the default secure sum (uploads 47% to 48% of plain size,
-  measured). **Risk 8, attacker advantage:** unchanged; the proven limit for the added noise is 10.6% at a
-  total budget of 1 and 5.7% at 0.5, so "5% at a budget of 1" can only be a measured result (S15).
-- **Risk 6 has happened twice:** `dp-accounting` 0.7.0 pins an old `typing-extensions` that forces `torch`
-  back to 2.5, and it forbids `attrs` 24 and later; `sympy` forbids `mpmath` 1.4. Handled with a version
-  limit and documented ignore rules for the dependency bot.
+  measured). **Risk 8, attacker advantage:** unchanged; the proven limit for the added noise is
+  10.6% at a total budget of 1 and 5.7% at 0.5, so "5% at a budget of 1" can only be a measured
+  result (S15).
+- **Risk 6 has happened twice:** `dp-accounting` 0.7.0 pins an old `typing-extensions` that forces
+  `torch` back to 2.5, and it forbids `attrs` 24 and later; `sympy` forbids `mpmath` 1.4. Handled
+  with a version limit and documented ignore rules for the dependency bot.
 - **New, low:** the dependency bot's own configuration check stayed queued on one commit of
-  aaydinks/ObscuraDP#28 and never reported. The rules were verified by the bot acting on them (it closed
-  aaydinks/ObscuraDP#22).
+  aaydinks/ObscuraDP#28 and never reported. The rules were verified by the bot acting on them (it
+  closed aaydinks/ObscuraDP#22).
 
 ## Changes after S15 (2026-11-11)
 
-- **Risk 8, attacker advantage, has happened for one table.** Measured against the attacker the default
-  plan is written for, the advantage at a total budget of 1 is within 5% on the stroke table and not on
-  the loan table (4.3% and 5.3%, upper ends 5.6% and 6.3%). The website sentence cannot stay a single
-  promise (item 33 of `docs/WEBSITE_MISMATCHES.md`, for S22).
-- **Risk 13:** see its row. The single-step check, which attacks the noise itself, remains the test that
-  can tell a mechanism with too little noise from a correct one; the whole-run audit cannot.
+- **Risk 8, attacker advantage, has happened for one table.** Measured against the attacker the
+  default plan is written for, the advantage at a total budget of 1 is within 5% on the stroke table
+  and not on the loan table (4.3% and 5.3%, upper ends 5.6% and 6.3%). The website sentence cannot
+  stay a single promise (item 33 of `docs/WEBSITE_MISMATCHES.md`, for S22).
+- **Risk 13:** see its row. The single-step check, which attacks the noise itself, remains the test
+  that can tell a mechanism with too little noise from a correct one; the whole-run audit cannot.
 - **Risk 1** now has a public tool behind it: the strongest-attacker checks are in
   `obscuradp.audit.mechanism`, and `obscuradp audit self-test` shows that the auditor flags a broken
   pipeline and passes a correct one.
-- **New, medium: averages hide groups of rows.** Where the rare class is given more weight, rows of the
-  common class are shortened to a few percent of the clipping length and the rare rows carry the full
-  length. The measured average on the stroke table says little about the rare rows. To be measured
-  apart in S16.
+- **New, medium: averages hide groups of rows.** Where the rare class is given more weight, rows of
+  the common class are shortened to a few percent of the clipping length and the rare rows carry the
+  full length. The measured average on the stroke table says little about the rare rows. To be
+  measured apart in S16.
 
 ## Changes after S16 (2026-11-12)
 
-- **"Averages hide groups of rows" has happened.** On the stroke table the rows of the rare class are
-  found with an advantage of 5.4% and 9.0% at a total budget of 1 and 23% to 30% at a budget of 8,
-  against about 0% for the common class (`docs/PHASE4_MORE_ATTACKS.md`). All of it is within the proven
-  limits. Consequences: the S15 statement "met on the stroke table" was corrected; documentation and
-  website must give figures by kind of row where classes are weighted (S21, S22); the benchmark of S17
-  and S18 reports attack results by class.
+- **"Averages hide groups of rows" has happened.** On the stroke table the rows of the rare class
+  are found with an advantage of 5.4% and 9.0% at a total budget of 1 and 23% to 30% at a budget of
+  8, against about 0% for the common class (`docs/PHASE4_MORE_ATTACKS.md`). All of it is within the
+  proven limits. Consequences: the S15 statement "met on the stroke table" was corrected;
+  documentation and website must give figures by kind of row where classes are weighted (S21, S22);
+  the benchmark of S17 and S18 reports attack results by class.
 - **Risk 8, attacker advantage:** the 5% target at a total budget of 1 is now met for no table as a
   whole.
-- **Risk 13:** the shadow-model attack was added as the second opinion. For an outsider with the final
-  model it agrees with S15: nothing measurable behind the default plan.
+- **Risk 13:** the shadow-model attack was added as the second opinion. For an outsider with the
+  final model it agrees with S15: nothing measurable behind the default plan.
 
 ## Changes after S18 (2026-12-02)
 
 - **Risk 7** did not happen; see its row.
-- **Risk 9, context lost between sessions, has happened once.** A working session was stopped by a usage
-  limit with three hours of finished runs that it had not yet stored; they had to be made again. Since
-  then the records of every stage are stored in the repository as soon as the stage ends.
-- **Risk 2 in a new form: a planned measure was not stored.** The table runs of 2026-11-13 lacked recall,
-  precision and F1 at the cut-off chosen on validation rows. It was found only when the report script
-  first ran on all records. The runs were made again and reproduce every earlier number
-  (`docs/PHASE5_BENCHMARK.md`, "Deviations"). A test now checks that a table run stores these measures.
-- **Risk 8, attacker advantage:** unchanged. On the made-up health table the plan's attacker reaches 3.7%
-  and 7.4% for rows of the rare class at a total budget of 1 and about 0.4% for the others.
-- **New, low: results depend on the processor in their last digits.** The proven limit on the attacker's
-  advantage comes out of a numerical convolution and differed by up to $4.3 \cdot 10^{-14}$ (relative)
-  between two machines. Comparisons of stored reports need a tolerance for that one figure; everything
-  measured was bit for bit the same.
+- **Risk 9, context lost between sessions, has happened once.** A working session was stopped by a
+  usage limit with three hours of finished runs that it had not yet stored; they had to be made
+  again. Since then the records of every stage are stored in the repository as soon as the stage
+  ends.
+- **Risk 2 in a new form: a planned measure was not stored.** The table runs of 2026-11-13 lacked
+  recall, precision and F1 at the cut-off chosen on validation rows. It was found only when the
+  report script first ran on all records. The runs were made again and reproduce every earlier
+  number (`docs/PHASE5_BENCHMARK.md`, "Deviations"). A test now checks that a table run stores these
+  measures.
+- **Risk 8, attacker advantage:** unchanged. On the made-up health table the plan's attacker reaches
+  3.7% and 7.4% for rows of the rare class at a total budget of 1 and about 0.4% for the others.
+- **New, low: results depend on the processor in their last digits.** The proven limit on the
+  attacker's advantage comes out of a numerical convolution and differed by up to
+  $4.3 \cdot 10^{-14}$ (relative) between two machines. Comparisons of stored reports need a
+  tolerance for that one figure; everything measured was bit for bit the same.
 - **Risk 6:** Flower 1.43 to 1.45 needs `rich` below 15, and the development pins hold 15.0.0. The
   adapter (S19) gets a pinned environment of its own.
 
 ## Triggers that reopen a decision
 
-- Any independent finding that the default plan leaks more than its report states: stop feature work, fix,
-  and add a regression test first.
-- TenSEAL or OpenFHE wheels missing for a supported Python version at release time: ship that extra as
-  "unsupported on this platform", do not block the core.
+- Any independent finding that the default plan leaks more than its report states: stop feature
+  work, fix, and add a regression test first.
+- TenSEAL or OpenFHE wheels missing for a supported Python version at release time: ship that extra
+  as "unsupported on this platform", do not block the core.
 - Timing pilot more than twice the estimate: apply the cut order before running anything else.

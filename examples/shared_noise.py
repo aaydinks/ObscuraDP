@@ -31,9 +31,13 @@ def made_up_clients(seed: int = 0) -> list[odp.tables.ClientData]:
     clients = []
     for index, rows in enumerate([900, 700, 600, 500, 400]):
         x = rng.normal(size=(rows, 6)).astype(np.float32)
-        signal = x[:, 0] + 0.6 * x[:, 1] - 0.4 * x[:, 2] + rng.normal(scale=0.5, size=rows)
+        signal = (
+            x[:, 0] + 0.6 * x[:, 1] - 0.4 * x[:, 2] + rng.normal(scale=0.5, size=rows)
+        )
         y = (signal > 1.0).astype(np.float32)
-        clients.append(odp.tables.make_client_data(f"site-{index}", x, y, seed=seed + index))
+        clients.append(
+            odp.tables.make_client_data(f'site-{index}', x, y, seed=seed + index)
+        )
     return clients
 
 
@@ -59,20 +63,22 @@ def main(out: Path) -> odp.SimulationResult:
     assert result.report is not None
     print(result.report.summary())
     print()
-    print("Scores on test rows:", result.test)
+    print('Scores on test rows:', result.test)
     upload = result.communication
     print(
-        f"Each participant uploads {upload['upload_bytes_per_round']:.0f} bytes per round "
-        f"({upload['ratio']:.2f} times the same update as plain 32-bit numbers)."
+        f'Each participant uploads {upload["upload_bytes_per_round"]:.0f} bytes per round '
+        f'({upload["ratio"]:.2f} times the same update as plain 32-bit numbers).'
     )
     out.mkdir(parents=True, exist_ok=True)
-    path = out / "shared_noise_report.json"
+    path = out / 'shared_noise_report.json'
     result.report.to_json(path)
-    print(f"Report written to {path}.")
+    print(f'Report written to {path}.')
     return result
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", type=Path, default=Path(), help="folder for the report")
+    parser.add_argument(
+        '--out', type=Path, default=Path(), help='folder for the report'
+    )
     main(parser.parse_args().out)

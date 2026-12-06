@@ -33,7 +33,7 @@ def local_train(
     Xc: Array,
     yc: Array,
     in_features: int,
-    dataset: str = "stroke",
+    dataset: str = 'stroke',
     dp: bool = False,
     sigma: float | None = None,
     mu: float = 0.0,
@@ -48,7 +48,7 @@ def local_train(
     Returns ``(state, number of local rows, stats)``.
     """
     if dp and sigma is None:
-        raise ValueError("sigma is required when dp=True")
+        raise ValueError('sigma is required when dp=True')
 
     lr = lr or cfg.lr[dataset]
     local_epochs = local_epochs or cfg.local_epochs
@@ -75,7 +75,7 @@ def local_train(
     n_batches = 0
 
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", category=UserWarning)
+        warnings.simplefilter('ignore', category=UserWarning)
         if not dp:
             for _ in range(local_epochs):
                 for xb, yb in loader:
@@ -99,7 +99,9 @@ def local_train(
                     optimizer.step()
         else:
             assert sigma is not None
-            model, optimizer, loader, _ = dp_mod.make_private(cfg, model, optimizer, loader, sigma)
+            model, optimizer, loader, _ = dp_mod.make_private(
+                cfg, model, optimizer, loader, sigma
+            )
 
             # Snapshot global weights for the proximal term, in exact parameter order
             global_params = [p.detach().clone() for p in model.parameters()]
@@ -118,7 +120,9 @@ def local_train(
                         # Inject proximal term after Opacus's private step
                         if optimizer.pre_step():
                             with torch.no_grad():
-                                for p, g in zip(model.parameters(), global_params, strict=False):
+                                for p, g in zip(
+                                    model.parameters(), global_params, strict=False
+                                ):
                                     if p.grad is not None:
                                         p.grad.add_(p.detach() - g, alpha=mu)
                             optimizer.original_optimizer.step()
@@ -129,9 +133,9 @@ def local_train(
 
     state = get_state(model)
     stats = {
-        "train_sec": elapsed,
-        "n_batches": n_batches,
-        "n_samples": len(yc),
+        'train_sec': elapsed,
+        'n_batches': n_batches,
+        'n_samples': len(yc),
     }
 
     return state, len(yc), stats

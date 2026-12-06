@@ -32,10 +32,12 @@ def first_layer(model: nn.Module) -> tuple[str, str]:
     for name, module in model.named_modules():
         if isinstance(module, nn.Linear):
             if module.bias is None:
-                raise ValueError("the first linear layer has no bias, so the ratio is not defined")
-            prefix = f"{name}." if name else ""
-            return f"{prefix}weight", f"{prefix}bias"
-    raise ValueError("the model has no linear layer")
+                raise ValueError(
+                    'the first linear layer has no bias, so the ratio is not defined'
+                )
+            prefix = f'{name}.' if name else ''
+            return f'{prefix}weight', f'{prefix}bias'
+    raise ValueError('the model has no linear layer')
 
 
 def reconstruct_input(
@@ -62,7 +64,7 @@ def reconstruct_input(
         raise ValueError("the first layer's weights and bias do not fit together")
     energy = float(bias @ bias)
     if energy <= 0.0:
-        raise ValueError("the bias part of the update is zero")
+        raise ValueError('the bias part of the update is zero')
     # Least squares over the rows: minimize the sum of |W_j - b_j x|^2 over x.
     result: FloatVector = (bias @ weight) / energy
     return result
@@ -75,9 +77,11 @@ def _numbers(value: torch.Tensor | npt.ArrayLike) -> npt.ArrayLike:
 def by_name(flat: npt.ArrayLike, model: nn.Module) -> dict[str, FloatVector]:
     """Cut a flat vector over the trainable parameters into one piece per parameter."""
     vector = np.asarray(flat, dtype=np.float64).reshape(-1)
-    trainable = [(name, value) for name, value in model.named_parameters() if value.requires_grad]
+    trainable = [
+        (name, value) for name, value in model.named_parameters() if value.requires_grad
+    ]
     if sum(int(value.numel()) for _, value in trainable) != vector.size:
-        raise ValueError("the vector does not have one number per trainable parameter")
+        raise ValueError('the vector does not have one number per trainable parameter')
     pieces = {}
     offset = 0
     for name, value in trainable:
@@ -95,8 +99,8 @@ def reconstruction_error(truth: npt.ArrayLike, guess: npt.ArrayLike) -> float:
     real = np.asarray(truth, dtype=np.float64).reshape(-1)
     said = np.asarray(guess, dtype=np.float64).reshape(-1)
     if real.shape != said.shape:
-        raise ValueError("record and reconstruction must have the same length")
+        raise ValueError('record and reconstruction must have the same length')
     length = float(np.linalg.norm(real))
     if length == 0.0:
-        raise ValueError("the record is all zeros")
+        raise ValueError('the record is all zeros')
     return float(np.linalg.norm(said - real)) / length

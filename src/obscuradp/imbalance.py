@@ -26,22 +26,26 @@ from torch.nn import functional
 from obscuradp.unsafe import UnsafeConfiguration
 
 __all__ = [
-    "ClassWeighted",
-    "Imbalance",
-    "LossFunction",
-    "NoRebalancing",
-    "Resampler",
-    "UnsafeOversampling",
+    'ClassWeighted',
+    'Imbalance',
+    'LossFunction',
+    'NoRebalancing',
+    'Resampler',
+    'UnsafeOversampling',
 ]
 
 LossFunction = Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
 Resampler = Callable[[npt.NDArray[Any], npt.NDArray[Any], int], tuple[Any, Any]]
 
 
-def _cross_entropy(output: torch.Tensor, target: torch.Tensor, from_logits: bool) -> torch.Tensor:
+def _cross_entropy(
+    output: torch.Tensor, target: torch.Tensor, from_logits: bool
+) -> torch.Tensor:
     if from_logits:
-        return functional.binary_cross_entropy_with_logits(output, target, reduction="none")
-    return functional.binary_cross_entropy(output, target, reduction="none")
+        return functional.binary_cross_entropy_with_logits(
+            output, target, reduction='none'
+        )
+    return functional.binary_cross_entropy(output, target, reduction='none')
 
 
 @dataclass(frozen=True)
@@ -87,7 +91,7 @@ class ClassWeighted:
 
     def __post_init__(self) -> None:
         if not 0.0 < self.positive_prior < 1.0:
-            raise ValueError("positive_prior must be in (0, 1)")
+            raise ValueError('positive_prior must be in (0, 1)')
 
     @classmethod
     def from_private_labels(
@@ -101,15 +105,17 @@ class ClassWeighted:
         """
         if not allow_unsafe:
             raise UnsafeConfiguration(
-                "Computing class weights from private labels releases the label counts without "
-                "charging the privacy budget. Use a public prior, or pass allow_unsafe=True; "
-                "the privacy report will then carry a warning."
+                'Computing class weights from private labels releases the label counts without '
+                'charging the privacy budget. Use a public prior, or pass allow_unsafe=True; '
+                'the privacy report will then carry a warning.'
             )
         y = np.asarray(labels, dtype=np.float64).ravel()
         if y.size == 0:
-            raise ValueError("need at least one label")
+            raise ValueError('need at least one label')
         share = float(np.clip(np.mean(y > 0.5), 1e-6, 1 - 1e-6))
-        return cls(positive_prior=share, unsafe_code="class_weights_from_private_labels")
+        return cls(
+            positive_prior=share, unsafe_code='class_weights_from_private_labels'
+        )
 
     @property
     def weights(self) -> tuple[float, float]:
@@ -144,8 +150,8 @@ class UnsafeOversampling:
     """
 
     resample: Resampler
-    name: str = "oversampling"
-    unsafe_code: str | None = "oversampling_before_private_training"
+    name: str = 'oversampling'
+    unsafe_code: str | None = 'oversampling_before_private_training'
 
     def loss(self, *, from_logits: bool) -> LossFunction:
         """Plain cross-entropy; the balancing happened in the data."""

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-__all__ = ["ManyClasses", "Task", "YesNo"]
+__all__ = ['ManyClasses', 'Task', 'YesNo']
 
 
 @dataclass(frozen=True)
@@ -32,9 +32,9 @@ class ManyClasses:
 
     def __post_init__(self) -> None:
         if isinstance(self.classes, bool) or not isinstance(self.classes, int):
-            raise ValueError("classes must be a whole number")
+            raise ValueError('classes must be a whole number')
         if self.classes < 2:
-            raise ValueError("classes must be at least 2")
+            raise ValueError('classes must be at least 2')
 
 
 Task = YesNo | ManyClasses

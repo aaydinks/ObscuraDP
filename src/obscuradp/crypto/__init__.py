@@ -10,13 +10,13 @@ from obscuradp.crypto.pairwise_masking import (
 from obscuradp.crypto.roles import Aggregator, ClientEncryptor, MissingParticipants
 
 __all__ = [
-    "Aggregator",
-    "ClientEncryptor",
-    "MaskingAggregator",
-    "MaskingClient",
-    "MissingParticipants",
-    "PairwiseMasking",
-    "chunk_bounds",
-    "chunk_count",
-    "setup_pairwise_masking",
+    'Aggregator',
+    'ClientEncryptor',
+    'MaskingAggregator',
+    'MaskingClient',
+    'MissingParticipants',
+    'PairwiseMasking',
+    'chunk_bounds',
+    'chunk_count',
+    'setup_pairwise_masking',
 ]

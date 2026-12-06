@@ -17,7 +17,7 @@ from obscuradp.tables import ClientData
 # name: (rows, share of positive rows, how strongly the columns predict the outcome)
 # The strengths make the best possible AUC about 0.83 (stroke-shaped) and 0.96 (loan-shaped),
 # in line with what is commonly reported for these two public tasks.
-SHAPES = {"stroke": (4900, 0.043, 3.5), "loan": (4270, 0.62, 12.0)}
+SHAPES = {'stroke': (4900, 0.043, 3.5), 'loan': (4270, 0.62, 12.0)}
 
 
 def make_standin(name: str, seed: int) -> list[ClientData]:
@@ -31,7 +31,9 @@ def make_standin(name: str, seed: int) -> list[ClientData]:
     features[:, -indicators:] = (features[:, -indicators:] > 0.2).astype(np.float32)
     weights = rng.normal(size=width)
     weights[rng.random(width) < 0.4] = 0.0  # some columns carry no signal
-    score = strength * (features @ weights) / np.sqrt(max(1.0, np.count_nonzero(weights)))
+    score = (
+        strength * (features @ weights) / np.sqrt(max(1.0, np.count_nonzero(weights)))
+    )
     score = score + rng.logistic(size=rows)
     labels = (score > np.quantile(score, 1.0 - positive_share)).astype(np.int64)
     return split_among_clients(name, features, labels, seed)

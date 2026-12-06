@@ -28,10 +28,21 @@ from __future__ import annotations
 
 # Whole-number orders at which the curve is evaluated. Dense where the best order of typical
 # runs lies, sparser above.
-ORDERS: tuple[int, ...] = (*range(2, 129), *range(132, 257, 4), 320, 384, 448, 512, 768, 1024)
+ORDERS: tuple[int, ...] = (
+    *range(2, 129),
+    *range(132, 257, 4),
+    320,
+    384,
+    448,
+    512,
+    768,
+    1024,
+)
 
 
-def skellam_rdp(order: int, variance: float, l2_sensitivity: float, l1_sensitivity: float) -> float:
+def skellam_rdp(
+    order: int, variance: float, l2_sensitivity: float, l1_sensitivity: float
+) -> float:
     """The Renyi divergence limit of one Skellam release at a whole-number order.
 
     Args:
@@ -41,11 +52,13 @@ def skellam_rdp(order: int, variance: float, l2_sensitivity: float, l1_sensitivi
         l1_sensitivity: $\\Delta_1$, the most it can change the sum of absolute values.
     """
     if isinstance(order, bool) or not isinstance(order, int) or order < 2:
-        raise ValueError("order must be a whole number above 1 (the limit is proven for those)")
+        raise ValueError(
+            'order must be a whole number above 1 (the limit is proven for those)'
+        )
     if not variance > 0.0:
-        raise ValueError("variance must be positive")
+        raise ValueError('variance must be positive')
     if not l2_sensitivity > 0.0 or not l1_sensitivity > 0.0:
-        raise ValueError("sensitivities must be positive")
+        raise ValueError('sensitivities must be positive')
     square = l2_sensitivity * l2_sensitivity
     gaussian_part = order * square / (2.0 * variance)
     correction = min(

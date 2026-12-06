@@ -30,9 +30,9 @@ def sum_bits(value_bits: int, participants: int) -> int:
     $k = b + \\lceil \\log_2 N \\rceil$.
     """
     if value_bits < 1:
-        raise ValueError("value_bits must be at least 1")
+        raise ValueError('value_bits must be at least 1')
     if participants < 1:
-        raise ValueError("participants must be at least 1")
+        raise ValueError('participants must be at least 1')
     return value_bits + math.ceil(math.log2(participants))
 
 
@@ -50,9 +50,9 @@ class Quantizer:
 
     def __post_init__(self) -> None:
         if not 2 <= self.bits <= 24:
-            raise ValueError("bits must be between 2 and 24")
+            raise ValueError('bits must be between 2 and 24')
         if not self.value_range > 0 or not math.isfinite(self.value_range):
-            raise ValueError("value_range must be positive")
+            raise ValueError('value_range must be positive')
 
     @property
     def levels(self) -> int:
@@ -64,12 +64,16 @@ class Quantizer:
         """The spacing of the levels in the original units."""
         return 2.0 * self.value_range / self.levels
 
-    def quantize(self, values: npt.ArrayLike, generator: np.random.Generator) -> IntVector:
+    def quantize(
+        self, values: npt.ArrayLike, generator: np.random.Generator
+    ) -> IntVector:
         """Round each value to a neighbouring level, at random but right on average."""
         x = np.asarray(values, dtype=np.float64)
         if not np.all(np.isfinite(x)):
-            raise ValueError("values must be finite")
-        position = (np.clip(x, -self.value_range, self.value_range) + self.value_range) / self.step
+            raise ValueError('values must be finite')
+        position = (
+            np.clip(x, -self.value_range, self.value_range) + self.value_range
+        ) / self.step
         below = np.floor(position)
         rounded = below + (generator.random(x.shape) < position - below)
         return np.asarray(np.clip(rounded, 0, self.levels), dtype=np.uint64)
@@ -77,9 +81,11 @@ class Quantizer:
     def dequantize_sum(self, total: npt.ArrayLike, count: int) -> FloatVector:
         """Turn the sum of ``count`` quantized vectors back into the sum of the values."""
         if count < 1:
-            raise ValueError("count must be at least 1")
+            raise ValueError('count must be at least 1')
         summed = np.asarray(total, dtype=np.float64)
-        return np.asarray(summed * self.step - count * self.value_range, dtype=np.float64)
+        return np.asarray(
+            summed * self.step - count * self.value_range, dtype=np.float64
+        )
 
     def saturated_share(self, values: npt.ArrayLike) -> float:
         """Share of values that lie outside the range and would be cut off."""

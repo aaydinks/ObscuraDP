@@ -84,42 +84,49 @@ class CrossCheck:
             return found
         if self.pld_lower > self.pld_upper + ORDER_SLACK:
             found.append(
-                f"the PLD lower estimate ({self.pld_lower:.6g}) is above its upper estimate "
-                f"({self.pld_upper:.6g})"
+                f'the PLD lower estimate ({self.pld_lower:.6g}) is above its upper estimate '
+                f'({self.pld_upper:.6g})'
             )
         if self.pld_lower > self.rdp + ORDER_SLACK:
             found.append(
-                f"the PLD lower estimate ({self.pld_lower:.6g}) is above the RDP limit "
-                f"({self.rdp:.6g})"
+                f'the PLD lower estimate ({self.pld_lower:.6g}) is above the RDP limit '
+                f'({self.rdp:.6g})'
             )
         gap = self.pld_upper - self.pld_lower
-        if not self.single_method and gap > PLD_GAP_RELATIVE * self.pld_upper + PLD_GAP_ABSOLUTE:
+        if (
+            not self.single_method
+            and gap > PLD_GAP_RELATIVE * self.pld_upper + PLD_GAP_ABSOLUTE
+        ):
             found.append(
-                f"the PLD upper ({self.pld_upper:.6g}) and lower ({self.pld_lower:.6g}) estimates "
-                "are too far apart"
+                f'the PLD upper ({self.pld_upper:.6g}) and lower ({self.pld_lower:.6g}) estimates '
+                'are too far apart'
             )
         return found
 
     def warnings(self) -> list[str]:
         """Observations that are unusual but possible when everything is right."""
         if self.unbounded:
-            return ["the budget is too large to mean anything and is reported as unbounded"]
+            return [
+                'the budget is too large to mean anything and is reported as unbounded'
+            ]
         if self.single_method:
             return [
-                "these releases use whole-number noise, for which one counting method is "
-                "proven (RDP); the lower figure is what ordinary noise of the same size would "
-                "cost by the tighter method"
+                'these releases use whole-number noise, for which one counting method is '
+                'proven (RDP); the lower figure is what ordinary noise of the same size would '
+                'cost by the tighter method'
             ]
         if self.rdp > RDP_BAND_RELATIVE * self.pld_upper + RDP_BAND_ABSOLUTE:
             return [
-                f"the RDP limit ({self.rdp:.6g}) is far above the PLD estimate "
-                f"({self.pld_upper:.6g}); this is normal for short runs with strong "
-                "subsampling and otherwise worth a second look"
+                f'the RDP limit ({self.rdp:.6g}) is far above the PLD estimate '
+                f'({self.pld_upper:.6g}); this is normal for short runs with strong '
+                'subsampling and otherwise worth a second look'
             ]
         return []
 
 
-def cross_check(events: Sequence[Event], delta: float, *, strict: bool = True) -> CrossCheck:
+def cross_check(
+    events: Sequence[Event], delta: float, *, strict: bool = True
+) -> CrossCheck:
     """Compute the budget of ``events`` three ways and check that they are consistent.
 
     Raises ``AccountingMismatch`` on any inconsistency unless ``strict`` is false.
@@ -134,5 +141,7 @@ def cross_check(events: Sequence[Event], delta: float, *, strict: bool = True) -
     if strict:
         problems = result.problems()
         if problems:
-            raise AccountingMismatch("privacy accountants disagree: " + "; ".join(problems))
+            raise AccountingMismatch(
+                'privacy accountants disagree: ' + '; '.join(problems)
+            )
     return result

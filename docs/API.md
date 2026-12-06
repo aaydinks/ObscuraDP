@@ -1,21 +1,24 @@
 # API reference
 
-A hand-written guide to what `obscuradp` offers, grouped by purpose. Every name below has a docstring with
-the full details (`help(odp.Simulation)` in Python). For a first run, see [`QUICKSTART.md`](QUICKSTART.md).
+A hand-written guide to what `obscuradp` offers, grouped by purpose. Every name below has a
+docstring with the full details (`help(odp.Simulation)` in Python). For a first run, see
+[`QUICKSTART.md`](QUICKSTART.md).
 
 ```python
 import obscuradp as odp
 ```
 
-**What is stable.** The names in `obscuradp.__all__` and in the `__all__` of the subpackages listed on this
-page are the public interface of version 0.1. Until version 1.0 any release may still change it, and the
-change will be listed in [`CHANGELOG.md`](https://github.com/aaydinks/ObscuraDP/blob/main/CHANGELOG.md). Modules not listed here (for example
-`obscuradp.mechanisms`, `obscuradp.compression`, `obscuradp.legacy`) are internal.
+**What is stable.** The names in `obscuradp.__all__` and in the `__all__` of the subpackages listed
+on this page are the public interface of version 0.1. Until version 1.0 any release may still change
+it, and the change will be listed in
+[`CHANGELOG.md`](https://github.com/aaydinks/ObscuraDP/blob/main/CHANGELOG.md). Modules not listed
+here (for example `obscuradp.mechanisms`, `obscuradp.compression`, `obscuradp.legacy`) are internal.
 
 ## Contents
 
 1. [The promise: `PrivacyPolicy`](#1-the-promise-privacypolicy)
-2. [The means: `Plan` and the four ways to add noise](#2-the-means-plan-and-the-four-ways-to-add-noise)
+2. [The means: `Plan` and the four ways to add
+   noise](#2-the-means-plan-and-the-four-ways-to-add-noise)
 3. [Running: `Simulation`](#3-running-simulation)
 4. [Data: `obscuradp.tables`](#4-data-obscuradptables)
 5. [Rare outcomes: `obscuradp.imbalance`](#5-rare-outcomes-obscuradpimbalance)
@@ -33,16 +36,16 @@ change will be listed in [`CHANGELOG.md`](https://github.com/aaydinks/ObscuraDP/
 odp.PrivacyPolicy(
     epsilon,
     delta,
-    unit="record",
-    adjacency="add_remove",
-    accountant="pld",
+    unit='record',
+    adjacency='add_remove',
+    accountant='pld',
     per_scope_epsilon={},
     max_records_per_person=1,
 )
 ```
 
-One total privacy budget for the whole run, and what it protects. It is the library's single dial: the
-noise every step needs is worked out from it.
+One total privacy budget for the whole run, and what it protects. It is the library's single dial:
+the noise every step needs is worked out from it.
 
 | Argument | Meaning |
 |---|---|
@@ -62,7 +65,9 @@ What it does not do: it does not check that a "record" really is one person; tha
 ## 2. The means: `Plan` and the four ways to add noise
 
 ```python
-odp.Plan(dp=odp.LocalDPSGD(), imbalance=NoRebalancing(), secure_sum=None, proximal_mu=0.0)
+odp.Plan(
+    dp=odp.LocalDPSGD(), imbalance=NoRebalancing(), secure_sum=None, proximal_mu=0.0
+)
 ```
 
 | Argument | Meaning |
@@ -77,31 +82,32 @@ A `Plan` refuses combinations that would break the promise when it is created, f
 
 ### `LocalDPSGD(clip_norm=1.0)`: the default
 
-Every participant trains with private steps and adds all the noise its own rows need before anything leaves
-its machine. **Protects** its training rows from the server, from the other participants and from anyone
-who sees a model. **Needs** no trust in anyone else. With `secure_sum=PairwiseMasking()` the updates are
-also hidden from the server and uploads shrink; the noise does not change.
+Every participant trains with private steps and adds all the noise its own rows need before anything
+leaves its machine. **Protects** its training rows from the server, from the other participants and
+from anyone who sees a model. **Needs** no trust in anyone else. With `secure_sum=PairwiseMasking()`
+the updates are also hidden from the server and uploads shrink; the noise does not change.
 
 `clip_norm` is the clipping norm $C$: the most any single record can move one step.
 
 ### `DistributedDPSGD(*, max_colluding, max_dropouts=0, clip_norm=1.0, noise="gaussian", sum_bound=None)`
 
-The participants share the noise: each adds a slice, and the slices add up inside the secure sum. Less noise
-in total, so often a better model for a few small participants. Every round is one step of the shared model.
+The participants share the noise: each adds a slice, and the slices add up inside the secure sum.
+Less noise in total, so often a better model for a few small participants. Every round is one step
+of the shared model.
 
-- `max_colluding` ($t$, required): the largest number of participants assumed to pool what they know with
-  the server. The report shows the budget for every other number too.
-- `max_dropouts` ($d$): participants assumed to be missing from a sum. In this version a sum with anyone
-  missing cannot be opened, so a value above 0 only makes every slice larger.
-- `noise`: `"gaussian"` (ordinary noise, rows drawn at random each round) or `"skellam"` (whole-number noise,
-  every row in every round, no rounding argument needed).
+- `max_colluding` ($t$, required): the largest number of participants assumed to pool what they know
+  with the server. The report shows the budget for every other number too.
+- `max_dropouts` ($d$): participants assumed to be missing from a sum. In this version a sum with
+  anyone missing cannot be opened, so a value above 0 only makes every slice larger.
+- `noise`: `"gaussian"` (ordinary noise, rows drawn at random each round) or `"skellam"`
+  (whole-number noise, every row in every round, no rounding argument needed).
 - `sum_bound`: an optional public limit on each number of a participant's gradient sum, for smaller
   messages.
 
 **Protects** training rows from the server and from anyone who sees a model, as long as at most $t$
 participants work with the server and the server passes public keys on unchanged. **Needs**
-`secure_sum=PairwiseMasking()` (with its default settings); without it the plan is refused and no setting
-can force it. The argument for its budget is in [`SHARED_NOISE.md`](SHARED_NOISE.md).
+`secure_sum=PairwiseMasking()` (with its default settings); without it the plan is refused and no
+setting can force it. The argument for its budget is in [`SHARED_NOISE.md`](SHARED_NOISE.md).
 
 ### `ClientLevelDP(*, sampling_rate, clip_norm=1.0, max_colluding=None, max_dropouts=0)`
 
@@ -110,17 +116,17 @@ Protects a whole participant, with all of its rows, instead of one row. Use it w
 `sampling_rate`; one that does trains without noise and shortens its change to at most `clip_norm`.
 
 - With `secure_sum=PairwiseMasking()` the noise is shared as above and `max_colluding` is required.
-- Without a secure sum the server adds the noise, which needs `allow_unsafe=True` and is flagged in the
-  report.
+- Without a secure sum the server adds the noise, which needs `allow_unsafe=True` and is flagged in
+  the report.
 
-Meant for a thousand participants or more. Below that it emits `SmallFederationWarning`, because hiding one
-participant among a few leaves little to learn.
+Meant for a thousand participants or more. Below that it emits `SmallFederationWarning`, because
+hiding one participant among a few leaves little to learn.
 
 ### `CentralDPSGD(clip_norm=1.0)`: a baseline only
 
-The participants send clean gradient sums and a trusted server adds the noise. **Does not protect** records
-from the server at all. Needs `Simulation(..., allow_unsafe=True)`, and the report carries an unsafe flag.
-It exists so that other plans can be compared with the least noise any method needs.
+The participants send clean gradient sums and a trusted server adds the noise. **Does not protect**
+records from the server at all. Needs `Simulation(..., allow_unsafe=True)`, and the report carries
+an unsafe flag. It exists so that other plans can be compared with the least noise any method needs.
 
 ## 3. Running: `Simulation`
 
@@ -134,7 +140,7 @@ odp.Simulation(
     local_epochs=1.0,
     batch_size=32,
     learning_rate=0.05,
-    optimizer="sgd",
+    optimizer='sgd',
     weighted_average=True,
     evaluate_every=1,
     choose_threshold=False,
@@ -165,15 +171,16 @@ The arguments most programs set:
 | `allow_unsafe` | Run settings that weaken the guarantee instead of refusing them; each is then named in the report. |
 | `task` | `odp.tasks.ManyClasses(k)` for outcomes with more than two values. |
 
-The rest (`dropouts`, `declared_rows`, `participation`, `crypto_in_loop`, `outputs`, `weighted_average`,
-`evaluate_every`) are for audits, large simulated groups and special cases; see `help(odp.Simulation)`.
+The rest (`dropouts`, `declared_rows`, `participation`, `crypto_in_loop`, `outputs`,
+`weighted_average`, `evaluate_every`) are for audits, large simulated groups and special cases; see
+`help(odp.Simulation)`.
 
-**What `run` guarantees.** The noise for the whole run is worked out once from the total budget and the
-whole run is reserved in the privacy ledger before any data is touched. Every round is charged before it
-happens. Settings are judged on validation rows; test rows are scored once, at the end. A run that cannot
-fit its budget raises `BudgetExceeded` or `ValueError` before training. **What it does not guarantee**: it
-plays every role in one process, so nothing is hidden from the machine that runs it. It is a tool for
-research and for trying a setup, not a deployment.
+**What `run` guarantees.** The noise for the whole run is worked out once from the total budget and
+the whole run is reserved in the privacy ledger before any data is touched. Every round is charged
+before it happens. Settings are judged on validation rows; test rows are scored once, at the end. A
+run that cannot fit its budget raises `BudgetExceeded` or `ValueError` before training. **What it
+does not guarantee**: it plays every role in one process, so nothing is hidden from the machine that
+runs it. It is a tool for research and for trying a setup, not a deployment.
 
 ### `SimulationResult`
 
@@ -187,12 +194,13 @@ research and for trying a setup, not a deployment.
 | `noise_multipliers` | The noise level of each participant. |
 | `state`, `seed`, `config`, `seconds` | The final model's weights, the seed, the settings and the run time. |
 
-`to_record()` turns the result into a record with the code version, machine, settings fingerprint and seed.
+`to_record()` turns the result into a record with the code version, machine, settings fingerprint
+and seed.
 
 ## 4. Data: `obscuradp.tables`
 
-Preparing tables without spending any budget: every row is encoded on its own from ranges and categories
-declared in advance.
+Preparing tables without spending any budget: every row is encoded on its own from ranges and
+categories declared in advance.
 
 | Name | What it does |
 |---|---|
@@ -222,8 +230,8 @@ Reading them off the private rows leaks something no budget pays for.
 
 ## 6. Models and tasks
 
-`obscuradp.models` holds small ready-made models. Any `torch.nn.Module` without layers that mix the rows of a
-batch can be trained.
+`obscuradp.models` holds small ready-made models. Any `torch.nn.Module` without layers that mix the
+rows of a batch can be trained.
 
 | Name | What it is |
 |---|---|
@@ -231,8 +239,8 @@ batch can be trained.
 | `SmallCNN(classes=62, side=28)` | A small network for square grey images. |
 | `CharGRU(vocabulary=90, embedding=8, hidden=128)` | A small recurrent network that scores the next symbol of a text. |
 
-`obscuradp.tasks` says what a model predicts: `YesNo()` (the default) or `ManyClasses(classes)`, passed as
-`Simulation(task=...)`.
+`obscuradp.tasks` says what a model predicts: `YesNo()` (the default) or `ManyClasses(classes)`,
+passed as `Simulation(task=...)`.
 
 ## 7. The privacy report and checking it
 
@@ -250,8 +258,8 @@ Built by every private run (`result.report`).
 | `scopes` | One entry per participant with its `budget`, `epsilon` and recorded `events`. |
 | `protection`, `unsafe_flags`, `caveats`, `mode` | Who is protected from whom, what weakens the guarantee, further limits, and how the noise was shared. |
 
-What a report cannot state: releases made outside the library, and whether the code that wrote it behaved
-as described. Its "not covered" list says so in every report.
+What a report cannot state: releases made outside the library, and whether the code that wrote it
+behaved as described. Its "not covered" list says so in every report.
 
 ### Checking a saved report
 
@@ -260,23 +268,24 @@ as described. Its "not covered" list says so in every report.
 | `load_report(path)` | Reads a report file as a plain dictionary. Checks nothing. |
 | `verify_report(data)` | Recomputes every figure from the stored releases. Returns a list of problems; empty means consistent. |
 
-A consistent report means the numbers follow from the releases it lists. It cannot show that a run listed
-every release it made.
+A consistent report means the numbers follow from the releases it lists. It cannot show that a run
+listed every release it made.
 
 ### `PrivacyLedger(policy)`
 
-Where the budget is enforced. A `Simulation` keeps its own; use one directly only in code that makes its own
-noisy releases. `plan(scope, events)` reserves a whole run, `charge(scope, event)` records one release and
-must be called **before** it happens, `spent(scope)` and `remaining(scope)` read the totals, and
-`PrivacyReport.from_ledger(ledger)` turns it into a report. The events come from `obscuradp.accounting`.
+Where the budget is enforced. A `Simulation` keeps its own; use one directly only in code that makes
+its own noisy releases. `plan(scope, events)` reserves a whole run, `charge(scope, event)` records
+one release and must be called **before** it happens, `spent(scope)` and `remaining(scope)` read the
+totals, and `PrivacyReport.from_ledger(ledger)` turns it into a report. The events come from
+`obscuradp.accounting`.
 
 ### A privacy label: `obscuradp.label.privacy_label(report, name="this model")`
 
-One page in plain words for a trained model, written from a stored report: what was promised, what was
-spent, the proven limit on what an attacker can find out, who is protected from whom, and what is not
-covered. It recomputes the report first and raises `LabelRefused` if the report does not recompute.
-`obscuradp.doctor.run_doctor(bounds=None)` is the dry run behind `obscuradp doctor`; it returns its
-checks as a list.
+One page in plain words for a trained model, written from a stored report: what was promised, what
+was spent, the proven limit on what an attacker can find out, who is protected from whom, and what
+is not covered. It recomputes the report first and raises `LabelRefused` if the report does not
+recompute. `obscuradp.doctor.run_doctor(bounds=None)` is the dry run behind `obscuradp doctor`; it
+returns its checks as a list.
 
 ## 8. Errors and warnings
 
@@ -289,14 +298,14 @@ checks as a list.
 
 ## 9. Secure sums: `obscuradp.crypto`
 
-`PairwiseMasking(value_bits=12, value_range=1.0)` (also `odp.PairwiseMasking`) is the default secure sum, used
-through `Plan(secure_sum=...)`. Every pair of participants agrees on a secret mask; one adds it, the other
-subtracts it, and the masks cancel in the sum. The server learns the exact sum of all updates and no single
-one.
+`PairwiseMasking(value_bits=12, value_range=1.0)` (also `odp.PairwiseMasking`) is the default secure
+sum, used through `Plan(secure_sum=...)`. Every pair of participants agrees on a secret mask; one
+adds it, the other subtracts it, and the masks cancel in the sum. The server learns the exact sum of
+all updates and no single one.
 
 What it does not do in this version, stated in every report that uses it: public keys are not
-authenticated (a server that swaps them could read updates), and there is no recovery when a participant's
-message is missing (the round fails and still counts against the budget).
+authenticated (a server that swaps them could read updates), and there is no recovery when a
+participant's message is missing (the round fails and still counts against the budget).
 
 The lower-level pieces (`MaskingClient`, `MaskingAggregator`, `setup_pairwise_masking`, the
 `ClientEncryptor` and `Aggregator` interfaces) are for building a real deployment and for tests.
@@ -321,24 +330,27 @@ Installed as `obscuradp`; `python -m obscuradp` does the same.
 
 These subpackages are public but meant for people who study or extend the library.
 
-- `obscuradp.accounting`: privacy events (`SubsampledGaussianEvent`, `GaussianEvent`, `SkellamEvent`), the
-  accountants (`epsilon_pld`, `epsilon_rdp`), noise calibration to a total budget
-  (`calibrate_noise_multiplier`, `calibrate_skellam`), the three-way `cross_check`, and limits on an
-  attacker's advantage.
-- `obscuradp.audit`: attack-based checks. `obscuradp.audit.bounds` turns an attack's success into a lower
-  limit on the true budget; `membership`, `shadow`, `attribute` and `inversion` attack a run from several
-  angles; `views` says what each attacker may see; `selftest` backs the `audit self-test` command. A small
-  measured leak is not proof of safety: it only says that these attacks found little.
-- `obscuradp.sim`: besides `Simulation`, `RoundRecord` and `RoundObserver`, which let an audit watch every
-  round. A `RoundRecord` holds more than any single party sees; never hand one to anyone as a whole.
-- `obscuradp.results`: result records that carry the code version, machine, settings fingerprint and seeds.
+- `obscuradp.accounting`: privacy events (`SubsampledGaussianEvent`, `GaussianEvent`,
+  `SkellamEvent`), the accountants (`epsilon_pld`, `epsilon_rdp`), noise calibration to a total
+  budget (`calibrate_noise_multiplier`, `calibrate_skellam`), the three-way `cross_check`, and
+  limits on an attacker's advantage.
+- `obscuradp.audit`: attack-based checks. `obscuradp.audit.bounds` turns an attack's success into a
+  lower limit on the true budget; `membership`, `shadow`, `attribute` and `inversion` attack a run
+  from several angles; `views` says what each attacker may see; `selftest` backs the
+  `audit self-test` command. A small measured leak is not proof of safety: it only says that these
+  attacks found little.
+- `obscuradp.sim`: besides `Simulation`, `RoundRecord` and `RoundObserver`, which let an audit watch
+  every round. A `RoundRecord` holds more than any single party sees; never hand one to anyone as a
+  whole.
+- `obscuradp.results`: result records that carry the code version, machine, settings fingerprint and
+  seeds.
 - `obscuradp.metrics`: scoring with numpy only.
 
 ## 12. Across real machines: `obscuradp.flower`
 
-`Simulation` plays every participant on one machine. `obscuradp.flower` runs the same plan with the same
-budget on separate machines that talk through [Flower](https://flower.ai). It needs the optional extra
-(`pip install "obscuradp[flower]"`); nothing else in the library loads Flower.
+`Simulation` plays every participant on one machine. `obscuradp.flower` runs the same plan with the
+same budget on separate machines that talk through [Flower](https://flower.ai). It needs the
+optional extra (`pip install "obscuradp[flower]"`); nothing else in the library loads Flower.
 
 | Name | What it is |
 |---|---|
@@ -352,21 +364,22 @@ budget on separate machines that talk through [Flower](https://flower.ai). It ne
 What this first version covers and what it does not:
 
 - **Covered:** the default plan (`LocalDPSGD`, every participant adds all of its own noise) and runs
-  without protection. For the same plan, budget and seed, the report equals the simulator's, apart from
-  one added sentence saying that the server put it together from what the participants reported.
-- **Refused:** the secure sum and the plans in which participants share the noise (`DistributedDPSGD`,
-  `ClientLevelDP`, `CentralDPSGD`). They need keys that are exchanged and checked between machines, which
-  is not built.
-- **Every participant takes part in every round.** A round in which one does not answer fails the run,
-  and whoever had already sent an update has it on its ledger.
-- **The server holds no rows**, so it scores nothing. The final model is returned for the participants
-  to score on their own rows.
+  without protection. For the same plan, budget and seed, the report equals the simulator's, apart
+  from one added sentence saying that the server put it together from what the participants
+  reported.
+- **Refused:** the secure sum and the plans in which participants share the noise
+  (`DistributedDPSGD`, `ClientLevelDP`, `CentralDPSGD`). They need keys that are exchanged and
+  checked between machines, which is not built.
+- **Every participant takes part in every round.** A round in which one does not answer fails the
+  run, and whoever had already sent an update has it on its ledger.
+- **The server holds no rows**, so it scores nothing. The final model is returned for the
+  participants to score on their own rows.
 - **Real noise is the default** (`secure_noise=True`): noise and the choice of rows come from the
   operating system, not from the seed.
 - **Tested inside one program only.** Both sides were driven through `LocalGrid`; no run across real
   machines has been made yet.
 - **No usage reports.** Flower sends usage figures to its makers unless told not to. Loading
-  `obscuradp.flower` switches that off (`FLWR_TELEMETRY_ENABLED=0`); `telemetry_is_off()` says whether it
-  is off in the running program.
+  `obscuradp.flower` switches that off (`FLWR_TELEMETRY_ENABLED=0`); `telemetry_is_off()` says
+  whether it is off in the running program.
 
 A complete example on one machine is `examples/flower_local.py`.

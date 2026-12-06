@@ -18,7 +18,9 @@ from torch import nn
 _LOG_CLAMP = -100.0
 
 
-def multiclass_metrics(scores: npt.ArrayLike, labels: npt.ArrayLike) -> dict[str, float]:
+def multiclass_metrics(
+    scores: npt.ArrayLike, labels: npt.ArrayLike
+) -> dict[str, float]:
     """Return the measures for a prediction among several classes.
 
     Args:
@@ -31,18 +33,24 @@ def multiclass_metrics(scores: npt.ArrayLike, labels: npt.ArrayLike) -> dict[str
     values = np.asarray(scores, dtype=np.float64)
     truth = np.asarray(labels).ravel()
     if values.ndim != 2 or values.shape[0] != truth.shape[0]:
-        raise ValueError("need one row of scores per label")
+        raise ValueError('need one row of scores per label')
     if values.shape[0] == 0:
-        raise ValueError("need at least one row")
+        raise ValueError('need at least one row')
     classes = truth.astype(np.int64)
-    if not np.all(classes == truth) or np.min(classes) < 0 or np.max(classes) >= values.shape[1]:
-        raise ValueError("labels must be whole numbers from 0 to the number of classes minus 1")
+    if (
+        not np.all(classes == truth)
+        or np.min(classes) < 0
+        or np.max(classes) >= values.shape[1]
+    ):
+        raise ValueError(
+            'labels must be whole numbers from 0 to the number of classes minus 1'
+        )
     shifted = values - np.max(values, axis=1, keepdims=True)
     log_share = shifted - np.log(np.sum(np.exp(shifted), axis=1, keepdims=True))
     picked = log_share[np.arange(classes.size), classes]
     return {
-        "accuracy": float(np.mean(np.argmax(values, axis=1) == classes)),
-        "loss": float(-np.mean(np.maximum(picked, _LOG_CLAMP))),
+        'accuracy': float(np.mean(np.argmax(values, axis=1) == classes)),
+        'loss': float(-np.mean(np.maximum(picked, _LOG_CLAMP))),
     }
 
 
@@ -62,11 +70,11 @@ def binary_metrics(
     p = np.asarray(probabilities, dtype=np.float64).ravel()
     y = np.asarray(labels).ravel()
     if p.shape != y.shape:
-        raise ValueError("probabilities and labels must have the same length")
+        raise ValueError('probabilities and labels must have the same length')
     if p.size == 0:
-        raise ValueError("need at least one row")
+        raise ValueError('need at least one row')
     if not np.all((y == 0) | (y == 1)):
-        raise ValueError("labels must be 0 or 1")
+        raise ValueError('labels must be 0 or 1')
     truth = y.astype(bool)
     predicted = p >= threshold
 
@@ -74,20 +82,20 @@ def binary_metrics(
     fp = int(np.sum(predicted & ~truth))
     fn = int(np.sum(~predicted & truth))
 
-    with np.errstate(divide="ignore"):
+    with np.errstate(divide='ignore'):
         log_p = np.maximum(np.log(p), _LOG_CLAMP)
         log_not_p = np.maximum(np.log1p(-p), _LOG_CLAMP)
     loss = float(-np.mean(np.where(truth, log_p, log_not_p)))
 
     return {
-        "accuracy": float(np.mean(predicted == truth)),
-        "recall": _ratio(tp, tp + fn),
-        "precision": _ratio(tp, tp + fp),
-        "f1": _ratio(2 * tp, 2 * tp + fp + fn),
-        "auc": roc_auc(p, truth),
-        "ap": average_precision(p, truth),
-        "loss": loss,
-        "pred_pos_rate": float(np.mean(predicted)),
+        'accuracy': float(np.mean(predicted == truth)),
+        'recall': _ratio(tp, tp + fn),
+        'precision': _ratio(tp, tp + fp),
+        'f1': _ratio(2 * tp, 2 * tp + fp + fn),
+        'auc': roc_auc(p, truth),
+        'ap': average_precision(p, truth),
+        'loss': loss,
+        'pred_pos_rate': float(np.mean(predicted)),
     }
 
 
@@ -121,7 +129,7 @@ def average_precision(scores: npt.ArrayLike, labels: npt.ArrayLike) -> float:
     n_pos = int(truth.sum())
     if n_pos == 0 or n_pos == truth.size:
         return math.nan
-    order = np.argsort(-s, kind="mergesort")
+    order = np.argsort(-s, kind='mergesort')
     s_sorted = s[order]
     hits = truth[order].astype(np.float64)
     # Evaluate once per distinct score: the last position of each run of equal scores.
@@ -133,7 +141,11 @@ def average_precision(scores: npt.ArrayLike, labels: npt.ArrayLike) -> float:
 
 
 def evaluate(
-    model: nn.Module, features: npt.ArrayLike, labels: npt.ArrayLike, *, threshold: float = 0.5
+    model: nn.Module,
+    features: npt.ArrayLike,
+    labels: npt.ArrayLike,
+    *,
+    threshold: float = 0.5,
 ) -> dict[str, float]:
     """Run ``model`` on held-out rows and return ``binary_metrics`` of its output.
 
@@ -151,7 +163,7 @@ def evaluate(
 
 
 def best_threshold(
-    probabilities: npt.ArrayLike, labels: npt.ArrayLike, *, metric: str = "f1"
+    probabilities: npt.ArrayLike, labels: npt.ArrayLike, *, metric: str = 'f1'
 ) -> float:
     """The decision threshold that maximizes ``metric`` on the given rows.
 
@@ -159,8 +171,8 @@ def best_threshold(
     threshold; ties go to the lowest threshold. ``metric`` is any threshold-dependent key of
     ``binary_metrics``: ``f1``, ``accuracy``, ``recall`` or ``precision``.
     """
-    if metric not in ("f1", "accuracy", "recall", "precision"):
-        raise ValueError("metric must be one of f1, accuracy, recall, precision")
+    if metric not in ('f1', 'accuracy', 'recall', 'precision'):
+        raise ValueError('metric must be one of f1, accuracy, recall, precision')
     p = np.asarray(probabilities, dtype=np.float64).ravel()
     best_value, best_cut = -1.0, 0.5
     for cut in np.unique(p):
@@ -180,17 +192,23 @@ def summarize(runs: Iterable[Mapping[str, object]]) -> dict[str, dict[str, float
     collected: dict[str, list[float]] = {}
     for run in runs:
         for key, value in run.items():
-            if isinstance(value, bool) or not isinstance(value, (int, float, np.number)):
+            if isinstance(value, bool) or not isinstance(
+                value, (int, float, np.number)
+            ):
                 continue
             collected.setdefault(key, []).append(float(value))
     summary: dict[str, dict[str, float]] = {}
     for key, values in collected.items():
         finite = np.asarray([v for v in values if not math.isnan(v)], dtype=np.float64)
         if finite.size == 0:
-            summary[key] = {"mean": math.nan, "std": math.nan, "n": 0.0}
+            summary[key] = {'mean': math.nan, 'std': math.nan, 'n': 0.0}
         else:
             std = float(np.std(finite, ddof=1)) if finite.size > 1 else math.nan
-            summary[key] = {"mean": float(np.mean(finite)), "std": std, "n": float(finite.size)}
+            summary[key] = {
+                'mean': float(np.mean(finite)),
+                'std': std,
+                'n': float(finite.size),
+            }
     return summary
 
 

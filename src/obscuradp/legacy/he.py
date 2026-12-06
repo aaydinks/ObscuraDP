@@ -161,18 +161,18 @@ def fedavg_he_timed(
         # No encryption: pure plaintext mean.
         out = fedavg_plaintext(client_vecs, weights=weights)
         stats: dict[str, Any] = {
-            "encrypt_sec": 0.0,
-            "aggregate_sec": 0.0,
-            "decrypt_sec": 0.0,
-            "crypto_sec": 0.0,
-            "ciphertext_bytes": 0,
-            "plaintext_bytes": int(plaintext_bytes),
-            "payload_ratio": 0.0,
-            "wire_payload_ratio": 1.0,
-            "n_chunks": 0,
-            "n_encrypted": 0,
-            "encrypted_fraction": 0.0,
-            "n_params": int(n_params),
+            'encrypt_sec': 0.0,
+            'aggregate_sec': 0.0,
+            'decrypt_sec': 0.0,
+            'crypto_sec': 0.0,
+            'ciphertext_bytes': 0,
+            'plaintext_bytes': int(plaintext_bytes),
+            'payload_ratio': 0.0,
+            'wire_payload_ratio': 1.0,
+            'n_chunks': 0,
+            'n_encrypted': 0,
+            'encrypted_fraction': 0.0,
+            'n_params': int(n_params),
         }
         return out, stats
 
@@ -241,7 +241,9 @@ def fedavg_he_timed(
         out[plain_idx] = plain_result
 
     payload_ratio = (
-        float(ciphertext_bytes_per_client) / float(plaintext_bytes) if plaintext_bytes > 0 else 0.0
+        float(ciphertext_bytes_per_client) / float(plaintext_bytes)
+        if plaintext_bytes > 0
+        else 0.0
     )
     plaintext_remainder_bytes = int(n_params - n_encrypted) * 4
     wire_payload_ratio = (
@@ -252,18 +254,18 @@ def fedavg_he_timed(
     )
 
     stats = {
-        "encrypt_sec": float(encrypt_sec),
-        "aggregate_sec": float(aggregate_sec),
-        "decrypt_sec": float(decrypt_sec),
-        "crypto_sec": float(crypto_sec),
-        "ciphertext_bytes": int(ciphertext_bytes_per_client),
-        "plaintext_bytes": int(plaintext_bytes),
-        "payload_ratio": float(payload_ratio),
-        "wire_payload_ratio": float(wire_payload_ratio),
-        "n_chunks": int(n_chunks),
-        "n_encrypted": int(n_encrypted),
-        "encrypted_fraction": float(encrypted_fraction),
-        "n_params": int(n_params),
+        'encrypt_sec': float(encrypt_sec),
+        'aggregate_sec': float(aggregate_sec),
+        'decrypt_sec': float(decrypt_sec),
+        'crypto_sec': float(crypto_sec),
+        'ciphertext_bytes': int(ciphertext_bytes_per_client),
+        'plaintext_bytes': int(plaintext_bytes),
+        'payload_ratio': float(payload_ratio),
+        'wire_payload_ratio': float(wire_payload_ratio),
+        'n_chunks': int(n_chunks),
+        'n_encrypted': int(n_encrypted),
+        'encrypted_fraction': float(encrypted_fraction),
+        'n_params': int(n_params),
     }
 
     return out, stats

@@ -22,7 +22,9 @@ def _made_up_runs(
     generator = np.random.default_rng(seed)
     difficulty = generator.normal(scale=3.0, size=records)  # the same in every run
     kept = generator.random((runs, records)) < 0.5
-    values = difficulty + shift * kept + generator.normal(scale=0.5, size=(runs, records))
+    values = (
+        difficulty + shift * kept + generator.normal(scale=0.5, size=(runs, records))
+    )
     return values, kept
 
 
@@ -32,15 +34,15 @@ def test_confidence_is_the_log_odds_of_the_true_label() -> None:
     for probability_output in (True, False):
         model = TabularMLP(2, (), probability_output=probability_output)
         state = get_state(model)
-        state["net.0.weight"] = torch.tensor([[2.0, -1.0]])
-        state["net.0.bias"] = torch.tensor([0.5])
+        state['net.0.weight'] = torch.tensor([[2.0, -1.0]])
+        state['net.0.bias'] = torch.tensor([0.5])
         found = shadow.confidence(
             model, state, features, labels, from_logits=not probability_output
         )
         # Raw scores 2.5, -1.5, -2.5; a record with label 0 counts the other way round.
         assert found == pytest.approx([2.5, 1.5, -2.5], abs=1e-5)
     # A model that is certain stays finite.
-    state["net.0.bias"] = torch.tensor([500.0])
+    state['net.0.bias'] = torch.tensor([500.0])
     sure = shadow.confidence(model, state, features, labels, from_logits=True)
     assert np.all(np.isfinite(sure))
     assert abs(float(sure[0])) < 20.0
@@ -75,11 +77,11 @@ def test_a_record_with_too_little_history_is_judged_like_all_records() -> None:
 
 def test_scores_need_tables_that_fit() -> None:
     values, kept = _made_up_runs(runs=9, records=50, shift=1.0, seed=3)
-    with pytest.raises(ValueError, match="one row per shadow run"):
+    with pytest.raises(ValueError, match='one row per shadow run'):
         shadow.likelihood_ratio_scores(values[0, :-1], values[1:], kept[1:])
-    with pytest.raises(ValueError, match="one row per shadow run"):
+    with pytest.raises(ValueError, match='one row per shadow run'):
         shadow.likelihood_ratio_scores(values[0], values[1:], kept[2:])
-    with pytest.raises(ValueError, match="one value per record"):
+    with pytest.raises(ValueError, match='one value per record'):
         shadow.likelihood_ratio_scores(values[:1], values[1:, :1], kept[1:, :1])
 
 
@@ -88,22 +90,24 @@ def test_every_run_is_attacked_with_the_others_or_with_a_group_set_apart() -> No
     everyone = shadow.attack_each_run(values, kept)
     assert sorted(everyone) == list(range(12))
     assert everyone[3] == pytest.approx(
-        shadow.likelihood_ratio_scores(values[3], np.delete(values, 3, 0), np.delete(kept, 3, 0))
+        shadow.likelihood_ratio_scores(
+            values[3], np.delete(values, 3, 0), np.delete(kept, 3, 0)
+        )
     )
     apart = shadow.attack_each_run(values, kept, targets=range(6), shadows=range(6, 12))
     assert sorted(apart) == list(range(6))
     assert apart[0] == pytest.approx(
         shadow.likelihood_ratio_scores(values[0], values[6:], kept[6:])
     )
-    with pytest.raises(ValueError, match="own shadow"):
+    with pytest.raises(ValueError, match='own shadow'):
         shadow.attack_each_run(values, kept, targets=[0], shadows=[0, 1, 2, 3])
-    with pytest.raises(ValueError, match="too few shadow runs"):
+    with pytest.raises(ValueError, match='too few shadow runs'):
         shadow.attack_each_run(values, kept, targets=[0], shadows=[1, 2, 3])
-    with pytest.raises(ValueError, match="one row per run"):
+    with pytest.raises(ValueError, match='one row per run'):
         shadow.attack_each_run(values, kept[:-1])
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope='module')
 def clients() -> list[ClientData]:
     return selftest.made_up_participants(seed=21)
 
@@ -124,14 +128,20 @@ def test_a_run_on_a_random_half_judges_every_row(clients: list[ClientData]) -> N
     # Another seed, other coins.
     assert not np.array_equal(shadow.all_rows(clients, 4).coins(), half.kept)
 
-    def forgetful(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
-        return dataclasses.replace(selftest.correct_pipeline(rows, declared), declared_rows=None)
+    def forgetful(
+        rows: Sequence[ClientData], declared: Mapping[str, int]
+    ) -> odp.Simulation:
+        return dataclasses.replace(
+            selftest.correct_pipeline(rows, declared), declared_rows=None
+        )
 
-    with pytest.raises(ValueError, match="declared_rows"):
+    with pytest.raises(ValueError, match='declared_rows'):
         shadow.random_half_run(forgetful, clients, seed=3)
 
 
-def _memorizing(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
+def _memorizing(
+    rows: Sequence[ClientData], declared: Mapping[str, int]
+) -> odp.Simulation:
     """A network far too large for its table, trained hard and without protection."""
     return odp.Simulation(
         model_fn=lambda: TabularMLP(selftest.WIDTH, (64,)),
@@ -149,12 +159,16 @@ def _memorizing(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.
 
 def test_a_model_that_learns_its_rows_by_heart_is_found_out() -> None:
     small = [
-        dataclasses.replace(client, train_x=client.train_x[:40], train_y=client.train_y[:40])
+        dataclasses.replace(
+            client, train_x=client.train_x[:40], train_y=client.train_y[:40]
+        )
         for client in selftest.made_up_participants(seed=5)
     ]
     runs = [shadow.random_half_run(_memorizing, small, seed) for seed in range(12)]
     values = np.stack([run.confidence for run in runs])
     kept = np.stack([run.kept for run in runs])
     scores = shadow.attack_each_run(values, kept)
-    advantage = float(np.mean([measured_advantage(scores[run], kept[run]) for run in scores]))
+    advantage = float(
+        np.mean([measured_advantage(scores[run], kept[run]) for run in scores])
+    )
     assert advantage > 0.3

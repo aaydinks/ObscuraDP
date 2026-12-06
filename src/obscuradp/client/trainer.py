@@ -120,17 +120,17 @@ def train_private_round(
     """
     n_records = int(features.shape[0])
     if n_records < 1:
-        raise ValueError("a participant needs at least one record")
+        raise ValueError('a participant needs at least one record')
     if targets.shape[0] != n_records:
-        raise ValueError("features and targets must have the same number of records")
+        raise ValueError('features and targets must have the same number of records')
     if steps < 0:
-        raise ValueError("steps must not be negative")
+        raise ValueError('steps must not be negative')
     if declared_records is not None and declared_records < 1:
-        raise ValueError("declared_records must be at least 1")
+        raise ValueError('declared_records must be at least 1')
     if proximal_mu < 0.0:
-        raise ValueError("proximal_mu must not be negative")
+        raise ValueError('proximal_mu must not be negative')
     if proximal_mu > 0.0 and reference is None:
-        raise ValueError("reference weights are required when proximal_mu is positive")
+        raise ValueError('reference weights are required when proximal_mu is positive')
     check_per_record_model(model)
     event = SubsampledGaussianEvent(noise_multiplier, sampling_rate, steps)
 
@@ -140,7 +140,9 @@ def train_private_round(
     expected_batch_size = sampling_rate * (
         n_records if declared_records is None else declared_records
     )
-    trainable = {name: value for name, value in model.named_parameters() if value.requires_grad}
+    trainable = {
+        name: value for name, value in model.named_parameters() if value.requires_grad
+    }
     empty = 0
     drawn = 0
     model.train()
@@ -177,8 +179,10 @@ def train_private_round(
 def flatten_gradients(gradients: Mapping[str, torch.Tensor]) -> torch.Tensor:
     """All gradients as one 64-bit vector, in the order of the mapping."""
     if not gradients:
-        raise ValueError("the model has no trainable parameter")
-    return torch.cat([value.detach().double().flatten() for value in gradients.values()])
+        raise ValueError('the model has no trainable parameter')
+    return torch.cat(
+        [value.detach().double().flatten() for value in gradients.values()]
+    )
 
 
 def clipped_sum_step(
@@ -224,11 +228,11 @@ def clipped_sum_step(
     """
     n_records = int(features.shape[0])
     if n_records < 1:
-        raise ValueError("a participant needs at least one record")
+        raise ValueError('a participant needs at least one record')
     if targets.shape[0] != n_records:
-        raise ValueError("features and targets must have the same number of records")
+        raise ValueError('features and targets must have the same number of records')
     if sum_bound is not None and not sum_bound > 0.0:
-        raise ValueError("sum_bound must be positive")
+        raise ValueError('sum_bound must be positive')
     check_per_record_model(model)
     model.train()
     indices = poisson_sample(n_records, sampling_rate, sampling_generator)
@@ -241,7 +245,9 @@ def clipped_sum_step(
     flat = flatten_gradients(total)
     if sum_bound is not None:
         if diagnostics is not None:
-            diagnostics["limited_share"] = float((flat.abs() > sum_bound).double().mean())
+            diagnostics['limited_share'] = float(
+                (flat.abs() > sum_bound).double().mean()
+            )
         flat = flat.clamp(min=-sum_bound, max=sum_bound)
     return flat
 
@@ -297,9 +303,11 @@ def private_sum_step(
             used in that case.
     """
     if not share_std > 0.0:
-        raise ValueError("share_std must be positive: a message without noise is not private")
+        raise ValueError(
+            'share_std must be positive: a message without noise is not private'
+        )
     if int(features.shape[0]) < 1:
-        raise ValueError("a participant needs at least one record")
+        raise ValueError('a participant needs at least one record')
     check_per_record_model(model)
     event = SubsampledGaussianEvent(noise_multiplier, sampling_rate, 1)
 
@@ -381,13 +389,15 @@ def integer_sum_step(
     """
     n_records = int(features.shape[0])
     if n_records < 1:
-        raise ValueError("a participant needs at least one record")
+        raise ValueError('a participant needs at least one record')
     if targets.shape[0] != n_records:
-        raise ValueError("features and targets must have the same number of records")
+        raise ValueError('features and targets must have the same number of records')
     if not share_variance > 0.0:
-        raise ValueError("share_variance must be positive: a message without noise is not private")
+        raise ValueError(
+            'share_variance must be positive: a message without noise is not private'
+        )
     if sum_bound is not None and sum_bound < 1:
-        raise ValueError("sum_bound must be at least 1")
+        raise ValueError('sum_bound must be at least 1')
     check_per_record_model(model)
     event = SkellamEvent(variance, step.l2_sensitivity, step.l1_sensitivity, 1)
 
@@ -401,12 +411,12 @@ def integer_sum_step(
         None if clip_scale is None else clip_scale(targets),
     )
     if rows.shape[1] != step.dimension:
-        raise ValueError("the grid was planned for a model of another size")
+        raise ValueError('the grid was planned for a model of another size')
     scaled = (rows * (step.scale / clip_norm)).cpu().numpy()
     total = round_records(scaled, step.l2_squared, rounding_generator).sum(axis=0)
     if sum_bound is not None:
         if diagnostics is not None:
-            diagnostics["limited_share"] = float(np.mean(np.abs(total) > sum_bound))
+            diagnostics['limited_share'] = float(np.mean(np.abs(total) > sum_bound))
         total = np.clip(total, -sum_bound, sum_bound)
     noise = skellam_noise(total.shape, share_variance, noise_generator)
     return np.asarray(total + noise, dtype=np.int64)
@@ -438,15 +448,17 @@ def clipped_model_change(
         The shortened change as one 64-bit vector over the trainable parameters.
     """
     if not clip_norm > 0.0:
-        raise ValueError("clip_norm must be positive")
+        raise ValueError('clip_norm must be positive')
     if not 0.0 < weight <= 1.0:
-        raise ValueError("weight must be in (0, 1]")
+        raise ValueError('weight must be in (0, 1]')
     trainable = [value for value in model.parameters() if value.requires_grad]
     if len(trainable) != len(start) or not trainable:
-        raise ValueError("start must hold one tensor per trainable parameter")
+        raise ValueError('start must hold one tensor per trainable parameter')
     change = torch.cat(
         [
-            (after.detach().double() - before.detach().double().to(after.device)).flatten()
+            (
+                after.detach().double() - before.detach().double().to(after.device)
+            ).flatten()
             for after, before in zip(trainable, start, strict=True)
         ]
     )
@@ -480,17 +492,17 @@ def train_plain_round(
     """
     n_records = int(features.shape[0])
     if n_records < 1:
-        raise ValueError("a participant needs at least one record")
+        raise ValueError('a participant needs at least one record')
     if targets.shape[0] != n_records:
-        raise ValueError("features and targets must have the same number of records")
+        raise ValueError('features and targets must have the same number of records')
     if not epochs > 0:
-        raise ValueError("epochs must be positive")
+        raise ValueError('epochs must be positive')
     if batch_size < 1:
-        raise ValueError("batch_size must be at least 1")
+        raise ValueError('batch_size must be at least 1')
     if proximal_mu < 0.0:
-        raise ValueError("proximal_mu must not be negative")
+        raise ValueError('proximal_mu must not be negative')
     if proximal_mu > 0.0 and reference is None:
-        raise ValueError("reference weights are required when proximal_mu is positive")
+        raise ValueError('reference weights are required when proximal_mu is positive')
     # A pass is ceil(n / B) batches (the last one may be smaller), so whole passes see every row.
     steps = math.ceil(epochs * math.ceil(n_records / batch_size) - 1e-9)
     model.train()

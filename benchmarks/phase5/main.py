@@ -34,11 +34,11 @@ from benchmarks.phase5.pilot import planned
 from benchmarks.phase5.run import RESULTS, run_all, write_record
 from benchmarks.phase5.search import SETTINGS, key_of
 
-RUNS = RESULTS / "runs"
-CONFIRM = RESULTS / "confirm"
+RUNS = RESULTS / 'runs'
+CONFIRM = RESULTS / 'confirm'
 SEEDS = (1000, 1001, 1002, 1003, 1004)
 TEXT_SEEDS = (1000, 1001, 1002)
-TABLES = ("health", "stroke", "loan")
+TABLES = ('health', 'stroke', 'loan')
 HANDWRITING_BUDGETS = (2.0, 4.0, 8.0)
 SINGLE_RUN = (1.0, 1000)  # one handwriting run at a budget of 1, with this seed
 TEXT_BUDGET = 8.0
@@ -47,15 +47,15 @@ CONFIRM_WRITERS = 60
 CONFIRM_ROUNDS = 20
 CONFIRM_BUDGET = 8.0
 CONFIRM_SEEDS = (1000, 1001, 1002)
-SECURE_SUMS = ("real", "simulated")
-STAGES = ("tables", "confirm", "handwriting", "text")
+SECURE_SUMS = ('real', 'simulated')
+STAGES = ('tables', 'confirm', 'handwriting', 'text')
 
 
 def searched_budget(dataset: str, epsilon: float | None) -> float | None:
     """The searched budget whose choice a run at ``epsilon`` uses."""
     if epsilon is None:
         return None
-    if dataset == "femnist":
+    if dataset == 'femnist':
         return 8.0  # searched at 8 only; that choice is used at every budget
     return 1.0 if epsilon <= 2.0 else 8.0
 
@@ -70,18 +70,22 @@ def reported(
 ) -> Setting:
     """The setting of one reported run."""
     fixed = replace(planned(dataset, model, arm, epsilon), seed=seed)
-    if dataset not in ("health", "femnist"):
+    if dataset not in ('health', 'femnist'):
         return fixed  # stroke and loan: the earlier phases; text: fixed by the plan
     pick = chosen[key_of(dataset, model, arm, searched_budget(dataset, epsilon))]
-    assert (pick["rounds"], pick["batch_size"]) == (fixed.rounds, fixed.batch_size)
-    return replace(fixed, learning_rate=pick["learning_rate"], clip_norm=pick["clip_norm"])
+    assert (pick['rounds'], pick['batch_size']) == (fixed.rounds, fixed.batch_size)
+    return replace(
+        fixed, learning_rate=pick['learning_rate'], clip_norm=pick['clip_norm']
+    )
 
 
 def chosen_settings(path: Path = SETTINGS) -> dict[str, dict[str, Any]]:
     """What the search chose. The reported runs cannot start without it."""
     if not path.is_file():
-        raise FileNotFoundError(f"{path} is missing: run the search first")
-    chosen: dict[str, dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))["chosen"]
+        raise FileNotFoundError(f'{path} is missing: run the search first')
+    chosen: dict[str, dict[str, Any]] = json.loads(path.read_text(encoding='utf-8'))[
+        'chosen'
+    ]
     return chosen
 
 
@@ -94,30 +98,36 @@ def table_settings(chosen: dict[str, dict[str, Any]]) -> list[Setting]:
                 settings.append(reported(dataset, model, BASELINE, None, seed, chosen))
                 for arm in ROW_ARMS:
                     for epsilon in BUDGETS:
-                        settings.append(reported(dataset, model, arm, epsilon, seed, chosen))
+                        settings.append(
+                            reported(dataset, model, arm, epsilon, seed, chosen)
+                        )
     return settings
 
 
 def handwriting_settings(chosen: dict[str, dict[str, Any]]) -> list[Setting]:
     """Five seeds without protection and at three budgets, and one run at a budget of 1."""
     settings = [
-        reported("femnist", "cnn", PARTICIPANT_ARM, epsilon, seed, chosen)
+        reported('femnist', 'cnn', PARTICIPANT_ARM, epsilon, seed, chosen)
         for epsilon in HANDWRITING_BUDGETS
         for seed in SEEDS
     ]
     budget, seed = SINGLE_RUN
-    settings.append(reported("femnist", "cnn", PARTICIPANT_ARM, budget, seed, chosen))
-    settings += [reported("femnist", "cnn", BASELINE, None, seed, chosen) for seed in SEEDS]
+    settings.append(reported('femnist', 'cnn', PARTICIPANT_ARM, budget, seed, chosen))
+    settings += [
+        reported('femnist', 'cnn', BASELINE, None, seed, chosen) for seed in SEEDS
+    ]
     return settings
 
 
 def text_settings() -> list[Setting]:
     """Protected runs at a budget of 8 and unprotected runs, three seeds."""
     settings = [
-        reported("shakespeare", "gru", PARTICIPANT_ARM, TEXT_BUDGET, seed, {})
+        reported('shakespeare', 'gru', PARTICIPANT_ARM, TEXT_BUDGET, seed, {})
         for seed in TEXT_SEEDS
     ]
-    settings += [reported("shakespeare", "gru", BASELINE, None, seed, {}) for seed in TEXT_SEEDS]
+    settings += [
+        reported('shakespeare', 'gru', BASELINE, None, seed, {}) for seed in TEXT_SEEDS
+    ]
     return settings
 
 
@@ -126,11 +136,15 @@ def reported_settings(chosen: dict[str, dict[str, Any]]) -> list[Setting]:
     return table_settings(chosen) + handwriting_settings(chosen) + text_settings()
 
 
-def by_time(settings: list[Setting], pilot_path: Path = RESULTS / "pilot.json") -> list[Setting]:
+def by_time(
+    settings: list[Setting], pilot_path: Path = RESULTS / 'pilot.json'
+) -> list[Setting]:
     """The same runs, the longest first by the pilot's estimate, so that no core idles late."""
-    rows = json.loads(pilot_path.read_text(encoding="utf-8"))["rows"]
+    rows = json.loads(pilot_path.read_text(encoding='utf-8'))['rows']
     seconds = {
-        (row["dataset"], row["model"], row["arm"]): float(row["estimated_seconds_full_run"])
+        (row['dataset'], row['model'], row['arm']): float(
+            row['estimated_seconds_full_run']
+        )
         for row in rows
     }
     return sorted(settings, key=lambda s: -seconds[(s.dataset, s.model, s.arm)])
@@ -138,18 +152,18 @@ def by_time(settings: list[Setting], pilot_path: Path = RESULTS / "pilot.json") 
 
 def confirm_setting(seed: int, chosen: dict[str, dict[str, Any]]) -> Setting:
     """The small real case: a short protected run on the first writers."""
-    full = reported("femnist", "cnn", PARTICIPANT_ARM, CONFIRM_BUDGET, seed, chosen)
+    full = reported('femnist', 'cnn', PARTICIPANT_ARM, CONFIRM_BUDGET, seed, chosen)
     return replace(full, rounds=CONFIRM_ROUNDS)
 
 
 def _confirm_one(task: tuple[Setting, str, str]) -> str:
     setting, secure_sum, directory = task
-    stem = f"{setting.label}_{secure_sum}"
-    path = Path(directory) / f"{stem}.json"
+    stem = f'{setting.label}_{secure_sum}'
+    path = Path(directory) / f'{stem}.json'
     if not path.exists():
-        clients = load("femnist", setting.seed)[:CONFIRM_WRITERS]
-        record = run_setting(setting, clients, real_secure_sum=secure_sum == "real")
-        record["data"]["secure_sum"] = secure_sum
+        clients = load('femnist', setting.seed)[:CONFIRM_WRITERS]
+        record = run_setting(setting, clients, real_secure_sum=secure_sum == 'real')
+        record['data']['secure_sum'] = secure_sum
         write_record(path, record)
     return stem
 
@@ -166,7 +180,7 @@ def confirm(
     ]
     with multiprocessing.Pool(processes) as pool:
         for stem in pool.imap_unordered(_confirm_one, tasks, chunksize=1):
-            print(f"finished {stem}", flush=True)
+            print(f'finished {stem}', flush=True)
     return len(tasks)
 
 
@@ -174,19 +188,21 @@ def main(arguments: list[str] | None = None) -> None:
     stages = list(sys.argv[1:] if arguments is None else arguments) or list(STAGES)
     unknown = sorted(set(stages) - set(STAGES))
     if unknown:
-        raise SystemExit(f"unknown stage {unknown[0]!r}; the stages are {', '.join(STAGES)}")
+        raise SystemExit(
+            f'unknown stage {unknown[0]!r}; the stages are {", ".join(STAGES)}'
+        )
     chosen = chosen_settings()
     for stage in stages:
-        if stage == "tables":
+        if stage == 'tables':
             run_all(by_time(table_settings(chosen)), RUNS, per_task=1)
-        elif stage == "confirm":
+        elif stage == 'confirm':
             confirm(chosen)
-        elif stage == "handwriting":
+        elif stage == 'handwriting':
             run_all(handwriting_settings(chosen), RUNS, per_task=1)
         else:
             run_all(text_settings(), RUNS, per_task=1)
-        print(f"stage {stage} is complete", flush=True)
+        print(f'stage {stage} is complete', flush=True)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

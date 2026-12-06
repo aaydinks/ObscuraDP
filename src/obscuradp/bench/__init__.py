@@ -2,4 +2,4 @@
 
 from obscuradp.bench.payload import payload_ratio_asymptote, payload_ratio_model
 
-__all__ = ["payload_ratio_asymptote", "payload_ratio_model"]
+__all__ = ['payload_ratio_asymptote', 'payload_ratio_model']

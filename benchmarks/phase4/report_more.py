@@ -45,12 +45,12 @@ from obscuradp.audit.shadow import ATTACK_SHADOW
 from obscuradp.results import validate_result
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parents[1] / "benchmarks" / "results" / "phase4" / "more"
+RESULTS = HERE.parents[1] / 'benchmarks' / 'results' / 'phase4' / 'more'
 DELTA = 1e-5
 PROTECTION_NAMES = {
-    None: "no protection",
-    1.0: "default plan, budget 1",
-    8.0: "default plan, budget 8",
+    None: 'no protection',
+    1.0: 'default plan, budget 1',
+    8.0: 'default plan, budget 8',
 }
 RARE_BUDGETS = (1.0, 8.0)
 
@@ -58,25 +58,27 @@ RARE_BUDGETS = (1.0, 8.0)
 def mean_and_interval(values: list[float], seed: int = 0) -> dict[str, float]:
     """The mean of ``values`` and a 95% interval from resampling them."""
     numbers = np.asarray(values, dtype=np.float64)
-    picks = np.random.default_rng(seed).integers(0, numbers.size, size=(2000, numbers.size))
+    picks = np.random.default_rng(seed).integers(
+        0, numbers.size, size=(2000, numbers.size)
+    )
     low, high = np.quantile(numbers[picks].mean(axis=1), [0.025, 0.975])
     return {
-        "mean": float(numbers.mean()),
-        "low": float(low),
-        "high": float(high),
-        "n": int(numbers.size),
+        'mean': float(numbers.mean()),
+        'low': float(low),
+        'high': float(high),
+        'n': int(numbers.size),
     }
 
 
 def _read(path: Path, problems: list[str]) -> dict[str, Any] | None:
     if not path.is_file():
-        problems.append(f"{path.name}: missing")
+        problems.append(f'{path.name}: missing')
         return None
     record = json.loads(path.read_text())
     try:
         validate_result(record)
     except ValueError as error:
-        problems.append(f"{path.name}: {error}")
+        problems.append(f'{path.name}: {error}')
         return None
     return dict(record)
 
@@ -88,32 +90,38 @@ def shadow_rows(directory: Path, problems: list[str]) -> list[dict[str, Any]]:
         for model in MODELS:
             for arm, epsilon in PROTECTION:
                 name = cell_name(dataset, model, arm, epsilon)
-                record = _read(directory / f"shadow_{name}.json", problems)
+                record = _read(directory / f'shadow_{name}.json', problems)
                 if record is None:
                     continue
-                if record["manifest"]["seeds"] != list(SHADOW_SEEDS):
-                    problems.append(f"{name}: not all {len(SHADOW_SEEDS)} shadow runs are there")
-                data = record["data"]
-                runs = data["runs"]
+                if record['manifest']['seeds'] != list(SHADOW_SEEDS):
+                    problems.append(
+                        f'{name}: not all {len(SHADOW_SEEDS)} shadow runs are there'
+                    )
+                data = record['data']
+                runs = data['runs']
                 for run in runs:
-                    if epsilon is not None and not run["epsilon"] <= epsilon + 1e-9:
+                    if epsilon is not None and not run['epsilon'] <= epsilon + 1e-9:
                         problems.append(
-                            f"{name}, seed {run['seed']}: spent {run['epsilon']} of {epsilon}"
+                            f'{name}, seed {run["seed"]}: spent {run["epsilon"]} of {epsilon}'
                         )
-                targets = [runs[index] for index in POOLED_TARGETS if "pooled" in runs[index]]
+                targets = [
+                    runs[index] for index in POOLED_TARGETS if 'pooled' in runs[index]
+                ]
                 if len(targets) != len(POOLED_TARGETS):
-                    problems.append(f"{name}: not all pooled target runs are there")
+                    problems.append(f'{name}: not all pooled target runs are there')
                 pooled = summarize(
                     [
                         RunSummary(
-                            canaries=run["pooled"]["canaries"],
+                            canaries=run['pooled']['canaries'],
                             guesses={
-                                ATTACK_SHADOW: {f"{GUESS_SHARE:g}": tuple(run["pooled"]["guesses"])}
+                                ATTACK_SHADOW: {
+                                    f'{GUESS_SHARE:g}': tuple(run['pooled']['guesses'])
+                                }
                             },
-                            advantage={ATTACK_SHADOW: run["pooled"]["advantage"]},
-                            epsilon=run["epsilon"],
-                            delta=run["delta"],
-                            ceiling_mechanism=run["ceiling_mechanism"],
+                            advantage={ATTACK_SHADOW: run['pooled']['advantage']},
+                            epsilon=run['epsilon'],
+                            delta=run['delta'],
+                            ceiling_mechanism=run['ceiling_mechanism'],
                         )
                         for run in targets
                     ],
@@ -124,54 +132,57 @@ def shadow_rows(directory: Path, problems: list[str]) -> list[dict[str, Any]]:
                 )
                 hidden = {}
                 for column in HIDDEN_COLUMNS[dataset]:
-                    used = [run["hidden_columns"][column]["used"] for run in runs]
-                    unused = [run["hidden_columns"][column]["unused"] for run in runs]
+                    used = [run['hidden_columns'][column]['used'] for run in runs]
+                    unused = [run['hidden_columns'][column]['unused'] for run in runs]
                     hidden[column] = {
-                        "used": mean_and_interval(used),
-                        "unused": mean_and_interval(unused),
-                        "used_minus_unused": mean_and_interval(
+                        'used': mean_and_interval(used),
+                        'unused': mean_and_interval(unused),
+                        'used_minus_unused': mean_and_interval(
                             [a - b for a, b in zip(used, unused, strict=True)]
                         ),
-                        "model_alone_used": mean_and_interval(
-                            [run["hidden_columns"][column]["model_alone_used"] for run in runs]
+                        'model_alone_used': mean_and_interval(
+                            [
+                                run['hidden_columns'][column]['model_alone_used']
+                                for run in runs
+                            ]
                         ),
-                        **data["without_model"][column],
+                        **data['without_model'][column],
                     }
                 rows.append(
                     {
-                        "dataset": dataset,
-                        "model": model,
-                        "arm": arm,
-                        "budget": epsilon,
-                        "runs": len(runs),
-                        "rows": data["rows"],
-                        "rows_label_1": data["rows_label_1"],
-                        "ceiling_mechanism": None
+                        'dataset': dataset,
+                        'model': model,
+                        'arm': arm,
+                        'budget': epsilon,
+                        'runs': len(runs),
+                        'rows': data['rows'],
+                        'rows_label_1': data['rows_label_1'],
+                        'ceiling_mechanism': None
                         if epsilon is None
-                        else max(run["ceiling_mechanism"] for run in runs),
-                        "ceiling_any": None
+                        else max(run['ceiling_mechanism'] for run in runs),
+                        'ceiling_any': None
                         if epsilon is None
                         else general_advantage_ceiling(epsilon, DELTA),
-                        "shadow": {
+                        'shadow': {
                             group: mean_and_interval(
-                                [run["shadow_advantage"][group] for run in runs]
+                                [run['shadow_advantage'][group] for run in runs]
                             )
-                            for group in ("all", "label_1", "label_0")
+                            for group in ('all', 'label_1', 'label_0')
                         },
-                        "plain": {
+                        'plain': {
                             group: mean_and_interval(
-                                [run["plain_advantage"][group] for run in runs]
+                                [run['plain_advantage'][group] for run in runs]
                             )
-                            for group in ("all", "label_1", "label_0")
+                            for group in ('all', 'label_1', 'label_0')
                         },
-                        "pooled_runs": pooled.runs,
-                        "pooled_guesses": pooled.guesses,
-                        "pooled_correct": pooled.correct,
-                        "epsilon_lower": pooled.epsilon_lower,
-                        "best_case": pooled.best_case,
-                        "flagged": None if epsilon is None else pooled.flagged,
-                        "hidden_columns": hidden,
-                        "seconds": sum(run["seconds"] for run in runs),
+                        'pooled_runs': pooled.runs,
+                        'pooled_guesses': pooled.guesses,
+                        'pooled_correct': pooled.correct,
+                        'epsilon_lower': pooled.epsilon_lower,
+                        'best_case': pooled.best_case,
+                        'flagged': None if epsilon is None else pooled.flagged,
+                        'hidden_columns': hidden,
+                        'seconds': sum(run['seconds'] for run in runs),
                     }
                 )
     return rows
@@ -181,35 +192,35 @@ def rare_rows(directory: Path, problems: list[str]) -> list[dict[str, Any]]:
     """The stroke audit read by class: one row per model and budget."""
     by_cell: dict[str, list[dict[str, Any]]] = {}
     for seed in RARE_SEEDS:
-        record = _read(directory / f"rare_stroke_seed-{seed}.json", problems)
+        record = _read(directory / f'rare_stroke_seed-{seed}.json', problems)
         if record is None:
             continue
-        for cell, stored in record["data"]["cells"].items():
+        for cell, stored in record['data']['cells'].items():
             by_cell.setdefault(cell, []).append(stored)
     rows = []
     for model in MODELS:
         for epsilon in RARE_BUDGETS:
-            runs = by_cell.get(cell_name("stroke", model, "local", epsilon), [])
+            runs = by_cell.get(cell_name('stroke', model, 'local', epsilon), [])
             if len(runs) != len(RARE_SEEDS):
                 problems.append(
-                    f"rare rows, {model}, budget {epsilon:g}: {len(runs)} of {len(RARE_SEEDS)} seeds"
+                    f'rare rows, {model}, budget {epsilon:g}: {len(runs)} of {len(RARE_SEEDS)} seeds'
                 )
             if not runs:
                 continue
             rows.append(
                 {
-                    "model": model,
-                    "budget": epsilon,
-                    "runs": len(runs),
-                    "canaries": sum(run["canaries"] for run in runs),
-                    "canaries_label_1": sum(run["canaries_label_1"] for run in runs),
-                    "ceiling_mechanism": max(run["ceiling_mechanism"] for run in runs),
-                    "advantage": {
+                    'model': model,
+                    'budget': epsilon,
+                    'runs': len(runs),
+                    'canaries': sum(run['canaries'] for run in runs),
+                    'canaries_label_1': sum(run['canaries_label_1'] for run in runs),
+                    'ceiling_mechanism': max(run['ceiling_mechanism'] for run in runs),
+                    'advantage': {
                         attack: {
                             group: mean_and_interval(
-                                [run["advantage"][attack][group] for run in runs]
+                                [run['advantage'][attack][group] for run in runs]
                             )
-                            for group in ("all", "label_1", "label_0")
+                            for group in ('all', 'label_1', 'label_0')
                         }
                         for attack in (ATTACK_UPDATES, ATTACK_FINAL_MODEL)
                     },
@@ -222,96 +233,96 @@ def rare_rows(directory: Path, problems: list[str]) -> list[dict[str, Any]]:
 
 
 def _percent(value: float | None) -> str:
-    return "n/a" if value is None else f"{100 * value:.1f}%"
+    return 'n/a' if value is None else f'{100 * value:.1f}%'
 
 
 def _interval(stat: dict[str, float]) -> str:
-    return f"{_percent(stat['mean'])} ({_percent(stat['low'])} to {_percent(stat['high'])})"
+    return f'{_percent(stat["mean"])} ({_percent(stat["low"])} to {_percent(stat["high"])})'
 
 
 def _points(stat: dict[str, float]) -> str:
-    return f"{100 * stat['mean']:+.1f} ({100 * stat['low']:+.1f} to {100 * stat['high']:+.1f})"
+    return f'{100 * stat["mean"]:+.1f} ({100 * stat["low"]:+.1f} to {100 * stat["high"]:+.1f})'
 
 
 def shadow_table(rows: list[dict[str, Any]], dataset: str) -> str:
     lines = [
-        "| Model | Protection | Limit for the noise used | One cut-off for all records | Shadow models | Lower limit on the budget shown | Most the test could show |",
-        "|---|---|---|---|---|---|---|",
+        '| Model | Protection | Limit for the noise used | One cut-off for all records | Shadow models | Lower limit on the budget shown | Most the test could show |',
+        '|---|---|---|---|---|---|---|',
     ]
     for row in rows:
-        if row["dataset"] != dataset:
+        if row['dataset'] != dataset:
             continue
-        best = "n/a" if row["best_case"] is None else f"{row['best_case']:.2f}"
+        best = 'n/a' if row['best_case'] is None else f'{row["best_case"]:.2f}'
         lines.append(
-            f"| {row['model']} | {PROTECTION_NAMES[row['budget']]} | {_percent(row['ceiling_mechanism'])} "
-            f"| {_interval(row['plain']['all'])} | {_interval(row['shadow']['all'])} | {row['epsilon_lower']:.2f} | {best} |"
+            f'| {row["model"]} | {PROTECTION_NAMES[row["budget"]]} | {_percent(row["ceiling_mechanism"])} '
+            f'| {_interval(row["plain"]["all"])} | {_interval(row["shadow"]["all"])} | {row["epsilon_lower"]:.2f} | {best} |'
         )
-    return "\n".join(lines)
+    return '\n'.join(lines)
 
 
 def class_table(rows: list[dict[str, Any]], rare: list[dict[str, Any]]) -> str:
     lines = [
-        "| Model | Protection | Attack | Limit for the noise used | Rows of the rare class | Rows of the common class |",
-        "|---|---|---|---|---|---|",
+        '| Model | Protection | Attack | Limit for the noise used | Rows of the rare class | Rows of the common class |',
+        '|---|---|---|---|---|---|',
     ]
     for row in rows:
-        if row["dataset"] != "stroke":
+        if row['dataset'] != 'stroke':
             continue
         lines.append(
-            f"| {row['model']} | {PROTECTION_NAMES[row['budget']]} | shadow models (outsider) | {_percent(row['ceiling_mechanism'])} "
-            f"| {_interval(row['shadow']['label_1'])} | {_interval(row['shadow']['label_0'])} |"
+            f'| {row["model"]} | {PROTECTION_NAMES[row["budget"]]} | shadow models (outsider) | {_percent(row["ceiling_mechanism"])} '
+            f'| {_interval(row["shadow"]["label_1"])} | {_interval(row["shadow"]["label_0"])} |'
         )
     for row in rare:
-        stats = row["advantage"][ATTACK_UPDATES]
+        stats = row['advantage'][ATTACK_UPDATES]
         lines.append(
             f"| {row['model']} | {PROTECTION_NAMES[row['budget']]} | the plan's attacker, every round | {_percent(row['ceiling_mechanism'])} "
-            f"| {_interval(stats['label_1'])} | {_interval(stats['label_0'])} |"
+            f'| {_interval(stats["label_1"])} | {_interval(stats["label_0"])} |'
         )
-    return "\n".join(lines)
+    return '\n'.join(lines)
 
 
 def hidden_table(rows: list[dict[str, Any]], dataset: str) -> str:
     lines = [
-        "| Hidden column | Model | Protection | Without any model | With the model, used rows | With the model, unused rows | Used minus unused (points) |",
-        "|---|---|---|---|---|---|---|",
+        '| Hidden column | Model | Protection | Without any model | With the model, used rows | With the model, unused rows | Used minus unused (points) |',
+        '|---|---|---|---|---|---|---|',
     ]
     for column in HIDDEN_COLUMNS[dataset]:
         for row in rows:
-            if row["dataset"] != dataset:
+            if row['dataset'] != dataset:
                 continue
-            stats = row["hidden_columns"][column]
+            stats = row['hidden_columns'][column]
             lines.append(
-                f"| {column} | {row['model']} | {PROTECTION_NAMES[row['budget']]} | {_percent(stats['with_outcome'])} "
-                f"| {_percent(stats['used']['mean'])} | {_percent(stats['unused']['mean'])} | {_points(stats['used_minus_unused'])} |"
+                f'| {column} | {row["model"]} | {PROTECTION_NAMES[row["budget"]]} | {_percent(stats["with_outcome"])} '
+                f'| {_percent(stats["used"]["mean"])} | {_percent(stats["unused"]["mean"])} | {_points(stats["used_minus_unused"])} |'
             )
-    return "\n".join(lines)
+    return '\n'.join(lines)
 
 
 INVERSION_VIEWS = (
-    "alone, no protection",
-    f"one of {INVERSION_BATCH}, no protection",
-    "alone, default plan, budget 8",
-    "alone, default plan, budget 1",
-    "no update at all (the average record)",
+    'alone, no protection',
+    f'one of {INVERSION_BATCH}, no protection',
+    'alone, default plan, budget 8',
+    'alone, default plan, budget 1',
+    'no update at all (the average record)',
 )
 
 
 def inversion_table(cells: dict[str, Any]) -> str:
-    names = [f"{dataset}_{model}" for dataset in DATASETS for model in MODELS]
+    names = [f'{dataset}_{model}' for dataset in DATASETS for model in MODELS]
     names = [name for name in names if name in cells]
     lines = [
-        "| What the attacker holds | "
-        + " | ".join(name.replace("_", ", ") for name in names)
-        + " |",
-        "|---|" + "---|" * len(names),
+        '| What the attacker holds | '
+        + ' | '.join(name.replace('_', ', ') for name in names)
+        + ' |',
+        '|---|' + '---|' * len(names),
     ]
     for view in INVERSION_VIEWS:
         lines.append(
-            f"| {view} | "
-            + " | ".join(f"{cells[name]['median_error'][view]:.2f}" for name in names)
-            + " |"
+            f'| {view} | '
+            + ' | '.join(f'{cells[name]["median_error"][view]:.2f}' for name in names)
+            + ' |'
         )
-    return "\n".join(lines)
+    return '\n'.join(lines)
 
 
 def headline_markdown(summary: dict[str, Any]) -> str:
@@ -319,35 +330,35 @@ def headline_markdown(summary: dict[str, Any]) -> str:
 
     ``docs/PHASE4_MORE_ATTACKS.md`` contains this text exactly; a test compares the two.
     """
-    rows, rare = summary["shadow"], summary["rare"]
+    rows, rare = summary['shadow'], summary['rare']
     parts = []
     for dataset in DATASETS:
         parts += [
-            f"**{dataset.capitalize()} table: an outsider with the final model, with and without shadow models** (advantage = true-positive rate minus false-positive rate; mean of {len(SHADOW_SEEDS)} runs with a 95% interval)",
-            "",
+            f'**{dataset.capitalize()} table: an outsider with the final model, with and without shadow models** (advantage = true-positive rate minus false-positive rate; mean of {len(SHADOW_SEEDS)} runs with a 95% interval)',
+            '',
             shadow_table(rows, dataset),
-            "",
+            '',
         ]
     parts += [
         f"**Stroke table: the rare class apart** (advantage by class; shadow models: mean of {len(SHADOW_SEEDS)} runs; the plan's attacker: mean of {len(RARE_SEEDS)} runs in which every row of the rare class is a test record)",
-        "",
+        '',
         class_table(rows, rare),
-        "",
+        '',
     ]
     for dataset in DATASETS:
         parts += [
-            f"**{dataset.capitalize()} table: guessing a hidden yes/no column** (balanced accuracy, 50% is guessing; mean of {len(SHADOW_SEEDS)} runs)",
-            "",
+            f'**{dataset.capitalize()} table: guessing a hidden yes/no column** (balanced accuracy, 50% is guessing; mean of {len(SHADOW_SEEDS)} runs)',
+            '',
             hidden_table(rows, dataset),
-            "",
+            '',
         ]
     parts += [
         "**Reading a record back out of an update** (median distance between the record and what is read back, as a share of the record's length: 0 is a perfect copy, 1 is as far off as answering nothing)",
-        "",
-        inversion_table(summary["inversion"]),
-        "",
+        '',
+        inversion_table(summary['inversion']),
+        '',
     ]
-    return "\n".join(parts).rstrip("\n")
+    return '\n'.join(parts).rstrip('\n')
 
 
 def build_summary(directory: Path | None = None) -> dict[str, Any]:
@@ -356,39 +367,41 @@ def build_summary(directory: Path | None = None) -> dict[str, Any]:
     problems: list[str] = []
     shadow = shadow_rows(directory, problems)
     rare = rare_rows(directory, problems)
-    record = _read(directory / "inversion.json", problems)
+    record = _read(directory / 'inversion.json', problems)
     return {
-        "failed_checks": problems,
-        "guess_share": GUESS_SHARE,
-        "shadow_runs": sum(row["runs"] for row in shadow),
-        "rare_runs": sum(row["runs"] for row in rare),
-        "shadow": shadow,
-        "rare": rare,
-        "inversion": {} if record is None else record["data"]["cells"],
+        'failed_checks': problems,
+        'guess_share': GUESS_SHARE,
+        'shadow_runs': sum(row['runs'] for row in shadow),
+        'rare_runs': sum(row['runs'] for row in rare),
+        'shadow': shadow,
+        'rare': rare,
+        'inversion': {} if record is None else record['data']['cells'],
     }
 
 
 def main() -> int:
     summary = build_summary()
     text = (
-        "# Phase 4, further attacks: shadow models, a hidden column, reading records back\n\n"
-        f"Built by `python -m benchmarks.phase4.report_more` from {summary['shadow_runs']} shadow runs, "
-        f"{summary['rare_runs']} audited runs on the rare rows and one experiment on single updates.\n\n"
-        + (headline_markdown(summary) if not summary["failed_checks"] else "")
-        + "\n"
+        '# Phase 4, further attacks: shadow models, a hidden column, reading records back\n\n'
+        f'Built by `python -m benchmarks.phase4.report_more` from {summary["shadow_runs"]} shadow runs, '
+        f'{summary["rare_runs"]} audited runs on the rare rows and one experiment on single updates.\n\n'
+        + (headline_markdown(summary) if not summary['failed_checks'] else '')
+        + '\n'
     )
-    if summary["failed_checks"]:
+    if summary['failed_checks']:
         text += (
-            "\n## Failed checks\n\n"
-            + "\n".join(f"- {item}" for item in summary["failed_checks"])
-            + "\n"
+            '\n## Failed checks\n\n'
+            + '\n'.join(f'- {item}' for item in summary['failed_checks'])
+            + '\n'
         )
-    (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
-    (RESULTS / "summary.md").write_text(text, encoding="utf-8")
+    (RESULTS / 'summary.json').write_text(
+        json.dumps(summary, indent=1, sort_keys=True) + '\n'
+    )
+    (RESULTS / 'summary.md').write_text(text, encoding='utf-8')
     print(text)
-    print(f"{len(summary['failed_checks'])} failed checks")
-    return 1 if summary["failed_checks"] else 0
+    print(f'{len(summary["failed_checks"])} failed checks')
+    return 1 if summary['failed_checks'] else 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

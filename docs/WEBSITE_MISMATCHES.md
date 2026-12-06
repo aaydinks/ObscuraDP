@@ -2,21 +2,22 @@
 
 Baseline: `main` at `34071be`. Line numbers and "current wording" below describe that commit.
 
-**Status (2026-11-10):** items 1 to 12 were applied in aaydinks/ObscuraDP#9 (merged as `37b924c`), together
-with the `LICENSE` file. The final wording differs slightly from the proposals below where the copy lint or
-the layout required it; the pull request lists old and new wording for each item. Items 13 to 28 wait for
-session S22, once the library and audits exist.
+**Status (2026-11-10):** items 1 to 12 were applied in aaydinks/ObscuraDP#9 (merged as `37b924c`),
+together with the `LICENSE` file. The final wording differs slightly from the proposals below where
+the copy lint or the layout required it; the pull request lists old and new wording for each item.
+Items 13 to 28 wait for session S22, once the library and audits exist.
 
-**Status (2026-12-01):** the owner chose to apply the items below that have measured values before S22,
-in aaydinks/ObscuraDP#43. Applied there: 6 (the pipeline now says the server sees only the total), 13, 14,
-15, 31 and 33 (a "Measured so far" section near the top and measured values beside each target), 21 (one
-wording, "at ε = 1", in Impact, Roadmap and the privacy dial), 27 (the two missing spaces) and 28 (the
-Workstreams table stacks on phones). The same pull request also applied 16 and 32 (per-participant budgets and the measured
-cost of a budget of 0.5), 17 ("one record (for example, one patient visit)"), 26 (a code comment on the
-omitted δ term) and 34 below (every attacker figure says whether it is how often an attacker is right or an
-advantage over a coin flip). Item 18 is partly applied: the headline keeps "Mathematically guaranteed" and
-the line under it now says "Research stage, not yet independently audited". Items 19, 20, 22 to 25, 29 and
-30 still wait for S22.
+**Status (2026-12-01):** the owner chose to apply the items below that have measured values before
+S22, in aaydinks/ObscuraDP#43. Applied there: 6 (the pipeline now says the server sees only the
+total), 13, 14, 15, 31 and 33 (a "Measured so far" section near the top and measured values beside
+each target), 21 (one wording, "at ε = 1", in Impact, Roadmap and the privacy dial), 27 (the two
+missing spaces) and 28 (the Workstreams table stacks on phones). The same pull request also applied
+16 and 32 (per-participant budgets and the measured cost of a budget of 0.5), 17 ("one record (for
+example, one patient visit)"), 26 (a code comment on the omitted δ term) and 34 below (every
+attacker figure says whether it is how often an attacker is right or an advantage over a coin flip).
+Item 18 is partly applied: the headline keeps "Mathematically guaranteed" and the line under it now
+says "Research stage, not yet independently audited". Items 19, 20, 22 to 25, 29 and 30 still wait
+for S22.
 
 Proposed wording follows the site's own rules: no em dashes, everyday words, and it must pass
 `npm run lint:copy`.
@@ -61,8 +62,8 @@ Proposed wording follows the site's own rules: no em dashes, everyday words, and
 
 ## Added at the Phase 2 gate (2026-11-10)
 
-The corrected re-runs (`docs/GATE_PHASE2.md`) change what the site can say. These wait for S22 with the
-items above; none has been applied.
+The corrected re-runs (`docs/GATE_PHASE2.md`) change what the site can say. These wait for S22 with
+the items above; none has been applied.
 
 | # | Where | Current wording | Problem | Proposed change |
 |---|---|---|---|---|
@@ -71,14 +72,15 @@ items above; none has been applied.
 | 31 | `website/src/sections/Impact.astro:14` (extends item 14) | "fewer bytes per training round compared with an uncompressed federated learning baseline." | A measured value now exists for the default secure sum | "Uploads are 52% to 53% smaller than the same update sent as 32-bit numbers (five participants, default secure sum, measured)." Say that the encryption option is larger, not smaller |
 | 32 | `website/src/sections/Framework.astro:66-67` (extends item 16) | "Hospital records can run below ε = 1 ..." | Each participant can now have its own budget, and a total budget of 0.5 was measured: nearly free on the loan table (AUC 0.96), costly on the small stroke table (0.74 against 0.85 without protection) | "A total budget below 1 is possible. What it costs depends on the data: almost nothing on our loan table, a clear drop on our small stroke table." |
 
-Items 18 and 19 ("mathematically guaranteed", "a bound you can check") now have their precondition: budgets
-are counted for the whole run, checked three ways, and `obscuradp report verify` recomputes any report.
-They still wait for S22 and for the statement that no outside audit has been done.
+Items 18 and 19 ("mathematically guaranteed", "a bound you can check") now have their precondition:
+budgets are counted for the whole run, checked three ways, and `obscuradp report verify` recomputes
+any report. They still wait for S22 and for the statement that no outside audit has been done.
 
 ## Added in S15 and S16 (2026-11-11 and 2026-11-12)
 
-The attack tests (`docs/PHASE4_ATTACK_TESTS.md`, `docs/PHASE4_MORE_ATTACKS.md`) give the measured value
-that items 13 and 14 waited for. This waits for S22 with the items above; it has not been applied.
+The attack tests (`docs/PHASE4_ATTACK_TESTS.md`, `docs/PHASE4_MORE_ATTACKS.md`) give the measured
+value that items 13 and 14 waited for. This waits for S22 with the items above; it has not been
+applied.
 
 | # | Where | Current wording | Problem | Proposed change |
 |---|---|---|---|---|
@@ -111,7 +113,8 @@ The benchmark has been run (`docs/PHASE5_BENCHMARK.md`). These wait for S22; non
 Applied in the draft pull request of S22, which is **not online until the owner merges it**
 (`docs/GATE_RELEASE.md`):
 
-- 9: the research plan is linked (`benchmarks/PREREGISTRATION.md`), and the roadmap says it is published.
+- 9: the research plan is linked (`benchmarks/PREREGISTRATION.md`), and the roadmap says it is
+  published.
 - 22 and 38: the website's job now checks that its data files are in step with the stored results
   (`npm run check:data`) and that every registered number matches its result file
   (`npm run check:claims`). The benchmark's numbers on the page are read from

@@ -23,9 +23,9 @@ def _phi(x: float) -> float:
 def gaussian_delta(noise_multiplier: float, epsilon: float, count: int = 1) -> float:
     """Exact $\\delta$ of ``count`` Gaussian releases at a given $\\varepsilon$."""
     if noise_multiplier <= 0:
-        raise ValueError("noise_multiplier must be positive")
+        raise ValueError('noise_multiplier must be positive')
     if count < 1:
-        raise ValueError("count must be at least 1")
+        raise ValueError('count must be at least 1')
     sigma = noise_multiplier / math.sqrt(count)
     a = 1.0 / (2.0 * sigma)
     b = epsilon * sigma
@@ -38,14 +38,14 @@ def gaussian_delta(noise_multiplier: float, epsilon: float, count: int = 1) -> f
 def gaussian_epsilon(noise_multiplier: float, delta: float, count: int = 1) -> float:
     """Exact budget of ``count`` Gaussian releases at a given $\\delta$ (0 if none is needed)."""
     if not 0.0 < delta < 1.0:
-        raise ValueError("delta must be in (0, 1)")
+        raise ValueError('delta must be in (0, 1)')
     if gaussian_delta(noise_multiplier, 0.0, count) <= delta:
         return 0.0
     low, high = 0.0, 1.0
     while gaussian_delta(noise_multiplier, high, count) > delta:
         high *= 2.0
         if high > 1e6:
-            raise ValueError("no finite epsilon found; the noise is too small")
+            raise ValueError('no finite epsilon found; the noise is too small')
     for _ in range(200):
         middle = 0.5 * (low + high)
         if gaussian_delta(noise_multiplier, middle, count) > delta:

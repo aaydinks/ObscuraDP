@@ -32,9 +32,9 @@ Importing the package never opens a network connection and never reads or sends 
 from importlib.metadata import PackageNotFoundError, version
 
 try:
-    __version__ = version("obscuradp")
+    __version__ = version('obscuradp')
 except PackageNotFoundError:  # running from a source tree that was never installed
-    __version__ = "0.0.0+unknown"
+    __version__ = '0.0.0+unknown'
 
 from obscuradp import crypto, imbalance, models, tables, tasks
 from obscuradp.crypto.pairwise_masking import PairwiseMasking
@@ -53,26 +53,26 @@ from obscuradp.sim import Simulation, SimulationResult
 from obscuradp.unsafe import UnsafeConfiguration
 
 __all__ = [
-    "BudgetExceeded",
-    "CentralDPSGD",
-    "ClientLevelDP",
-    "DistributedDPSGD",
-    "LocalDPSGD",
-    "PairwiseMasking",
-    "Plan",
-    "PrivacyLedger",
-    "PrivacyPolicy",
-    "PrivacyReport",
-    "Simulation",
-    "SimulationResult",
-    "SmallFederationWarning",
-    "UnsafeConfiguration",
-    "__version__",
-    "crypto",
-    "imbalance",
-    "load_report",
-    "models",
-    "tables",
-    "tasks",
-    "verify_report",
+    'BudgetExceeded',
+    'CentralDPSGD',
+    'ClientLevelDP',
+    'DistributedDPSGD',
+    'LocalDPSGD',
+    'PairwiseMasking',
+    'Plan',
+    'PrivacyLedger',
+    'PrivacyPolicy',
+    'PrivacyReport',
+    'Simulation',
+    'SimulationResult',
+    'SmallFederationWarning',
+    'UnsafeConfiguration',
+    '__version__',
+    'crypto',
+    'imbalance',
+    'load_report',
+    'models',
+    'tables',
+    'tasks',
+    'verify_report',
 ]

@@ -17,12 +17,15 @@ from pytest_socket import SocketBlockedError
 def test_network_guard_is_active() -> None:
     with warnings.catch_warnings():
         # The guard warns and then raises. Only the refusal matters here.
-        warnings.simplefilter("ignore")
+        warnings.simplefilter('ignore')
         with pytest.raises(SocketBlockedError):
             socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 
 def test_import_opens_no_connection() -> None:
-    for name in [m for m in sys.modules if m == "obscuradp" or m.startswith("obscuradp.")]:
+    for name in [
+        m for m in sys.modules if m == 'obscuradp' or m.startswith('obscuradp.')
+    ]:
         del sys.modules[name]
-    importlib.import_module("obscuradp")  # would raise SocketBlockedError on any connection
+    # would raise SocketBlockedError on any connection
+    importlib.import_module('obscuradp')

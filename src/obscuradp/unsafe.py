@@ -11,36 +11,36 @@ whoever reads the report will see it.
 from __future__ import annotations
 
 UNSAFE_REASONS: dict[str, str] = {
-    "oversampling_before_private_training": (
-        "Synthetic rows were built from real rows before the private step, so one real record "
-        "influences many training rows. The stated budget does not hold for real records."
+    'oversampling_before_private_training': (
+        'Synthetic rows were built from real rows before the private step, so one real record '
+        'influences many training rows. The stated budget does not hold for real records.'
     ),
-    "class_weights_from_private_labels": (
-        "Class weights were computed from private label counts, and that release was not "
-        "charged to the budget."
+    'class_weights_from_private_labels': (
+        'Class weights were computed from private label counts, and that release was not '
+        'charged to the budget.'
     ),
-    "weak_delta": (
-        "delta is not below one over the number of records of at least one participant, so "
-        "the guarantee allows a real chance that a whole record is exposed."
+    'weak_delta': (
+        'delta is not below one over the number of records of at least one participant, so '
+        'the guarantee allows a real chance that a whole record is exposed.'
     ),
-    "statistics_from_private_data": (
-        "Preprocessing statistics (for example means, medians or category lists) were computed "
-        "from private data and not charged to the budget."
+    'statistics_from_private_data': (
+        'Preprocessing statistics (for example means, medians or category lists) were computed '
+        'from private data and not charged to the budget.'
     ),
-    "mask_from_private_data": (
-        "The choice of which numbers to encrypt was computed from private data without noise. "
-        "That choice is visible to the server and was not charged to the budget."
+    'mask_from_private_data': (
+        'The choice of which numbers to encrypt was computed from private data without noise. '
+        'That choice is visible to the server and was not charged to the budget.'
     ),
-    "trusted_server": (
+    'trusted_server': (
         "The server receives every participant's gradient sums without noise and adds the "
-        "noise itself. Records are not protected from the server at all; the stated budget "
-        "only covers those who see nothing but the models. This mode is a baseline for "
-        "comparisons, not a way to protect real data."
+        'noise itself. Records are not protected from the server at all; the stated budget '
+        'only covers those who see nothing but the models. This mode is a baseline for '
+        'comparisons, not a way to protect real data.'
     ),
-    "ckks_research_only": (
-        "CKKS encryption gives approximate results, and decrypted approximate results can help "
-        "an attacker recover the key. This backend is for research with all roles under one "
-        "roof, not for protecting real data."
+    'ckks_research_only': (
+        'CKKS encryption gives approximate results, and decrypted approximate results can help '
+        'an attacker recover the key. This backend is for research with all roles under one '
+        'roof, not for protecting real data.'
     ),
 }
 
@@ -56,7 +56,7 @@ class UnsafeFlags:
         self.allow_unsafe = allow_unsafe
         self._raised: dict[str, str] = {}
 
-    def raise_or_record(self, code: str, detail: str = "") -> None:
+    def raise_or_record(self, code: str, detail: str = '') -> None:
         """Refuse the setting ``code``, or record it if unsafe settings are allowed.
 
         Raises:
@@ -64,11 +64,11 @@ class UnsafeFlags:
             KeyError: If ``code`` is not a known reason.
         """
         reason = UNSAFE_REASONS[code]
-        message = f"{reason} ({detail})" if detail else reason
+        message = f'{reason} ({detail})' if detail else reason
         if not self.allow_unsafe:
             raise UnsafeConfiguration(
-                f"{message} Pass allow_unsafe=True to run anyway; the privacy report will then "
-                "carry this warning."
+                f'{message} Pass allow_unsafe=True to run anyway; the privacy report will then '
+                'carry this warning.'
             )
         self._raised.setdefault(code, message)
 

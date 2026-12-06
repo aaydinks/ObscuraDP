@@ -21,7 +21,7 @@ State = dict[str, torch.Tensor]
 FloatVector = npt.NDArray[np.float64]
 
 # Opacus wraps a model and prefixes every key with this. Stripping it keeps keys stable.
-_WRAPPER_PREFIX = "_module."
+_WRAPPER_PREFIX = '_module.'
 
 
 class Entry(NamedTuple):
@@ -44,7 +44,7 @@ def get_state(module: nn.Module) -> State:
     so the same model has the same keys whether or not it is wrapped.
     """
     return {
-        key.replace(_WRAPPER_PREFIX, ""): value.detach().cpu().clone()
+        key.replace(_WRAPPER_PREFIX, ''): value.detach().cpu().clone()
         for key, value in module.state_dict().items()
     }
 
@@ -97,7 +97,7 @@ def unflatten_state(flat: npt.ArrayLike, template: Mapping[str, torch.Tensor]) -
     expected = state_size(template)
     if vector.ndim != 1 or vector.shape[0] != expected:
         raise ValueError(
-            f"flat vector has shape {vector.shape}, but the template needs {expected} numbers"
+            f'flat vector has shape {vector.shape}, but the template needs {expected} numbers'
         )
     out: State = {}
     start = 0

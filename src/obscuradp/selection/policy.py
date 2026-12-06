@@ -26,7 +26,11 @@ from torch import nn
 
 from obscuradp.accounting.events import GaussianEvent
 from obscuradp.ledger import PrivacyLedger
-from obscuradp.mechanisms.dpsgd import LossFunction, check_per_record_model, private_gradient
+from obscuradp.mechanisms.dpsgd import (
+    LossFunction,
+    check_per_record_model,
+    private_gradient,
+)
 from obscuradp.selection.masks import build_mask, random_mask
 from obscuradp.state import get_state
 from obscuradp.unsafe import UnsafeFlags
@@ -37,9 +41,9 @@ Mask = npt.NDArray[np.bool_]
 def public_mask(n_total: int, fraction: float, seed: int) -> Mask:
     """Mark a random ``fraction`` of ``n_total`` numbers, using only a public seed."""
     if n_total < 1:
-        raise ValueError("n_total must be at least 1")
+        raise ValueError('n_total must be at least 1')
     if not 0.0 <= fraction <= 1.0:
-        raise ValueError("fraction must be in [0, 1]")
+        raise ValueError('fraction must be in [0, 1]')
     return random_mask(n_total, fraction, seed)
 
 
@@ -70,7 +74,7 @@ def private_scores(
     """
     n_records = int(features.shape[0])
     if n_records < 1:
-        raise ValueError("at least one record is needed")
+        raise ValueError('at least one record is needed')
     check_per_record_model(model)
     ledger.charge(scope, GaussianEvent(noise_multiplier))
     noisy = private_gradient(
@@ -86,10 +90,12 @@ def private_scores(
     return {name: float(value.abs().mean()) for name, value in noisy.items()}
 
 
-def mask_from_scores(model: nn.Module, scores: Mapping[str, float], fraction: float) -> Mask:
+def mask_from_scores(
+    model: nn.Module, scores: Mapping[str, float], fraction: float
+) -> Mask:
     """Mark the ``fraction`` of numbers whose tensors have the highest scores."""
     if not 0.0 <= fraction <= 1.0:
-        raise ValueError("fraction must be in [0, 1]")
+        raise ValueError('fraction must be in [0, 1]')
     return build_mask(get_state(model), scores, fraction)
 
 
@@ -107,7 +113,7 @@ def mask_from_private_data(
         UnsafeConfiguration: Unless ``flags`` allows unsafe settings; then the reason is
             recorded for the privacy report.
     """
-    flags.raise_or_record("mask_from_private_data")
+    flags.raise_or_record('mask_from_private_data')
     model.zero_grad(set_to_none=True)
     loss_fn(model(features), targets).mean().backward()  # type: ignore[no-untyped-call]
     scores = {

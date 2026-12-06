@@ -48,7 +48,7 @@ MEANINGLESS_EPSILON = 200.0
 def _quiet_library_logging() -> Iterator[None]:
     """dp-accounting reports routine choices through the root logger; keep them out of user logs."""
     root = logging.getLogger()
-    absl = logging.getLogger("absl")
+    absl = logging.getLogger('absl')
     before = (root.level, absl.level)
     root.setLevel(logging.ERROR)
     absl.setLevel(logging.ERROR)
@@ -64,7 +64,7 @@ def _event_parts(event: Event) -> tuple[float, float, int]:
         return event.noise_multiplier, event.sampling_rate, event.steps
     if isinstance(event, GaussianEvent):
         return event.noise_multiplier, 1.0, event.count
-    raise TypeError(f"unsupported event type {type(event).__name__}")
+    raise TypeError(f'unsupported event type {type(event).__name__}')
 
 
 def has_skellam(events: Sequence[Event]) -> bool:
@@ -109,7 +109,8 @@ def _interval(merged: Sequence[Event], pessimistic: bool) -> float:
         return DISCRETIZATION
     repetitions = sum(event.repetitions for event in merged)
     return min(
-        DISCRETIZATION, max(_FINEST_DISCRETIZATION, _LOWER_ERROR_BUDGET / max(1, repetitions))
+        DISCRETIZATION,
+        max(_FINEST_DISCRETIZATION, _LOWER_ERROR_BUDGET / max(1, repetitions)),
     )
 
 
@@ -127,7 +128,9 @@ def _pld(events: Sequence[Event], pessimistic: bool) -> Any:
         return total
 
 
-def epsilon_pld(events: Sequence[Event], delta: float, *, pessimistic: bool = True) -> float:
+def epsilon_pld(
+    events: Sequence[Event], delta: float, *, pessimistic: bool = True
+) -> float:
     """Budget of ``events`` at ``delta`` by privacy loss distributions.
 
     With ``pessimistic=True`` (the default, used for all guarantees) the result errs on the
@@ -154,10 +157,12 @@ def _epsilon_pld(merged: tuple[Event, ...], delta: float, pessimistic: bool) -> 
         return float(total.get_epsilon_for_delta(delta))
 
 
-def delta_pld(events: Sequence[Event], epsilon: float, *, pessimistic: bool = True) -> float:
+def delta_pld(
+    events: Sequence[Event], epsilon: float, *, pessimistic: bool = True
+) -> float:
     """$\\delta$ of ``events`` at a given $\\varepsilon$ by privacy loss distributions."""
     if epsilon < 0:
-        raise ValueError("epsilon must not be negative")
+        raise ValueError('epsilon must not be negative')
     merged = merge_events(events)
     if not merged:
         return 0.0
@@ -203,7 +208,10 @@ def _rdp_curve(merged: Sequence[Event]) -> tuple[list[float], list[float]]:
             if isinstance(event, SkellamEvent):
                 for index, order in enumerate(ORDERS):
                     total[index] += event.count * skellam_rdp(
-                        order, event.variance, event.l2_sensitivity, event.l1_sensitivity
+                        order,
+                        event.variance,
+                        event.l2_sensitivity,
+                        event.l1_sensitivity,
                     )
                 continue
             sigma, rate, repetitions = _event_parts(event)
@@ -221,7 +229,9 @@ def _delta_rdp(merged: tuple[Event, ...], epsilon: float) -> float:
 
     orders, curve = _rdp_curve(merged)
     with _quiet_library_logging():
-        value = float(rdp.rdp_privacy_accountant.compute_delta(orders, curve, epsilon)[0])
+        value = float(
+            rdp.rdp_privacy_accountant.compute_delta(orders, curve, epsilon)[0]
+        )
     return 1.0 if math.isnan(value) else min(1.0, value)
 
 
@@ -264,9 +274,9 @@ def general_advantage_ceiling(epsilon: float, delta: float) -> float:
     $(e^{\\varepsilon} - 1 + 2\\delta) / (e^{\\varepsilon} + 1)$, capped at 1.
     """
     if epsilon < 0:
-        raise ValueError("epsilon must not be negative")
+        raise ValueError('epsilon must not be negative')
     if not 0.0 <= delta <= 1.0:
-        raise ValueError("delta must be in [0, 1]")
+        raise ValueError('delta must be in [0, 1]')
     if epsilon > 700.0:
         return 1.0
     grown = math.exp(epsilon)
@@ -275,4 +285,4 @@ def general_advantage_ceiling(epsilon: float, delta: float) -> float:
 
 def _check_delta(delta: float) -> None:
     if not 0.0 < delta < 1.0:
-        raise ValueError("delta must be in (0, 1)")
+        raise ValueError('delta must be in (0, 1)')

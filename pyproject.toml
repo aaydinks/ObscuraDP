@@ -141,7 +141,9 @@ show_missing = true
 skip_covered = true
 
 [tool.ruff]
-line-length = 100
+# The formatter wraps code at 88 columns. Comments, docstrings and long messages may still run
+# to 100 (see max-line-length below).
+line-length = 88
 target-version = "py311"
 src = ["src", "tests", "tools"]
 # The research folders are frozen references. They are never linted or reformatted.
@@ -156,6 +158,14 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S603", "S607"]
 "tools/**" = ["S603", "S607"]
+
+[tool.ruff.lint.pycodestyle]
+# Text the formatter does not wrap (comments, docstrings, messages) is checked against this.
+max-line-length = 100
+
+[tool.ruff.format]
+# Single quotes for ordinary strings. Docstrings and triple-quoted text keep double quotes.
+quote-style = "single"
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 # The package must stand alone. The old research code is only a reference for comparison tests.

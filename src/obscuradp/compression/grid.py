@@ -58,11 +58,11 @@ class SumGrid:
 
     def __post_init__(self) -> None:
         if not self.step > 0.0 or not math.isfinite(self.step):
-            raise ValueError("step must be positive")
+            raise ValueError('step must be positive')
         if not 2 <= self.value_bits <= MAX_VALUE_BITS:
-            raise ValueError(f"value_bits must be between 2 and {MAX_VALUE_BITS}")
+            raise ValueError(f'value_bits must be between 2 and {MAX_VALUE_BITS}')
         if self.participants < 1:
-            raise ValueError("participants must be at least 1")
+            raise ValueError('participants must be at least 1')
 
     @property
     def modulus_bits(self) -> int:
@@ -78,24 +78,30 @@ class SumGrid:
         """Bytes one participant uploads for ``length`` numbers."""
         return packed_size(length, self.modulus_bits)
 
-    def encode(self, values: npt.ArrayLike, generator: np.random.Generator) -> IntVector:
+    def encode(
+        self, values: npt.ArrayLike, generator: np.random.Generator
+    ) -> IntVector:
         """Round each value to a neighbouring grid point and write it modulo $2^k$."""
         x = np.asarray(values, dtype=np.float64)
         if not np.all(np.isfinite(x)):
-            raise ValueError("values must be finite")
+            raise ValueError('values must be finite')
         position = x / self.step
         if x.size and float(np.max(np.abs(position))) >= 2.0**52:
-            raise ValueError("a value is too large for this grid")
+            raise ValueError('a value is too large for this grid')
         below = np.floor(position)
-        rounded = (below + (generator.random(x.shape) < position - below)).astype(np.int64)
+        rounded = (below + (generator.random(x.shape) < position - below)).astype(
+            np.int64
+        )
         return np.asarray(rounded.astype(np.uint64) & self._mask, dtype=np.uint64)
 
     def wrap(self, integers: npt.ArrayLike) -> IntVector:
         """Write whole numbers (in grid steps) modulo $2^k$. Nothing is rounded or cut off."""
         numbers = np.asarray(integers)
-        if numbers.dtype.kind not in "iu":
-            raise ValueError("wrap takes whole numbers; use encode for other values")
-        return np.asarray(numbers.astype(np.int64).astype(np.uint64) & self._mask, dtype=np.uint64)
+        if numbers.dtype.kind not in 'iu':
+            raise ValueError('wrap takes whole numbers; use encode for other values')
+        return np.asarray(
+            numbers.astype(np.int64).astype(np.uint64) & self._mask, dtype=np.uint64
+        )
 
     def decode_sum(self, total: npt.ArrayLike) -> FloatVector:
         """Turn a sum modulo $2^k$ back into the sum of the values.
@@ -106,7 +112,9 @@ class SumGrid:
         numbers = np.asarray(total, dtype=np.uint64) & self._mask
         signed = numbers.astype(np.int64)
         half = np.int64(2 ** (self.modulus_bits - 1))
-        signed = np.where(signed >= half, signed - np.int64(2**self.modulus_bits), signed)
+        signed = np.where(
+            signed >= half, signed - np.int64(2**self.modulus_bits), signed
+        )
         return np.asarray(signed * self.step, dtype=np.float64)
 
     def outside_share(self, values: npt.ArrayLike) -> float:
@@ -119,7 +127,9 @@ class SumGrid:
         return np.uint64(2**self.modulus_bits - 1)
 
 
-def plan_integer_grid(unit: float, sum_bound: int, share_std: float, participants: int) -> SumGrid:
+def plan_integer_grid(
+    unit: float, sum_bound: int, share_std: float, participants: int
+) -> SumGrid:
     """The grid for a sum of whole-number messages (see ``obscuradp.mechanisms.skellam``).
 
     The step is fixed by the whole-number grid of the run (``unit``, in the units of the
@@ -131,17 +141,17 @@ def plan_integer_grid(unit: float, sum_bound: int, share_std: float, participant
         ValueError: If that range needs more than 24 bits per value.
     """
     if not unit > 0.0 or not math.isfinite(unit):
-        raise ValueError("unit must be positive")
+        raise ValueError('unit must be positive')
     if sum_bound < 1:
-        raise ValueError("sum_bound must be at least 1")
+        raise ValueError('sum_bound must be at least 1')
     if not share_std > 0.0 or not math.isfinite(share_std):
-        raise ValueError("share_std must be positive")
+        raise ValueError('share_std must be positive')
     reach = sum_bound + TAIL_SHARES * share_std
     value_bits = max(2, math.ceil(math.log2(reach)) + 1)
     if value_bits > MAX_VALUE_BITS:
         raise ValueError(
-            f"one message would need {value_bits} bits per number (at most {MAX_VALUE_BITS} "
-            "are supported); declare a smaller sum_bound in DistributedDPSGD"
+            f'one message would need {value_bits} bits per number (at most {MAX_VALUE_BITS} '
+            'are supported); declare a smaller sum_bound in DistributedDPSGD'
         )
     return SumGrid(step=unit, value_bits=value_bits, participants=participants)
 
@@ -164,15 +174,15 @@ def plan_sum_grid(share_std: float, sum_bound: float, participants: int) -> SumG
             larger noise level or a smaller batch.
     """
     if not share_std > 0.0 or not math.isfinite(share_std):
-        raise ValueError("share_std must be positive")
+        raise ValueError('share_std must be positive')
     if not sum_bound > 0.0 or not math.isfinite(sum_bound):
-        raise ValueError("sum_bound must be positive")
+        raise ValueError('sum_bound must be positive')
     step = share_std / STEPS_PER_SHARE
     reach = sum_bound + TAIL_SHARES * share_std
     value_bits = max(2, math.ceil(math.log2(reach / step)) + 1)
     if value_bits > MAX_VALUE_BITS:
         raise ValueError(
-            f"the shared noise is too small for the sums it protects: one message would need "
-            f"{value_bits} bits per number (at most {MAX_VALUE_BITS} are supported)"
+            f'the shared noise is too small for the sums it protects: one message would need '
+            f'{value_bits} bits per number (at most {MAX_VALUE_BITS} are supported)'
         )
     return SumGrid(step=step, value_bits=value_bits, participants=participants)

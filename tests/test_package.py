@@ -10,8 +10,8 @@ from importlib.metadata import version
 def test_version_matches_metadata() -> None:
     import obscuradp
 
-    assert obscuradp.__version__ == version("obscuradp")
-    assert re.match(r"^\d+\.\d+\.\d+", obscuradp.__version__)
+    assert obscuradp.__version__ == version('obscuradp')
+    assert re.match(r'^\d+\.\d+\.\d+', obscuradp.__version__)
 
 
 def test_public_names_exist() -> None:
@@ -24,11 +24,11 @@ def test_public_names_exist() -> None:
 def test_is_typed() -> None:
     from importlib.resources import files
 
-    assert files("obscuradp").joinpath("py.typed").is_file()
+    assert files('obscuradp').joinpath('py.typed').is_file()
 
 
 def test_import_is_repeatable() -> None:
-    module = importlib.import_module("obscuradp")
+    module = importlib.import_module('obscuradp')
     assert importlib.reload(module) is module
 
 
@@ -38,9 +38,11 @@ def test_the_readme_plans_need_only_the_top_level() -> None:
     # The five rows of the README's table of plans, written with top-level names only.
     plans = [
         odp.Plan(dp=odp.LocalDPSGD()),
-        odp.Plan(dp=odp.DistributedDPSGD(max_colluding=1), secure_sum=odp.PairwiseMasking()),
         odp.Plan(
-            dp=odp.DistributedDPSGD(max_colluding=1, noise="skellam"),
+            dp=odp.DistributedDPSGD(max_colluding=1), secure_sum=odp.PairwiseMasking()
+        ),
+        odp.Plan(
+            dp=odp.DistributedDPSGD(max_colluding=1, noise='skellam'),
             secure_sum=odp.PairwiseMasking(),
         ),
         odp.Plan(
@@ -51,7 +53,14 @@ def test_the_readme_plans_need_only_the_top_level() -> None:
     ]
     assert len({type(plan.dp) for plan in plans}) == 4
     assert odp.PairwiseMasking is odp.crypto.PairwiseMasking
-    for name in ("PairwiseMasking", "load_report", "verify_report", "models", "tasks", "tables"):
+    for name in (
+        'PairwiseMasking',
+        'load_report',
+        'verify_report',
+        'models',
+        'tasks',
+        'tables',
+    ):
         assert name in odp.__all__
     assert odp.models.TabularMLP is not None
     assert odp.tasks.ManyClasses is not None
@@ -68,13 +77,17 @@ def test_every_public_name_is_documented() -> None:
             obj = getattr(module, name)
             if inspect.isclass(obj) or inspect.isfunction(obj) or inspect.ismodule(obj):
                 doc = inspect.getdoc(obj)
-                assert doc, f"{module.__name__}.{name} has no docstring"
+                assert doc, f'{module.__name__}.{name} has no docstring'
 
 
 def test_the_library_does_not_load_flower_by_itself() -> None:
     """Only ``obscuradp.flower`` loads Flower, which reports usage unless it is told not to."""
     script = "import sys, obscuradp, obscuradp.cli; print('flwr' in sys.modules)"
     done = subprocess.run(
-        [sys.executable, "-c", script], capture_output=True, text=True, check=True, timeout=300
+        [sys.executable, '-c', script],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=300,
     )
-    assert done.stdout.strip() == "False"
+    assert done.stdout.strip() == 'False'

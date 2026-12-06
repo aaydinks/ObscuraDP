@@ -23,10 +23,10 @@ def fedavg_weights(counts: Sequence[float], *, weighted: bool = True) -> FloatVe
     """
     values = np.asarray(counts, dtype=np.float64)
     if values.ndim != 1 or values.size == 0:
-        raise ValueError("counts must be a non-empty list of numbers")
+        raise ValueError('counts must be a non-empty list of numbers')
     if weighted:
         if np.any(values < 0) or np.sum(values) <= 0:
-            raise ValueError("counts must be non-negative and not all zero")
+            raise ValueError('counts must be non-negative and not all zero')
         return np.asarray(values / np.sum(values), dtype=np.float64)
     return np.ones(len(values), dtype=np.float64) / len(values)
 
@@ -36,13 +36,13 @@ def weighted_mean(
 ) -> FloatVector:
     """Mean of equally long vectors, optionally weighted. Weights are rescaled to sum to 1."""
     if len(vectors) == 0:
-        raise ValueError("need at least one vector")
+        raise ValueError('need at least one vector')
     stacked = np.stack([np.asarray(v, dtype=np.float64) for v in vectors], axis=0)
     if weights is None:
         return np.asarray(np.mean(stacked, axis=0), dtype=np.float64)
     w = np.asarray(weights, dtype=np.float64)
     if w.shape != (stacked.shape[0],):
-        raise ValueError("need exactly one weight per vector")
+        raise ValueError('need exactly one weight per vector')
     w = w / np.sum(w)
     return np.asarray(np.average(stacked, axis=0, weights=w), dtype=np.float64)
 
@@ -59,9 +59,9 @@ def aggregate_states(
     (float32 for ordinary models).
     """
     if len(states) == 0:
-        raise ValueError("need at least one state")
+        raise ValueError('need at least one state')
     if len(states) != len(counts):
-        raise ValueError("need exactly one count per state")
+        raise ValueError('need exactly one count per state')
     flat = [flatten_state(state) for state in states]
     mean = weighted_mean(flat, fedavg_weights(counts, weighted=weighted))
     return unflatten_state(mean, states[0])

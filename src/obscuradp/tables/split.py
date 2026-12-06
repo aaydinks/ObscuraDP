@@ -43,17 +43,21 @@ class ClientData:
     test_y: FloatTable
 
     def __post_init__(self) -> None:
-        for part in ("train", "validation", "test"):
-            x, y = getattr(self, f"{part}_x"), getattr(self, f"{part}_y")
+        for part in ('train', 'validation', 'test'):
+            x, y = getattr(self, f'{part}_x'), getattr(self, f'{part}_y')
             if x.ndim != 2 or y.ndim != 1 or x.shape[0] != y.shape[0]:
                 raise ValueError(
-                    f"{self.name}: {part} features must be a table with one label per row"
+                    f'{self.name}: {part} features must be a table with one label per row'
                 )
         if self.train_x.shape[0] == 0:
-            raise ValueError(f"{self.name}: at least one training row is needed")
-        widths = {self.train_x.shape[1], self.validation_x.shape[1], self.test_x.shape[1]}
+            raise ValueError(f'{self.name}: at least one training row is needed')
+        widths = {
+            self.train_x.shape[1],
+            self.validation_x.shape[1],
+            self.test_x.shape[1],
+        }
         if len(widths) != 1:
-            raise ValueError(f"{self.name}: all parts must have the same columns")
+            raise ValueError(f'{self.name}: all parts must have the same columns')
 
     @property
     def n_train(self) -> int:
@@ -78,16 +82,18 @@ def split_indices(
         ``(train, validation, test)``, each sorted.
     """
     if n_rows < 1:
-        raise ValueError("need at least one row")
+        raise ValueError('need at least one row')
     if validation < 0 or test < 0 or validation + test >= 1:
-        raise ValueError("validation and test shares must be non-negative and sum to less than 1")
+        raise ValueError(
+            'validation and test shares must be non-negative and sum to less than 1'
+        )
     rng = np.random.default_rng(seed)
     if labels is None:
         groups = [np.arange(n_rows)]
     else:
         y = np.asarray(labels).ravel()
         if y.shape[0] != n_rows:
-            raise ValueError("need exactly one label per row")
+            raise ValueError('need exactly one label per row')
         groups = [np.flatnonzero(y == value) for value in np.unique(y)]
     parts: tuple[list[IndexArray], list[IndexArray], list[IndexArray]] = ([], [], [])
     for group in groups:
@@ -103,7 +109,9 @@ def split_indices(
         parts[1].append(shuffled[:n_validation])
         parts[2].append(shuffled[n_validation : n_validation + n_test])
         parts[0].append(shuffled[n_validation + n_test :])
-    train, validation_rows, test_rows = (np.sort(np.concatenate(part)) for part in parts)
+    train, validation_rows, test_rows = (
+        np.sort(np.concatenate(part)) for part in parts
+    )
     return train, validation_rows, test_rows
 
 
@@ -136,9 +144,13 @@ def make_client_data(
     x = np.asarray(features, dtype=np.float32)
     y = np.asarray(labels, dtype=np.float32).ravel()
     if x.ndim != 2 or x.shape[0] != y.shape[0]:
-        raise ValueError("features must be a table with one label per row")
+        raise ValueError('features must be a table with one label per row')
     train, validation_rows, test_rows = split_indices(
-        x.shape[0], validation=validation, test=test, seed=seed, labels=y if stratify else None
+        x.shape[0],
+        validation=validation,
+        test=test,
+        seed=seed,
+        labels=y if stratify else None,
     )
     return ClientData(
         name=name,
