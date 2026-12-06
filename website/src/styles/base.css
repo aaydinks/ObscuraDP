@@ -691,6 +691,100 @@ figcaption a:hover {
   fill: var(--chart-gray);
 }
 
+/* Phone drawings. A chart that is too wide for a phone carries two drawings in one box
+   (`chart-swap`): the wide one (`chart-wide`) and a narrow one (`chart-compact`), which is
+   always 320 units wide. The box shows the wide drawing down to the width named in its
+   `swap-N` class and the narrow one below that. It reads the width of the box, not of the
+   screen, so a chart in a narrow column on a wide screen also gets the narrow drawing.
+   The rules use !important because they only show and hide, like the `hidden` attribute.
+   A browser without container queries keeps the wide drawing, which scrolls sideways. */
+.chart-swap {
+  container-type: inline-size;
+}
+
+.chart-swap > .chart-compact {
+  display: none !important;
+  /* Below 260 px the drawing stops shrinking and its box scrolls sideways instead.
+     Above 420 px it stops growing, so its marks never get heavy. */
+  min-width: 260px;
+  max-width: 420px;
+  /* Label size, in drawing units. A drawing scales with its box, so a fixed size would
+     shrink on a small phone and grow on a large one. This size falls as the box widens
+     (two straight lines that stay just above 12.3 px * 320 / box width, between the sizes
+     needed at 260 and 420 px), which keeps labels between 12.3 and 12.9 px on screen. */
+  font-size: clamp(9.38px, max(26.715px - 4.4525cqw, 19.145px - 2.2261cqw), 15.14px);
+}
+
+.chart-compact .tick,
+.chart-compact .axis-title,
+.chart-compact .value-label {
+  font-size: 1em;
+}
+
+.chart-compact .series-label {
+  font-size: 1.08em;
+}
+
+/* The letter that ties a point to its name in a key under a phone drawing. */
+.chart .key-id {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+/* A label inside the plot gets a white edge, so a gridline never runs through its letters.
+   Every chart sits on a white background. */
+.chart .halo {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+@container (max-width: 379.98px) {
+  .swap-380 > .chart-wide {
+    display: none !important;
+  }
+  .swap-380 > .chart-compact {
+    display: block !important;
+  }
+}
+
+@container (max-width: 439.98px) {
+  .swap-440 > .chart-wide {
+    display: none !important;
+  }
+  .swap-440 > .chart-compact {
+    display: block !important;
+  }
+}
+
+@container (max-width: 479.98px) {
+  .swap-480 > .chart-wide {
+    display: none !important;
+  }
+  .swap-480 > .chart-compact {
+    display: block !important;
+  }
+}
+
+@container (max-width: 519.98px) {
+  .swap-520 > .chart-wide {
+    display: none !important;
+  }
+  .swap-520 > .chart-compact {
+    display: block !important;
+  }
+}
+
+@container (max-width: 559.98px) {
+  .swap-560 > .chart-wide {
+    display: none !important;
+  }
+  .swap-560 > .chart-compact {
+    display: block !important;
+  }
+}
+
 /* One-time draw-in when the figure scrolls into view. Like data-reveal below, the start
    states need the `js` class, so without JavaScript the charts are drawn in full. */
 @media (prefers-reduced-motion: no-preference) {

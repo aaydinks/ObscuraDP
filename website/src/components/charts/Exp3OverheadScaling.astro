@@ -50,6 +50,26 @@ const labelOffsets: Record<string, [number, number]> = {
   'ResNet-50': [8, 14],
   'ViT-B/16': [8, -8],
 };
+const label = isTime
+  ? `Log-log line chart of time per round against parameter count for six models. Encrypted time rises from ${heVals[0].toFixed(2)} seconds at 0.28 million parameters to ${heVals[5].toFixed(0)} seconds at 86 million, a straight line. Plaintext stays between ${plainVals[0].toFixed(3)} and ${plainVals[5].toFixed(2)} seconds.`
+  : `Log-log line chart of message size against parameter count for six models. Encrypted messages are about 14.4 times larger than plaintext at every size, from ${heVals[0].toFixed(0)} megabytes to ${(heVals[5] / 1000).toFixed(1)} gigabytes.`;
+
+// Phone drawing, 320 units wide. Six model names do not fit beside their points at a readable
+// size (two of the points nearly touch), so each point carries a letter and the names sit in
+// a key under the chart. The two series names move to a line above it, and the bottom axis
+// keeps one label per power of ten.
+const c = frame(320, 330, { top: 34, right: 18, bottom: 96, left: 64 });
+const cx = scaleLog().domain([2e5, 1.2e8]).range([0, c.innerW]);
+const cy = scaleLog().domain(yDomain).range([c.innerH, 0]);
+const cXTicks = [1e6, 1e7, 1e8];
+const cHePts = rows.map((r, i) => [cx(r.n_params), cy(heVals[i])] as [number, number]);
+const cPlainPts = rows.map((r, i) => [cx(r.n_params), cy(plainVals[i])] as [number, number]);
+const letters = 'ABCDEFGH';
+// Where a letter sits from its encrypted point: above it, except where two points nearly touch.
+const letterAt: Record<string, { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' }> = {
+  'ResNet-50': { dx: 8, dy: 13, anchor: 'start' },
+};
+const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
 ---
 
 <Figure
@@ -62,16 +82,7 @@ const labelOffsets: Record<string, [number, number]> = {
   source={`Source: Experiment 3, <code>results/overhead.json</code>. <a href="${EXPERIMENT_FOLDERS.exp3}" rel="noopener">Code and data on GitHub</a>.`}
   table={table}
 >
-  <svg
-    class="chart"
-    viewBox={`0 0 ${f.width} ${f.height}`}
-    role="img"
-    tabindex="0"
-    aria-label={isTime
-      ? `Log-log line chart of time per round against parameter count for six models. Encrypted time rises from ${heVals[0].toFixed(2)} seconds at 0.28 million parameters to ${heVals[5].toFixed(0)} seconds at 86 million, a straight line. Plaintext stays between ${plainVals[0].toFixed(3)} and ${plainVals[5].toFixed(2)} seconds.`
-      : `Log-log line chart of message size against parameter count for six models. Encrypted messages are about 14.4 times larger than plaintext at every size, from ${heVals[0].toFixed(0)} megabytes to ${(heVals[5] / 1000).toFixed(1)} gigabytes.`}
-    data-animate
-  >
+  <svg class="chart chart-wide" viewBox={`0 0 ${f.width} ${f.height}`} role="img" tabindex="0" aria-label={label} data-animate>
     <g transform={`translate(${f.margin.left},${f.margin.top})`}>
       {
         yTicks.map((t) => (
@@ -107,6 +118,69 @@ const labelOffsets: Record<string, [number, number]> = {
       <text class="series-label fill-blue" x={f.innerW + 8} y={r2(hePts[5][1])} dy="0.35em">Encrypted</text>
       <text class="series-label fill-ink" x={f.innerW + 8} y={r2(plainPts[5][1])} dy="0.35em">Plaintext</text>
       <text class="axis-title" x={f.innerW / 2} y={f.innerH + 40} text-anchor="middle">Model parameters (log scale)</text>
+    </g>
+  </svg>
+
+  <svg
+    slot="compact"
+    class="chart chart-compact"
+    viewBox={`0 0 ${c.width} ${c.height}`}
+    role="img"
+    tabindex="0"
+    aria-label={label}
+    data-animate
+  >
+    <g>
+      <line class="stroke-blue" x1="4" x2="26" y1="13" y2="13" stroke-width="2" />
+      <circle class="fill-blue" cx="15" cy="13" r="4.5" stroke="#fff" stroke-width="1.5" />
+      <text class="series-label fill-blue" x="32" y="13" dy="0.35em">Encrypted</text>
+      <line class="stroke-ink" x1="150" x2="172" y1="13" y2="13" stroke-width="1.5" stroke-dasharray="4 4" />
+      <circle class="fill-ink" cx="161" cy="13" r="3.5" stroke="#fff" stroke-width="1.5" />
+      <text class="series-label fill-ink" x="178" y="13" dy="0.35em">Plaintext</text>
+    </g>
+    <g transform={`translate(${c.margin.left},${c.margin.top})`}>
+      {
+        yTicks.map((t) => (
+          <g>
+            <line class="grid-line" x1="0" x2={c.innerW} y1={r2(cy(t))} y2={r2(cy(t))} />
+            <text class="tick" x="-8" y={r2(cy(t))} dy="0.32em" text-anchor="end">
+              {fmtY(t)}
+            </text>
+          </g>
+        ))
+      }
+      {
+        cXTicks.map((t) => (
+          <text class="tick" x={r2(cx(t))} y={c.innerH + 20} text-anchor="middle">
+            {compactNumber(t)}
+          </text>
+        ))
+      }
+      <line class="axis-line" x1="0" x2={c.innerW} y1={c.innerH} y2={c.innerH} />
+      <path class="draw-line stroke-ink" d={linePath(cPlainPts)} fill="none" stroke-width="1.5" stroke-dasharray="4 4" />
+      <path class="draw-line stroke-blue" d={linePath(cHePts)} fill="none" stroke-width="2" />
+      {
+        rows.map((r, i) => {
+          const at = letterAt[r.model] ?? letterAbove;
+          return (
+            <g class="draw-fade">
+              <circle class="fill-ink" cx={r2(cPlainPts[i][0])} cy={r2(cPlainPts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, plaintext: ${isTime ? `${plainVals[i].toFixed(3)} s` : `${plainVals[i].toFixed(1)} MB`}`} />
+              <circle class="fill-blue" cx={r2(cHePts[i][0])} cy={r2(cHePts[i][1])} r="4.5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
+              <text class="series-label fill-ink halo" x={r2(cHePts[i][0]) + at.dx} y={r2(cHePts[i][1]) + at.dy} text-anchor={at.anchor} dy="0.32em">
+                {letters[i]}
+              </text>
+            </g>
+          );
+        })
+      }
+      <text class="axis-title" x={c.innerW / 2 - (c.margin.left - c.margin.right) / 2} y={c.innerH + 42} text-anchor="middle">Model parameters (log scale)</text>
+      {
+        rows.map((r, i) => (
+          <text class="tick" x={4 - c.margin.left + (i % 3) * 106} y={c.innerH + 66 + Math.floor(i / 3) * 22}>
+            <tspan class="key-id">{letters[i]}</tspan> {r.model}
+          </text>
+        ))
+      }
     </g>
   </svg>
 </Figure>

@@ -23,9 +23,23 @@ const ceiling = attackerCeiling(EPS0);
 const advCeiling = advantageCeiling(EPS0);
 // The same wording the script writes when the dial moves.
 const words = (e: number) => (e < 1 ? 'strong privacy' : e < 3 ? 'moderate privacy' : 'weaker privacy, higher accuracy');
+const chartLabel =
+  'Bar chart of six clinics. Thin outlines show true counts; solid bars show counts released with privacy noise. The two are close but not identical.';
+
+// Phone drawing, 320 units wide. Six full clinic names do not fit in one row at a readable
+// size, so each pair of bars carries its letter and the word "Clinic" becomes the axis title.
+const CW = 320;
+const cm = { top: 12, right: 6, bottom: 46, left: 30 };
+const ciw = CW - cm.left - cm.right;
+const cih = 170;
+const CH = cm.top + cih + cm.bottom;
+const cy = (v: number) => cih - (v / maxY) * cih;
+const cBand = ciw / CLINICS.length;
+const cBarW = cBand * 0.4;
+const letter = (name: string) => name.replace('Clinic ', '');
 ---
 
-<div class="dial" data-privacy-slider data-true={JSON.stringify(TRUE)} data-max={maxY} data-ih={ih}>
+<div class="dial" data-privacy-slider data-true={JSON.stringify(TRUE)} data-max={maxY}>
   <div class="dial-control">
     <div class="dial-head">
       <label for="eps-range" class="dial-label">Privacy budget ε</label>
@@ -54,9 +68,9 @@ const words = (e: number) => (e < 1 ? 'strong privacy' : e < 3 ? 'moderate priva
       <p class="demo-title">Patients with a rare condition, per clinic</p>
       <span class="label">Illustrative data</span>
     </div>
-    <div class="dial-chart-wrap">
-    <svg class="dial-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Bar chart of six clinics. Thin outlines show true counts; solid bars show counts released with privacy noise. The two are close but not identical.">
-      <g transform={`translate(${m.left},${m.top})`}>
+    <div class="dial-chart-wrap chart-swap swap-440">
+    <svg class="dial-chart chart-wide" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={chartLabel}>
+      <g data-plot data-ih={ih} transform={`translate(${m.left},${m.top})`}>
         {ticks.map((t) => (
           <g>
             <line class="grid" x1="0" x2={iw} y1={y(t)} y2={y(t)} />
@@ -74,6 +88,28 @@ const words = (e: number) => (e < 1 ? 'strong privacy' : e < 3 ? 'moderate priva
           );
         })}
         <line class="axis" x1="0" x2={iw} y1={ih} y2={ih} />
+      </g>
+    </svg>
+    <svg class="dial-chart chart-compact" viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={chartLabel}>
+      <g data-plot data-ih={cih} transform={`translate(${cm.left},${cm.top})`}>
+        {ticks.map((t) => (
+          <g>
+            <line class="grid" x1="0" x2={ciw} y1={cy(t)} y2={cy(t)} />
+            <text class="tick" x="-8" y={cy(t)} dy="0.32em" text-anchor="end">{t}</text>
+          </g>
+        ))}
+        {CLINICS.map((c, i) => {
+          const cx = i * cBand + cBand / 2;
+          return (
+            <g>
+              <rect class="true-bar" x={cx - cBarW - 1.5} y={cy(TRUE[i])} width={cBarW} height={cih - cy(TRUE[i])} />
+              <rect class="released-bar" data-i={i} x={cx + 1.5} y={cy(released[i])} width={cBarW} height={cih - cy(released[i])} />
+              <text class="tick" x={cx} y={cih + 18} text-anchor="middle">{letter(c)}</text>
+            </g>
+          );
+        })}
+        <line class="axis" x1="0" x2={ciw} y1={cih} y2={cih} />
+        <text class="tick" x={ciw / 2} y={cih + 38} text-anchor="middle">Clinic</text>
       </g>
     </svg>
     </div>
@@ -228,6 +264,14 @@ const words = (e: number) => (e < 1 ? 'strong privacy' : e < 3 ? 'moderate priva
     fill: var(--muted);
     font-size: 11px;
   }
+  /* Phone drawing: labels take the size set on the drawing (base.css, "Phone drawings"). */
+  .dial-chart.chart-compact {
+    min-width: 260px;
+    max-width: 420px;
+  }
+  .chart-compact .tick {
+    font-size: 1em;
+  }
   .true-bar {
     fill: none;
     stroke: var(--ink);
@@ -338,10 +382,13 @@ const words = (e: number) => (e < 1 ? 'strong privacy' : e < 3 ? 'moderate priva
   if (root) {
     const trueCounts: number[] = JSON.parse(root.dataset.true ?? '[]');
     const maxY = Number(root.dataset.max);
-    const ih = Number(root.dataset.ih);
     const range = root.querySelector<HTMLInputElement>('#eps-range')!;
     const out = root.querySelector<HTMLOutputElement>('#eps-value')!;
-    const bars = Array.from(root.querySelectorAll<SVGRectElement>('.released-bar'));
+    // One set of bars per drawing (wide and phone); both show the same release.
+    const plots = Array.from(root.querySelectorAll<SVGGElement>('[data-plot]')).map((g) => ({
+      ih: Number(g.dataset.ih),
+      bars: Array.from(g.querySelectorAll<SVGRectElement>('.released-bar')),
+    }));
     const errOut = root.querySelector<HTMLElement>('[data-readout="error"]')!;
     const atkOut = root.querySelector<HTMLElement>('[data-readout="attacker"]')!;
     const advOut = root.querySelector<HTMLElement>('[data-readout="advantage"]')!;
@@ -364,10 +411,12 @@ const words = (e: number) => (e < 1 ? 'strong privacy' : e < 3 ? 'moderate priva
       const rng = mulberry32(fresh ? seed++ : seed);
       trueCounts.forEach((t, i) => {
         const r = releaseCount(t, eps, rng);
-        const h = (Math.min(r, maxY) / maxY) * ih;
-        bars[i].setAttribute('y', String(ih - h));
-        bars[i].setAttribute('height', String(h));
-        bars[i].setAttribute('data-tip', `${r} released (true ${t})`);
+        for (const plot of plots) {
+          const h = (Math.min(r, maxY) / maxY) * plot.ih;
+          plot.bars[i].setAttribute('y', String(plot.ih - h));
+          plot.bars[i].setAttribute('height', String(h));
+          plot.bars[i].setAttribute('data-tip', `${r} released (true ${t})`);
+        }
       });
       const err = 1 / eps;
       errOut.textContent = `± ${err.toFixed(1)}`;
