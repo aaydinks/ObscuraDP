@@ -25,9 +25,9 @@ def test_bits_on_the_wire_match_the_reference_table() -> None:
     assert sum_bits(12, 2) == 13
     # 12-bit values at 5 sites: 15 of 32 bits, under the 50% target. 16-bit values are not.
     assert sum_bits(12, 5) / 32 < 0.5 < sum_bits(16, 5) / 32
-    with pytest.raises(ValueError, match="value_bits"):
+    with pytest.raises(ValueError, match='value_bits'):
         sum_bits(0, 5)
-    with pytest.raises(ValueError, match="participants"):
+    with pytest.raises(ValueError, match='participants'):
         sum_bits(8, 0)
 
 
@@ -39,14 +39,25 @@ def test_the_sum_of_n_values_always_fits() -> None:
 
 
 def test_quantizer_levels_by_hand() -> None:
-    quantizer = Quantizer(bits=2, value_range=1.5)  # levels 0, 1, 2, 3 at -1.5, -0.5, 0.5, 1.5
+    # levels 0, 1, 2, 3 at -1.5, -0.5, 0.5, 1.5
+    quantizer = Quantizer(bits=2, value_range=1.5)
     assert quantizer.levels == 3
     assert quantizer.step == pytest.approx(1.0)
     rng = np.random.default_rng(0)
     exact = quantizer.quantize([-1.5, -0.5, 0.5, 1.5, 7.0, -7.0], rng)
-    assert exact.tolist() == [0, 1, 2, 3, 3, 0]  # on a level: no randomness; outside: cut off
+    # on a level: no randomness; outside: cut off
+    assert exact.tolist() == [
+        0,
+        1,
+        2,
+        3,
+        3,
+        0,
+    ]
     assert exact.dtype == np.uint64
-    assert quantizer.dequantize_sum(exact[:4], 1).tolist() == pytest.approx([-1.5, -0.5, 0.5, 1.5])
+    assert quantizer.dequantize_sum(exact[:4], 1).tolist() == pytest.approx(
+        [-1.5, -0.5, 0.5, 1.5]
+    )
     # Halfway between two levels: each neighbour about half the time.
     draws = quantizer.quantize(np.zeros(20_000), rng)
     assert set(draws.tolist()) == {1, 2}
@@ -60,7 +71,10 @@ def test_rounding_is_right_on_average_and_never_off_by_more_than_one_step() -> N
     rng = np.random.default_rng(1)
     values = rng.uniform(-1.0, 1.0, size=500)
     repeats = np.stack(
-        [quantizer.dequantize_sum(quantizer.quantize(values, rng), 1) for _ in range(400)]
+        [
+            quantizer.dequantize_sum(quantizer.quantize(values, rng), 1)
+            for _ in range(400)
+        ]
     )
     assert float(np.abs(repeats - values).max()) <= quantizer.step * (1 + 1e-9)
     # The average of 400 draws is within 5 standard errors of the true value everywhere.
@@ -78,24 +92,26 @@ def test_a_sum_of_quantized_updates_estimates_the_true_sum() -> None:
 
 
 @pytest.mark.parametrize(
-    ("bits", "value_range", "message"),
+    ('bits', 'value_range', 'message'),
     [
-        (1, 1.0, "bits"),
-        (25, 1.0, "bits"),
-        (8, 0.0, "value_range"),
-        (8, float("inf"), "value_range"),
+        (1, 1.0, 'bits'),
+        (25, 1.0, 'bits'),
+        (8, 0.0, 'value_range'),
+        (8, float('inf'), 'value_range'),
     ],
 )
-def test_quantizer_refuses_bad_settings(bits: int, value_range: float, message: str) -> None:
+def test_quantizer_refuses_bad_settings(
+    bits: int, value_range: float, message: str
+) -> None:
     with pytest.raises(ValueError, match=message):
         Quantizer(bits, value_range)
 
 
 def test_quantizer_refuses_bad_values() -> None:
     quantizer = Quantizer(8, 1.0)
-    with pytest.raises(ValueError, match="finite"):
-        quantizer.quantize([0.0, float("nan")], np.random.default_rng(0))
-    with pytest.raises(ValueError, match="count"):
+    with pytest.raises(ValueError, match='finite'):
+        quantizer.quantize([0.0, float('nan')], np.random.default_rng(0))
+    with pytest.raises(ValueError, match='count'):
         quantizer.dequantize_sum([1, 2], 0)
 
 
@@ -116,12 +132,12 @@ def test_packing_edges() -> None:
     assert pack_bits([5, 3], 4) == bytes([0x35])
     assert packed_size(3137, 15) == 5882
     assert float32_size(3137) == 12548
-    with pytest.raises(ValueError, match="does not fit in 4 bits"):
+    with pytest.raises(ValueError, match='does not fit in 4 bits'):
         pack_bits([16], 4)
-    with pytest.raises(ValueError, match="wrong length"):
-        unpack_bits(b"\x00\x00", 4, 5)
+    with pytest.raises(ValueError, match='wrong length'):
+        unpack_bits(b'\x00\x00', 4, 5)
     for bad in (0, 63):
-        with pytest.raises(ValueError, match="bits must be between"):
+        with pytest.raises(ValueError, match='bits must be between'):
             pack_bits([1], bad)
-    with pytest.raises(ValueError, match="length"):
+    with pytest.raises(ValueError, match='length'):
         packed_size(-1, 8)

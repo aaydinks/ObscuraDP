@@ -28,10 +28,12 @@ import obscuradp as odp
 
 generator = np.random.default_rng(1)
 participants = []
-for index, name in enumerate(("north", "south", "east")):
+for index, name in enumerate(('north', 'south', 'east')):
     features = generator.normal(size=(200, 6)).astype(np.float32)
     outcome = (features[:, 0] > 0.5).astype(np.float32)
-    participants.append(odp.tables.make_client_data(name, features, outcome, seed=index))
+    participants.append(
+        odp.tables.make_client_data(name, features, outcome, seed=index)
+    )
 
 
 def upload(secure_sum):
@@ -48,10 +50,12 @@ def upload(secure_sum):
 
 plain = upload(None)
 masked = upload(odp.PairwiseMasking())
-print("plain numbers:", int(plain["upload_bytes_per_round"]), "bytes per round")
-print("through the secure sum:", int(masked["upload_bytes_per_round"]), "bytes per round")
-print("share of the plain size:", round(masked["ratio"], 2))
-print("sent once, at the start:", int(masked["setup_bytes"]), "bytes")
+print('plain numbers:', int(plain['upload_bytes_per_round']), 'bytes per round')
+print(
+    'through the secure sum:', int(masked['upload_bytes_per_round']), 'bytes per round'
+)
+print('share of the plain size:', round(masked['ratio'], 2))
+print('sent once, at the start:', int(masked['setup_bytes']), 'bytes')
 ```
 
 ## What to change first

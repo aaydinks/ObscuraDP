@@ -37,14 +37,14 @@ def get_sigma(
         return _SIGMA_CACHE[key]
     sample_rate = min(1.0, batch_size / n_local)
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", category=UserWarning)
+        warnings.simplefilter('ignore', category=UserWarning)
         sigma = float(
             get_noise_multiplier(
                 target_epsilon=epsilon,
                 target_delta=cfg.target_delta,
                 sample_rate=sample_rate,
                 epochs=epochs,
-                accountant="rdp",
+                accountant='rdp',
             )
         )
     _SIGMA_CACHE[key] = sigma
@@ -103,8 +103,8 @@ def make_private(
     from opacus import PrivacyEngine
 
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore", category=UserWarning)
-        engine = PrivacyEngine(accountant="rdp")
+        warnings.simplefilter('ignore', category=UserWarning)
+        engine = PrivacyEngine(accountant='rdp')
         model, optimizer, loader = engine.make_private(
             module=model,
             optimizer=optimizer,

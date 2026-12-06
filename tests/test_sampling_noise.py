@@ -58,9 +58,9 @@ def test_edges_and_repeatability() -> None:
     assert a.tolist() == sorted(a.tolist())
     assert a.dtype == torch.int64
     for rate in (0.0, -0.1, 1.5):
-        with pytest.raises(ValueError, match="sampling_rate"):
+        with pytest.raises(ValueError, match='sampling_rate'):
             poisson_sample(5, rate, _generator(0))
-    with pytest.raises(ValueError, match="n_records"):
+    with pytest.raises(ValueError, match='n_records'):
         poisson_sample(-1, 0.5, _generator(0))
 
 
@@ -73,8 +73,12 @@ def test_noise_has_the_stated_mean_and_spread() -> None:
     # The sample standard deviation is within 0.16% (one sigma) of the truth.
     assert float(noise.std()) == pytest.approx(spread, rel=0.008)
     # Gaussian shape: 68.27% within one standard deviation, 0.27% beyond three.
-    assert float((noise.abs() < spread).double().mean()) == pytest.approx(0.6827, abs=0.005)
-    assert float((noise.abs() > 3 * spread).double().mean()) == pytest.approx(0.0027, abs=0.0006)
+    assert float((noise.abs() < spread).double().mean()) == pytest.approx(
+        0.6827, abs=0.005
+    )
+    assert float((noise.abs() > 3 * spread).double().mean()) == pytest.approx(
+        0.0027, abs=0.0006
+    )
 
 
 def test_noise_edges() -> None:
@@ -83,10 +87,11 @@ def test_noise_edges() -> None:
     assert gaussian_noise((), 1.0, _generator(6)).shape == ()
     assert torch.equal(gaussian_noise((4,), 0.0, _generator(6)), torch.zeros(4))
     assert torch.equal(
-        gaussian_noise((4,), 1.0, _generator(7)), gaussian_noise((4,), 1.0, _generator(7))
+        gaussian_noise((4,), 1.0, _generator(7)),
+        gaussian_noise((4,), 1.0, _generator(7)),
     )
-    for bad in (-1.0, float("nan")):
-        with pytest.raises(ValueError, match="standard_deviation"):
+    for bad in (-1.0, float('nan')):
+        with pytest.raises(ValueError, match='standard_deviation'):
             gaussian_noise((4,), bad, _generator(6))
 
 

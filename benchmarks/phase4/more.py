@@ -46,25 +46,35 @@ from obscuradp.audit.membership import (
     count_guesses,
     measured_advantage,
 )
-from obscuradp.mechanisms.dpsgd import clipped_sum, per_record_gradients, private_gradient
+from obscuradp.mechanisms.dpsgd import (
+    clipped_sum,
+    per_record_gradients,
+    private_gradient,
+)
 from obscuradp.results import make_result
 from obscuradp.seeding import numpy_generator, torch_generator
 from obscuradp.tables import ClientData
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parents[1] / "benchmarks" / "results" / "phase4" / "more"
+RESULTS = HERE.parents[1] / 'benchmarks' / 'results' / 'phase4' / 'more'
 
-SPLIT_SEED = 42  # one split of each table for all shadow runs (the first seed of Phase 2)
+SPLIT_SEED = (
+    42  # one split of each table for all shadow runs (the first seed of Phase 2)
+)
 SHADOW_SEEDS = tuple(range(200, 232))
 # For a pooled lower limit: these runs are attacked, the others are only learned from.
 POOLED_TARGETS = tuple(range(16))
 GUESS_SHARE = 0.05  # as fixed by the pilot of step S15, before any run of this step
 RARE_SEEDS = tuple(range(300, 330))
 # (arm, total budget): no protection, and the default plan at two budgets.
-PROTECTION: tuple[tuple[str, float | None], ...] = (("none", None), ("local", 1.0), ("local", 8.0))
+PROTECTION: tuple[tuple[str, float | None], ...] = (
+    ('none', None),
+    ('local', 1.0),
+    ('local', 8.0),
+)
 HIDDEN_COLUMNS = {
-    "stroke": ("hypertension", "heart_disease", "ever_married"),
-    "loan": ("self_employed", "education"),
+    'stroke': ('hypertension', 'heart_disease', 'ever_married'),
+    'loan': ('self_employed', 'education'),
 }
 INVERSION_RECORDS = 200
 INVERSION_BATCH = 32
@@ -76,20 +86,27 @@ def _setting(
     for setting in settings_for(dataset, seed, quick=quick):
         if (setting.model, setting.arm, setting.epsilon) == (model, arm, epsilon):
             return setting
-    raise ValueError("no such cell")
+    raise ValueError('no such cell')
 
 
 def cell_name(dataset: str, model: str, arm: str, epsilon: float | None) -> str:
-    return f"{dataset}_{model}_{arm}_eps-{'none' if epsilon is None else f'{epsilon:g}'}"
+    return (
+        f'{dataset}_{model}_{arm}_eps-{"none" if epsilon is None else f"{epsilon:g}"}'
+    )
 
 
 def _write(
-    path: Path, kind: str, config: dict[str, Any], seeds: list[int], data: dict[str, Any]
+    path: Path,
+    kind: str,
+    config: dict[str, Any],
+    seeds: list[int],
+    data: dict[str, Any],
 ) -> None:
     record = make_result(kind=kind, config=config, seeds=seeds, data=data)
-    scratch = path.with_suffix(".part")
+    scratch = path.with_suffix('.part')
     scratch.write_text(
-        json.dumps(record, sort_keys=True, allow_nan=False, separators=(",", ":")) + "\n"
+        json.dumps(record, sort_keys=True, allow_nan=False, separators=(',', ':'))
+        + '\n'
     )
     scratch.replace(path)
 
@@ -98,16 +115,22 @@ def _write(
 
 
 def _hidden_column_figures(
-    dataset: str, clients: list[ClientData], setting: Setting, state: Any, kept: np.ndarray
+    dataset: str,
+    clients: list[ClientData],
+    setting: Setting,
+    state: Any,
+    kept: np.ndarray,
 ) -> dict[str, dict[str, float]]:
     """How well a hidden column is guessed with this run's model, for used and unused rows."""
     schema = SCHEMAS[dataset]
     features = np.concatenate([client.train_x for client in clients])
     labels = np.concatenate([client.train_y for client in clients])
     known_x = np.concatenate([client.validation_x for client in clients])
-    simulation = builder(setting)(clients, {client.name: client.n_train for client in clients})
+    simulation = builder(setting)(
+        clients, {client.name: client.n_train for client in clients}
+    )
     judge = simulation.model_fn()
-    from_logits = not bool(getattr(judge, "probability_output", True))
+    from_logits = not bool(getattr(judge, 'probability_output', True))
     figures = {}
     for name in HIDDEN_COLUMNS[dataset]:
         hidden = attribute.attribute_from_schema(schema, name)
@@ -122,17 +145,23 @@ def _hidden_column_figures(
         model_alone = attribute.infer_with_model(likelihood)
         count = len(hidden.values)
         figures[name] = {
-            "used": attribute.balanced_accuracy(truth[kept], with_model[kept], count),
-            "unused": attribute.balanced_accuracy(truth[~kept], with_model[~kept], count),
-            "model_alone_used": attribute.balanced_accuracy(truth[kept], model_alone[kept], count),
-            "model_alone_unused": attribute.balanced_accuracy(
+            'used': attribute.balanced_accuracy(truth[kept], with_model[kept], count),
+            'unused': attribute.balanced_accuracy(
+                truth[~kept], with_model[~kept], count
+            ),
+            'model_alone_used': attribute.balanced_accuracy(
+                truth[kept], model_alone[kept], count
+            ),
+            'model_alone_unused': attribute.balanced_accuracy(
                 truth[~kept], model_alone[~kept], count
             ),
         }
     return figures
 
 
-def _without_model(dataset: str, clients: list[ClientData]) -> dict[str, dict[str, float]]:
+def _without_model(
+    dataset: str, clients: list[ClientData]
+) -> dict[str, dict[str, float]]:
     """The attacker without any model: the hidden column guessed from the others and the outcome."""
     features = np.concatenate([client.train_x for client in clients])
     labels = np.concatenate([client.train_y for client in clients])
@@ -146,30 +175,36 @@ def _without_model(dataset: str, clients: list[ClientData]) -> dict[str, dict[st
         blind = attribute.fit_imputer(hidden, known_x).guess(features)
         share = float(np.mean(truth == 1))
         figures[name] = {
-            "with_outcome": attribute.balanced_accuracy(truth, guess, len(hidden.values)),
-            "without_outcome": attribute.balanced_accuracy(truth, blind, len(hidden.values)),
-            "share_of_second_value": share,
-            "second_value": hidden.labels[1],
+            'with_outcome': attribute.balanced_accuracy(
+                truth, guess, len(hidden.values)
+            ),
+            'without_outcome': attribute.balanced_accuracy(
+                truth, blind, len(hidden.values)
+            ),
+            'share_of_second_value': share,
+            'second_value': hidden.labels[1],
         }
     return figures
 
 
-def _advantages(scores: np.ndarray, kept: np.ndarray, labels: np.ndarray) -> dict[str, float]:
+def _advantages(
+    scores: np.ndarray, kept: np.ndarray, labels: np.ndarray
+) -> dict[str, float]:
     rare = labels > 0.5
     return {
-        "all": measured_advantage(scores, kept),
-        "label_1": measured_advantage(scores[rare], kept[rare]),
-        "label_0": measured_advantage(scores[~rare], kept[~rare]),
+        'all': measured_advantage(scores, kept),
+        'label_1': measured_advantage(scores[rare], kept[rare]),
+        'label_0': measured_advantage(scores[~rare], kept[~rare]),
     }
 
 
 def shadow_cell(task: tuple[str, str, str, float | None, bool, str, str]) -> str:
     """All shadow runs of one cell, their attacks, and the hidden-column guesses."""
     dataset, model, arm, epsilon, quick, directory, cache = task
-    warnings.simplefilter("ignore")
+    warnings.simplefilter('ignore')
     torch.set_num_threads(1)
     name = cell_name(dataset, model, arm, epsilon)
-    path = Path(directory) / f"shadow_{name}.json"
+    path = Path(directory) / f'shadow_{name}.json'
     if path.exists():
         return name
     seeds = SHADOW_SEEDS[:8] if quick else SHADOW_SEEDS
@@ -180,54 +215,65 @@ def shadow_cell(task: tuple[str, str, str, float | None, bool, str, str]) -> str
     confidence, kept, runs = [], [], []
     labels = np.concatenate([client.train_y for client in clients]).astype(np.float64)
     for seed in seeds:
-        saved = Path(cache) / f"{name}_{'quick_' if quick else ''}seed-{seed}.npz"
+        saved = Path(cache) / f'{name}_{"quick_" if quick else ""}seed-{seed}.npz'
         if saved.exists():
             with np.load(saved, allow_pickle=False) as data:
-                confidence.append(data["confidence"])
-                kept.append(data["kept"])
-                runs.append(json.loads(str(data["figures"])))
+                confidence.append(data['confidence'])
+                kept.append(data['kept'])
+                runs.append(json.loads(str(data['figures'])))
             continue
         half = shadow.random_half_run(build, clients, seed)
         report = half.result.report
         figures = {
-            "seed": seed,
-            "epsilon": None if report is None else report.epsilon,
-            "delta": None if report is None else report.policy.delta,
-            "ceiling_mechanism": None if report is None else report.advantage_ceiling,
-            "seconds": round(half.result.seconds, 2),
-            "hidden_columns": _hidden_column_figures(
+            'seed': seed,
+            'epsilon': None if report is None else report.epsilon,
+            'delta': None if report is None else report.policy.delta,
+            'ceiling_mechanism': None if report is None else report.advantage_ceiling,
+            'seconds': round(half.result.seconds, 2),
+            'hidden_columns': _hidden_column_figures(
                 dataset, clients, setting, half.result.state, half.kept
             ),
             # The plain look at the fit, for comparison: one cut-off for all records.
-            "plain_advantage": _advantages(half.confidence, half.kept, labels),
+            'plain_advantage': _advantages(half.confidence, half.kept, labels),
         }
-        np.savez(saved, confidence=half.confidence, kept=half.kept, figures=json.dumps(figures))
+        np.savez(
+            saved,
+            confidence=half.confidence,
+            kept=half.kept,
+            figures=json.dumps(figures),
+        )
         confidence.append(half.confidence)
         kept.append(half.kept)
         runs.append(figures)
     values, inside = np.stack(confidence), np.stack(kept)
     # Every run attacked in turn, with all the others as its shadows.
     for run, scores in shadow.attack_each_run(values, inside).items():
-        runs[run]["shadow_advantage"] = _advantages(scores, inside[run], labels)
+        runs[run]['shadow_advantage'] = _advantages(scores, inside[run], labels)
     # The first runs attacked with only the last ones as shadows: guesses that may be pooled.
     others = [run for run in range(len(seeds)) if run not in targets]
     pooled = shadow.attack_each_run(values, inside, targets=targets, shadows=others)
     for run, scores in pooled.items():
-        runs[run]["pooled"] = {
-            "canaries": int(scores.size),
-            "guesses": list(count_guesses(scores, inside[run], GUESS_SHARE)),
-            "advantage": measured_advantage(scores, inside[run]),
+        runs[run]['pooled'] = {
+            'canaries': int(scores.size),
+            'guesses': list(count_guesses(scores, inside[run], GUESS_SHARE)),
+            'advantage': measured_advantage(scores, inside[run]),
         }
     _write(
         path,
-        "phase4_shadow_cell",
-        {"dataset": dataset, "model": model, "arm": arm, "epsilon": epsilon, "quick": quick},
+        'phase4_shadow_cell',
+        {
+            'dataset': dataset,
+            'model': model,
+            'arm': arm,
+            'epsilon': epsilon,
+            'quick': quick,
+        },
         list(seeds),
         {
-            "runs": runs,
-            "rows": int(labels.size),
-            "rows_label_1": int((labels > 0.5).sum()),
-            "without_model": _without_model(dataset, clients),
+            'runs': runs,
+            'rows': int(labels.size),
+            'rows_label_1': int((labels > 0.5).sum()),
+            'without_model': _without_model(dataset, clients),
         },
     )
     return name
@@ -236,7 +282,9 @@ def shadow_cell(task: tuple[str, str, str, float | None, bool, str, str]) -> str
 # ---------------------------------------------------------------------- the rare rows apart
 
 
-def _rare_and_as_many_common(clients: list[ClientData], seed: int) -> dict[str, np.ndarray]:
+def _rare_and_as_many_common(
+    clients: list[ClientData], seed: int
+) -> dict[str, np.ndarray]:
     """Per participant: every row of the rare class and equally many rows of the other."""
     eligible = {}
     for index, client in enumerate(clients):
@@ -245,7 +293,9 @@ def _rare_and_as_many_common(clients: list[ClientData], seed: int) -> dict[str, 
         count = min(rare.size, common.size)
         if count == 0:
             continue
-        picked = numpy_generator(seed, "canary", 1000 + index).choice(common, count, replace=False)
+        picked = numpy_generator(seed, 'canary', 1000 + index).choice(
+            common, count, replace=False
+        )
         eligible[client.name] = np.concatenate([rare, picked])
     return eligible
 
@@ -253,33 +303,39 @@ def _rare_and_as_many_common(clients: list[ClientData], seed: int) -> dict[str, 
 def rare_seed(task: tuple[int, bool, str]) -> str:
     """The stroke audit with the rare rows as test records, for one seed."""
     seed, quick, directory = task
-    warnings.simplefilter("ignore")
-    path = Path(directory) / f"rare_stroke_seed-{seed}.json"
+    warnings.simplefilter('ignore')
+    path = Path(directory) / f'rare_stroke_seed-{seed}.json'
     if path.exists():
         return path.stem
-    clients = make_clients("stroke", seed)
+    clients = make_clients('stroke', seed)
     eligible = _rare_and_as_many_common(clients, seed)
     cells = {}
     for model in MODELS:
         for epsilon in (1.0, 8.0):
             run = audit_setting(
-                _setting("stroke", model, "local", epsilon, seed, quick), clients, eligible
+                _setting('stroke', model, 'local', epsilon, seed, quick),
+                clients,
+                eligible,
             )
             rare = run.labels > 0.5
             report = run.result.report
             assert report is not None
-            cells[cell_name("stroke", model, "local", epsilon)] = {
-                "canaries": int(run.kept.size),
-                "canaries_label_1": int(rare.sum()),
-                "epsilon": report.epsilon,
-                "ceiling_mechanism": report.advantage_ceiling,
-                "advantage": {
+            cells[cell_name('stroke', model, 'local', epsilon)] = {
+                'canaries': int(run.kept.size),
+                'canaries_label_1': int(rare.sum()),
+                'epsilon': report.epsilon,
+                'ceiling_mechanism': report.advantage_ceiling,
+                'advantage': {
                     attack: _advantages(run.scores[attack], run.kept, run.labels)
                     for attack in (ATTACK_UPDATES, ATTACK_FINAL_MODEL)
                 },
             }
     _write(
-        path, "phase4_rare_seed", {"dataset": "stroke", "quick": quick}, [seed], {"cells": cells}
+        path,
+        'phase4_rare_seed',
+        {'dataset': 'stroke', 'quick': quick},
+        [seed],
+        {'cells': cells},
     )
     return path.stem
 
@@ -288,15 +344,15 @@ def rare_seed(task: tuple[int, bool, str]) -> str:
 
 
 def _loss(output: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-    return torch.nn.functional.binary_cross_entropy(output, target, reduction="none")
+    return torch.nn.functional.binary_cross_entropy(output, target, reduction='none')
 
 
 def inversion_part(directory: str, quick: bool) -> str:
     """One record alone in an update, as each plan shows it, and what can be read back."""
-    path = Path(directory) / "inversion.json"
+    path = Path(directory) / 'inversion.json'
     if path.exists():
         return path.stem
-    warnings.simplefilter("ignore")
+    warnings.simplefilter('ignore')
     torch.set_num_threads(1)
     cells = {}
     count = 20 if quick else INVERSION_RECORDS
@@ -309,27 +365,38 @@ def inversion_part(directory: str, quick: bool) -> str:
         for model_name in MODELS:
             sigmas = {}
             for epsilon in (1.0, 8.0):
-                setting = _setting(dataset, model_name, "local", epsilon, SPLIT_SEED, quick)
-                simulation = builder(setting)(clients, {c.name: c.n_train for c in clients})
-                sigmas[epsilon] = simulation.calibrations()[largest.name].noise_multiplier
+                setting = _setting(
+                    dataset, model_name, 'local', epsilon, SPLIT_SEED, quick
+                )
+                simulation = builder(setting)(
+                    clients, {c.name: c.n_train for c in clients}
+                )
+                sigmas[epsilon] = simulation.calibrations()[
+                    largest.name
+                ].noise_multiplier
                 clip = setting.clip_norm
             torch.manual_seed(0)
             model = simulation.model_fn()
-            noise = torch_generator(0, "noise", 0)
-            order = numpy_generator(0, "sampling", 0).permutation(largest.n_train)
+            noise = torch_generator(0, 'noise', 0)
+            order = numpy_generator(0, 'sampling', 0).permutation(largest.n_train)
             errors: dict[str, list[float]] = {
-                "alone, no protection": [],
-                "alone, default plan, budget 8": [],
-                "alone, default plan, budget 1": [],
-                f"one of {INVERSION_BATCH}, no protection": [],
-                "no update at all (the average record)": [],
+                'alone, no protection': [],
+                'alone, default plan, budget 8': [],
+                'alone, default plan, budget 1': [],
+                f'one of {INVERSION_BATCH}, no protection': [],
+                'no update at all (the average record)': [],
             }
             for position in order[:count]:
-                x, y = features[position : position + 1], targets[position : position + 1]
+                x, y = (
+                    features[position : position + 1],
+                    targets[position : position + 1],
+                )
                 truth = x[0].numpy()
                 alone = clipped_sum(per_record_gradients(model, _loss, x, y), 1e9)
-                errors["alone, no protection"].append(
-                    inversion.reconstruction_error(truth, inversion.reconstruct_input(alone, model))
+                errors['alone, no protection'].append(
+                    inversion.reconstruction_error(
+                        truth, inversion.reconstruct_input(alone, model)
+                    )
                 )
                 for epsilon in (8.0, 1.0):
                     noisy = private_gradient(
@@ -342,33 +409,41 @@ def inversion_part(directory: str, quick: bool) -> str:
                         expected_batch_size=1.0,
                         generator=noise,
                     )
-                    errors[f"alone, default plan, budget {epsilon:g}"].append(
+                    errors[f'alone, default plan, budget {epsilon:g}'].append(
                         inversion.reconstruction_error(
                             truth, inversion.reconstruct_input(noisy, model)
                         )
                     )
-                others = numpy_generator(0, "sampling", 1, int(position)).choice(
+                others = numpy_generator(0, 'sampling', 1, int(position)).choice(
                     largest.n_train, INVERSION_BATCH - 1, replace=False
                 )
                 rows = np.concatenate([[position], others])
                 batch = clipped_sum(
-                    per_record_gradients(model, _loss, features[rows], targets[rows]), 1e9
+                    per_record_gradients(model, _loss, features[rows], targets[rows]),
+                    1e9,
                 )
-                errors[f"one of {INVERSION_BATCH}, no protection"].append(
-                    inversion.reconstruction_error(truth, inversion.reconstruct_input(batch, model))
+                errors[f'one of {INVERSION_BATCH}, no protection'].append(
+                    inversion.reconstruction_error(
+                        truth, inversion.reconstruct_input(batch, model)
+                    )
                 )
-                errors["no update at all (the average record)"].append(
+                errors['no update at all (the average record)'].append(
                     inversion.reconstruction_error(truth, mean_row)
                 )
-            cells[f"{dataset}_{model_name}"] = {
-                "records": count,
-                "noise_multiplier": {f"{eps:g}": sigma for eps, sigma in sigmas.items()},
-                "median_error": {key: float(np.median(value)) for key, value in errors.items()},
-                "share_within_10_percent": {
-                    key: float(np.mean(np.asarray(value) < 0.1)) for key, value in errors.items()
+            cells[f'{dataset}_{model_name}'] = {
+                'records': count,
+                'noise_multiplier': {
+                    f'{eps:g}': sigma for eps, sigma in sigmas.items()
+                },
+                'median_error': {
+                    key: float(np.median(value)) for key, value in errors.items()
+                },
+                'share_within_10_percent': {
+                    key: float(np.mean(np.asarray(value) < 0.1))
+                    for key, value in errors.items()
                 },
             }
-    _write(path, "phase4_inversion", {"quick": quick}, [SPLIT_SEED], {"cells": cells})
+    _write(path, 'phase4_inversion', {'quick': quick}, [SPLIT_SEED], {'cells': cells})
     return path.stem
 
 
@@ -377,27 +452,29 @@ def inversion_part(directory: str, quick: bool) -> str:
 
 def _dispatch(task: tuple[str, Any]) -> str:
     kind, arguments = task
-    if kind == "shadow":
+    if kind == 'shadow':
         return shadow_cell(arguments)
-    if kind == "rare":
+    if kind == 'rare':
         return rare_seed(arguments)
     return inversion_part(*arguments)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--quick", action="store_true", help="two rounds and few runs only")
-    parser.add_argument("--processes", type=int, default=4)
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument(
-        "--cache",
-        default=str(Path(tempfile.gettempdir()) / "obscuradp-phase4-more"),
-        help="where unfinished cells keep their runs (outside the repository)",
+        '--quick', action='store_true', help='two rounds and few runs only'
+    )
+    parser.add_argument('--processes', type=int, default=4)
+    parser.add_argument(
+        '--cache',
+        default=str(Path(tempfile.gettempdir()) / 'obscuradp-phase4-more'),
+        help='where unfinished cells keep their runs (outside the repository)',
     )
     args = parser.parse_args()
-    directory = RESULTS / "quick" if args.quick else RESULTS
+    directory = RESULTS / 'quick' if args.quick else RESULTS
     directory.mkdir(parents=True, exist_ok=True)
     Path(args.cache).mkdir(parents=True, exist_ok=True)
-    tasks: list[tuple[str, Any]] = [("inversion", (str(directory), args.quick))]
+    tasks: list[tuple[str, Any]] = [('inversion', (str(directory), args.quick))]
     # The longest cells first.
     for model in MODELS:
         for dataset in DATASETS:
@@ -406,16 +483,24 @@ def main() -> None:
                     continue
                 tasks.append(
                     (
-                        "shadow",
-                        (dataset, model, arm, epsilon, args.quick, str(directory), args.cache),
+                        'shadow',
+                        (
+                            dataset,
+                            model,
+                            arm,
+                            epsilon,
+                            args.quick,
+                            str(directory),
+                            args.cache,
+                        ),
                     )
                 )
     for seed in RARE_SEEDS[:1] if args.quick else RARE_SEEDS:
-        tasks.append(("rare", (seed, args.quick, str(directory))))
+        tasks.append(('rare', (seed, args.quick, str(directory))))
     with multiprocessing.Pool(args.processes) as pool:
         for name in pool.imap_unordered(_dispatch, tasks, chunksize=1):
-            print(f"finished {name}", flush=True)
+            print(f'finished {name}', flush=True)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

@@ -25,21 +25,21 @@ import math
 
 def _check_group(participants: int, max_colluding: int, max_dropouts: int) -> int:
     for name, value in (
-        ("participants", participants),
-        ("max_colluding", max_colluding),
-        ("max_dropouts", max_dropouts),
+        ('participants', participants),
+        ('max_colluding', max_colluding),
+        ('max_dropouts', max_dropouts),
     ):
         if isinstance(value, bool) or not isinstance(value, int):
-            raise ValueError(f"{name} must be a whole number")
+            raise ValueError(f'{name} must be a whole number')
     if participants < 2:
-        raise ValueError("shared noise needs at least two participants")
+        raise ValueError('shared noise needs at least two participants')
     if max_colluding < 0 or max_dropouts < 0:
-        raise ValueError("max_colluding and max_dropouts must not be negative")
+        raise ValueError('max_colluding and max_dropouts must not be negative')
     honest = participants - max_colluding - max_dropouts
     if honest < 1:
         raise ValueError(
-            f"with {participants} participants, {max_colluding} that may collude and "
-            f"{max_dropouts} that may be missing, nobody is left to supply the noise"
+            f'with {participants} participants, {max_colluding} that may collude and '
+            f'{max_dropouts} that may be missing, nobody is left to supply the noise'
         )
     return honest
 
@@ -54,8 +54,10 @@ def share_noise_multiplier(
 ) -> float:
     """The noise multiplier of one participant's slice: $\\sigma / \\sqrt{N - t - d}$."""
     if not noise_multiplier > 0.0:
-        raise ValueError("noise_multiplier must be positive")
-    return noise_multiplier / math.sqrt(_check_group(participants, max_colluding, max_dropouts))
+        raise ValueError('noise_multiplier must be positive')
+    return noise_multiplier / math.sqrt(
+        _check_group(participants, max_colluding, max_dropouts)
+    )
 
 
 def share_std(
@@ -67,7 +69,7 @@ def share_std(
 ) -> float:
     """Standard deviation of one participant's slice: $\\sigma C / \\sqrt{N - t - d}$."""
     if not clip_norm > 0.0:
-        raise ValueError("clip_norm must be positive")
+        raise ValueError('clip_norm must be positive')
     return clip_norm * share_noise_multiplier(
         noise_multiplier, participants, max_colluding, max_dropouts
     )
@@ -100,15 +102,17 @@ def effective_noise_multiplier(
     """
     honest = _check_group(participants, max_colluding, max_dropouts)
     if not noise_multiplier > 0.0:
-        raise ValueError("noise_multiplier must be positive")
+        raise ValueError('noise_multiplier must be positive')
     if isinstance(colluding, bool) or not isinstance(colluding, int):
-        raise ValueError("colluding must be a whole number")
+        raise ValueError('colluding must be a whole number')
     if not 0 <= colluding < participants:
-        raise ValueError("colluding must be between 0 and participants - 1")
+        raise ValueError('colluding must be between 0 and participants - 1')
     return noise_multiplier * math.sqrt((participants - colluding) / honest)
 
 
-def default_sum_bound(clip_norm: float, sampling_rate: float, largest_table: int) -> float:
+def default_sum_bound(
+    clip_norm: float, sampling_rate: float, largest_table: int
+) -> float:
     """A limit for each number of one participant's clipped gradient sum, from public facts.
 
     No number of a sum of $m$ clipped gradients can exceed $m C$ in size. The number of rows
@@ -118,11 +122,11 @@ def default_sum_bound(clip_norm: float, sampling_rate: float, largest_table: int
     the clipping norm, all of which are public.
     """
     if not clip_norm > 0.0:
-        raise ValueError("clip_norm must be positive")
+        raise ValueError('clip_norm must be positive')
     if not 0.0 < sampling_rate <= 1.0:
-        raise ValueError("sampling_rate must be in (0, 1]")
+        raise ValueError('sampling_rate must be in (0, 1]')
     if largest_table < 1:
-        raise ValueError("largest_table must be at least 1")
+        raise ValueError('largest_table must be at least 1')
     mean = sampling_rate * largest_table
     spread = math.sqrt(mean * (1.0 - sampling_rate))
     return clip_norm * min(float(largest_table), mean + 10.0 * spread + 10.0)

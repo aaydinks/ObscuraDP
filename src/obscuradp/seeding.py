@@ -17,16 +17,16 @@ import torch
 
 # Fixed numbers for each purpose, so adding a purpose never changes the seeds of the others.
 PURPOSES = {
-    "init": 0,
-    "partition": 1,
-    "train": 2,
-    "sampling": 3,
-    "noise": 4,
-    "mask": 5,
-    "evaluation": 6,
-    "data": 7,
-    "quantize": 8,
-    "canary": 9,
+    'init': 0,
+    'partition': 1,
+    'train': 2,
+    'sampling': 3,
+    'noise': 4,
+    'mask': 5,
+    'evaluation': 6,
+    'data': 7,
+    'quantize': 8,
+    'canary': 9,
 }
 
 
@@ -37,12 +37,14 @@ def derive_seed(root: int, purpose: str, *path: int) -> int:
     Different ``(purpose, path)`` pairs give statistically independent seeds.
     """
     if root < 0:
-        raise ValueError("root seed must not be negative")
+        raise ValueError('root seed must not be negative')
     if purpose not in PURPOSES:
-        raise ValueError(f"unknown purpose {purpose!r}; use one of {sorted(PURPOSES)}")
+        raise ValueError(f'unknown purpose {purpose!r}; use one of {sorted(PURPOSES)}')
     if any(part < 0 for part in path):
-        raise ValueError("path entries must not be negative")
-    sequence = np.random.SeedSequence(entropy=root, spawn_key=(PURPOSES[purpose], *path))
+        raise ValueError('path entries must not be negative')
+    sequence = np.random.SeedSequence(
+        entropy=root, spawn_key=(PURPOSES[purpose], *path)
+    )
     return int(sequence.generate_state(1, dtype=np.uint64)[0] >> np.uint64(1))
 
 

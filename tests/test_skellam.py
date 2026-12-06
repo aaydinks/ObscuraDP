@@ -76,13 +76,18 @@ def _exact_renyi(order: float, variance: float, shift: int) -> float:
 def _exact_delta(epsilon: float, variance: float, shift: int) -> float:
     """Exact $\\delta$ at ``epsilon`` for one release of a number moved by ``shift``."""
     points = _points(variance, shift)
-    moved, still = np.exp(_log_pmf(variance, shift, points)), np.exp(_log_pmf(variance, 0, points))
+    moved, still = (
+        np.exp(_log_pmf(variance, shift, points)),
+        np.exp(_log_pmf(variance, 0, points)),
+    )
     return float(np.clip(moved - math.exp(epsilon) * still, 0.0, None).sum())
 
 
-@pytest.mark.parametrize("variance", [1.0, 2.0, 4.0, 10.0, 40.0, 200.0, 2000.0])
-@pytest.mark.parametrize("shift", [1, 2, 3, 5, 10, 30])
-def test_the_formula_is_never_below_the_exact_value(variance: float, shift: int) -> None:
+@pytest.mark.parametrize('variance', [1.0, 2.0, 4.0, 10.0, 40.0, 200.0, 2000.0])
+@pytest.mark.parametrize('shift', [1, 2, 3, 5, 10, 30])
+def test_the_formula_is_never_below_the_exact_value(
+    variance: float, shift: int
+) -> None:
     for order in (2, 3, 5, 8, 16, 32, 64):
         exact = _exact_renyi(order, variance, shift)
         limit = skellam_rdp(order, variance, float(shift), float(shift))
@@ -120,7 +125,9 @@ def test_the_formula_holds_in_many_dimensions() -> None:
     assert worst > 0.9  # and the limit is nearly reached somewhere
 
 
-@pytest.mark.parametrize(("variance", "shift"), [(50.0, 2), (200.0, 5), (14.0 * 900.0, 30)])
+@pytest.mark.parametrize(
+    ('variance', 'shift'), [(50.0, 2), (200.0, 5), (14.0 * 900.0, 30)]
+)
 def test_the_reported_budget_covers_the_exact_leak_of_one_release(
     variance: float, shift: int
 ) -> None:
@@ -135,12 +142,18 @@ def test_the_formula_has_the_form_of_the_paper() -> None:
     """Corollary 3.6 of Agarwal, Kairouz and Liu (2021), with the variance as its parameter."""
     order, variance, l2, l1 = 7, 50.0, 3.0, 5.0
     first = order * l2**2 / (2 * variance)
-    second = min(((2 * order - 1) * l2**2 + 6 * l1) / (4 * variance**2), 3 * l1 / (2 * variance))
+    second = min(
+        ((2 * order - 1) * l2**2 + 6 * l1) / (4 * variance**2), 3 * l1 / (2 * variance)
+    )
     assert skellam_rdp(order, variance, l2, l1) == pytest.approx(first + second)
     # The first part is the curve of Gaussian noise; the rest fades as the noise grows.
-    assert skellam_rdp(order, 1e9, l2, l1) == pytest.approx(order * l2**2 / 2e9, rel=1e-6)
+    assert skellam_rdp(order, 1e9, l2, l1) == pytest.approx(
+        order * l2**2 / 2e9, rel=1e-6
+    )
     # Little noise: the second form of the correction is the smaller one.
-    assert skellam_rdp(order, 0.5, l2, l1) == pytest.approx(order * l2**2 / 1.0 + 3 * l1 / 1.0)
+    assert skellam_rdp(order, 0.5, l2, l1) == pytest.approx(
+        order * l2**2 / 1.0 + 3 * l1 / 1.0
+    )
 
 
 def test_only_whole_number_orders_are_accepted() -> None:
@@ -148,11 +161,11 @@ def test_only_whole_number_orders_are_accepted() -> None:
     assert all(isinstance(order, int) and order >= 2 for order in ORDERS)
     assert list(ORDERS) == sorted(set(ORDERS))
     for order in (1, 2.5, True, 0):
-        with pytest.raises(ValueError, match="whole number above 1"):
+        with pytest.raises(ValueError, match='whole number above 1'):
             skellam_rdp(order, 10.0, 1.0, 1.0)  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="variance"):
+    with pytest.raises(ValueError, match='variance'):
         skellam_rdp(2, 0.0, 1.0, 1.0)
-    with pytest.raises(ValueError, match="sensitivities"):
+    with pytest.raises(ValueError, match='sensitivities'):
         skellam_rdp(2, 1.0, 0.0, 1.0)
 
 
@@ -168,24 +181,26 @@ def test_a_whole_number_release_is_a_record_like_the_others() -> None:
     assert event.noise_multiplier == pytest.approx(4.0)
     assert event.repetitions == 3
     assert event.with_repetitions(7).count == 7
-    assert event.with_noise_multiplier(8.0).variance == pytest.approx(4.0 * event.variance)
+    assert event.with_noise_multiplier(8.0).variance == pytest.approx(
+        4.0 * event.variance
+    )
     assert event_from_dict(event.to_dict()) == event
-    assert event.to_dict()["mechanism"] == "skellam"
+    assert event.to_dict()['mechanism'] == 'skellam'
     merged = merge_events([event, _release(4.0, 2), GaussianEvent(4.0, 1)])
     assert merged == (_release(4.0, 5), GaussianEvent(4.0, 1))
     for arguments, message in (
-        ((0.0, 1.0, 1.0), "variance"),
-        ((math.inf, 1.0, 1.0), "variance"),
-        ((1.0, 0.0, 1.0), "sensitivities"),
-        ((1.0, 2.0, 1.0), "cannot be below"),
+        ((0.0, 1.0, 1.0), 'variance'),
+        ((math.inf, 1.0, 1.0), 'variance'),
+        ((1.0, 0.0, 1.0), 'sensitivities'),
+        ((1.0, 2.0, 1.0), 'cannot be below'),
     ):
         with pytest.raises(ValueError, match=message):
             SkellamEvent(*arguments)
-    with pytest.raises(ValueError, match="count"):
+    with pytest.raises(ValueError, match='count'):
         SkellamEvent(1.0, 1.0, 1.0, -1)
 
 
-@pytest.mark.parametrize(("multiplier", "count"), [(3.73, 1), (17.0, 20), (40.0, 100)])
+@pytest.mark.parametrize(('multiplier', 'count'), [(3.73, 1), (17.0, 20), (40.0, 100)])
 def test_whole_number_noise_costs_a_little_more_than_gaussian_noise(
     multiplier: float, count: int
 ) -> None:
@@ -209,11 +224,13 @@ def test_the_cross_check_knows_there_is_one_method_only() -> None:
     assert check.problems() == []
     assert check.epsilon == check.rdp
     assert check.pld_lower < check.pld_upper
-    assert "one counting method is proven" in check.warnings()[0]
+    assert 'one counting method is proven' in check.warnings()[0]
     assert not cross_check([GaussianEvent(17.0, 20)], DELTA).single_method
     # The remaining rule still bites: a reference figure above the reported one is an error.
-    broken = type(check)(DELTA, pld_upper=1.0, pld_lower=1.2, rdp=1.0, single_method=True)
-    assert any("above its upper estimate" in text for text in broken.problems())
+    broken = type(check)(
+        DELTA, pld_upper=1.0, pld_lower=1.2, rdp=1.0, single_method=True
+    )
+    assert any('above its upper estimate' in text for text in broken.problems())
     wide = type(check)(DELTA, pld_upper=1.0, pld_lower=0.5, rdp=1.0, single_method=True)
     assert wide.problems() == []
 
@@ -260,31 +277,34 @@ def test_the_noise_level_is_searched_for_the_whole_run() -> None:
     # About eight to nine percent more noise than Gaussian noise counted the tight way.
     assert 16.0 < result.noise_multiplier < 19.5
     assert calibrate_skellam(1.0, DELTA, 20, 30.0, 900.0) is result
-    assert calibrate_skellam(0.5, DELTA, 20, 30.0, 900.0).noise_multiplier > result.noise_multiplier
+    assert (
+        calibrate_skellam(0.5, DELTA, 20, 30.0, 900.0).noise_multiplier
+        > result.noise_multiplier
+    )
     for arguments, message in (
-        ((0.0, DELTA, 20, 30.0, 900.0), "target_epsilon"),
-        ((1.0, DELTA, 0, 30.0, 900.0), "steps"),
-        ((1e-9, DELTA, 20, 30.0, 900.0), "no noise level"),
+        ((0.0, DELTA, 20, 30.0, 900.0), 'target_epsilon'),
+        ((1.0, DELTA, 0, 30.0, 900.0), 'steps'),
+        ((1e-9, DELTA, 20, 30.0, 900.0), 'no noise level'),
     ):
         with pytest.raises(ValueError, match=message):
             calibrate_skellam(*arguments)
-    with pytest.raises(ValueError, match="relative_tolerance"):
+    with pytest.raises(ValueError, match='relative_tolerance'):
         calibrate_skellam(1.0, DELTA, 20, 30.0, 900.0, relative_tolerance=2.0)
 
 
 def test_the_ledger_refuses_one_release_too_many() -> None:
     planned = calibrate_skellam(1.0, DELTA, 5, 30.0, 900.0)
     ledger = PrivacyLedger(PrivacyPolicy(1.0, DELTA))
-    ledger.plan("site", [planned.event])
+    ledger.plan('site', [planned.event])
     one = planned.event.with_repetitions(1)
     for _ in range(5):
-        ledger.charge("site", one)
-    assert 0.995 < ledger.spent("site") <= 1.0
+        ledger.charge('site', one)
+    assert 0.995 < ledger.spent('site') <= 1.0
     with pytest.raises(BudgetExceeded):
-        ledger.charge("site", one)
-    assert ledger.events("site") == (planned.event,)
+        ledger.charge('site', one)
+    assert ledger.events('site') == (planned.event,)
     rebuilt = PrivacyLedger.from_dict(ledger.to_dict())
-    assert rebuilt.events("site") == (planned.event,)
+    assert rebuilt.events('site') == (planned.event,)
 
 
 # --------------------------------------------------------------------------- rounding
@@ -305,13 +325,15 @@ def test_the_grid_is_planned_from_the_size_of_the_model_only() -> None:
     step = plan_integer_step(3000)
     coarser = step.scale - 2.0
     assert math.sqrt(rounded_length_limit(coarser, 3000)) / coarser > MAX_INFLATION
-    assert plan_integer_step(129, max_inflation=1.5).scale < plan_integer_step(129).scale
-    for arguments, message in (((0,), "dimension"), ((10, 1.0), "max_inflation")):
+    assert (
+        plan_integer_step(129, max_inflation=1.5).scale < plan_integer_step(129).scale
+    )
+    for arguments, message in (((0,), 'dimension'), ((10, 1.0), 'max_inflation')):
         with pytest.raises(ValueError, match=message):
             plan_integer_step(*arguments)
-    with pytest.raises(ValueError, match="scale"):
+    with pytest.raises(ValueError, match='scale'):
         rounded_length_limit(0.0, 5)
-    with pytest.raises(ValueError, match="dimension"):
+    with pytest.raises(ValueError, match='dimension'):
         rounded_length_limit(5.0, 0)
 
 
@@ -344,7 +366,9 @@ def test_no_rounded_row_is_ever_longer_than_the_limit(
         assert np.all(np.abs(rounded - values) < 1.0)
 
 
-def test_rounding_is_right_on_average_and_rows_that_are_too_long_count_for_nothing() -> None:
+def test_rounding_is_right_on_average_and_rows_that_are_too_long_count_for_nothing() -> (
+    None
+):
     generator = np.random.default_rng(1)
     step = plan_integer_step(50)
     row = generator.normal(size=50)
@@ -352,13 +376,15 @@ def test_rounding_is_right_on_average_and_rows_that_are_too_long_count_for_nothi
     many = round_records(np.tile(row, (20_000, 1)), step.l2_squared, generator)
     assert np.abs(many.mean(axis=0) - row).max() < 0.03
     assert len({tuple(r) for r in many[:50]}) > 1  # the rounding is random
-    assert not round_records(np.tile(row * 40, (3, 1)), step.l2_squared, generator).any()
+    assert not round_records(
+        np.tile(row * 40, (3, 1)), step.l2_squared, generator
+    ).any()
     assert round_records(np.zeros((0, 4)), 9, generator).shape == (0, 4)
     for values, limit, message in (
-        (np.zeros(4), 9, "matrix"),
-        (np.zeros((2, 4)), 0, "l2_squared"),
-        (np.full((1, 2), np.nan), 9, "finite"),
-        (np.full((1, 2), 1e12), 9, "too large"),
+        (np.zeros(4), 9, 'matrix'),
+        (np.zeros((2, 4)), 0, 'l2_squared'),
+        (np.full((1, 2), np.nan), 9, 'finite'),
+        (np.full((1, 2), 1e12), 9, 'too large'),
     ):
         with pytest.raises(ValueError, match=message):
             round_records(values, limit, generator)
@@ -391,7 +417,7 @@ def test_whole_number_noise_has_the_stated_spread_and_slices_add_up() -> None:
     assert not skellam_noise((5,), 0.0, generator).any()
     assert skellam_noise((2, 3), 4.0, generator).shape == (2, 3)
     for variance in (-1.0, math.inf):
-        with pytest.raises(ValueError, match="variance"):
+        with pytest.raises(ValueError, match='variance'):
             skellam_noise((5,), variance, generator)
 
 
@@ -409,18 +435,20 @@ def _model(seed: int = 0) -> TabularMLP:
     return TabularMLP(4, (6,))
 
 
-def _message(model: nn.Module, x: torch.Tensor, y: torch.Tensor, **overrides: object) -> np.ndarray:
+def _message(
+    model: nn.Module, x: torch.Tensor, y: torch.Tensor, **overrides: object
+) -> np.ndarray:
     step = plan_integer_step(sum(p.numel() for p in model.parameters()))
     arguments: dict[str, object] = {
-        "loss_fn": nn.BCELoss(),
-        "ledger": PrivacyLedger(PrivacyPolicy(1e6, DELTA)),
-        "scope": "site",
-        "clip_norm": 1.0,
-        "step": step,
-        "variance": 4000.0,
-        "share_variance": 1000.0,
-        "rounding_generator": np.random.default_rng(1),
-        "noise_generator": np.random.default_rng(2),
+        'loss_fn': nn.BCELoss(),
+        'ledger': PrivacyLedger(PrivacyPolicy(1e6, DELTA)),
+        'scope': 'site',
+        'clip_norm': 1.0,
+        'step': step,
+        'variance': 4000.0,
+        'share_variance': 1000.0,
+        'rounding_generator': np.random.default_rng(1),
+        'noise_generator': np.random.default_rng(2),
         **overrides,
     }
     return integer_sum_step(model, x, y, **arguments)  # type: ignore[arg-type]
@@ -436,7 +464,9 @@ def test_the_message_is_rounded_records_plus_one_slice() -> None:
     assert message.shape == (step.dimension,)
     # Replay: clip each record, scale, round, add up, add the slice.
     rows = clipped_records(per_record_gradients(model, nn.BCELoss(), x, y), 1.0)
-    rounded = round_records((rows * step.scale).numpy(), step.l2_squared, np.random.default_rng(1))
+    rounded = round_records(
+        (rows * step.scale).numpy(), step.l2_squared, np.random.default_rng(1)
+    )
     noise = skellam_noise((step.dimension,), 1000.0, np.random.default_rng(2))
     assert np.array_equal(message, rounded.sum(axis=0) + noise)
     # The clipped records are the ones the ordinary step adds up.
@@ -459,30 +489,37 @@ def test_the_message_is_charged_before_any_data_is_used() -> None:
     untouched = (rounding.bit_generator.state, noise.bit_generator.state)
     tight = PrivacyLedger(PrivacyPolicy(0.01, DELTA))
     with pytest.raises(BudgetExceeded):
-        _message(model, x, y, ledger=tight, rounding_generator=rounding, noise_generator=noise)
+        _message(
+            model,
+            x,
+            y,
+            ledger=tight,
+            rounding_generator=rounding,
+            noise_generator=noise,
+        )
     assert tight.scopes == ()
     assert (rounding.bit_generator.state, noise.bit_generator.state) == untouched
     ledger = PrivacyLedger(PrivacyPolicy(1e6, DELTA))
     _message(model, x, y, ledger=ledger)
     # Charged with the noise of all honest slices together and the exact sensitivities.
-    assert ledger.events("site") == (
+    assert ledger.events('site') == (
         SkellamEvent(4000.0, step.l2_sensitivity, step.l1_sensitivity, 1),
     )
 
 
 def test_a_message_needs_noise_rows_and_the_right_grid() -> None:
     x, y = _table()
-    with pytest.raises(ValueError, match="without noise is not private"):
+    with pytest.raises(ValueError, match='without noise is not private'):
         _message(_model(), x, y, share_variance=0.0)
-    with pytest.raises(ValueError, match="at least one record"):
+    with pytest.raises(ValueError, match='at least one record'):
         _message(_model(), x[:0], y[:0])
-    with pytest.raises(ValueError, match="same number of records"):
+    with pytest.raises(ValueError, match='same number of records'):
         _message(_model(), x, y[:-1])
-    with pytest.raises(ValueError, match="sum_bound"):
+    with pytest.raises(ValueError, match='sum_bound'):
         _message(_model(), x, y, sum_bound=0)
-    with pytest.raises(ValueError, match="another size"):
+    with pytest.raises(ValueError, match='another size'):
         _message(_model(), x, y, step=plan_integer_step(7))
-    with pytest.raises(ValueError, match="no trainable parameter"):
+    with pytest.raises(ValueError, match='no trainable parameter'):
         clipped_records({}, 1.0)
 
 
@@ -503,13 +540,13 @@ def test_whole_numbers_travel_modulo_the_grid() -> None:
     assert grid.decode_sum(grid.wrap(values[:5])).tolist() == pytest.approx(
         [0.0, 0.04, -0.04, 59.96, -60.0]
     )
-    with pytest.raises(ValueError, match="whole numbers"):
+    with pytest.raises(ValueError, match='whole numbers'):
         grid.wrap(np.array([0.5]))
     for arguments, message in (
-        ((0.0, 10, 1.0, 3), "unit"),
-        ((1.0, 0, 1.0, 3), "sum_bound"),
-        ((1.0, 10, 0.0, 3), "share_std"),
-        ((1.0, 10**9, 1.0, 3), "declare a smaller sum_bound"),
+        ((0.0, 10, 1.0, 3), 'unit'),
+        ((1.0, 0, 1.0, 3), 'sum_bound'),
+        ((1.0, 10, 0.0, 3), 'share_std'),
+        ((1.0, 10**9, 1.0, 3), 'declare a smaller sum_bound'),
     ):
         with pytest.raises(ValueError, match=message):
             plan_integer_grid(*arguments)

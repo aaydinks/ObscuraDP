@@ -16,4 +16,4 @@ Nothing in this subpackage is part of the public interface. It needs the ``legac
 
 from obscuradp.legacy.config import LegacyTrialConfig
 
-__all__ = ["LegacyTrialConfig"]
+__all__ = ['LegacyTrialConfig']

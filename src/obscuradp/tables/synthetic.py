@@ -24,14 +24,14 @@ from obscuradp.tables.split import ClientData, make_client_data
 
 SYNTHETIC_HEALTH_SCHEMA = TableSchema(
     (
-        NumericFeature("age", 18.0, 95.0),  # years
-        NumericFeature("bmi", 15.0, 50.0),  # kg per square metre
-        NumericFeature("systolic_pressure", 80.0, 200.0),  # mmHg
-        NumericFeature("glucose", 60.0, 300.0),  # mg/dL
-        NumericFeature("diabetes", 0.0, 1.0),  # a yes/no flag stored as 0 or 1
-        NumericFeature("earlier_event", 0.0, 1.0),
-        CategoricalFeature("sex", ("female", "male")),
-        CategoricalFeature("smoking", ("never", "former", "current")),
+        NumericFeature('age', 18.0, 95.0),  # years
+        NumericFeature('bmi', 15.0, 50.0),  # kg per square metre
+        NumericFeature('systolic_pressure', 80.0, 200.0),  # mmHg
+        NumericFeature('glucose', 60.0, 300.0),  # mg/dL
+        NumericFeature('diabetes', 0.0, 1.0),  # a yes/no flag stored as 0 or 1
+        NumericFeature('earlier_event', 0.0, 1.0),
+        CategoricalFeature('sex', ('female', 'male')),
+        CategoricalFeature('smoking', ('never', 'former', 'current')),
     )
 )
 # The share of the outcome in the whole population that the rule is tuned to. It is a
@@ -54,11 +54,13 @@ class SyntheticTable:
     site: npt.NDArray[np.int64]
 
 
-def _site_sizes(generator: np.random.Generator, sites: int, rows: int) -> npt.NDArray[np.int64]:
+def _site_sizes(
+    generator: np.random.Generator, sites: int, rows: int
+) -> npt.NDArray[np.int64]:
     """Uneven sizes that add up to ``rows``; no hospital has fewer than 2% of the rows."""
     floor = max(1, rows // 50)
     if floor * sites > rows:
-        raise ValueError("too few rows for this many sites")
+        raise ValueError('too few rows for this many sites')
     shares = generator.dirichlet(np.full(sites, 1.5))
     sizes = floor + np.floor(shares * (rows - floor * sites)).astype(np.int64)
     sizes[np.argmax(sizes)] += rows - int(sizes.sum())
@@ -81,12 +83,12 @@ def synthetic_health_rows(
         positive_share: About this share of all rows has the outcome.
     """
     if sites < 1:
-        raise ValueError("sites must be at least 1")
+        raise ValueError('sites must be at least 1')
     if rows < sites:
-        raise ValueError("need at least one row per site")
+        raise ValueError('need at least one row per site')
     if not 0.0 < positive_share < 1.0:
-        raise ValueError("positive_share must be in (0, 1)")
-    generator = numpy_generator(seed, "data")
+        raise ValueError('positive_share must be in (0, 1)')
+    generator = numpy_generator(seed, 'data')
     sizes = _site_sizes(generator, sites, rows)
     site = np.repeat(np.arange(sites, dtype=np.int64), sizes)
     # What makes one hospital unlike another: who comes there, and how often things go wrong.
@@ -98,7 +100,9 @@ def synthetic_health_rows(
     male = generator.random(rows) < 0.48
     bmi = np.clip(generator.normal(27.0 + 0.02 * (age - 55.0), 5.0), 15.0, 50.0)
     pressure = np.clip(
-        generator.normal(118.0 + 0.45 * (age - 55.0) + 0.9 * (bmi - 27.0), 14.0), 80.0, 200.0
+        generator.normal(118.0 + 0.45 * (age - 55.0) + 0.9 * (bmi - 27.0), 14.0),
+        80.0,
+        200.0,
     )
     diabetes = generator.random(rows) < 1.0 / (
         1.0 + np.exp(-(-2.6 + 0.03 * (age - 55.0) + 0.09 * (bmi - 27.0)))
@@ -107,8 +111,10 @@ def synthetic_health_rows(
         generator.normal(98.0 + 55.0 * diabetes + 0.5 * (bmi - 27.0), 18.0), 60.0, 300.0
     )
     pull = generator.normal(smokers, 1.0)
-    smoking = np.where(pull > 0.9, "current", np.where(pull > 0.1, "former", "never"))
-    earlier = generator.random(rows) < 1.0 / (1.0 + np.exp(-(-3.4 + 0.05 * (age - 55.0))))
+    smoking = np.where(pull > 0.9, 'current', np.where(pull > 0.1, 'former', 'never'))
+    earlier = generator.random(rows) < 1.0 / (
+        1.0 + np.exp(-(-3.4 + 0.05 * (age - 55.0)))
+    )
 
     score = (
         0.055 * (age - 55.0)
@@ -117,8 +123,8 @@ def synthetic_health_rows(
         + 0.7 * diabetes
         + 1.3 * earlier
         + 0.25 * male
-        + 0.6 * (smoking == "current")
-        + 0.2 * (smoking == "former")
+        + 0.6 * (smoking == 'current')
+        + 0.2 * (smoking == 'former')
         + riskier
     )
     # Shift the scores so that the expected share of the outcome is the one asked for.
@@ -132,14 +138,14 @@ def synthetic_health_rows(
     outcome = generator.random(rows) < 1.0 / (1.0 + np.exp(-(score + low)))
     return SyntheticTable(
         columns={
-            "age": np.round(age).astype(np.int64),
-            "bmi": np.round(bmi, 1),
-            "systolic_pressure": np.round(pressure).astype(np.int64),
-            "glucose": np.round(glucose).astype(np.int64),
-            "diabetes": diabetes.astype(np.int64),
-            "earlier_event": earlier.astype(np.int64),
-            "sex": np.where(male, "male", "female"),
-            "smoking": smoking,
+            'age': np.round(age).astype(np.int64),
+            'bmi': np.round(bmi, 1),
+            'systolic_pressure': np.round(pressure).astype(np.int64),
+            'glucose': np.round(glucose).astype(np.int64),
+            'diabetes': diabetes.astype(np.int64),
+            'earlier_event': earlier.astype(np.int64),
+            'sex': np.where(male, 'male', 'female'),
+            'smoking': smoking,
         },
         outcome=outcome.astype(np.int64),
         site=site,
@@ -164,19 +170,23 @@ def synthetic_health(
     ``split_seed`` cuts the same table (the one of ``seed``) in another way, for repeated
     runs on one table. By default the cut follows ``seed``.
     """
-    table = synthetic_health_rows(seed, sites=sites, rows=rows, positive_share=positive_share)
+    table = synthetic_health_rows(
+        seed, sites=sites, rows=rows, positive_share=positive_share
+    )
     encoded = SYNTHETIC_HEALTH_SCHEMA.encode(table.columns)
     clients = []
     for index in range(sites):
         own = table.site == index
         clients.append(
             make_client_data(
-                f"site-{index}",
+                f'site-{index}',
                 encoded[own],
                 table.outcome[own],
                 validation=validation,
                 test=test,
-                seed=derive_seed(seed if split_seed is None else split_seed, "data", index),
+                seed=derive_seed(
+                    seed if split_seed is None else split_seed, 'data', index
+                ),
             )
         )
     return clients

@@ -71,7 +71,7 @@ simulation = odp.Simulation(
 )
 result = simulation.run(seed=0)
 print(result.report.summary())
-result.report.to_json("privacy_report.json")
+result.report.to_json('privacy_report.json')
 ```
 
 Three objects carry the whole idea:

@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
 
-CACHE_VARIABLE = "OBSCURADP_BENCHMARK_CACHE"
+CACHE_VARIABLE = 'OBSCURADP_BENCHMARK_CACHE'
 _CHUNK = 1 << 20
 
 
@@ -52,21 +52,21 @@ class FingerprintMismatch(RuntimeError):
 def cache_directory() -> Path:
     """The folder downloaded files are kept in."""
     chosen = os.environ.get(CACHE_VARIABLE)
-    return Path(chosen) if chosen else Path.home() / ".cache" / "obscuradp-benchmarks"
+    return Path(chosen) if chosen else Path.home() / '.cache' / 'obscuradp-benchmarks'
 
 
 def fingerprint(path: Path) -> str:
     """The sha256 of a file, as hexadecimal text."""
     digest = hashlib.sha256()
-    with path.open("rb") as handle:
+    with path.open('rb') as handle:
         while chunk := handle.read(_CHUNK):
             digest.update(chunk)
     return digest.hexdigest()
 
 
 def _open(url: str) -> BinaryIO:
-    if not url.startswith("https://"):
-        raise ValueError("only https addresses are downloaded")
+    if not url.startswith('https://'):
+        raise ValueError('only https addresses are downloaded')
     response: BinaryIO = urllib.request.urlopen(url, timeout=120)  # noqa: S310 - https only, checked above
     return response
 
@@ -91,16 +91,20 @@ def fetch(
     folder = directory or cache_directory()
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / source.name
-    if path.is_file() and path.stat().st_size == source.size and fingerprint(path) == source.sha256:
+    if (
+        path.is_file()
+        and path.stat().st_size == source.size
+        and fingerprint(path) == source.sha256
+    ):
         return path
-    scratch = path.with_name(path.name + ".part")
-    with opener(source.url) as response, scratch.open("wb") as handle:
+    scratch = path.with_name(path.name + '.part')
+    with opener(source.url) as response, scratch.open('wb') as handle:
         shutil.copyfileobj(response, handle, _CHUNK)
     found = fingerprint(scratch)
     if scratch.stat().st_size != source.size or found != source.sha256:
         scratch.unlink()
         raise FingerprintMismatch(
-            f"{source.name}: expected sha256 {source.sha256} ({source.size} bytes), got {found}"
+            f'{source.name}: expected sha256 {source.sha256} ({source.size} bytes), got {found}'
         )
     scratch.replace(path)
     return path

@@ -26,5 +26,5 @@ def payload_ratio_model(
 def payload_ratio_asymptote(bytes_per_ciphertext: float, slots: int) -> float:
     """The ratio a fully encrypted model approaches as it grows: bytes per slot over 4."""
     if slots < 1:
-        raise ValueError("slots must be at least 1")
+        raise ValueError('slots must be at least 1')
     return float(bytes_per_ciphertext) / float(4 * slots)

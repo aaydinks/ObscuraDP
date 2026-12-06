@@ -14,7 +14,7 @@ from torch import nn
 from obscuradp.mechanisms import clipped_sum, per_record_gradients, record_norms
 from obscuradp.models import TabularMLP
 
-pytestmark = [pytest.mark.integration, pytest.mark.filterwarnings("ignore")]
+pytestmark = [pytest.mark.integration, pytest.mark.filterwarnings('ignore')]
 
 CASES = [
     # (inputs, hidden layers, records, probability output)
@@ -26,7 +26,11 @@ CASES = [
 
 
 def _setup(
-    inputs: int, hidden: tuple[int, ...], records: int, probability_output: bool, seed: int
+    inputs: int,
+    hidden: tuple[int, ...],
+    records: int,
+    probability_output: bool,
+    seed: int,
 ) -> tuple[TabularMLP, nn.Module, torch.Tensor, torch.Tensor]:
     torch.manual_seed(seed)
     model = TabularMLP(inputs, hidden, probability_output=probability_output)
@@ -42,11 +46,11 @@ def _with_opacus(
     from opacus import GradSampleModule
 
     # Opacus must be told how the loss was reduced; with "sum" it reports raw per-record values.
-    wrapped = GradSampleModule(model, loss_reduction="sum")
+    wrapped = GradSampleModule(model, loss_reduction='sum')
     wrapped.zero_grad()
-    type(loss_fn)(reduction="sum")(wrapped(x), y).backward()
+    type(loss_fn)(reduction='sum')(wrapped(x), y).backward()
     result = {
-        name.removeprefix("_module."): parameter.grad_sample.detach().clone()
+        name.removeprefix('_module.'): parameter.grad_sample.detach().clone()
         for name, parameter in wrapped.named_parameters()
     }
     wrapped.to_standard_module()
@@ -57,7 +61,9 @@ def _with_opacus(
 def _one_at_a_time(
     model: nn.Module, loss_fn: nn.Module, x: torch.Tensor, y: torch.Tensor
 ) -> dict[str, torch.Tensor]:
-    rows: dict[str, list[torch.Tensor]] = {name: [] for name, _ in model.named_parameters()}
+    rows: dict[str, list[torch.Tensor]] = {
+        name: [] for name, _ in model.named_parameters()
+    }
     for i in range(x.shape[0]):
         model.zero_grad(set_to_none=True)
         loss_fn(model(x[i : i + 1]), y[i : i + 1]).backward()
@@ -68,10 +74,14 @@ def _one_at_a_time(
     return {name: torch.stack(values) for name, values in rows.items()}
 
 
-@pytest.mark.parametrize(("inputs", "hidden", "records", "probability_output"), CASES)
-@pytest.mark.parametrize("seed", [0, 1, 2])
+@pytest.mark.parametrize(('inputs', 'hidden', 'records', 'probability_output'), CASES)
+@pytest.mark.parametrize('seed', [0, 1, 2])
 def test_three_implementations_agree(
-    inputs: int, hidden: tuple[int, ...], records: int, probability_output: bool, seed: int
+    inputs: int,
+    hidden: tuple[int, ...],
+    records: int,
+    probability_output: bool,
+    seed: int,
 ) -> None:
     model, loss_fn, x, y = _setup(inputs, hidden, records, probability_output, seed)
     ours = per_record_gradients(model, loss_fn, x, y)
@@ -83,10 +93,14 @@ def test_three_implementations_agree(
         assert torch.allclose(ours[name], loop[name], rtol=0.0, atol=1e-6), name
         assert torch.allclose(ours[name], opacus[name], rtol=0.0, atol=1e-6), name
     # The lengths that decide the clipping agree too, and so does the clipped sum.
-    assert torch.allclose(record_norms(ours), record_norms(opacus), rtol=1e-5, atol=1e-7)
+    assert torch.allclose(
+        record_norms(ours), record_norms(opacus), rtol=1e-5, atol=1e-7
+    )
     ours_sum, opacus_sum = clipped_sum(ours, 1.0), clipped_sum(opacus, 1.0)
     for name in ours_sum:
-        assert torch.allclose(ours_sum[name], opacus_sum[name], rtol=0.0, atol=1e-5), name
+        assert torch.allclose(ours_sum[name], opacus_sum[name], rtol=0.0, atol=1e-5), (
+            name
+        )
 
 
 def test_the_clipped_average_matches_what_opacus_feeds_its_optimizer() -> None:
@@ -109,8 +123,10 @@ def test_the_clipped_average_matches_what_opacus_feeds_its_optimizer() -> None:
     optimizer.zero_grad()
     nn.BCELoss()(wrapped(x), y).backward()
     optimizer.clip_and_accumulate()
-    for (name, _), summed in zip(wrapped.named_parameters(), optimizer.params, strict=True):
-        key = name.removeprefix("_module.")
+    for (name, _), summed in zip(
+        wrapped.named_parameters(), optimizer.params, strict=True
+    ):
+        key = name.removeprefix('_module.')
         # Ours clips to C * (1 - 1e-6); Opacus to C / (norm + 1e-6). Both differences are tiny.
         assert torch.allclose(ours[key], summed.summed_grad, rtol=1e-4, atol=1e-6), key
     wrapped.to_standard_module()

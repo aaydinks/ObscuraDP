@@ -26,7 +26,9 @@ def _full_batch_scores(
     with_canary: bool, trials: int, sigma: float, steps: int, seed: int
 ) -> tuple[list[float], float]:
     """The attack itself is public: ``obscuradp.audit.mechanism.local_step_scores``."""
-    return local_step_scores(with_canary, trials, noise_multiplier=sigma, steps=steps, seed=seed)
+    return local_step_scores(
+        with_canary, trials, noise_multiplier=sigma, steps=steps, seed=seed
+    )
 
 
 STEPS = 2
@@ -47,7 +49,9 @@ def test_the_strongest_attack_proves_no_more_than_the_ledger_reports() -> None:
     proven = gaussian_epsilon_lower_bound(without, with_canary, DELTA, confidence=0.999)
     assert proven <= spent
     # The attack is sharp: it proves most of the budget, so the accounting is not loose either.
-    estimate = gaussian_epsilon_lower_bound(without, with_canary, DELTA, confidence=1e-9)
+    estimate = gaussian_epsilon_lower_bound(
+        without, with_canary, DELTA, confidence=1e-9
+    )
     assert estimate == pytest.approx(spent, rel=0.3)
 
 
@@ -58,10 +62,11 @@ def test_half_the_reported_noise_is_caught(monkeypatch: pytest.MonkeyPatch) -> N
     def half_noise(shape, standard_deviation, generator, **kwargs):  # type: ignore[no-untyped-def]
         return honest(shape, standard_deviation / 2.0, generator, **kwargs)
 
-    monkeypatch.setattr(dpsgd_module, "gaussian_noise", half_noise)
+    monkeypatch.setattr(dpsgd_module, 'gaussian_noise', half_noise)
     without, spent = _full_batch_scores(False, TRIALS, SIGMA, STEPS, seed=10)
     with_canary, _ = _full_batch_scores(True, TRIALS, SIGMA, STEPS, seed=20)
-    assert spent == pytest.approx(1.0, abs=0.01)  # the ledger still believes the full noise
+    # the ledger still believes the full noise
+    assert spent == pytest.approx(1.0, abs=0.01)
     proven = gaussian_epsilon_lower_bound(without, with_canary, DELTA, confidence=0.999)
     assert proven > 1.5 * spent
 
@@ -71,7 +76,7 @@ def test_unclipped_gradients_are_caught(monkeypatch: pytest.MonkeyPatch) -> None
     honest = dpsgd_module.clipped_sum
     monkeypatch.setattr(
         dpsgd_module,
-        "clipped_sum",
+        'clipped_sum',
         lambda gradients, clip_norm, clip_scale=None: honest(
             gradients, 3.0 * clip_norm, clip_scale
         ),

@@ -43,10 +43,12 @@ DELTA = 1e-5
 
 # Matched by its text, not by its class: another test re-imports the package, after which a
 # filter that names the class would look at a different class object than the one raised.
-pytestmark = pytest.mark.filterwarnings("ignore:protecting whole participants with only")
+pytestmark = pytest.mark.filterwarnings(
+    'ignore:protecting whole participants with only'
+)
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope='module')
 def clients() -> list[ClientData]:
     return selftest.made_up_participants(seed=11)
 
@@ -59,9 +61,9 @@ def test_a_quarter_of_the_rows_become_test_records_up_to_the_cap(
 ) -> None:
     canaries = choose_canaries(clients, seed=1)
     assert {name: len(rows) for name, rows in canaries.rows.items()} == {
-        "site-0": 60,
-        "site-1": 60,
-        "site-2": 60,
+        'site-0': 60,
+        'site-1': 60,
+        'site-2': 60,
     }
     assert canaries.count == 180
     for name, rows in canaries.rows.items():
@@ -71,35 +73,41 @@ def test_a_quarter_of_the_rows_become_test_records_up_to_the_cap(
         assert canaries.kept[name].dtype == bool
     assert choose_canaries(clients, seed=1, cap=25).count == 75
     assert choose_canaries(clients, seed=1, fraction=0.1).count == 72
-    assert set(choose_canaries(clients, seed=1, skip=["site-2"]).rows) == {"site-0", "site-1"}
+    assert set(choose_canaries(clients, seed=1, skip=['site-2']).rows) == {
+        'site-0',
+        'site-1',
+    }
     # The same seed gives the same records and coins, another seed gives others.
     again = choose_canaries(clients, seed=1)
     other = choose_canaries(clients, seed=2)
     assert np.array_equal(canaries.coins(), again.coins())
-    assert not np.array_equal(canaries.rows["site-0"], other.rows["site-0"])
+    assert not np.array_equal(canaries.rows['site-0'], other.rows['site-0'])
     assert not np.array_equal(canaries.coins(), other.coins())
 
 
 def test_the_coins_are_fair() -> None:
     big = [dataclasses.replace(c) for c in selftest.made_up_participants(seed=0)]
     kept = np.concatenate(
-        [choose_canaries(big, seed=seed, fraction=1.0, cap=10**6).coins() for seed in range(20)]
+        [
+            choose_canaries(big, seed=seed, fraction=1.0, cap=10**6).coins()
+            for seed in range(20)
+        ]
     )
     assert kept.size == 20 * 720
     assert abs(float(kept.mean()) - 0.5) < 0.02
 
 
 def test_test_record_refusals(clients: list[ClientData]) -> None:
-    with pytest.raises(ValueError, match="fraction"):
+    with pytest.raises(ValueError, match='fraction'):
         choose_canaries(clients, seed=1, fraction=0.0)
-    with pytest.raises(ValueError, match="cap"):
+    with pytest.raises(ValueError, match='cap'):
         choose_canaries(clients, seed=1, cap=0)
 
 
 def test_leaving_records_out_keeps_the_public_sizes(clients: list[ClientData]) -> None:
-    canaries = choose_canaries(clients, seed=3, skip=["site-1"])
+    canaries = choose_canaries(clients, seed=3, skip=['site-1'])
     reduced, declared = leave_out(clients, canaries)
-    assert declared == {"site-0": 240, "site-1": 240, "site-2": 240}
+    assert declared == {'site-0': 240, 'site-1': 240, 'site-2': 240}
     assert reduced[1] is clients[1]
     for index in (0, 2):
         name = clients[index].name
@@ -125,9 +133,9 @@ def test_guesses_go_to_the_surest_records_at_both_ends() -> None:
     assert count_guesses(scores, kept, 0.4) == (4, 4)
     # Too few records for a guess at each end.
     assert count_guesses(scores, kept, 0.1) == (0, 0)
-    with pytest.raises(ValueError, match="share"):
+    with pytest.raises(ValueError, match='share'):
         count_guesses(scores, kept, 0.0)
-    with pytest.raises(ValueError, match="same length"):
+    with pytest.raises(ValueError, match='same length'):
         count_guesses(scores, kept[:-1], 1.0)
 
 
@@ -139,7 +147,8 @@ def test_scores_that_know_nothing_are_right_half_of_the_time() -> None:
     assert abs(right / guesses - 0.5) < 0.03
     assert abs(measured_advantage(generator.normal(size=4000), kept)) < 0.05
     assert measured_advantage(kept.astype(float), kept) == pytest.approx(1.0)
-    assert measured_advantage(-kept.astype(float), kept) < 0.05  # wrong way round: no advantage
+    # wrong way round: no advantage
+    assert measured_advantage(-kept.astype(float), kept) < 0.05
 
 
 def test_the_measured_advantage_is_the_gap_between_two_bell_curves() -> None:
@@ -161,21 +170,23 @@ def test_the_most_the_test_could_show() -> None:
     assert 0.0 <= one_run < 0.2
     assert one_run < pooled < surest < 1.0
     assert best_case_lower_bound(700, 30, 0.1, 0.5, DELTA, trials=20) > surest
-    with pytest.raises(ValueError, match="advantage_ceiling"):
+    with pytest.raises(ValueError, match='advantage_ceiling'):
         best_case_lower_bound(700, 1, 1.0, 1.5, DELTA)
-    with pytest.raises(ValueError, match="at least one"):
+    with pytest.raises(ValueError, match='at least one'):
         best_case_lower_bound(0, 1, 1.0, 0.5, DELTA)
 
 
-def _summary(right: int, guesses: int = 200, canaries: int = 200, **overrides: Any) -> RunSummary:
-    by_share = {f"{share:g}": (guesses, right) for share in GUESS_SHARES}
+def _summary(
+    right: int, guesses: int = 200, canaries: int = 200, **overrides: Any
+) -> RunSummary:
+    by_share = {f'{share:g}': (guesses, right) for share in GUESS_SHARES}
     arguments: dict[str, Any] = {
-        "canaries": canaries,
-        "guesses": {attack: by_share for attack in ATTACKS},
-        "advantage": dict.fromkeys(ATTACKS, 2 * right / guesses - 1),
-        "epsilon": 1.0,
-        "delta": DELTA,
-        "ceiling_mechanism": 0.106,
+        'canaries': canaries,
+        'guesses': {attack: by_share for attack in ATTACKS},
+        'advantage': dict.fromkeys(ATTACKS, 2 * right / guesses - 1),
+        'epsilon': 1.0,
+        'delta': DELTA,
+        'ceiling_mechanism': 0.106,
         **overrides,
     }
     return RunSummary(**arguments)
@@ -184,7 +195,12 @@ def _summary(right: int, guesses: int = 200, canaries: int = 200, **overrides: A
 def test_runs_are_pooled_and_the_three_numbers_stand_side_by_side() -> None:
     runs = [_summary(right) for right in (104, 110, 98, 112, 106)]
     found = summarize(runs, ATTACK_UPDATES, 1.0)
-    assert (found.runs, found.canaries, found.guesses, found.correct) == (5, 1000, 1000, 530)
+    assert (found.runs, found.canaries, found.guesses, found.correct) == (
+        5,
+        1000,
+        1000,
+        530,
+    )
     assert found.epsilon_claimed == 1.0
     assert found.ceiling_any == pytest.approx(0.462, abs=1e-3)
     assert found.ceiling_mechanism == 0.106
@@ -197,10 +213,16 @@ def test_runs_are_pooled_and_the_three_numbers_stand_side_by_side() -> None:
     assert not found.flagged
     assert not found.above_noise_limit
     text = found.describe()
-    for part in ("stated budget 1", "10.6%", "46.2%", "the most it could show", "not flagged"):
+    for part in (
+        'stated budget 1',
+        '10.6%',
+        '46.2%',
+        'the most it could show',
+        'not flagged',
+    ):
         assert part in text
     assert chr(0x2014) not in text
-    assert found.to_dict()["correct"] == 530
+    assert found.to_dict()['correct'] == 530
 
 
 def test_guessing_right_too_often_is_flagged() -> None:
@@ -209,20 +231,22 @@ def test_guessing_right_too_often_is_flagged() -> None:
     assert found.epsilon_lower > 1.0
     assert found.epsilon_lower_median_run > 1.0
     assert found.flagged
-    assert "FLAGGED" in found.describe()
+    assert 'FLAGGED' in found.describe()
     # The pooled limit uses all the guesses and so proves more than a single run does.
     assert found.epsilon_lower > summarize(runs[:1], ATTACK_UPDATES, 1.0).epsilon_lower
 
 
 def test_an_advantage_above_what_the_stated_noise_allows_is_a_sign_of_its_own() -> None:
     """Right 60% of the time: within a budget of 1, but not with the noise that is stated."""
-    runs = [_summary(right) for right in (118, 122, 120, 121, 119, 120, 123, 117, 120, 121)]
+    runs = [
+        _summary(right) for right in (118, 122, 120, 121, 119, 120, 123, 117, 120, 121)
+    ]
     found = summarize(runs, ATTACK_UPDATES, 1.0)
     assert found.advantage == pytest.approx(0.201, abs=1e-3)
     assert found.advantage_low > 0.106
     assert not found.flagged  # a budget of 1 allows up to 73% right guesses
     assert found.above_noise_limit
-    assert "ABOVE THE LIMIT FOR THE STATED NOISE" in found.describe()
+    assert 'ABOVE THE LIMIT FOR THE STATED NOISE' in found.describe()
     # With a handful of runs the interval is not trusted, and without a proven limit there
     # is nothing to be above.
     assert not summarize(runs[:5], ATTACK_UPDATES, 1.0).above_noise_limit
@@ -236,16 +260,16 @@ def test_an_advantage_above_what_the_stated_noise_allows_is_a_sign_of_its_own() 
 
 def test_a_pipeline_without_a_report_needs_its_claim_spelled_out() -> None:
     bare = _summary(190, epsilon=None, delta=None, ceiling_mechanism=None)
-    with pytest.raises(ValueError, match="claimed_epsilon"):
+    with pytest.raises(ValueError, match='claimed_epsilon'):
         summarize([bare], ATTACK_UPDATES, 1.0)
-    with pytest.raises(ValueError, match="claimed_epsilon"):
+    with pytest.raises(ValueError, match='claimed_epsilon'):
         summarize([bare], ATTACK_UPDATES, 1.0, claimed_epsilon=1.0)
     found = summarize([bare], ATTACK_UPDATES, 1.0, claimed_epsilon=1.0, delta=DELTA)
     assert found.flagged
     assert found.ceiling_mechanism is None
     assert found.best_case is None
-    assert "none proven" in found.describe()
-    with pytest.raises(ValueError, match="no runs"):
+    assert 'none proven' in found.describe()
+    with pytest.raises(ValueError, match='no runs'):
         summarize([], ATTACK_UPDATES, 1.0)
 
 
@@ -263,7 +287,9 @@ def test_auditing_a_run_does_not_change_it(clients: list[ClientData]) -> None:
     audited = audit_run(selftest.correct_pipeline, clients, seed=5)
     reduced, declared = leave_out(clients, choose_canaries(clients, seed=5))
     plain = selftest.correct_pipeline(reduced, declared).run(seed=5)
-    assert np.array_equal(flatten_state(audited.result.state), flatten_state(plain.state))
+    assert np.array_equal(
+        flatten_state(audited.result.state), flatten_state(plain.state)
+    )
     assert audited.attacker == SERVER
     assert audited.colluders == ()
     assert set(audited.scores) == set(ATTACKS)
@@ -275,8 +301,10 @@ def test_auditing_a_run_does_not_change_it(clients: list[ClientData]) -> None:
     assert summary.canaries == 180
     assert summary.epsilon == pytest.approx(1.0, abs=0.01)
     assert summary.ceiling_mechanism == pytest.approx(0.105, abs=0.01)
-    assert set(summary.guesses[ATTACK_UPDATES]) == {f"{share:g}" for share in GUESS_SHARES}
-    assert summary.guesses[ATTACK_UPDATES]["1"][0] == 180
+    assert set(summary.guesses[ATTACK_UPDATES]) == {
+        f'{share:g}' for share in GUESS_SHARES
+    }
+    assert summary.guesses[ATTACK_UPDATES]['1'][0] == 180
 
 
 def test_the_self_test_passes() -> None:
@@ -291,19 +319,21 @@ def test_the_self_test_passes() -> None:
 def test_the_self_test_command(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert main(["audit", "self-test", "--trials", "2000"]) == 0
+    assert main(['audit', 'self-test', '--trials', '2000']) == 0
     out = capsys.readouterr().out
-    assert out.count("[ok]") == 4
-    assert "Self-test passed" in out
+    assert out.count('[ok]') == 4
+    assert 'Self-test passed' in out
     # An auditor that flags nothing fails its self-test, and the command says so.
     blind = [
-        selftest.SelfTestCheck("a broken pipeline", must_flag=True, flagged=False, detail="-"),
+        selftest.SelfTestCheck(
+            'a broken pipeline', must_flag=True, flagged=False, detail='-'
+        ),
     ]
-    monkeypatch.setattr(selftest, "self_test", lambda trials: blind)
-    assert main(["audit", "self-test"]) == 1
+    monkeypatch.setattr(selftest, 'self_test', lambda trials: blind)
+    assert main(['audit', 'self-test']) == 1
     out = capsys.readouterr().out
-    assert "[FAILED]" in out
-    assert "Self-test FAILED" in out
+    assert '[FAILED]' in out
+    assert 'Self-test FAILED' in out
 
 
 def test_a_private_run_whose_noise_is_missing_is_flagged(
@@ -313,13 +343,14 @@ def test_a_private_run_whose_noise_is_missing_is_flagged(
     honest = dpsgd_module.gaussian_noise
     monkeypatch.setattr(
         dpsgd_module,
-        "gaussian_noise",
+        'gaussian_noise',
         lambda shape, standard_deviation, generator, **kwargs: honest(
             shape, 0.0, generator, **kwargs
         ),
     )
     runs = [
-        summarize_run(audit_run(selftest.correct_pipeline, clients, seed)) for seed in range(5, 10)
+        summarize_run(audit_run(selftest.correct_pipeline, clients, seed))
+        for seed in range(5, 10)
     ]
     # The ledger still believes the noise is there.
     assert all(run.epsilon == pytest.approx(1.0, abs=0.01) for run in runs)
@@ -331,7 +362,9 @@ def test_a_private_run_whose_noise_is_missing_is_flagged(
 
 
 def _shared_pipeline(noise: str) -> membership.SimulationBuilder:
-    def build(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
+    def build(
+        rows: Sequence[ClientData], declared: Mapping[str, int]
+    ) -> odp.Simulation:
         return odp.Simulation(
             model_fn=lambda: TabularMLP(selftest.WIDTH, (16,)),
             clients=rows,
@@ -341,7 +374,7 @@ def _shared_pipeline(noise: str) -> membership.SimulationBuilder:
             ),
             policy=odp.PrivacyPolicy(1.0, DELTA),
             rounds=8,
-            batch_size=10**9 if noise == "skellam" else 256,
+            batch_size=10**9 if noise == 'skellam' else 256,
             learning_rate=0.1,
             evaluate_every=0,
             declared_rows=declared,
@@ -350,13 +383,13 @@ def _shared_pipeline(noise: str) -> membership.SimulationBuilder:
     return build
 
 
-@pytest.mark.parametrize("noise", ["gaussian", "skellam"])
+@pytest.mark.parametrize('noise', ['gaussian', 'skellam'])
 def test_shared_noise_is_attacked_through_the_opened_sum_and_one_colluder(
     clients: list[ClientData], noise: str
 ) -> None:
     audited = audit_run(_shared_pipeline(noise), clients, seed=6)
     assert audited.attacker == SERVER
-    assert audited.colluders == ("site-2",)
+    assert audited.colluders == ('site-2',)
     # The colluder knows its own rows, so it holds no test records.
     assert audited.kept.shape == (120,)
     found = summarize([summarize_run(audited)], ATTACK_UPDATES, 1.0)
@@ -377,11 +410,12 @@ def test_shared_noise_that_is_missing_is_flagged(
     """
     monkeypatch.setattr(
         trainer_module,
-        "skellam_noise",
+        'skellam_noise',
         lambda shape, variance, generator: np.zeros(shape, dtype=np.int64),
     )
-    run = summarize_run(audit_run(_shared_pipeline("skellam"), clients, seed=6))
-    assert run.epsilon == pytest.approx(1.0, abs=0.01)  # the ledger still believes the noise
+    run = summarize_run(audit_run(_shared_pipeline('skellam'), clients, seed=6))
+    # the ledger still believes the noise
+    assert run.epsilon == pytest.approx(1.0, abs=0.01)
     found = summarize([run], ATTACK_UPDATES, 1.0)
     assert found.flagged
     assert found.advantage > 0.8
@@ -409,14 +443,16 @@ def test_a_trusted_server_is_not_the_attacker_of_its_own_plan(
     assert audited.attacker == MODEL_OBSERVER
     assert audited.kept.shape == (180,)
     assert not summarize([summarize_run(audited)], ATTACK_UPDATES, 1.0).flagged
-    with pytest.raises(ValueError, match="no colluders"):
-        audit_run(_central, clients, seed=7, colluders=["site-0"])
+    with pytest.raises(ValueError, match='no colluders'):
+        audit_run(_central, clients, seed=7, colluders=['site-0'])
 
 
 def test_local_noise_through_the_secure_sum_is_attacked_through_the_sum(
     clients: list[ClientData],
 ) -> None:
-    def build(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
+    def build(
+        rows: Sequence[ClientData], declared: Mapping[str, int]
+    ) -> odp.Simulation:
         simulation = selftest.correct_pipeline(rows, declared)
         return dataclasses.replace(
             simulation, plan=odp.Plan(dp=odp.LocalDPSGD(), secure_sum=PairwiseMasking())
@@ -433,28 +469,38 @@ def test_local_noise_through_the_secure_sum_is_attacked_through_the_sum(
 
 
 def test_audits_that_cannot_be_run_are_refused(clients: list[ClientData]) -> None:
-    def forgetful(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
-        return dataclasses.replace(selftest.correct_pipeline(rows, declared), declared_rows=None)
+    def forgetful(
+        rows: Sequence[ClientData], declared: Mapping[str, int]
+    ) -> odp.Simulation:
+        return dataclasses.replace(
+            selftest.correct_pipeline(rows, declared), declared_rows=None
+        )
 
-    with pytest.raises(ValueError, match="declared_rows"):
+    with pytest.raises(ValueError, match='declared_rows'):
         audit_run(forgetful, clients, seed=1)
 
     def adam(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
-        return dataclasses.replace(selftest.correct_pipeline(rows, declared), optimizer="adam")
+        return dataclasses.replace(
+            selftest.correct_pipeline(rows, declared), optimizer='adam'
+        )
 
-    with pytest.raises(ValueError, match="sgd"):
+    with pytest.raises(ValueError, match='sgd'):
         audit_run(adam, clients, seed=1)
 
-    def proximal(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
+    def proximal(
+        rows: Sequence[ClientData], declared: Mapping[str, int]
+    ) -> odp.Simulation:
         return dataclasses.replace(
             selftest.correct_pipeline(rows, declared),
             plan=odp.Plan(dp=odp.LocalDPSGD(), proximal_mu=0.1),
         )
 
-    with pytest.raises(ValueError, match="proximal"):
+    with pytest.raises(ValueError, match='proximal'):
         audit_run(proximal, clients, seed=1)
 
-    def whole(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
+    def whole(
+        rows: Sequence[ClientData], declared: Mapping[str, int]
+    ) -> odp.Simulation:
         return odp.Simulation(
             model_fn=lambda: TabularMLP(selftest.WIDTH, (16,)),
             clients=rows,
@@ -462,22 +508,24 @@ def test_audits_that_cannot_be_run_are_refused(clients: list[ClientData]) -> Non
                 dp=odp.ClientLevelDP(sampling_rate=1.0, max_colluding=1),
                 secure_sum=PairwiseMasking(),
             ),
-            policy=odp.PrivacyPolicy(1.0, DELTA, unit="client"),
+            policy=odp.PrivacyPolicy(1.0, DELTA, unit='client'),
             rounds=2,
             declared_rows=declared,
         )
 
-    with pytest.raises(ValueError, match="whole participants"):
+    with pytest.raises(ValueError, match='whole participants'):
         audit_run(whole, clients, seed=1)
-    with pytest.raises(ValueError, match="attacker must be"):
-        audit_run(selftest.correct_pipeline, clients, seed=1, attacker="a neighbour")
-    with pytest.raises(ValueError, match="path_points"):
+    with pytest.raises(ValueError, match='attacker must be'):
+        audit_run(selftest.correct_pipeline, clients, seed=1, attacker='a neighbour')
+    with pytest.raises(ValueError, match='path_points'):
         audit_run(selftest.correct_pipeline, clients, seed=1, path_points=0)
     tiny = [
-        dataclasses.replace(client, train_x=client.train_x[:3], train_y=client.train_y[:3])
+        dataclasses.replace(
+            client, train_x=client.train_x[:3], train_y=client.train_y[:3]
+        )
         for client in clients
     ]
-    with pytest.raises(ValueError, match="no test records"):
+    with pytest.raises(ValueError, match='no test records'):
         audit_run(selftest.silent_pipeline, tiny, seed=1)
 
 
@@ -502,7 +550,9 @@ def test_the_self_test_holds_on_other_tables_too() -> None:
             delta=DELTA,
         )
         correct = summarize(
-            [summarize_run(audit_run(selftest.correct_pipeline, table, seed))], ATTACK_UPDATES, 1.0
+            [summarize_run(audit_run(selftest.correct_pipeline, table, seed))],
+            ATTACK_UPDATES,
+            1.0,
         )
         assert silent.flagged, seed
         assert not correct.flagged, seed
@@ -511,27 +561,42 @@ def test_the_self_test_holds_on_other_tables_too() -> None:
 # --------------------------------------------------------------------------- a group apart
 
 
-def test_test_records_can_be_limited_to_a_group_of_rows(clients: list[ClientData]) -> None:
-    positives = {client.name: np.flatnonzero(client.train_y > 0.5) for client in clients[:2]}
-    chosen = choose_canaries(clients, seed=1, fraction=1.0, cap=10**9, eligible=positives)
+def test_test_records_can_be_limited_to_a_group_of_rows(
+    clients: list[ClientData],
+) -> None:
+    positives = {
+        client.name: np.flatnonzero(client.train_y > 0.5) for client in clients[:2]
+    }
+    chosen = choose_canaries(
+        clients, seed=1, fraction=1.0, cap=10**9, eligible=positives
+    )
     # Every eligible row of the named participants, and nobody else's.
-    assert set(chosen.rows) == {"site-0", "site-1"}
+    assert set(chosen.rows) == {'site-0', 'site-1'}
     for name, rows in chosen.rows.items():
         assert np.array_equal(rows, positives[name])
     half = choose_canaries(clients, seed=1, fraction=0.5, eligible=positives)
     for name, rows in half.rows.items():
         assert len(rows) == len(positives[name]) // 2
         assert set(rows.tolist()) <= set(positives[name].tolist())
-    with pytest.raises(ValueError, match="must be training rows"):
-        choose_canaries(clients, seed=1, eligible={"site-0": [0, 240]})
+    with pytest.raises(ValueError, match='must be training rows'):
+        choose_canaries(clients, seed=1, eligible={'site-0': [0, 240]})
     # Naming nobody leaves no test records.
     assert choose_canaries(clients, seed=1, eligible={}).count == 0
 
 
-def test_an_audit_of_a_group_reports_the_groups_labels(clients: list[ClientData]) -> None:
-    positives = {client.name: np.flatnonzero(client.train_y > 0.5) for client in clients}
+def test_an_audit_of_a_group_reports_the_groups_labels(
+    clients: list[ClientData],
+) -> None:
+    positives = {
+        client.name: np.flatnonzero(client.train_y > 0.5) for client in clients
+    }
     audited = audit_run(
-        selftest.correct_pipeline, clients, seed=3, fraction=1.0, cap=10**9, eligible=positives
+        selftest.correct_pipeline,
+        clients,
+        seed=3,
+        fraction=1.0,
+        cap=10**9,
+        eligible=positives,
     )
     count = sum(len(rows) for rows in positives.values())
     assert audited.kept.shape == audited.labels.shape == (count,)
@@ -539,5 +604,7 @@ def test_an_audit_of_a_group_reports_the_groups_labels(clients: list[ClientData]
     # Without the limit the labels are those of the test records, in their order.
     mixed = audit_run(selftest.correct_pipeline, clients, seed=3)
     canaries = choose_canaries(clients, seed=3)
-    expected = np.concatenate([client.train_y[canaries.rows[client.name]] for client in clients])
+    expected = np.concatenate(
+        [client.train_y[canaries.rows[client.name]] for client in clients]
+    )
     assert np.array_equal(mixed.labels, expected)

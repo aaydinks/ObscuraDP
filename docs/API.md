@@ -33,9 +33,9 @@ change will be listed in [`CHANGELOG.md`](https://github.com/aaydinks/ObscuraDP/
 odp.PrivacyPolicy(
     epsilon,
     delta,
-    unit="record",
-    adjacency="add_remove",
-    accountant="pld",
+    unit='record',
+    adjacency='add_remove',
+    accountant='pld',
     per_scope_epsilon={},
     max_records_per_person=1,
 )
@@ -62,7 +62,9 @@ What it does not do: it does not check that a "record" really is one person; tha
 ## 2. The means: `Plan` and the four ways to add noise
 
 ```python
-odp.Plan(dp=odp.LocalDPSGD(), imbalance=NoRebalancing(), secure_sum=None, proximal_mu=0.0)
+odp.Plan(
+    dp=odp.LocalDPSGD(), imbalance=NoRebalancing(), secure_sum=None, proximal_mu=0.0
+)
 ```
 
 | Argument | Meaning |
@@ -134,7 +136,7 @@ odp.Simulation(
     local_epochs=1.0,
     batch_size=32,
     learning_rate=0.05,
-    optimizer="sgd",
+    optimizer='sgd',
     weighted_average=True,
     evaluate_every=1,
     choose_threshold=False,

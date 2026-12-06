@@ -12,7 +12,7 @@ from collections.abc import Sequence
 import torch
 from torch import nn
 
-__all__ = ["CharGRU", "SmallCNN", "TabularMLP"]
+__all__ = ['CharGRU', 'SmallCNN', 'TabularMLP']
 
 
 class TabularMLP(nn.Module):
@@ -41,9 +41,9 @@ class TabularMLP(nn.Module):
     ) -> None:
         super().__init__()
         if in_features < 1:
-            raise ValueError("in_features must be at least 1")
+            raise ValueError('in_features must be at least 1')
         if any(width < 1 for width in hidden):
-            raise ValueError("every hidden width must be at least 1")
+            raise ValueError('every hidden width must be at least 1')
         layers: list[nn.Module] = []
         previous = in_features
         for width in hidden:
@@ -82,10 +82,10 @@ class SmallCNN(nn.Module):
     def __init__(self, classes: int = 62, side: int = 28) -> None:
         super().__init__()
         if classes < 2:
-            raise ValueError("classes must be at least 2")
+            raise ValueError('classes must be at least 2')
         reduced = ((side - 4) // 2 - 4) // 2
         if reduced < 1:
-            raise ValueError("side must be at least 16")
+            raise ValueError('side must be at least 16')
         self.side = side
         self.features = nn.Sequential(
             nn.Conv2d(1, 8, 5),
@@ -122,10 +122,12 @@ class CharGRU(nn.Module):
 
     probability_output = False
 
-    def __init__(self, vocabulary: int = 90, embedding: int = 8, hidden: int = 128) -> None:
+    def __init__(
+        self, vocabulary: int = 90, embedding: int = 8, hidden: int = 128
+    ) -> None:
         super().__init__()
         if vocabulary < 2:
-            raise ValueError("vocabulary must be at least 2")
+            raise ValueError('vocabulary must be at least 2')
         self.vocabulary = vocabulary
         self.embed = nn.Embedding(vocabulary, embedding)
         self.gru = nn.GRU(embedding, hidden, batch_first=True)

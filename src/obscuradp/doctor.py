@@ -33,7 +33,7 @@ from obscuradp.tables import ClientData, make_client_data
 from obscuradp.tables.declaration import load_schema, made_up_rows
 from obscuradp.tables.schema import TableSchema
 
-PARTICIPANTS = ("first", "second", "third")
+PARTICIPANTS = ('first', 'second', 'third')
 ROWS = 240
 BUDGET = 4.0
 DELTA = 1e-4
@@ -48,7 +48,9 @@ class Check:
     detail: str
 
 
-def _made_up_participants(schema: TableSchema | None, seed: int = 0) -> list[ClientData]:
+def _made_up_participants(
+    schema: TableSchema | None, seed: int = 0
+) -> list[ClientData]:
     """Three participants with rows from random numbers: from the declaration, if given."""
     generator = np.random.default_rng(seed)
     participants = []
@@ -56,9 +58,13 @@ def _made_up_participants(schema: TableSchema | None, seed: int = 0) -> list[Cli
         if schema is None:
             features = generator.normal(size=(ROWS, 6)).astype(np.float32)
         else:
-            features = schema.encode(made_up_rows(schema, ROWS, seed + index)).astype(np.float32)
+            features = schema.encode(made_up_rows(schema, ROWS, seed + index)).astype(
+                np.float32
+            )
         outcome = (generator.random(ROWS) < 0.3).astype(np.float32)
-        participants.append(make_client_data(name, features, outcome, seed=seed + index))
+        participants.append(
+            make_client_data(name, features, outcome, seed=seed + index)
+        )
     return participants
 
 
@@ -76,33 +82,39 @@ def _private_run(participants: list[ClientData], epsilon: float = BUDGET) -> Sim
 
 def _installation() -> Check:
     found = (
-        f"Python {platform.python_version()}, obscuradp {version('obscuradp')}, "
-        f"torch {torch.__version__}, numpy {np.__version__}, "
-        f"{os.cpu_count()} processor cores, no graphics card needed"
+        f'Python {platform.python_version()}, obscuradp {version("obscuradp")}, '
+        f'torch {torch.__version__}, numpy {np.__version__}, '
+        f'{os.cpu_count()} processor cores, no graphics card needed'
     )
-    return Check("The installation is complete", sys.version_info >= (3, 11), found)
+    return Check('The installation is complete', sys.version_info >= (3, 11), found)
 
 
 def _run_and_report(schema: TableSchema | None) -> Check:
     result = _private_run(_made_up_participants(schema)).run(seed=0)
     report = result.report
     if report is None:
-        return Check("A private run leaves a privacy report", False, "the run left no report")
+        return Check(
+            'A private run leaves a privacy report', False, 'the run left no report'
+        )
     problems = verify_report(report.to_dict())
     passed = report.within_budget and not problems
     detail = (
-        f"3 made-up participants, 2 rounds, budget {BUDGET:g}: spent {report.epsilon:.3f}, "
-        + ("the report recomputes" if not problems else "; ".join(problems))
+        f'3 made-up participants, 2 rounds, budget {BUDGET:g}: spent {report.epsilon:.3f}, '
+        + ('the report recomputes' if not problems else '; '.join(problems))
     )
-    return Check("A private run stays within its budget and its report recomputes", passed, detail)
+    return Check(
+        'A private run stays within its budget and its report recomputes',
+        passed,
+        detail,
+    )
 
 
 def _refusals() -> Check:
     """A ledger that holds a whole run's releases must refuse the same run a second time."""
-    name = "A spent budget refuses further releases"
+    name = 'A spent budget refuses further releases'
     report = _private_run(_made_up_participants(None)).run(seed=0).report
     if report is None:
-        return Check(name, False, "the run left no report")
+        return Check(name, False, 'the run left no report')
     policy = PrivacyPolicy(BUDGET, DELTA)
     ledger = PrivacyLedger(policy)
     scope = report.scopes[0]
@@ -114,40 +126,46 @@ def _refusals() -> Check:
         return Check(
             name,
             True,
-            f"after a run that spent {ledger.spent(scope.scope):.3f} of {BUDGET:g}, the same run "
-            "again was refused before training",
+            f'after a run that spent {ledger.spent(scope.scope):.3f} of {BUDGET:g}, the same run '
+            'again was refused before training',
         )
-    return Check(name, False, "a second run on a spent budget was not refused")
+    return Check(name, False, 'a second run on a spent budget was not refused')
 
 
 def _declaration(path: str) -> list[Check]:
     try:
         schema = load_schema(path)
     except (OSError, ValueError) as error:
-        return [Check("The declaration of columns can be read", False, str(error))]
+        return [Check('The declaration of columns can be read', False, str(error))]
     encoded = schema.encode(made_up_rows(schema, ROWS, 0))
     inside = bool(np.all(encoded >= -1.0) and np.all(encoded <= 1.0))
     checks = [
         Check(
-            "The declaration of columns can be read",
+            'The declaration of columns can be read',
             True,
-            f"{len(schema.features)} declared columns become {schema.width} numbers per row",
+            f'{len(schema.features)} declared columns become {schema.width} numbers per row',
         ),
         Check(
-            "Rows that follow the declaration stay inside the encoded range",
+            'Rows that follow the declaration stay inside the encoded range',
             inside,
-            f"{ROWS} made-up rows, every number between -1 and 1" if inside else "a number left",
+            f'{ROWS} made-up rows, every number between -1 and 1'
+            if inside
+            else 'a number left',
         ),
     ]
     run = _run_and_report(schema)
     checks.append(
-        Check("A private run works on rows that follow the declaration", run.passed, run.detail)
+        Check(
+            'A private run works on rows that follow the declaration',
+            run.passed,
+            run.detail,
+        )
     )
     return checks
 
 
 def _flower() -> Check | None:
-    if importlib.util.find_spec("flwr") is None:
+    if importlib.util.find_spec('flwr') is None:
         return None
     from obscuradp.flower import telemetry_is_off
 
@@ -155,7 +173,9 @@ def _flower() -> Check | None:
     return Check(
         "Flower's usage reports are switched off",
         off,
-        "off" if off else "Flower would send usage figures; set FLWR_TELEMETRY_ENABLED=0",
+        'off'
+        if off
+        else 'Flower would send usage figures; set FLWR_TELEMETRY_ENABLED=0',
     )
 
 
@@ -176,19 +196,19 @@ def run_doctor(bounds: str | None = None) -> list[Check]:
 def report_lines(checks: list[Check]) -> list[str]:
     """The doctor's findings as lines of text."""
     lines = [
-        f"{'ok    ' if check.passed else 'FAILED'}  {check.name}: {check.detail}"
+        f'{"ok    " if check.passed else "FAILED"}  {check.name}: {check.detail}'
         for check in checks
     ]
     failed = sum(not check.passed for check in checks)
-    lines.append("")
+    lines.append('')
     lines.append(
-        "Every row used here was made up. No table was read, no file was written and no "
-        "network connection was opened."
+        'Every row used here was made up. No table was read, no file was written and no '
+        'network connection was opened.'
     )
     lines.append(
-        f"{len(checks)} checks, {failed} failed."
+        f'{len(checks)} checks, {failed} failed.'
         if failed
-        else f"{len(checks)} checks, all in order. This says the setup works; it says nothing "
-        "about how a model will do on real rows."
+        else f'{len(checks)} checks, all in order. This says the setup works; it says nothing '
+        'about how a model will do on real rows.'
     )
     return lines

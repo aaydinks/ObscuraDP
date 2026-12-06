@@ -30,25 +30,25 @@ import numpy as np
 from benchmarks.phase5.fetch import Source, cache_directory, fetch
 from obscuradp.tables import ClientData
 
-TFF = "https://storage.googleapis.com/tff-datasets-public"
+TFF = 'https://storage.googleapis.com/tff-datasets-public'
 FEMNIST = Source(
-    name="fed_emnist.tar.bz2",
-    url=f"{TFF}/fed_emnist.tar.bz2",
-    sha256="fe1ed5a502cea3a952eb105920bff8cffb32836b5173cb18a57a32c3606f3ea0",
+    name='fed_emnist.tar.bz2',
+    url=f'{TFF}/fed_emnist.tar.bz2',
+    sha256='fe1ed5a502cea3a952eb105920bff8cffb32836b5173cb18a57a32c3606f3ea0',
     size=169_808_360,
     origin=(
-        "Federated EMNIST as packaged by TensorFlow Federated (Apache-2.0); images from "
-        "NIST Special Database 19 (public domain)"
+        'Federated EMNIST as packaged by TensorFlow Federated (Apache-2.0); images from '
+        'NIST Special Database 19 (public domain)'
     ),
 )
 SHAKESPEARE = Source(
-    name="shakespeare.tar.bz2",
-    url=f"{TFF}/shakespeare.tar.bz2",
-    sha256="0285be9906cb5f268092eee4edeeacfc2af4574f2941f7cc2f08a321d7f5c707",
+    name='shakespeare.tar.bz2',
+    url=f'{TFF}/shakespeare.tar.bz2',
+    sha256='0285be9906cb5f268092eee4edeeacfc2af4574f2941f7cc2f08a321d7f5c707',
     size=1_848_122,
     origin=(
-        "The Shakespeare dataset as packaged by TensorFlow Federated (Apache-2.0); the "
-        "plays are in the public domain"
+        'The Shakespeare dataset as packaged by TensorFlow Federated (Apache-2.0); the '
+        'plays are in the public domain'
     ),
 )
 
@@ -57,7 +57,9 @@ FEMNIST_SIDE = 28
 VALIDATION_SHARE = 0.1
 
 # Every symbol the text model knows, declared in advance. Position 0 stands for anything else.
-SYMBOLS = "\n !\"&'(),-.0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZ[]abcdefghijklmnopqrstuvwxyz}"
+SYMBOLS = (
+    '\n !"&\'(),-.0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZ[]abcdefghijklmnopqrstuvwxyz}'
+)
 TEXT_VOCABULARY = len(SYMBOLS) + 1
 TEXT_WINDOW = 80  # symbols the model reads before it says what comes next
 TEXT_STRIDE = 4  # a new window starts every this many symbols
@@ -71,13 +73,13 @@ def _unpack(source: Source, members: tuple[str, ...], folder: Path) -> list[Path
     if all(path.is_file() for path in wanted):
         return wanted
     archive = fetch(source)
-    with tarfile.open(archive, "r:bz2") as handle:
+    with tarfile.open(archive, 'r:bz2') as handle:
         for member in members:
             stream = handle.extractfile(member)
             if stream is None:
-                raise ValueError(f"{source.name} has no file {member}")
-            scratch = folder / (member + ".part")
-            with scratch.open("wb") as out:
+                raise ValueError(f'{source.name} has no file {member}')
+            scratch = folder / (member + '.part')
+            with scratch.open('wb') as out:
                 while chunk := stream.read(1 << 20):
                     out.write(chunk)
             scratch.replace(folder / member)
@@ -89,7 +91,7 @@ def _h5py():  # type: ignore[no-untyped-def]
         import h5py
     except ImportError as error:  # pragma: no cover - depends on the installation
         raise ImportError(
-            "reading the archives needs h5py; install the benchmark extra: "
+            'reading the archives needs h5py; install the benchmark extra: '
             "pip install 'obscuradp[bench]'"
         ) from error
     return h5py
@@ -106,39 +108,43 @@ def prepare_femnist(directory: Path | None = None) -> Path:
     Images are stored as rows of 784 numbers with 1 for ink and 0 for paper (the archive
     has it the other way round), writers in the archive's order.
     """
-    folder = (directory or cache_directory()) / "femnist"
-    if (folder / "done").is_file():
+    folder = (directory or cache_directory()) / 'femnist'
+    if (folder / 'done').is_file():
         return folder
     h5py = _h5py()
-    files = _unpack(FEMNIST, ("fed_emnist_train.h5", "fed_emnist_test.h5"), folder)
+    files = _unpack(FEMNIST, ('fed_emnist_train.h5', 'fed_emnist_test.h5'), folder)
     writers: list[str] | None = None
-    for part, path in zip(("train", "test"), files, strict=True):
-        with h5py.File(path, "r") as handle:
-            examples = handle["examples"]
+    for part, path in zip(('train', 'test'), files, strict=True):
+        with h5py.File(path, 'r') as handle:
+            examples = handle['examples']
             names = sorted(examples.keys())
             if writers is None:
                 writers = names
             elif names != writers:
-                raise ValueError("the two files of the archive do not list the same writers")
-            lengths = [int(examples[name]["label"].shape[0]) for name in names]
+                raise ValueError(
+                    'the two files of the archive do not list the same writers'
+                )
+            lengths = [int(examples[name]['label'].shape[0]) for name in names]
             starts = _groups(lengths)
             pixels = np.lib.format.open_memmap(
-                folder / f"{part}_x.npy",
-                mode="w+",
+                folder / f'{part}_x.npy',
+                mode='w+',
                 dtype=np.float32,
                 shape=(int(starts[-1]), FEMNIST_SIDE * FEMNIST_SIDE),
             )
             labels = np.zeros(int(starts[-1]), dtype=np.float32)
             for index, name in enumerate(names):
                 begin, end = int(starts[index]), int(starts[index + 1])
-                pixels[begin:end] = 1.0 - examples[name]["pixels"][()].reshape(end - begin, -1)
-                labels[begin:end] = examples[name]["label"][()]
+                pixels[begin:end] = 1.0 - examples[name]['pixels'][()].reshape(
+                    end - begin, -1
+                )
+                labels[begin:end] = examples[name]['label'][()]
             pixels.flush()
             del pixels
-            np.save(folder / f"{part}_y.npy", labels)
-            np.save(folder / f"{part}_starts.npy", starts)
-    (folder / "writers.txt").write_text("\n".join(writers or []) + "\n")
-    (folder / "done").write_text("ok\n")
+            np.save(folder / f'{part}_y.npy', labels)
+            np.save(folder / f'{part}_starts.npy', starts)
+    (folder / 'writers.txt').write_text('\n'.join(writers or []) + '\n')
+    (folder / 'done').write_text('ok\n')
     return folder
 
 
@@ -163,52 +169,59 @@ def windows(symbols: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def prepare_shakespeare(directory: Path | None = None) -> Path:
     """Convert the text archive into number files (once). Returns their folder."""
-    folder = (directory or cache_directory()) / "shakespeare"
-    if (folder / "done").is_file():
+    folder = (directory or cache_directory()) / 'shakespeare'
+    if (folder / 'done').is_file():
         return folder
     h5py = _h5py()
-    files = _unpack(SHAKESPEARE, ("shakespeare_train.h5", "shakespeare_test.h5"), folder)
+    files = _unpack(
+        SHAKESPEARE, ('shakespeare_train.h5', 'shakespeare_test.h5'), folder
+    )
     roles: list[str] | None = None
-    for part, path in zip(("train", "test"), files, strict=True):
-        with h5py.File(path, "r") as handle:
-            examples = handle["examples"]
+    for part, path in zip(('train', 'test'), files, strict=True):
+        with h5py.File(path, 'r') as handle:
+            examples = handle['examples']
             names = sorted(examples.keys())
             if roles is None:
                 roles = names
             elif names != roles:
-                raise ValueError("the two files of the archive do not list the same roles")
+                raise ValueError(
+                    'the two files of the archive do not list the same roles'
+                )
             read, following, lengths = [], [], []
             for name in names:
-                text = "\n".join(
-                    snippet.decode("utf-8", "replace") for snippet in examples[name]["snippets"][()]
+                text = '\n'.join(
+                    snippet.decode('utf-8', 'replace')
+                    for snippet in examples[name]['snippets'][()]
                 )
                 x, y = windows(encode_text(text))
                 read.append(x)
                 following.append(y)
                 lengths.append(int(y.size))
-            np.save(folder / f"{part}_x.npy", np.concatenate(read))
-            np.save(folder / f"{part}_y.npy", np.concatenate(following))
-            np.save(folder / f"{part}_starts.npy", _groups(lengths))
-    (folder / "roles.txt").write_text("\n".join(roles or []) + "\n")
-    (folder / "done").write_text("ok\n")
+            np.save(folder / f'{part}_x.npy', np.concatenate(read))
+            np.save(folder / f'{part}_y.npy', np.concatenate(following))
+            np.save(folder / f'{part}_starts.npy', _groups(lengths))
+    (folder / 'roles.txt').write_text('\n'.join(roles or []) + '\n')
+    (folder / 'done').write_text('ok\n')
     return folder
 
 
-def participants(folder: Path, prefix: str, *, least_training_rows: int = 2) -> list[ClientData]:
+def participants(
+    folder: Path, prefix: str, *, least_training_rows: int = 2
+) -> list[ClientData]:
     """The participants of a prepared dataset, their rows mapped into memory.
 
     A participant with fewer than ``least_training_rows`` training rows is left out (it
     could not keep one row for training and one for validation).
     """
     parts = {}
-    for part in ("train", "test"):
+    for part in ('train', 'test'):
         parts[part] = (
-            np.load(folder / f"{part}_x.npy", mmap_mode="r"),
-            np.load(folder / f"{part}_y.npy", mmap_mode="r"),
-            np.load(folder / f"{part}_starts.npy"),
+            np.load(folder / f'{part}_x.npy', mmap_mode='r'),
+            np.load(folder / f'{part}_y.npy', mmap_mode='r'),
+            np.load(folder / f'{part}_starts.npy'),
         )
-    train_x, train_y, train_starts = parts["train"]
-    test_x, test_y, test_starts = parts["test"]
+    train_x, train_y, train_starts = parts['train']
+    test_x, test_y, test_starts = parts['test']
     clients = []
     for index in range(train_starts.size - 1):
         begin, end = int(train_starts[index]), int(train_starts[index + 1])
@@ -219,7 +232,7 @@ def participants(folder: Path, prefix: str, *, least_training_rows: int = 2) -> 
         test_begin, test_end = int(test_starts[index]), int(test_starts[index + 1])
         clients.append(
             ClientData(
-                name=f"{prefix}-{index:04d}",
+                name=f'{prefix}-{index:04d}',
                 train_x=train_x[begin:cut],
                 train_y=train_y[begin:cut],
                 validation_x=train_x[cut:end],
@@ -233,9 +246,9 @@ def participants(folder: Path, prefix: str, *, least_training_rows: int = 2) -> 
 
 def load_femnist(directory: Path | None = None) -> list[ClientData]:
     """The writers of the handwriting dataset as participants."""
-    return participants(prepare_femnist(directory), "writer")
+    return participants(prepare_femnist(directory), 'writer')
 
 
 def load_shakespeare(directory: Path | None = None) -> list[ClientData]:
     """The speaking roles of the text dataset as participants."""
-    return participants(prepare_shakespeare(directory), "role")
+    return participants(prepare_shakespeare(directory), 'role')

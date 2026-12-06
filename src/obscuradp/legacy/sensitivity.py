@@ -23,7 +23,9 @@ from obscuradp.state import state_size
 Batch = tuple[torch.Tensor, torch.Tensor]
 
 
-def sensitivity_scores(model: nn.Module, batch: Batch, criterion: Any = None) -> dict[str, float]:
+def sensitivity_scores(
+    model: nn.Module, batch: Batch, criterion: Any = None
+) -> dict[str, float]:
     """One score per named parameter: mean absolute gradient from one backward pass."""
     model.zero_grad(set_to_none=True)
     x, y = batch
@@ -73,12 +75,15 @@ def dp_sensitivity_scores(
         loss_i.backward()
 
         # Collect and flatten gradients.
-        grad_flat = torch.cat([p.grad.flatten() for p in model.parameters() if p.grad is not None])
+        grad_flat = torch.cat(
+            [p.grad.flatten() for p in model.parameters() if p.grad is not None]
+        )
         grad_norm = torch.norm(grad_flat, p=2)
 
         # Clip to max_grad_norm via standard DP-SGD clipping factor.
         clip_coeff = torch.clamp(
-            torch.tensor(max_grad_norm, device=device, dtype=grad_flat.dtype) / (grad_norm + 1e-10),
+            torch.tensor(max_grad_norm, device=device, dtype=grad_flat.dtype)
+            / (grad_norm + 1e-10),
             max=1.0,
         )
         per_sample_grads.append(grad_flat * clip_coeff)
@@ -121,26 +126,29 @@ def make_mask(
 ) -> tuple[npt.NDArray[np.bool_], dict[str, float]]:
     """Build a mask in mode ``"clean"``, ``"dp"`` or ``"random"``. Returns (mask, scores)."""
     n_total = state_size(state)
-    if mode == "clean":
+    if mode == 'clean':
         scores = sensitivity_scores(model, batch)
         mask = build_mask(state, scores, fraction)
-    elif mode == "dp":
+    elif mode == 'dp':
         if sigma is None:
             raise ValueError("mode='dp' requires sigma to be specified")
         scores = dp_sensitivity_scores(cfg, model, batch, sigma, seed=seed)
         mask = build_mask(state, scores, fraction)
-    elif mode == "random":
+    elif mode == 'random':
         if seed is None:
             raise ValueError("mode='random' requires a seed")
         scores = {}
         mask = random_mask(n_total, fraction, seed)
     else:
-        raise ValueError(f"Unknown mode: {mode}")
+        raise ValueError(f'Unknown mode: {mode}')
     return mask, scores
 
 
 def tabular_batch(
-    X: np.ndarray[Any, Any], y: np.ndarray[Any, Any], n: int = 256, seed: int | None = None
+    X: np.ndarray[Any, Any],
+    y: np.ndarray[Any, Any],
+    n: int = 256,
+    seed: int | None = None,
 ) -> Batch:
     """Up to ``n`` rows as float32 tensors: the first rows if ``seed`` is None, else a sample."""
     n_samples = X.shape[0]

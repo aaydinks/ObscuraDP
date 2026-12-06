@@ -29,7 +29,7 @@ def _setup(seed: int = 0) -> tuple[TabularMLP, torch.Tensor, torch.Tensor]:
 
 
 def _loss(output: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-    return nn.functional.binary_cross_entropy(output, target, reduction="none")
+    return nn.functional.binary_cross_entropy(output, target, reduction='none')
 
 
 def test_the_default_mask_depends_on_nothing_but_a_public_seed() -> None:
@@ -40,9 +40,9 @@ def test_the_default_mask_depends_on_nothing_but_a_public_seed() -> None:
     assert (mask != public_mask(1000, 0.25, seed=4)).any()
     assert int(public_mask(10, 0.0, 0).sum()) == 0
     assert int(public_mask(10, 1.0, 0).sum()) == 10
-    with pytest.raises(ValueError, match="fraction"):
+    with pytest.raises(ValueError, match='fraction'):
         public_mask(10, 1.5, 0)
-    with pytest.raises(ValueError, match="n_total"):
+    with pytest.raises(ValueError, match='n_total'):
         public_mask(0, 0.5, 0)
 
 
@@ -64,7 +64,7 @@ def test_noisy_scores_are_charged_before_they_are_computed() -> None:
         model, _loss, x, y, clip_norm=1.0, noise_multiplier=4.0, ledger=ledger, scope="a",
         generator=generator,
     )  # fmt: skip
-    assert ledger.events("a") == (GaussianEvent(4.0, 1),)
+    assert ledger.events('a') == (GaussianEvent(4.0, 1),)
     assert set(scores) == {name for name, _ in model.named_parameters()}
     assert all(value > 0 for value in scores.values())
 
@@ -81,27 +81,34 @@ def test_noisy_scores_follow_the_stated_formula() -> None:
     replay = torch.Generator().manual_seed(5)
     for name, value in total.items():
         noise = torch.normal(0.0, 2.0 * 0.5, size=value.shape, generator=replay)
-        assert scores[name] == pytest.approx(float(((value + noise) / 30).abs().mean()), rel=1e-5)
+        assert scores[name] == pytest.approx(
+            float(((value + noise) / 30).abs().mean()), rel=1e-5
+        )
 
 
 def test_a_mask_from_scores_takes_the_highest_scoring_tensors() -> None:
     model, _, _ = _setup()
-    scores = {"net.0.weight": 0.1, "net.0.bias": 9.0, "net.2.weight": 5.0, "net.2.bias": 0.0}
+    scores = {
+        'net.0.weight': 0.1,
+        'net.0.bias': 9.0,
+        'net.2.weight': 5.0,
+        'net.2.bias': 0.0,
+    }
     mask = mask_from_scores(model, scores, 12 / 37)  # 24 + 6 + 6 + 1 = 37 numbers
     assert int(mask.sum()) == 12
     assert mask[24:30].all()  # net.0.bias, the highest score
     assert mask[30:36].all()  # net.2.weight, the second highest
     assert not mask[:24].any()
-    with pytest.raises(ValueError, match="fraction"):
+    with pytest.raises(ValueError, match='fraction'):
         mask_from_scores(model, scores, -0.1)
 
 
 def test_a_mask_from_private_data_is_refused_unless_forced() -> None:
     model, x, y = _setup()
-    with pytest.raises(UnsafeConfiguration, match="visible to the server"):
+    with pytest.raises(UnsafeConfiguration, match='visible to the server'):
         mask_from_private_data(model, _loss, x, y, 0.3, UnsafeFlags())
     flags = UnsafeFlags(allow_unsafe=True)
     mask = mask_from_private_data(model, _loss, x, y, 0.3, flags)
-    assert flags.codes == ("mask_from_private_data",)
+    assert flags.codes == ('mask_from_private_data',)
     assert int(mask.sum()) == round(0.3 * 37)
     assert all(parameter.grad is None for parameter in model.parameters())

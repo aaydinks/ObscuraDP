@@ -33,8 +33,8 @@ import numpy as np
 
 from obscuradp.tables.schema import CategoricalFeature, NumericFeature, TableSchema
 
-NUMBER = "number"
-CATEGORY = "category"
+NUMBER = 'number'
+CATEGORY = 'category'
 
 
 def schema_from_dict(data: Mapping[str, Any]) -> TableSchema:
@@ -44,33 +44,41 @@ def schema_from_dict(data: Mapping[str, Any]) -> TableSchema:
         ValueError: If the declaration is incomplete or names a kind of column that does
             not exist. The message says which column and what is missing.
     """
-    declared = data.get("features")
+    declared = data.get('features')
     if not isinstance(declared, list) or not declared:
-        raise ValueError('a declaration needs a list "features" with at least one column')
+        raise ValueError(
+            'a declaration needs a list "features" with at least one column'
+        )
     features: list[NumericFeature | CategoricalFeature] = []
     for position, column in enumerate(declared, start=1):
-        if not isinstance(column, Mapping) or not isinstance(column.get("name"), str):
-            raise ValueError(f"column {position} of the declaration has no name")
-        name, kind = column["name"], column.get("kind")
+        if not isinstance(column, Mapping) or not isinstance(column.get('name'), str):
+            raise ValueError(f'column {position} of the declaration has no name')
+        name, kind = column['name'], column.get('kind')
         if kind == NUMBER:
-            if "lower" not in column or "upper" not in column:
-                raise ValueError(f"the number {name!r} needs a declared range: lower and upper")
+            if 'lower' not in column or 'upper' not in column:
+                raise ValueError(
+                    f'the number {name!r} needs a declared range: lower and upper'
+                )
             features.append(
                 NumericFeature(
                     name,
-                    float(column["lower"]),
-                    float(column["upper"]),
-                    None if column.get("missing") is None else float(column["missing"]),
+                    float(column['lower']),
+                    float(column['upper']),
+                    None if column.get('missing') is None else float(column['missing']),
                 )
             )
         elif kind == CATEGORY:
-            categories = column.get("categories")
+            categories = column.get('categories')
             if not isinstance(categories, list) or not categories:
-                raise ValueError(f"the label {name!r} needs a declared list: categories")
-            features.append(CategoricalFeature(name, tuple(str(label) for label in categories)))
+                raise ValueError(
+                    f'the label {name!r} needs a declared list: categories'
+                )
+            features.append(
+                CategoricalFeature(name, tuple(str(label) for label in categories))
+            )
         else:
             raise ValueError(
-                f"column {name!r} has the kind {kind!r}; it must be {NUMBER!r} or {CATEGORY!r}"
+                f'column {name!r} has the kind {kind!r}; it must be {NUMBER!r} or {CATEGORY!r}'
             )
     return TableSchema(tuple(features))
 
@@ -81,21 +89,21 @@ def schema_to_dict(schema: TableSchema) -> dict[str, Any]:
     for feature in schema.features:
         if isinstance(feature, NumericFeature):
             column: dict[str, Any] = {
-                "name": feature.name,
-                "kind": NUMBER,
-                "lower": feature.lower,
-                "upper": feature.upper,
+                'name': feature.name,
+                'kind': NUMBER,
+                'lower': feature.lower,
+                'upper': feature.upper,
             }
             if feature.missing is not None:
-                column["missing"] = feature.missing
+                column['missing'] = feature.missing
         else:
             column = {
-                "name": feature.name,
-                "kind": CATEGORY,
-                "categories": list(feature.categories),
+                'name': feature.name,
+                'kind': CATEGORY,
+                'categories': list(feature.categories),
             }
         features.append(column)
-    return {"features": features}
+    return {'features': features}
 
 
 def load_schema(path: str | os.PathLike[str]) -> TableSchema:
@@ -106,11 +114,11 @@ def load_schema(path: str | os.PathLike[str]) -> TableSchema:
         ValueError: If it is not JSON or not a complete declaration.
     """
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        data = json.loads(Path(path).read_text(encoding='utf-8'))
     except json.JSONDecodeError as error:
-        raise ValueError(f"{path} is not JSON: {error}") from error
+        raise ValueError(f'{path} is not JSON: {error}') from error
     if not isinstance(data, Mapping):
-        raise ValueError(f"{path} does not hold a declaration")
+        raise ValueError(f'{path} does not hold a declaration')
     return schema_from_dict(data)
 
 
@@ -122,12 +130,14 @@ def made_up_rows(schema: TableSchema, rows: int, seed: int) -> dict[str, list[An
     model will do on real rows.
     """
     if rows < 1:
-        raise ValueError("rows must be at least 1")
+        raise ValueError('rows must be at least 1')
     generator = np.random.default_rng(seed)
     table: dict[str, list[Any]] = {}
     for feature in schema.features:
         if isinstance(feature, NumericFeature):
-            table[feature.name] = generator.uniform(feature.lower, feature.upper, rows).tolist()
+            table[feature.name] = generator.uniform(
+                feature.lower, feature.upper, rows
+            ).tolist()
         else:
             picked = generator.integers(0, len(feature.categories), rows)
             table[feature.name] = [feature.categories[int(index)] for index in picked]

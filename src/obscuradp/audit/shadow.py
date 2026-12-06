@@ -37,7 +37,7 @@ from obscuradp.sim.simulation import Simulation, SimulationResult
 from obscuradp.state import State, set_state
 from obscuradp.tables.split import ClientData
 
-ATTACK_SHADOW = "shadow models"
+ATTACK_SHADOW = 'shadow models'
 
 BoolTable = npt.NDArray[np.bool_]
 FloatTable = npt.NDArray[np.float64]
@@ -75,7 +75,9 @@ def confidence(
     model.eval()
     try:
         with torch.no_grad():
-            output = model(torch.as_tensor(np.asarray(features, dtype=np.float32))).double()
+            output = model(
+                torch.as_tensor(np.asarray(features, dtype=np.float32))
+            ).double()
     finally:
         model.train(was_training)
     if from_logits:
@@ -115,11 +117,13 @@ def all_rows(clients: Sequence[ClientData], seed: int) -> Canaries:
 
 def _from_logits(simulation: Simulation, model: nn.Module) -> bool:
     if simulation.outputs is not None:
-        return simulation.outputs == "logit"
-    return not bool(getattr(model, "probability_output", True))
+        return simulation.outputs == 'logit'
+    return not bool(getattr(model, 'probability_output', True))
 
 
-def random_half_run(build: SimulationBuilder, clients: Sequence[ClientData], seed: int) -> HalfRun:
+def random_half_run(
+    build: SimulationBuilder, clients: Sequence[ClientData], seed: int
+) -> HalfRun:
     """Train once on a random half of every participant's rows and judge every row.
 
     Each row is kept or left out by a fair coin drawn from ``seed``. The participants'
@@ -135,7 +139,7 @@ def random_half_run(build: SimulationBuilder, clients: Sequence[ClientData], see
     reduced, declared = leave_out(clients, coins)
     simulation = build(reduced, declared)
     if simulation.declared_rows != declared:
-        raise ValueError("build must pass declared_rows on to the Simulation")
+        raise ValueError('build must pass declared_rows on to the Simulation')
     # Model building draws from the global random stream, so it happens before the run.
     judge = simulation.model_fn()
     result = simulation.run(seed)
@@ -145,7 +149,11 @@ def random_half_run(build: SimulationBuilder, clients: Sequence[ClientData], see
         kept=coins.coins(),
         labels=labels,
         confidence=confidence(
-            judge, result.state, features, labels, from_logits=_from_logits(simulation, judge)
+            judge,
+            result.state,
+            features,
+            labels,
+            from_logits=_from_logits(simulation, judge),
         ),
         result=result,
     )
@@ -174,10 +182,14 @@ def likelihood_ratio_scores(
     seen = np.asarray(target, dtype=np.float64)
     values = np.asarray(shadow_confidence, dtype=np.float64)
     inside = np.asarray(shadow_kept, dtype=bool)
-    if values.ndim != 2 or values.shape != inside.shape or values.shape[1] != seen.shape[0]:
-        raise ValueError("need one row per shadow run and one column per record")
+    if (
+        values.ndim != 2
+        or values.shape != inside.shape
+        or values.shape[1] != seen.shape[0]
+    ):
+        raise ValueError('need one row per shadow run and one column per record')
     if seen.ndim != 1:
-        raise ValueError("target must hold one value per record")
+        raise ValueError('target must hold one value per record')
     means = []
     spreads = []
     for side in (inside, ~inside):
@@ -228,7 +240,7 @@ def attack_each_run(
     values = np.asarray(confidence_by_run, dtype=np.float64)
     inside = np.asarray(kept_by_run, dtype=bool)
     if values.ndim != 2 or values.shape != inside.shape:
-        raise ValueError("need one row per run and one column per record, twice")
+        raise ValueError('need one row per run and one column per record, twice')
     runs = values.shape[0]
     attacked = list(range(runs)) if targets is None else [int(t) for t in targets]
     scores = {}
@@ -239,8 +251,10 @@ def attack_each_run(
             else [int(run) for run in shadows]
         )
         if target in others:
-            raise ValueError("a run cannot be its own shadow")
+            raise ValueError('a run cannot be its own shadow')
         if len(others) < 2 * _MIN_RUNS_PER_SIDE:
-            raise ValueError("too few shadow runs")
-        scores[target] = likelihood_ratio_scores(values[target], values[others], inside[others])
+            raise ValueError('too few shadow runs')
+        scores[target] = likelihood_ratio_scores(
+            values[target], values[others], inside[others]
+        )
     return scores

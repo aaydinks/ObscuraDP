@@ -50,21 +50,21 @@ def test_buffers_are_part_of_the_state() -> None:
     """Running statistics of a normalization layer must travel with the weights (finding G20)."""
     model = nn.Sequential(nn.Linear(4, 3), nn.BatchNorm1d(3))
     state = get_state(model)
-    assert "1.running_mean" in state
-    assert "1.num_batches_tracked" in state
+    assert '1.running_mean' in state
+    assert '1.num_batches_tracked' in state
     assert state_size(state) > count_parameters(model)
 
-    state["1.running_mean"] += 0.25
-    state["1.num_batches_tracked"] += 7
+    state['1.running_mean'] += 0.25
+    state['1.num_batches_tracked'] += 7
     rebuilt = unflatten_state(flatten_state(state), state)
-    assert torch.equal(rebuilt["1.running_mean"], state["1.running_mean"])
-    assert rebuilt["1.num_batches_tracked"].dtype == torch.int64
-    assert int(rebuilt["1.num_batches_tracked"]) == 7
+    assert torch.equal(rebuilt['1.running_mean'], state['1.running_mean'])
+    assert rebuilt['1.num_batches_tracked'].dtype == torch.int64
+    assert int(rebuilt['1.num_batches_tracked']) == 7
 
 
 def test_integer_entries_are_rounded_not_truncated() -> None:
-    template = {"steps": torch.tensor(0, dtype=torch.int64)}
-    assert int(unflatten_state(np.array([6.6]), template)["steps"]) == 7
+    template = {'steps': torch.tensor(0, dtype=torch.int64)}
+    assert int(unflatten_state(np.array([6.6]), template)['steps']) == 7
 
 
 def test_get_state_strips_the_wrapper_prefix_and_copies() -> None:
@@ -75,9 +75,9 @@ def test_get_state_strips_the_wrapper_prefix_and_copies() -> None:
 
     inner = nn.Linear(2, 1)
     state = get_state(Wrapper(inner))
-    assert set(state) == {"weight", "bias"}
-    state["weight"] += 1.0
-    assert not torch.equal(state["weight"], inner.weight.detach())
+    assert set(state) == {'weight', 'bias'}
+    state['weight'] += 1.0
+    assert not torch.equal(state['weight'], inner.weight.detach())
 
 
 def test_set_state_loads_values() -> None:
@@ -88,10 +88,10 @@ def test_set_state_loads_values() -> None:
         assert torch.equal(a, b)
 
 
-@pytest.mark.parametrize("length", [0, 5, 100])
+@pytest.mark.parametrize('length', [0, 5, 100])
 def test_wrong_length_is_refused(length: int) -> None:
     template = get_state(nn.Linear(3, 2))  # 8 numbers
-    with pytest.raises(ValueError, match="template needs 8"):
+    with pytest.raises(ValueError, match='template needs 8'):
         unflatten_state(np.zeros(length), template)
 
 
@@ -103,13 +103,18 @@ def test_empty_state() -> None:
 @settings(max_examples=50, deadline=None)
 @given(
     shapes=st.lists(
-        st.lists(st.integers(1, 4), min_size=0, max_size=3).map(tuple), min_size=1, max_size=5
+        st.lists(st.integers(1, 4), min_size=0, max_size=3).map(tuple),
+        min_size=1,
+        max_size=5,
     ),
     seed=st.integers(0, 2**31 - 1),
 )
 def test_round_trip_property(shapes: list[tuple[int, ...]], seed: int) -> None:
     generator = torch.Generator().manual_seed(seed)
-    state = {f"t{i}": torch.randn(shape, generator=generator) for i, shape in enumerate(shapes)}
+    state = {
+        f't{i}': torch.randn(shape, generator=generator)
+        for i, shape in enumerate(shapes)
+    }
     flat = flatten_state(state)
     assert flat.size == sum(int(np.prod(s)) for s in shapes)
     rebuilt = unflatten_state(flat, state)

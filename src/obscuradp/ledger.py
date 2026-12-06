@@ -60,7 +60,7 @@ class PrivacyLedger:
     def _epsilon(self, events: Sequence[Event]) -> float:
         if not events:
             return 0.0
-        if self.policy.accountant == "rdp":
+        if self.policy.accountant == 'rdp':
             return epsilon_rdp(events, self.policy.delta)
         return epsilon_pld(events, self.policy.delta)
 
@@ -86,8 +86,8 @@ class PrivacyLedger:
         budget = self.policy.epsilon_for(scope)
         if epsilon > budget + _BUDGET_SLACK:
             raise BudgetExceeded(
-                f"the planned releases for {scope!r} would spend epsilon = {epsilon:.6g}, "
-                f"more than its budget of {budget:g}"
+                f'the planned releases for {scope!r} would spend epsilon = {epsilon:.6g}, '
+                f'more than its budget of {budget:g}'
             )
         self._planned[scope] = planned
         self._planned_epsilon[scope] = epsilon
@@ -109,8 +109,8 @@ class PrivacyLedger:
             budget = self.policy.epsilon_for(scope)
             if epsilon > budget + _BUDGET_SLACK:
                 raise BudgetExceeded(
-                    f"this release would bring {scope!r} to epsilon = {epsilon:.6g}, "
-                    f"more than its budget of {budget:g}"
+                    f'this release would bring {scope!r} to epsilon = {epsilon:.6g}, '
+                    f'more than its budget of {budget:g}'
                 )
         self._charged[scope] = list(merge_events(after))
 
@@ -154,16 +154,19 @@ class PrivacyLedger:
     def to_dict(self) -> dict[str, Any]:
         """The policy and every recorded release, as plain data that ``from_dict`` reads."""
         return {
-            "policy": self.policy.to_dict(),
-            "scopes": {
-                scope: [event.to_dict() for event in self.events(scope)] for scope in self._charged
+            'policy': self.policy.to_dict(),
+            'scopes': {
+                scope: [event.to_dict() for event in self.events(scope)]
+                for scope in self._charged
             },
         }
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> PrivacyLedger:
         """Rebuild a ledger from ``to_dict`` output. The stored releases are trusted as given."""
-        ledger = cls(PrivacyPolicy.from_dict(data["policy"]))
-        for scope, events in data.get("scopes", {}).items():
-            ledger._charged[str(scope)] = list(merge_events(event_from_dict(e) for e in events))
+        ledger = cls(PrivacyPolicy.from_dict(data['policy']))
+        for scope, events in data.get('scopes', {}).items():
+            ledger._charged[str(scope)] = list(
+                merge_events(event_from_dict(e) for e in events)
+            )
         return ledger

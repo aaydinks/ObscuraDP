@@ -24,7 +24,7 @@ from obscuradp.crypto.pairwise_masking import PairwiseMasking
 from obscuradp.imbalance import Imbalance, NoRebalancing
 from obscuradp.mechanisms.shared_noise import honest_shares, share_noise_multiplier
 
-NOISES = ("gaussian", "skellam")
+NOISES = ('gaussian', 'skellam')
 
 
 @dataclass(frozen=True)
@@ -42,21 +42,21 @@ class LocalDPSGD:
 
     def __post_init__(self) -> None:
         if not self.clip_norm > 0:
-            raise ValueError("clip_norm must be positive")
+            raise ValueError('clip_norm must be positive')
 
     def protection(self, *, updates_in_the_clear: bool = True) -> tuple[str, ...]:
         """Who is protected from whom, in plain words."""
         noise = (
-            "Each participant adds its own noise before anything leaves its machine. Its "
-            "training records are protected, at the stated budget, from the server, from the "
-            "other participants and from anyone who sees a model."
+            'Each participant adds its own noise before anything leaves its machine. Its '
+            'training records are protected, at the stated budget, from the server, from the '
+            'other participants and from anyone who sees a model.'
         )
         if not updates_in_the_clear:
             return (noise,)
         return (
             noise,
             "The updates themselves travel in the clear: the server sees each participant's "
-            "noisy update.",
+            'noisy update.',
         )
 
 
@@ -98,26 +98,28 @@ class DistributedDPSGD:
     max_colluding: int
     max_dropouts: int = 0
     clip_norm: float = 1.0
-    noise: str = "gaussian"
+    noise: str = 'gaussian'
     sum_bound: float | None = None
 
     def __post_init__(self) -> None:
-        for name in ("max_colluding", "max_dropouts"):
+        for name in ('max_colluding', 'max_dropouts'):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ValueError(f"{name} must be a non-negative whole number")
+                raise ValueError(f'{name} must be a non-negative whole number')
         if not self.clip_norm > 0:
-            raise ValueError("clip_norm must be positive")
+            raise ValueError('clip_norm must be positive')
         if self.noise not in NOISES:
-            raise ValueError(f"noise must be one of {NOISES}")
+            raise ValueError(f'noise must be one of {NOISES}')
         if self.sum_bound is not None and not self.sum_bound > 0:
-            raise ValueError("sum_bound must be positive")
+            raise ValueError('sum_bound must be positive')
 
     def honest_shares(self, participants: int) -> int:
         """Slices the guarantee counts on among ``participants``: $N - t - d$."""
         return honest_shares(participants, self.max_colluding, self.max_dropouts)
 
-    def share_noise_multiplier(self, noise_multiplier: float, participants: int) -> float:
+    def share_noise_multiplier(
+        self, noise_multiplier: float, participants: int
+    ) -> float:
         """Noise multiplier of one slice: $\\sigma / \\sqrt{N - t - d}$."""
         return share_noise_multiplier(
             noise_multiplier, participants, self.max_colluding, self.max_dropouts
@@ -127,34 +129,34 @@ class DistributedDPSGD:
         """Who is protected from whom, in plain words."""
         t, d = self.max_colluding, self.max_dropouts
         lines = [
-            f"Each of the {participants} participants adds a slice of the noise, and the "
-            "slices are added up inside the secure sum. One message alone carries far too "
-            "little noise; the protection comes from the sum.",
-            "Training records are protected, at the stated budget, from the server and from "
-            f"anyone who sees a model, as long as at most {t} of the participants pool what "
-            f"they know with the server and at most {d} are missing from a sum. The table in "
-            "this report shows the budget for other numbers.",
+            f'Each of the {participants} participants adds a slice of the noise, and the '
+            'slices are added up inside the secure sum. One message alone carries far too '
+            'little noise; the protection comes from the sum.',
+            'Training records are protected, at the stated budget, from the server and from '
+            f'anyone who sees a model, as long as at most {t} of the participants pool what '
+            f'they know with the server and at most {d} are missing from a sum. The table in '
+            'this report shows the budget for other numbers.',
         ]
         if t == 0:
             lines.append(
-                "A participant knows its own slice of the noise. Against a single curious "
-                "participant the table row for 1 applies, not the stated budget."
+                'A participant knows its own slice of the noise. Against a single curious '
+                'participant the table row for 1 applies, not the stated budget.'
             )
         elif t == 1:
             lines.append(
-                "The same budget holds against any one participant, with or without the server."
+                'The same budget holds against any one participant, with or without the server.'
             )
         else:
             lines.append(
-                f"The same budget holds against any group of up to {t} participants, with or "
-                "without the server."
+                f'The same budget holds against any group of up to {t} participants, with or '
+                'without the server.'
             )
         lines += [
-            "The server receives every message hidden under masks that only cancel in the "
-            "sum. It can read the sum of all messages and no single one, provided it passes "
+            'The server receives every message hidden under masks that only cancel in the '
+            'sum. It can read the sum of all messages and no single one, provided it passes '
             "the participants' public keys on unchanged.",
             "If a participant's message is missing, the sum cannot be opened, the model does "
-            "not move, and the round still counts against the budget of those who sent one.",
+            'not move, and the round still counts against the budget of those who sent one.',
         ]
         return tuple(lines)
 
@@ -177,16 +179,16 @@ class CentralDPSGD:
 
     def __post_init__(self) -> None:
         if not self.clip_norm > 0:
-            raise ValueError("clip_norm must be positive")
+            raise ValueError('clip_norm must be positive')
 
     def protection(self) -> tuple[str, ...]:
         """Who is protected from whom, in plain words."""
         return (
             "The server sees every participant's gradient sums without noise. Records are "
-            "not protected from the server.",
-            "The server adds the noise before it publishes a model. Records are protected, "
-            "at the stated budget, from anyone who sees only the models, including the other "
-            "participants.",
+            'not protected from the server.',
+            'The server adds the noise before it publishes a model. Records are protected, '
+            'at the stated budget, from anyone who sees only the models, including the other '
+            'participants.',
         )
 
 
@@ -237,26 +239,32 @@ class ClientLevelDP:
 
     def __post_init__(self) -> None:
         if not 0.0 < self.sampling_rate <= 1.0:
-            raise ValueError("sampling_rate must be in (0, 1]")
+            raise ValueError('sampling_rate must be in (0, 1]')
         if not self.clip_norm > 0:
-            raise ValueError("clip_norm must be positive")
-        for name in ("max_colluding", "max_dropouts"):
+            raise ValueError('clip_norm must be positive')
+        for name in ('max_colluding', 'max_dropouts'):
             value = getattr(self, name)
-            if value is None and name == "max_colluding":
+            if value is None and name == 'max_colluding':
                 continue
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ValueError(f"{name} must be a non-negative whole number")
+                raise ValueError(f'{name} must be a non-negative whole number')
 
     def honest_shares(self, participants: int) -> int:
         """Slices the guarantee counts on among ``participants``: $N - t - d$."""
         if self.max_colluding is None:
-            raise ValueError("max_colluding is needed when the participants share the noise")
+            raise ValueError(
+                'max_colluding is needed when the participants share the noise'
+            )
         return honest_shares(participants, self.max_colluding, self.max_dropouts)
 
-    def share_noise_multiplier(self, noise_multiplier: float, participants: int) -> float:
+    def share_noise_multiplier(
+        self, noise_multiplier: float, participants: int
+    ) -> float:
         """Noise multiplier of one slice: $\\sigma / \\sqrt{N - t - d}$."""
         if self.max_colluding is None:
-            raise ValueError("max_colluding is needed when the participants share the noise")
+            raise ValueError(
+                'max_colluding is needed when the participants share the noise'
+            )
         return share_noise_multiplier(
             noise_multiplier, participants, self.max_colluding, self.max_dropouts
         )
@@ -264,33 +272,33 @@ class ClientLevelDP:
     def protection(self, participants: int, *, shared: bool) -> tuple[str, ...]:
         """Who is protected from whom, in plain words."""
         lines = [
-            "The budget protects a whole participant: everything it contributes to training, "
-            "all of its rows together. The number of participants is treated as public.",
+            'The budget protects a whole participant: everything it contributes to training, '
+            'all of its rows together. The number of participants is treated as public.',
         ]
         if not shared:
             lines += [
                 "The server sees every participant's change to the model without noise. "
-                "Participants are not protected from the server.",
-                "The server adds the noise before it publishes a model. Participants are "
-                "protected, at the stated budget, from anyone who sees only the models, "
-                "including the other participants.",
+                'Participants are not protected from the server.',
+                'The server adds the noise before it publishes a model. Participants are '
+                'protected, at the stated budget, from anyone who sees only the models, '
+                'including the other participants.',
             ]
             return tuple(lines)
         t, d = self.max_colluding, self.max_dropouts
         lines += [
-            f"Each of the {participants} participants sends a message every round, whether "
-            "it takes part or not, and adds a slice of the noise. The slices are added up "
-            "inside the secure sum, so neither the server nor anyone else learns who took "
-            "part.",
-            "Participants are protected, at the stated budget, from the server and from "
-            f"anyone who sees a model, as long as at most {t} of the participants pool what "
-            f"they know with the server and at most {d} are missing from a sum. The table in "
-            "this report shows the budget for other numbers.",
-            "The server receives every message hidden under masks that only cancel in the "
-            "sum. It can read the sum of all messages and no single one, provided it passes "
+            f'Each of the {participants} participants sends a message every round, whether '
+            'it takes part or not, and adds a slice of the noise. The slices are added up '
+            'inside the secure sum, so neither the server nor anyone else learns who took '
+            'part.',
+            'Participants are protected, at the stated budget, from the server and from '
+            f'anyone who sees a model, as long as at most {t} of the participants pool what '
+            f'they know with the server and at most {d} are missing from a sum. The table in '
+            'this report shows the budget for other numbers.',
+            'The server receives every message hidden under masks that only cancel in the '
+            'sum. It can read the sum of all messages and no single one, provided it passes '
             "the participants' public keys on unchanged.",
             "If a participant's message is missing, the sum cannot be opened, the model does "
-            "not move, and the round still counts against the budget.",
+            'not move, and the round still counts against the budget.',
         ]
         return tuple(lines)
 
@@ -327,44 +335,46 @@ class Plan:
 
     def __post_init__(self) -> None:
         if self.proximal_mu < 0:
-            raise ValueError("proximal_mu must not be negative")
+            raise ValueError('proximal_mu must not be negative')
         if isinstance(self.dp, DistributedDPSGD):
             if self.secure_sum is None:
                 raise ValueError(
-                    "DistributedDPSGD needs a secure sum: each message carries only a slice "
-                    "of the noise and must never be seen on its own. Add "
-                    "secure_sum=PairwiseMasking(), or use LocalDPSGD. No setting overrides "
-                    "this."
+                    'DistributedDPSGD needs a secure sum: each message carries only a slice '
+                    'of the noise and must never be seen on its own. Add '
+                    'secure_sum=PairwiseMasking(), or use LocalDPSGD. No setting overrides '
+                    'this.'
                 )
             if self.secure_sum != PairwiseMasking():
                 raise ValueError(
-                    "DistributedDPSGD plans the range and rounding of its messages itself "
-                    "(cutting values off would remove noise that others rely on); use "
-                    "PairwiseMasking() with its default settings"
+                    'DistributedDPSGD plans the range and rounding of its messages itself '
+                    '(cutting values off would remove noise that others rely on); use '
+                    'PairwiseMasking() with its default settings'
                 )
         if isinstance(self.dp, CentralDPSGD) and self.secure_sum is not None:
             raise ValueError(
-                "CentralDPSGD sends clean sums to a trusted server and takes no secure sum "
-                "in this version"
+                'CentralDPSGD sends clean sums to a trusted server and takes no secure sum '
+                'in this version'
             )
         if self.single_step and self.proximal_mu > 0:
-            raise ValueError("proximal_mu has no effect with one step per round; leave it at 0")
+            raise ValueError(
+                'proximal_mu has no effect with one step per round; leave it at 0'
+            )
         if isinstance(self.dp, ClientLevelDP):
             if self.secure_sum is None and self.dp.max_colluding is not None:
                 raise ValueError(
-                    "max_colluding only has a meaning when the participants share the noise "
-                    "through a secure sum; add secure_sum=PairwiseMasking() or leave it out"
+                    'max_colluding only has a meaning when the participants share the noise '
+                    'through a secure sum; add secure_sum=PairwiseMasking() or leave it out'
                 )
             if self.secure_sum is not None and self.dp.max_colluding is None:
                 raise ValueError(
-                    "with a secure sum the participants share the noise, so ClientLevelDP "
-                    "needs max_colluding (how many of them may work with the server)"
+                    'with a secure sum the participants share the noise, so ClientLevelDP '
+                    'needs max_colluding (how many of them may work with the server)'
                 )
             if self.secure_sum is not None and self.secure_sum != PairwiseMasking():
                 raise ValueError(
-                    "ClientLevelDP plans the range and rounding of its messages itself "
-                    "(cutting values off would remove noise that others rely on); use "
-                    "PairwiseMasking() with its default settings"
+                    'ClientLevelDP plans the range and rounding of its messages itself '
+                    '(cutting values off would remove noise that others rely on); use '
+                    'PairwiseMasking() with its default settings'
                 )
 
     @property

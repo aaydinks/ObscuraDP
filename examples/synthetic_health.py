@@ -22,22 +22,28 @@ from pathlib import Path
 
 import obscuradp as odp
 from obscuradp.models import TabularMLP
-from obscuradp.tables import SYNTHETIC_HEALTH_PRIOR, SYNTHETIC_HEALTH_SCHEMA, synthetic_health
+from obscuradp.tables import (
+    SYNTHETIC_HEALTH_PRIOR,
+    SYNTHETIC_HEALTH_SCHEMA,
+    synthetic_health,
+)
 
 
 def main(out: Path) -> odp.SimulationResult:
     # Smaller than the default table (20,000 rows in 10 hospitals) so the example is quick.
     hospitals = synthetic_health(seed=0, sites=4, rows=6_000)
     for hospital in hospitals:
-        print(f"{hospital.name}: {hospital.n_train} training rows")
-    print(f"Encoded columns: {', '.join(SYNTHETIC_HEALTH_SCHEMA.columns)}")
+        print(f'{hospital.name}: {hospital.n_train} training rows')
+    print(f'Encoded columns: {", ".join(SYNTHETIC_HEALTH_SCHEMA.columns)}')
 
     simulation = odp.Simulation(
         model_fn=lambda: TabularMLP(SYNTHETIC_HEALTH_SCHEMA.width, hidden=()),
         clients=hospitals,
         plan=odp.Plan(
             dp=odp.LocalDPSGD(clip_norm=1.0),
-            imbalance=odp.imbalance.ClassWeighted(positive_prior=SYNTHETIC_HEALTH_PRIOR),
+            imbalance=odp.imbalance.ClassWeighted(
+                positive_prior=SYNTHETIC_HEALTH_PRIOR
+            ),
         ),
         policy=odp.PrivacyPolicy(epsilon=2.0, delta=1e-5),
         rounds=5,
@@ -51,17 +57,21 @@ def main(out: Path) -> odp.SimulationResult:
     print()
     print(result.report.summary())
     print()
-    print(f"Test AUC {result.test['auc']:.3f}, average precision {result.test['ap']:.3f}")
-    print(f"Cut-off chosen on validation rows: {result.threshold:.3f}")
-    print("At that cut-off:", result.test_at_chosen_threshold)
+    print(
+        f'Test AUC {result.test["auc"]:.3f}, average precision {result.test["ap"]:.3f}'
+    )
+    print(f'Cut-off chosen on validation rows: {result.threshold:.3f}')
+    print('At that cut-off:', result.test_at_chosen_threshold)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / "synthetic_health_report.json"
+    path = out / 'synthetic_health_report.json'
     result.report.to_json(path)
-    print(f"Report written to {path}.")
+    print(f'Report written to {path}.')
     return result
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", type=Path, default=Path(), help="folder for the report")
+    parser.add_argument(
+        '--out', type=Path, default=Path(), help='folder for the report'
+    )
     main(parser.parse_args().out)

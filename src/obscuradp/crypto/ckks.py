@@ -47,7 +47,9 @@ def _tenseal() -> Any:
     try:
         import tenseal
     except ImportError as error:  # pragma: no cover - exercised only without the extra
-        raise ImportError("the CKKS backend needs TenSEAL: pip install 'obscuradp[he]'") from error
+        raise ImportError(
+            "the CKKS backend needs TenSEAL: pip install 'obscuradp[he]'"
+        ) from error
     return tenseal
 
 
@@ -61,9 +63,9 @@ class CkksKeyHolder:
     """
 
     def __init__(self, flags: UnsafeFlags, *, decimals: int = 4) -> None:
-        flags.raise_or_record("ckks_research_only")
+        flags.raise_or_record('ckks_research_only')
         if not 0 <= decimals <= 6:
-            raise ValueError("decimals must be between 0 and 6")
+            raise ValueError('decimals must be between 0 and 6')
         ts = _tenseal()
         self.decimals = decimals
         self._context = ts.context(
@@ -91,10 +93,10 @@ class CkksKeyHolder:
         for blob in ciphertexts:
             values.extend(ts.ckks_vector_from(self._context, blob).decrypt())
         if len(values) < length:
-            raise ValueError("the ciphertexts hold fewer values than expected")
-        return np.round(np.asarray(values[:length], dtype=np.float64), self.decimals).astype(
-            np.float32
-        )
+            raise ValueError('the ciphertexts hold fewer values than expected')
+        return np.round(
+            np.asarray(values[:length], dtype=np.float64), self.decimals
+        ).astype(np.float32)
 
 
 class CkksClient:
@@ -129,15 +131,19 @@ class CkksAggregator:
     def combine(self, messages: Mapping[str, Sequence[bytes]]) -> list[bytes]:
         """Add one encrypted update per participant, ciphertext by ciphertext."""
         if set(messages) != set(self.participants):
-            raise MissingParticipants("a message from every participant is needed")
+            raise MissingParticipants('a message from every participant is needed')
         ts = _tenseal()
         counts = {len(blobs) for blobs in messages.values()}
         if len(counts) != 1:
-            raise ValueError("all updates must have the same number of ciphertexts")
+            raise ValueError('all updates must have the same number of ciphertexts')
         totals = []
         for index in range(counts.pop()):
-            total = ts.ckks_vector_from(self._context, messages[self.participants[0]][index])
+            total = ts.ckks_vector_from(
+                self._context, messages[self.participants[0]][index]
+            )
             for name in self.participants[1:]:
-                total = total + ts.ckks_vector_from(self._context, messages[name][index])
+                total = total + ts.ckks_vector_from(
+                    self._context, messages[name][index]
+                )
             totals.append(total.serialize())
         return totals

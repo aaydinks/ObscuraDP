@@ -36,17 +36,24 @@ def test_exact_interval_known_values() -> None:
 
 
 @pytest.mark.parametrize(
-    ("arguments", "message"),
-    [((1, 0, 0.95), "trials"), ((5, 4, 0.95), "successes"), ((1, 4, 1.0), "confidence")],
+    ('arguments', 'message'),
+    [
+        ((1, 0, 0.95), 'trials'),
+        ((5, 4, 0.95), 'successes'),
+        ((1, 4, 1.0), 'confidence'),
+    ],
 )
-def test_exact_interval_refuses_bad_input(arguments: tuple[int, int, float], message: str) -> None:
+def test_exact_interval_refuses_bad_input(
+    arguments: tuple[int, int, float], message: str
+) -> None:
     with pytest.raises(ValueError, match=message):
         clopper_pearson(*arguments)
 
 
 def test_an_attack_that_guesses_shows_nothing() -> None:
     assert epsilon_lower_bound(500, 500, 1000, 1000, delta=1e-5) == 0.0
-    assert epsilon_lower_bound(1000, 0, 1000, 1000, delta=1e-5) == 0.0  # always says "used"
+    # always says "used"
+    assert epsilon_lower_bound(1000, 0, 1000, 1000, delta=1e-5) == 0.0
 
 
 def test_a_perfect_attack_is_limited_only_by_the_number_of_trials() -> None:
@@ -55,7 +62,7 @@ def test_a_perfect_attack_is_limited_only_by_the_number_of_trials() -> None:
     upper = clopper_pearson(0, 100, 0.975)[1]
     assert small == pytest.approx(math.log((1 - 1e-5 - upper) / upper), rel=1e-9)
     assert 3.0 < small < large < 9.0
-    with pytest.raises(ValueError, match="delta"):
+    with pytest.raises(ValueError, match='delta'):
         epsilon_lower_bound(0, 0, 10, 10, delta=1.0)
 
 
@@ -99,9 +106,9 @@ def test_gaussian_separation_is_recovered_with_an_honest_interval() -> None:
     assert upper - lower == pytest.approx(2 * 1.96 * math.sqrt(2 / 5000), rel=0.02)
     tighter = gaussian_separation_interval(without, with_record, confidence=0.5)
     assert tighter[2] - tighter[1] < upper - lower
-    with pytest.raises(ValueError, match="at least two"):
+    with pytest.raises(ValueError, match='at least two'):
         gaussian_separation_interval([1.0], [1.0, 2.0])
-    with pytest.raises(ValueError, match="do not vary"):
+    with pytest.raises(ValueError, match='do not vary'):
         gaussian_separation_interval([1.0, 1.0], [1.0, 1.0])
 
 
@@ -114,7 +121,10 @@ def test_gaussian_limit_is_below_the_truth_and_close_to_it() -> None:
     limit = gaussian_epsilon_lower_bound(without, with_record, delta)
     assert 0.85 * truth < limit <= truth
     # No visible difference between the worlds: nothing is shown.
-    assert gaussian_epsilon_lower_bound(without, rng.normal(0.0, sigma, 20_000), delta) == 0.0
+    assert (
+        gaussian_epsilon_lower_bound(without, rng.normal(0.0, sigma, 20_000), delta)
+        == 0.0
+    )
 
 
 # --------------------------------------------------------------------------- one training run
@@ -147,14 +157,22 @@ def _listing_epsilon(m: int, r: int, v: int, delta: float, p: float) -> float:
 
 
 @pytest.mark.parametrize(
-    ("m", "r", "v"),
-    [(700, 700, 400), (700, 200, 150), (100, 100, 100), (1000, 100, 99), (21000, 6000, 3500)],
+    ('m', 'r', 'v'),
+    [
+        (700, 700, 400),
+        (700, 200, 150),
+        (100, 100, 100),
+        (1000, 100, 99),
+        (21000, 6000, 3500),
+    ],
 )
 def test_the_one_run_routine_is_the_papers(m: int, r: int, v: int) -> None:
     for eps in (0.0, 0.5, 1.0, 3.0):
         for delta in (0.0, 1e-5, 1e-3):
             ours = one_run_p_value(m, r, v, eps, delta)
-            assert ours == pytest.approx(_listing_p_value(m, r, v, eps, delta), rel=1e-9, abs=1e-15)
+            assert ours == pytest.approx(
+                _listing_p_value(m, r, v, eps, delta), rel=1e-9, abs=1e-15
+            )
     assert one_run_epsilon_lower_bound(m, r, v, 1e-5) == pytest.approx(
         _listing_epsilon(m, r, v, 1e-5, 0.05), abs=1e-6
     )
@@ -168,27 +186,32 @@ def test_one_run_guesses_that_are_no_better_than_coins_show_nothing() -> None:
 
 
 def test_one_run_limit_grows_with_right_guesses_and_is_capped_by_their_number() -> None:
-    limits = [one_run_epsilon_lower_bound(400, 400, v, 1e-5) for v in (220, 260, 300, 360, 400)]
+    limits = [
+        one_run_epsilon_lower_bound(400, 400, v, 1e-5)
+        for v in (220, 260, 300, 360, 400)
+    ]
     assert limits == sorted(limits)
     assert limits[0] < limits[-1]
     # Even 100 right guesses out of 100 cannot prove more than about 3.5.
     assert 3.0 < one_run_epsilon_lower_bound(100, 100, 100, 1e-5) < 4.0
     # More confidence asked for, less proven.
-    assert one_run_epsilon_lower_bound(400, 400, 300, 1e-5, confidence=0.999) < limits[2]
+    assert (
+        one_run_epsilon_lower_bound(400, 400, 300, 1e-5, confidence=0.999) < limits[2]
+    )
     # A larger delta excuses more.
     assert one_run_epsilon_lower_bound(400, 400, 300, 1e-2) < limits[2]
 
 
 def test_one_run_refusals() -> None:
-    with pytest.raises(ValueError, match="correct <= guesses <= canaries"):
+    with pytest.raises(ValueError, match='correct <= guesses <= canaries'):
         one_run_p_value(10, 11, 5, 1.0, 1e-5)
-    with pytest.raises(ValueError, match="correct <= guesses <= canaries"):
+    with pytest.raises(ValueError, match='correct <= guesses <= canaries'):
         one_run_p_value(10, 5, 6, 1.0, 1e-5)
-    with pytest.raises(ValueError, match="epsilon"):
+    with pytest.raises(ValueError, match='epsilon'):
         one_run_p_value(10, 5, 5, -1.0, 1e-5)
-    with pytest.raises(ValueError, match="delta"):
+    with pytest.raises(ValueError, match='delta'):
         one_run_p_value(10, 5, 5, 1.0, 2.0)
-    with pytest.raises(ValueError, match="confidence"):
+    with pytest.raises(ValueError, match='confidence'):
         one_run_epsilon_lower_bound(10, 5, 5, 1e-5, confidence=1.0)
 
 
@@ -206,7 +229,9 @@ def test_one_run_limit_does_not_overstate_a_mechanism_that_leaks_all_it_may() ->
     for _ in range(audits):
         correct = generator.binomial(300, right, size=4)
         single += one_run_epsilon_lower_bound(300, 300, int(correct[0]), 0.0) > truth
-        pooled += one_run_epsilon_lower_bound(1200, 1200, int(correct.sum()), 0.0) > truth
+        pooled += (
+            one_run_epsilon_lower_bound(1200, 1200, int(correct.sum()), 0.0) > truth
+        )
     assert single / audits <= 0.08
     assert pooled / audits <= 0.08
     # And the limit is not empty: pooled, it typically proves most of the budget.

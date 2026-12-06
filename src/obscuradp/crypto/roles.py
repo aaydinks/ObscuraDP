@@ -44,6 +44,8 @@ class Aggregator(Protocol):
 
     participants: tuple[str, ...]
 
-    def combine(self, sum_index: int, messages: Mapping[str, bytes], length: int) -> IntVector:
+    def combine(
+        self, sum_index: int, messages: Mapping[str, bytes], length: int
+    ) -> IntVector:
         """Add one message from every participant and return the sum of ``length`` numbers."""
         ...

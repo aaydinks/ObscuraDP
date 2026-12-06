@@ -22,7 +22,7 @@ def _assert_is_a_partition(parts: list[np.ndarray], n: int) -> None:
 def test_iid_covers_every_row_once_with_near_equal_sizes() -> None:
     parts, info = iid_partition(103, 5, seed=42)
     _assert_is_a_partition(parts, 103)
-    assert info.kind == "iid"
+    assert info.kind == 'iid'
     assert info.sizes == tuple(len(p) for p in parts)
     assert max(info.sizes) - min(info.sizes) <= 1
 
@@ -39,7 +39,7 @@ def test_dirichlet_covers_every_row_once_and_reports_class_counts() -> None:
     y = _labels()
     parts, info = dirichlet_partition(y, 5, alpha=0.5, seed=42, min_per_class=5)
     _assert_is_a_partition(parts, y.size)
-    assert info.kind == "dirichlet"
+    assert info.kind == 'dirichlet'
     assert info.attempts >= 1
     assert info.sizes == tuple(len(p) for p in parts)
     for label in (0, 1):
@@ -73,22 +73,22 @@ def test_small_alpha_gives_more_uneven_class_mixes_than_large_alpha() -> None:
 
 def test_impossible_floor_raises_instead_of_looping_forever() -> None:
     y = np.array([0] * 50 + [1] * 3)
-    with pytest.raises(RuntimeError, match="enough rows of every class"):
+    with pytest.raises(RuntimeError, match='enough rows of every class'):
         dirichlet_partition(y, 5, alpha=0.5, seed=0, min_per_class=2, max_attempts=20)
 
 
-@pytest.mark.parametrize("bad", [0, -1])
+@pytest.mark.parametrize('bad', [0, -1])
 def test_bad_arguments_are_refused(bad: int) -> None:
-    with pytest.raises(ValueError, match="num_clients"):
+    with pytest.raises(ValueError, match='num_clients'):
         iid_partition(10, bad, seed=0)
-    with pytest.raises(ValueError, match="num_clients"):
+    with pytest.raises(ValueError, match='num_clients'):
         dirichlet_partition(_labels(50), bad, alpha=0.5, seed=0)
-    with pytest.raises(ValueError, match="alpha"):
+    with pytest.raises(ValueError, match='alpha'):
         dirichlet_partition(_labels(50), 2, alpha=float(bad), seed=0)
 
 
 def test_more_participants_than_rows_is_refused() -> None:
-    with pytest.raises(ValueError, match="at least one row"):
+    with pytest.raises(ValueError, match='at least one row'):
         iid_partition(3, 5, seed=0)
 
 
@@ -99,7 +99,9 @@ def test_more_participants_than_rows_is_refused() -> None:
     alpha=st.floats(0.05, 50.0),
     seed=st.integers(0, 10_000),
 )
-def test_dirichlet_partition_property(n: int, clients: int, alpha: float, seed: int) -> None:
+def test_dirichlet_partition_property(
+    n: int, clients: int, alpha: float, seed: int
+) -> None:
     y = _labels(n, 0.3, seed)
     parts, info = dirichlet_partition(y, clients, alpha=alpha, seed=seed)
     assert len(parts) == clients

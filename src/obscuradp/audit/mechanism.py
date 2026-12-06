@@ -33,7 +33,11 @@ from torch import nn
 from obscuradp.accounting.calibrate import calibrate_skellam
 from obscuradp.audit.bounds import epsilon_lower_bound, gaussian_epsilon_lower_bound
 from obscuradp.audit.views import server_view
-from obscuradp.client.trainer import integer_sum_step, private_sum_step, train_private_round
+from obscuradp.client.trainer import (
+    integer_sum_step,
+    private_sum_step,
+    train_private_round,
+)
 from obscuradp.compression.grid import plan_integer_grid, plan_sum_grid
 from obscuradp.crypto.pairwise_masking import PairwiseMasking
 from obscuradp.ledger import PrivacyLedger
@@ -105,13 +109,15 @@ class MechanismAudit:
     def describe(self) -> str:
         """The outcome in plain words."""
         estimate = (
-            "" if self.epsilon_estimate is None else f", best estimate {self.epsilon_estimate:.2f}"
+            ''
+            if self.epsilon_estimate is None
+            else f', best estimate {self.epsilon_estimate:.2f}'
         )
-        verdict = "FLAGGED: leaks more than reported" if self.flagged else "not flagged"
+        verdict = 'FLAGGED: leaks more than reported' if self.flagged else 'not flagged'
         return (
-            f"{self.name}: reported budget {self.epsilon_reported:.2f}, the strongest attack "
-            f"proves at least {self.epsilon_lower:.2f}{estimate} "
-            f"({self.trials} runs per world). {verdict}."
+            f'{self.name}: reported budget {self.epsilon_reported:.2f}, the strongest attack '
+            f'proves at least {self.epsilon_lower:.2f}{estimate} '
+            f'({self.trials} runs per world). {verdict}.'
         )
 
 
@@ -125,8 +131,12 @@ def compare_worlds(
     confidence: float = 0.999,
 ) -> MechanismAudit:
     """Judge a check whose scores are bell-shaped with the same spread in both worlds."""
-    lower = gaussian_epsilon_lower_bound(without, with_target, delta, confidence=confidence)
-    estimate = gaussian_epsilon_lower_bound(without, with_target, delta, confidence=1e-9)
+    lower = gaussian_epsilon_lower_bound(
+        without, with_target, delta, confidence=confidence
+    )
+    estimate = gaussian_epsilon_lower_bound(
+        without, with_target, delta, confidence=1e-9
+    )
     return MechanismAudit(
         name=name,
         trials=min(len(without), len(with_target)),
@@ -153,7 +163,7 @@ def counted_epsilon_lower_bound(
     trials = min(len(without), len(with_target))
     half = trials // 2
     if half < 1:
-        raise ValueError("at least two trials are needed in each world")
+        raise ValueError('at least two trials are needed in each world')
     candidates = sorted([*without[:half], *with_target[:half]])[:: max(1, half // 50)]
     best_threshold = max(
         candidates,
@@ -210,7 +220,9 @@ def local_step_scores(
     data = torch.Generator().manual_seed(0)
     features = torch.randn(others, width, generator=data)
     canary = torch.zeros(1, width)
-    canary[0, 0] = 3.0  # longer than the clipping norm, so it is clipped to exactly that
+    canary[0, 0] = (
+        3.0  # longer than the clipping norm, so it is clipped to exactly that
+    )
     if with_canary:
         features = torch.cat([features, canary])
     targets = torch.ones(features.shape[0])
@@ -230,7 +242,7 @@ def local_step_scores(
             loss_fn=linear_loss,
             optimizer=torch.optim.SGD(model.parameters(), lr=0.1),
             ledger=ledger,
-            scope="audited",
+            scope='audited',
             sampling_rate=1.0,
             steps=steps,
             clip_norm=clip,
@@ -239,11 +251,11 @@ def local_step_scores(
             noise_generator=noise,
             declared_records=declared,
             on_step=lambda step, indices, noisy, sink=seen: sink.append(
-                -float(noisy["w"][0]) * declared / clip
+                -float(noisy['w'][0]) * declared / clip
             ),
         )
         scores.append(sum(seen))
-        spent = ledger.spent("audited")
+        spent = ledger.spent('audited')
     return scores, spent
 
 
@@ -270,7 +282,7 @@ def sampled_training_scores(with_canary: bool, trials: int, seed: int) -> Scores
     for _ in range(trials):
         torch.manual_seed(0)
         model = TabularMLP(width, (4,))
-        ledger = PrivacyLedger(PrivacyPolicy(1e6, DELTA, accountant="rdp"))
+        ledger = PrivacyLedger(PrivacyPolicy(1e6, DELTA, accountant='rdp'))
         seen: list[float] = []
 
         def watch(
@@ -281,8 +293,12 @@ def sampled_training_scores(with_canary: bool, trials: int, seed: int) -> Scores
             sink: list[float] = seen,
         ) -> None:
             # The attacker knows the weights at this step, so it knows the canary's gradient.
-            direction = clipped_sum(per_record_gradients(model, loss_fn, canary_x, canary_y), clip)
-            sink.append(sum(float((noisy[name] * direction[name]).sum()) for name in noisy))
+            direction = clipped_sum(
+                per_record_gradients(model, loss_fn, canary_x, canary_y), clip
+            )
+            sink.append(
+                sum(float((noisy[name] * direction[name]).sum()) for name in noisy)
+            )
 
         train_private_round(
             model,
@@ -291,7 +307,7 @@ def sampled_training_scores(with_canary: bool, trials: int, seed: int) -> Scores
             loss_fn=loss_fn,
             optimizer=torch.optim.SGD(model.parameters(), lr=0.05),
             ledger=ledger,
-            scope="audited",
+            scope='audited',
             sampling_rate=rate,
             steps=steps,
             clip_norm=clip,
@@ -302,7 +318,9 @@ def sampled_training_scores(with_canary: bool, trials: int, seed: int) -> Scores
             on_step=watch,
         )
         scores.append(sum(seen))
-        spent = PrivacyLedger(PrivacyPolicy(1e6, DELTA)).epsilon_of(ledger.events("audited"))
+        spent = PrivacyLedger(PrivacyPolicy(1e6, DELTA)).epsilon_of(
+            ledger.events('audited')
+        )
     return scores, spent
 
 
@@ -316,13 +334,23 @@ def audit_local_step(
     """Check the private training step at a reported budget of about 1."""
     sigma = UNIT_BUDGET_NOISE * math.sqrt(steps)
     without, spent = local_step_scores(
-        False, trials, noise_multiplier=sigma, steps=steps, seed=10, train_round=train_round
+        False,
+        trials,
+        noise_multiplier=sigma,
+        steps=steps,
+        seed=10,
+        train_round=train_round,
     )
     with_canary, _ = local_step_scores(
-        True, trials, noise_multiplier=sigma, steps=steps, seed=20, train_round=train_round
+        True,
+        trials,
+        noise_multiplier=sigma,
+        steps=steps,
+        seed=20,
+        train_round=train_round,
     )
     return compare_worlds(
-        "private training step", without, with_canary, spent, confidence=confidence
+        'private training step', without, with_canary, spent, confidence=confidence
     )
 
 
@@ -355,7 +383,9 @@ def shared_sum_scores(
     data = torch.Generator().manual_seed(0)
     tables = [torch.randn(3, width, generator=data) for _ in range(count)]
     target = torch.zeros(1, width)
-    target[0, 0] = 3.0  # longer than the clipping norm, so it is clipped to exactly that
+    target[0, 0] = (
+        3.0  # longer than the clipping norm, so it is clipped to exactly that
+    )
     if with_target:
         tables[0] = torch.cat([tables[0], target])
     sampling = torch.Generator().manual_seed(seed)
@@ -375,7 +405,7 @@ def shared_sum_scores(
                 torch.ones(table.shape[0]),
                 loss_fn=linear_loss,
                 ledger=ledger,
-                scope=f"site-{index}",
+                scope=f'site-{index}',
                 sampling_rate=1.0,
                 clip_norm=clip,
                 noise_multiplier=noise_multiplier,
@@ -387,7 +417,7 @@ def shared_sum_scores(
             total = (total + grid.encode(message, rounding)) % modulus
         honest = grid.decode_sum(total) - messages[-1]
         scores.append(-float(honest[0]) / clip)
-        spent = ledger.spent("site-0")
+        spent = ledger.spent('site-0')
     return scores, spent
 
 
@@ -405,7 +435,7 @@ def audit_shared_sum(
         True, trials, noise_multiplier=UNIT_BUDGET_NOISE, seed=20, sum_step=sum_step
     )
     return compare_worlds(
-        "shared noise, ordinary", without, with_target, spent, confidence=confidence
+        'shared noise, ordinary', without, with_target, spent, confidence=confidence
     )
 
 
@@ -416,7 +446,10 @@ def whole_number_sum_scores(with_target: bool, trials: int, *, seed: int) -> Sco
     planned = calibrate_skellam(1.0, DELTA, 1, step.l2_sensitivity, step.l1_sensitivity)
     slice_variance = planned.variance / (count - 1)
     grid = plan_integer_grid(
-        clip / step.scale, math.ceil(4 * step.l2_sensitivity), math.sqrt(slice_variance), count
+        clip / step.scale,
+        math.ceil(4 * step.l2_sensitivity),
+        math.sqrt(slice_variance),
+        count,
     )
     modulus = np.uint64(2**grid.modulus_bits)
     data = torch.Generator().manual_seed(0)
@@ -441,7 +474,7 @@ def whole_number_sum_scores(with_target: bool, trials: int, *, seed: int) -> Sco
                 torch.ones(table.shape[0]),
                 loss_fn=linear_loss,
                 ledger=ledger,
-                scope=f"site-{index}",
+                scope=f'site-{index}',
                 clip_norm=clip,
                 step=step,
                 variance=planned.variance,
@@ -453,16 +486,22 @@ def whole_number_sum_scores(with_target: bool, trials: int, *, seed: int) -> Sco
             total = (total + grid.wrap(message)) % modulus
         honest = grid.decode_sum(total) / grid.step - messages[-1]
         scores.append(-float(honest[0]))
-        spent = ledger.spent("site-0")
+        spent = ledger.spent('site-0')
     return scores, spent
 
 
-def audit_whole_number_sum(trials: int = 2000, *, confidence: float = 0.999) -> MechanismAudit:
+def audit_whole_number_sum(
+    trials: int = 2000, *, confidence: float = 0.999
+) -> MechanismAudit:
     """Check the shared-noise step with whole-number noise at a budget of about 1."""
     without, spent = whole_number_sum_scores(False, trials, seed=10)
     with_target, _ = whole_number_sum_scores(True, trials, seed=20)
     return compare_worlds(
-        "shared noise, whole numbers", without, with_target, spent, confidence=confidence
+        'shared noise, whole numbers',
+        without,
+        with_target,
+        spent,
+        confidence=confidence,
     )
 
 
@@ -494,13 +533,13 @@ def whole_participant_scores(
     """
     width, clip = 6, 1.0
     group = [
-        _pulling_rows("site-0", width, 3.0 if with_target else 0.0, 0),
-        _pulling_rows("site-1", width, 0.0, 1),
-        _pulling_rows("site-2", width, 0.0, 2),
+        _pulling_rows('site-0', width, 3.0 if with_target else 0.0, 0),
+        _pulling_rows('site-1', width, 0.0, 1),
+        _pulling_rows('site-2', width, 0.0, 2),
     ]
     with warnings.catch_warnings():
         # Three participants are far too few for real use; here they are the worst case.
-        warnings.simplefilter("ignore", SmallFederationWarning)
+        warnings.simplefilter('ignore', SmallFederationWarning)
         simulation = Simulation(
             model_fn=lambda: LinearProbe(width),
             clients=group,
@@ -508,12 +547,12 @@ def whole_participant_scores(
                 dp=ClientLevelDP(sampling_rate=1.0, clip_norm=clip, max_colluding=1),
                 secure_sum=PairwiseMasking(),
             ),
-            policy=PrivacyPolicy(epsilon, DELTA, unit="client"),
+            policy=PrivacyPolicy(epsilon, DELTA, unit='client'),
             rounds=1,
             learning_rate=5.0,
             weighted_average=False,
             evaluate_every=0,
-            outputs="logit",
+            outputs='logit',
         )
     scores = []
     spent = 0.0
@@ -521,7 +560,7 @@ def whole_participant_scores(
         seen: list[float] = []
 
         def watch(record: RoundRecord, sink: list[float] = seen) -> None:
-            left = server_view(record, colluders=["site-2"]).honest_total()
+            left = server_view(record, colluders=['site-2']).honest_total()
             assert left is not None
             sink.append(float(left[0]))
 
@@ -532,12 +571,18 @@ def whole_participant_scores(
     return scores, spent
 
 
-def audit_whole_participant(trials: int = 1500, *, confidence: float = 0.999) -> MechanismAudit:
+def audit_whole_participant(
+    trials: int = 1500, *, confidence: float = 0.999
+) -> MechanismAudit:
     """Check the mode that protects whole participants at a budget of 1."""
     without, spent = whole_participant_scores(False, trials, first_seed=10_000)
     with_target, _ = whole_participant_scores(True, trials, first_seed=20_000)
     return compare_worlds(
-        "whole participants protected", without, with_target, spent, confidence=confidence
+        'whole participants protected',
+        without,
+        with_target,
+        spent,
+        confidence=confidence,
     )
 
 

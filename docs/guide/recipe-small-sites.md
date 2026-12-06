@@ -45,8 +45,8 @@ simulation = odp.Simulation(
 result = simulation.run(seed=0)
 
 print(result.report.summary())
-print("AUC on test rows:", round(result.test["auc"], 3))
-result.report.to_json("privacy_report.json")
+print('AUC on test rows:', round(result.test['auc'], 3))
+result.report.to_json('privacy_report.json')
 ```
 
 For real rows, pass `secure_noise=True` to `Simulation`, so that the noise does not come from a seed.

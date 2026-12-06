@@ -62,7 +62,9 @@ def tensor_selection(
     k = _count(fraction, state_size(state))
     if k <= 0:
         return ()
-    ordered = sorted(layout, key=lambda entry: (-scores.get(entry.name, 0.0), entry.name))
+    ordered = sorted(
+        layout, key=lambda entry: (-scores.get(entry.name, 0.0), entry.name)
+    )
     selected = []
     filled = 0
     for entry in ordered:
@@ -89,11 +91,11 @@ def tensor_selection_agreement(
     n_both = len(sel_a & sel_b)
     n_union = len(sel_a | sel_b)
     return {
-        "same_selection": 1.0 if sel_a == sel_b else 0.0,
-        "tensor_jaccard": float(n_both) / n_union if n_union > 0 else 1.0,
-        "n_a": len(sel_a),
-        "n_b": len(sel_b),
-        "n_both": n_both,
+        'same_selection': 1.0 if sel_a == sel_b else 0.0,
+        'tensor_jaccard': float(n_both) / n_union if n_union > 0 else 1.0,
+        'n_a': len(sel_a),
+        'n_b': len(sel_b),
+        'n_both': n_both,
     }
 
 
@@ -129,7 +131,7 @@ def mask_agreement(mask_a: npt.ArrayLike, mask_b: npt.ArrayLike) -> dict[str, fl
     a = np.asarray(mask_a, dtype=bool)
     b = np.asarray(mask_b, dtype=bool)
     if a.shape != b.shape:
-        raise ValueError("masks must have the same shape")
+        raise ValueError('masks must have the same shape')
     n_a = a.sum()
     n_b = b.sum()
     n_both = (a & b).sum()
@@ -137,15 +139,17 @@ def mask_agreement(mask_a: npt.ArrayLike, mask_b: npt.ArrayLike) -> dict[str, fl
     jaccard = n_both / n_union if n_union > 0 else 1.0
     overlap = n_both / n_a if n_a > 0 else 0.0
     return {
-        "jaccard": float(jaccard),
-        "overlap": float(overlap),
-        "n_a": int(n_a),
-        "n_b": int(n_b),
-        "n_both": int(n_both),
+        'jaccard': float(jaccard),
+        'overlap': float(overlap),
+        'n_a': int(n_a),
+        'n_b': int(n_b),
+        'n_both': int(n_both),
     }
 
 
-def score_rank_correlation(scores_a: Mapping[str, float], scores_b: Mapping[str, float]) -> float:
+def score_rank_correlation(
+    scores_a: Mapping[str, float], scores_b: Mapping[str, float]
+) -> float:
     """Spearman rank correlation of two scorings over the names they share.
 
     NaN if they share fewer than three names or if either side is constant.

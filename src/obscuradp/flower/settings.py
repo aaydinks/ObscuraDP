@@ -53,7 +53,7 @@ class RunSettings:
     local_epochs: float = 1.0
     batch_size: int = 32
     learning_rate: float = 0.05
-    optimizer: str = "sgd"
+    optimizer: str = 'sgd'
     weighted_average: bool = True
     allow_unsafe: bool = False
     secure_noise: bool = True
@@ -63,18 +63,20 @@ class RunSettings:
     def __post_init__(self) -> None:
         if self.plan.dp is not None and type(self.plan.dp) is not LocalDPSGD:
             raise ValueError(
-                f"{type(self.plan.dp).__name__} cannot be run through Flower yet: plans in "
-                "which participants share the noise need a secure sum between machines, with "
-                "keys that are checked. Use the default plan (LocalDPSGD), or the simulator."
+                f'{type(self.plan.dp).__name__} cannot be run through Flower yet: plans in '
+                'which participants share the noise need a secure sum between machines, with '
+                'keys that are checked. Use the default plan (LocalDPSGD), or the simulator.'
             )
         if self.plan.secure_sum is not None:
             raise ValueError(
-                "the secure sum cannot be run through Flower yet: its keys would have to be "
-                "exchanged and checked between machines. Leave secure_sum unset; with the "
-                "default plan every update is already protected by its own noise."
+                'the secure sum cannot be run through Flower yet: its keys would have to be '
+                'exchanged and checked between machines. Leave secure_sum unset; with the '
+                'default plan every update is already protected by its own noise.'
             )
         if isinstance(self.plan.imbalance, UnsafeOversampling):
-            raise ValueError("oversampling cannot be run through Flower; use class weighting")
+            raise ValueError(
+                'oversampling cannot be run through Flower; use class weighting'
+            )
 
     def simulation(self, data: ClientData) -> Simulation:
         """A one-participant simulation with these settings: it checks them and trains."""
@@ -100,24 +102,31 @@ class RunSettings:
         """Everything two machines must agree on, as plain data that can be compared."""
         model = self.model_fn()
         return {
-            "rounds": self.rounds,
-            "local_epochs": self.local_epochs,
-            "batch_size": self.batch_size,
-            "learning_rate": self.learning_rate,
-            "optimizer": self.optimizer,
-            "weighted_average": self.weighted_average,
-            "allow_unsafe": self.allow_unsafe,
-            "secure_noise": self.secure_noise,
-            "outputs": self.outputs,
-            "classes": self.task.classes if isinstance(self.task, ManyClasses) else None,
-            "plan": {
-                "dp": None
+            'rounds': self.rounds,
+            'local_epochs': self.local_epochs,
+            'batch_size': self.batch_size,
+            'learning_rate': self.learning_rate,
+            'optimizer': self.optimizer,
+            'weighted_average': self.weighted_average,
+            'allow_unsafe': self.allow_unsafe,
+            'secure_noise': self.secure_noise,
+            'outputs': self.outputs,
+            'classes': self.task.classes
+            if isinstance(self.task, ManyClasses)
+            else None,
+            'plan': {
+                'dp': None
                 if self.plan.dp is None
-                else {"kind": type(self.plan.dp).__name__, **dataclasses.asdict(self.plan.dp)},
-                "imbalance": type(self.plan.imbalance).__name__,
-                "positive_prior": getattr(self.plan.imbalance, "positive_prior", None),
-                "proximal_mu": self.plan.proximal_mu,
+                else {
+                    'kind': type(self.plan.dp).__name__,
+                    **dataclasses.asdict(self.plan.dp),
+                },
+                'imbalance': type(self.plan.imbalance).__name__,
+                'positive_prior': getattr(self.plan.imbalance, 'positive_prior', None),
+                'proximal_mu': self.plan.proximal_mu,
             },
-            "policy": None if self.policy is None else self.policy.to_dict(),
-            "model": {name: list(value.shape) for name, value in model.state_dict().items()},
+            'policy': None if self.policy is None else self.policy.to_dict(),
+            'model': {
+                name: list(value.shape) for name, value in model.state_dict().items()
+            },
         }

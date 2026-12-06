@@ -45,9 +45,11 @@ class NumericFeature:
 
     def __post_init__(self) -> None:
         if not self.upper > self.lower:
-            raise ValueError(f"{self.name}: upper must be greater than lower")
+            raise ValueError(f'{self.name}: upper must be greater than lower')
         if self.missing is not None and not self.lower <= self.missing <= self.upper:
-            raise ValueError(f"{self.name}: the value for missing entries must be inside the range")
+            raise ValueError(
+                f'{self.name}: the value for missing entries must be inside the range'
+            )
 
     @property
     def columns(self) -> tuple[str, ...]:
@@ -81,20 +83,22 @@ class CategoricalFeature:
     categories: tuple[str, ...]
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "categories", tuple(str(c) for c in self.categories))
+        object.__setattr__(self, 'categories', tuple(str(c) for c in self.categories))
         if len(self.categories) == 0:
-            raise ValueError(f"{self.name}: at least one category is needed")
+            raise ValueError(f'{self.name}: at least one category is needed')
         if len(set(self.categories)) != len(self.categories):
-            raise ValueError(f"{self.name}: categories must be distinct")
+            raise ValueError(f'{self.name}: categories must be distinct')
 
     @property
     def columns(self) -> tuple[str, ...]:
         """The encoded columns, named ``name=category``."""
-        return tuple(f"{self.name}={category}" for category in self.categories)
+        return tuple(f'{self.name}={category}' for category in self.categories)
 
     def encode(self, values: Sequence[Any] | npt.NDArray[Any]) -> FloatTable:
         """One 0/1 column per category, one row per value."""
-        labels = np.asarray([str(value) for value in np.asarray(values, dtype=object).ravel()])
+        labels = np.asarray(
+            [str(value) for value in np.asarray(values, dtype=object).ravel()]
+        )
         out = np.zeros((labels.size, len(self.categories)), dtype=np.float32)
         for index, category in enumerate(self.categories):
             out[:, index] = labels == category
@@ -126,12 +130,12 @@ class TableSchema:
     features: tuple[Feature, ...]
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "features", tuple(self.features))
+        object.__setattr__(self, 'features', tuple(self.features))
         names = [feature.name for feature in self.features]
         if len(names) == 0:
-            raise ValueError("a schema needs at least one feature")
+            raise ValueError('a schema needs at least one feature')
         if len(set(names)) != len(names):
-            raise ValueError("feature names must be distinct")
+            raise ValueError('feature names must be distinct')
 
     @property
     def columns(self) -> tuple[str, ...]:
@@ -152,10 +156,10 @@ class TableSchema:
         length: int | None = None
         for feature in self.features:
             if feature.name not in table:
-                raise KeyError(f"the table has no column {feature.name!r}")
+                raise KeyError(f'the table has no column {feature.name!r}')
             part = feature.encode(np.asarray(table[feature.name], dtype=object))
             if length is not None and part.shape[0] != length:
-                raise ValueError("all columns must have the same number of rows")
+                raise ValueError('all columns must have the same number of rows')
             length = part.shape[0]
             parts.append(part)
         return np.concatenate(parts, axis=1)

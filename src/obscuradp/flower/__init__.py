@@ -39,14 +39,14 @@ from obscuradp.flower.participant import Participant, participant_app
 from obscuradp.flower.settings import RunSettings
 
 __all__ = [
-    "ASSEMBLED_CAVEAT",
-    "TELEMETRY_VARIABLE",
-    "Federation",
-    "FederationError",
-    "FederationResult",
-    "LocalGrid",
-    "Participant",
-    "RunSettings",
-    "participant_app",
-    "telemetry_is_off",
+    'ASSEMBLED_CAVEAT',
+    'TELEMETRY_VARIABLE',
+    'Federation',
+    'FederationError',
+    'FederationResult',
+    'LocalGrid',
+    'Participant',
+    'RunSettings',
+    'participant_app',
+    'telemetry_is_off',
 ]

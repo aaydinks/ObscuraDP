@@ -8,7 +8,10 @@ from obscuradp.state import State, get_state
 
 
 def new_model(
-    cfg: LegacyTrialConfig, in_features: int, dataset: str = "stroke", width_scale: int = 1
+    cfg: LegacyTrialConfig,
+    in_features: int,
+    dataset: str = 'stroke',
+    width_scale: int = 1,
 ) -> TabularMLP:
     """Build the research network for ``dataset``: two hidden layers and a sigmoid output."""
     hidden = cfg.hidden_for(dataset, width_scale)
@@ -16,7 +19,12 @@ def new_model(
 
 
 def state_template(
-    cfg: LegacyTrialConfig, in_features: int, dataset: str = "stroke", width_scale: int = 1
+    cfg: LegacyTrialConfig,
+    in_features: int,
+    dataset: str = 'stroke',
+    width_scale: int = 1,
 ) -> State:
     """State of a freshly built model, used for its keys and shapes."""
-    return get_state(new_model(cfg, in_features, dataset=dataset, width_scale=width_scale))
+    return get_state(
+        new_model(cfg, in_features, dataset=dataset, width_scale=width_scale)
+    )

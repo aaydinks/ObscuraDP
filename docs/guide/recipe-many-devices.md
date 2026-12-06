@@ -44,7 +44,7 @@ for index in range(12):
     features = generator.normal(size=(30, 4)).astype(np.float32)
     outcome = (features[:, 0] > 0).astype(np.float32)
     participants.append(
-        odp.tables.make_client_data(f"user-{index:02d}", features, outcome, seed=index)
+        odp.tables.make_client_data(f'user-{index:02d}', features, outcome, seed=index)
     )
 
 plan = odp.Plan(
@@ -52,12 +52,13 @@ plan = odp.Plan(
     secure_sum=odp.PairwiseMasking(),
 )
 with warnings.catch_warnings():
-    warnings.simplefilter("ignore", odp.SmallFederationWarning)  # twelve is far too few, on purpose
+    # twelve is far too few, on purpose
+    warnings.simplefilter('ignore', odp.SmallFederationWarning)
     simulation = odp.Simulation(
         model_fn=lambda: odp.models.TabularMLP(4, hidden=()),
         clients=participants,
         plan=plan,
-        policy=odp.PrivacyPolicy(epsilon=8.0, delta=1e-3, unit="client"),
+        policy=odp.PrivacyPolicy(epsilon=8.0, delta=1e-3, unit='client'),
         rounds=3,
         crypto_in_loop=False,  # the secure sum is simulated here to keep the example short
         allow_unsafe=True,  # twelve participants cannot support a small delta either

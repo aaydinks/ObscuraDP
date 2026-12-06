@@ -32,17 +32,21 @@ from scipy import stats
 from obscuradp.accounting.analytic import gaussian_epsilon
 
 
-def clopper_pearson(successes: int, trials: int, confidence: float) -> tuple[float, float]:
+def clopper_pearson(
+    successes: int, trials: int, confidence: float
+) -> tuple[float, float]:
     """Exact two-sided confidence interval for a probability from ``successes`` of ``trials``."""
     if trials < 1:
-        raise ValueError("trials must be at least 1")
+        raise ValueError('trials must be at least 1')
     if not 0 <= successes <= trials:
-        raise ValueError("successes must be between 0 and trials")
+        raise ValueError('successes must be between 0 and trials')
     if not 0.0 < confidence < 1.0:
-        raise ValueError("confidence must be in (0, 1)")
+        raise ValueError('confidence must be in (0, 1)')
     tail = (1.0 - confidence) / 2.0
     lower = (
-        0.0 if successes == 0 else float(stats.beta.ppf(tail, successes, trials - successes + 1))
+        0.0
+        if successes == 0
+        else float(stats.beta.ppf(tail, successes, trials - successes + 1))
     )
     upper = (
         1.0
@@ -79,7 +83,7 @@ def epsilon_lower_bound(
         The lower limit, or 0.0 if the attack shows nothing.
     """
     if not 0.0 <= delta < 1.0:
-        raise ValueError("delta must be in [0, 1)")
+        raise ValueError('delta must be in [0, 1)')
     each = 1.0 - (1.0 - confidence) / 2.0  # both rates must hold at once
     fpr = clopper_pearson(false_positives, trials_without, each)[1]
     fnr = clopper_pearson(false_negatives, trials_with, each)[1]
@@ -91,7 +95,9 @@ def epsilon_lower_bound(
 
 
 def gaussian_separation_interval(
-    scores_without: Sequence[float], scores_with: Sequence[float], confidence: float = 0.95
+    scores_without: Sequence[float],
+    scores_with: Sequence[float],
+    confidence: float = 0.95,
 ) -> tuple[float, float, float]:
     """How far apart two Gaussian score distributions are, in units of their spread.
 
@@ -102,13 +108,14 @@ def gaussian_separation_interval(
     without = np.asarray(scores_without, dtype=np.float64)
     with_record = np.asarray(scores_with, dtype=np.float64)
     if without.size < 2 or with_record.size < 2:
-        raise ValueError("at least two scores are needed in each world")
+        raise ValueError('at least two scores are needed in each world')
     n0, n1 = without.size, with_record.size
     pooled = math.sqrt(
-        ((n0 - 1) * without.var(ddof=1) + (n1 - 1) * with_record.var(ddof=1)) / (n0 + n1 - 2)
+        ((n0 - 1) * without.var(ddof=1) + (n1 - 1) * with_record.var(ddof=1))
+        / (n0 + n1 - 2)
     )
     if pooled == 0.0:
-        raise ValueError("the scores do not vary")
+        raise ValueError('the scores do not vary')
     estimate = float(with_record.mean() - without.mean()) / pooled
     # Variance of a standardized mean difference (Hedges and Olkin, 1985).
     error = math.sqrt(1.0 / n0 + 1.0 / n1 + estimate**2 / (2.0 * (n0 + n1 - 2)))
@@ -158,15 +165,17 @@ def one_run_p_value(
         delta: The $\\delta$ being tested.
     """
     if not 0 <= correct <= guesses <= canaries:
-        raise ValueError("need 0 <= correct <= guesses <= canaries")
+        raise ValueError('need 0 <= correct <= guesses <= canaries')
     if epsilon < 0.0:
-        raise ValueError("epsilon must not be negative")
+        raise ValueError('epsilon must not be negative')
     if not 0.0 <= delta <= 1.0:
-        raise ValueError("delta must be in [0, 1]")
+        raise ValueError('delta must be in [0, 1]')
     if correct == 0:
         return 1.0
-    right = 1.0 / (1.0 + math.exp(-epsilon))  # how often epsilon alone lets a guess be right
-    beta = float(stats.binom.sf(correct - 1, guesses, right))  # P[Binomial(r, right) >= v]
+    # how often epsilon alone lets a guess be right
+    right = 1.0 / (1.0 + math.exp(-epsilon))
+    # P[Binomial(r, right) >= v]
+    beta = float(stats.binom.sf(correct - 1, guesses, right))
     # alpha = max over i of P[v > Binomial >= v - i] / i, for i = 1 .. v.
     below = stats.binom.pmf(np.arange(correct - 1, -1, -1), guesses, right)
     alpha = float(np.max(np.cumsum(below) / np.arange(1, correct + 1)))
@@ -188,11 +197,15 @@ def one_run_epsilon_lower_bound(
         The lower limit, or 0.0 if the guesses show nothing.
     """
     if not 0.0 < confidence < 1.0:
-        raise ValueError("confidence must be in (0, 1)")
+        raise ValueError('confidence must be in (0, 1)')
     level = 1.0 - confidence
     if one_run_p_value(canaries, guesses, correct, 0.0, delta) >= level:
         return 0.0
-    low, high = 0.0, 1.0  # the p-value is below the level at low, and not below it at high
+    # the p-value is below the level at low, and not below it at high
+    low, high = (
+        0.0,
+        1.0,
+    )
     while one_run_p_value(canaries, guesses, correct, high, delta) < level:
         low, high = high, high * 2.0
         if high > 64.0:

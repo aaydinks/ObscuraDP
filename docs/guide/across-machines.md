@@ -49,11 +49,13 @@ settings = flower.RunSettings(
 )
 generator = np.random.default_rng(0)
 participants = []
-for index, name in enumerate(("east", "north", "south")):
+for index, name in enumerate(('east', 'north', 'south')):
     features = generator.normal(size=(300, 6)).astype(np.float32)
     outcome = (features[:, 0] > 0.8).astype(np.float32)
     table = odp.tables.make_client_data(name, features, outcome, seed=index)
-    participants.append(flower.Participant(table, settings, ledger_path=f"ledger_{name}.json"))
+    participants.append(
+        flower.Participant(table, settings, ledger_path=f'ledger_{name}.json')
+    )
 
 grid = flower.LocalGrid([flower.participant_app(one) for one in participants])
 result = flower.Federation(settings).run(grid, seed=0)

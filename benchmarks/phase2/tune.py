@@ -26,20 +26,22 @@ LEVELS: tuple[float | None, ...] = (None, 1.0, 8.0)
 STANDIN_SEEDS = (0, 1)
 
 
-def _score(task: tuple[str, str, float | None, float, float, int]) -> tuple[tuple, float]:
+def _score(
+    task: tuple[str, str, float | None, float, float, int],
+) -> tuple[tuple, float]:
     import torch
 
     torch.set_num_threads(1)
     dataset, model, epsilon, learning_rate, clip_norm, seed = task
     setting = Setting(dataset, model, epsilon, False, learning_rate, clip_norm, seed)
     result = build_simulation(setting, make_standin(dataset, seed)).run(seed=seed)
-    return task, float(result.validation["auc"])
+    return task, float(result.validation['auc'])
 
 
 def main() -> None:
     tasks = [
         (dataset, model, epsilon, learning_rate, clip_norm, seed)
-        for dataset in ("stroke", "loan")
+        for dataset in ('stroke', 'loan')
         for model in MODELS
         for epsilon in LEVELS
         for learning_rate in LEARNING_RATES
@@ -53,40 +55,53 @@ def main() -> None:
 
     chosen: dict[str, dict[str, float]] = {}
     grid: dict[str, float] = {}
-    for dataset in ("stroke", "loan"):
+    for dataset in ('stroke', 'loan'):
         for model in MODELS:
             for epsilon in LEVELS:
                 candidates = {}
                 for learning_rate in LEARNING_RATES:
                     for clip_norm in CLIP_NORMS if epsilon is not None else (1.0,):
                         values = [
-                            scores[(dataset, model, epsilon, learning_rate, clip_norm, seed)]
+                            scores[
+                                (
+                                    dataset,
+                                    model,
+                                    epsilon,
+                                    learning_rate,
+                                    clip_norm,
+                                    seed,
+                                )
+                            ]
                             for seed in STANDIN_SEEDS
                         ]
                         candidates[(learning_rate, clip_norm)] = float(np.mean(values))
-                        level = "none" if epsilon is None else f"{epsilon:g}"
+                        level = 'none' if epsilon is None else f'{epsilon:g}'
                         grid[
-                            f"{dataset}/{model}/{level}/lr={learning_rate:g}/clip={clip_norm:g}"
+                            f'{dataset}/{model}/{level}/lr={learning_rate:g}/clip={clip_norm:g}'
                         ] = candidates[(learning_rate, clip_norm)]
-                (learning_rate, clip_norm), best = max(candidates.items(), key=lambda item: item[1])
-                level = "none" if epsilon is None else f"{epsilon:g}"
-                chosen[f"{dataset}/{model}/{level}"] = {
-                    "learning_rate": learning_rate,
-                    "clip_norm": clip_norm,
-                    "standin_validation_auc": best,
+                (learning_rate, clip_norm), best = max(
+                    candidates.items(), key=lambda item: item[1]
+                )
+                level = 'none' if epsilon is None else f'{epsilon:g}'
+                chosen[f'{dataset}/{model}/{level}'] = {
+                    'learning_rate': learning_rate,
+                    'clip_norm': clip_norm,
+                    'standin_validation_auc': best,
                 }
     output = {
-        "note": "Chosen on made-up stand-in tables (standin.py), by mean validation AUC of two "
-        "tables. No real row was used.",
-        "learning_rates_tried": list(LEARNING_RATES),
-        "clip_norms_tried": list(CLIP_NORMS),
-        "chosen": chosen,
-        "grid": grid,
+        'note': 'Chosen on made-up stand-in tables (standin.py), by mean validation AUC of two '
+        'tables. No real row was used.',
+        'learning_rates_tried': list(LEARNING_RATES),
+        'clip_norms_tried': list(CLIP_NORMS),
+        'chosen': chosen,
+        'grid': grid,
     }
-    (HERE / "settings.json").write_text(json.dumps(output, indent=1, sort_keys=True) + "\n")
+    (HERE / 'settings.json').write_text(
+        json.dumps(output, indent=1, sort_keys=True) + '\n'
+    )
     for key, value in chosen.items():
         print(key, value)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

@@ -66,8 +66,8 @@ from obscuradp.sim.simulation import (
 from obscuradp.state import State, flatten_state, get_state, set_state, state_layout
 from obscuradp.tables.split import ClientData
 
-ATTACK_FINAL_MODEL = "final model"
-ATTACK_UPDATES = "updates"
+ATTACK_FINAL_MODEL = 'final model'
+ATTACK_UPDATES = 'updates'
 ATTACKS = (ATTACK_FINAL_MODEL, ATTACK_UPDATES)
 
 # Shares of the test records the attacker guesses for, the surest first. Counts are kept
@@ -135,9 +135,9 @@ def choose_canaries(
             test one group of rows, for example those of a rare class.
     """
     if not 0.0 < fraction <= 1.0:
-        raise ValueError("fraction must be in (0, 1]")
+        raise ValueError('fraction must be in (0, 1]')
     if cap < 1:
-        raise ValueError("cap must be at least 1")
+        raise ValueError('cap must be at least 1')
     rows: dict[str, npt.NDArray[np.int64]] = {}
     kept: dict[str, BoolVector] = {}
     for index, client in enumerate(clients):
@@ -148,13 +148,13 @@ def choose_canaries(
         elif client.name in eligible:
             pool = np.unique(np.asarray(eligible[client.name], dtype=np.int64))
             if pool.size and (pool[0] < 0 or pool[-1] >= client.n_train):
-                raise ValueError(f"{client.name}: eligible rows must be training rows")
+                raise ValueError(f'{client.name}: eligible rows must be training rows')
         else:
             continue
         count = min(cap, int(fraction * pool.size))
         if count < 1:
             continue
-        generator = numpy_generator(seed, "canary", index)
+        generator = numpy_generator(seed, 'canary', index)
         rows[client.name] = np.sort(generator.choice(pool, size=count, replace=False))
         kept[client.name] = generator.random(count) < 0.5
     return Canaries(rows=rows, kept=kept)
@@ -179,9 +179,11 @@ def leave_out(
         stays = np.ones(client.n_train, dtype=bool)
         stays[canaries.rows[client.name][~canaries.kept[client.name]]] = False
         if not stays.any():
-            raise ValueError(f"{client.name}: the coins left no training row")
+            raise ValueError(f'{client.name}: the coins left no training row')
         reduced.append(
-            replace(client, train_x=client.train_x[stays], train_y=client.train_y[stays])
+            replace(
+                client, train_x=client.train_x[stays], train_y=client.train_y[stays]
+            )
         )
     return reduced, declared
 
@@ -195,10 +197,10 @@ def _trainable_positions(model: nn.Module) -> npt.NDArray[np.int64]:
     positions = []
     for name, value in model.named_parameters():
         if value.requires_grad:
-            entry = layout[name.replace("_module.", "")]
+            entry = layout[name.replace('_module.', '')]
             positions.append(np.arange(entry.start, entry.stop, dtype=np.int64))
     if not positions:
-        raise ValueError("the model has no trainable parameter")
+        raise ValueError('the model has no trainable parameter')
     return np.concatenate(positions)
 
 
@@ -209,16 +211,18 @@ class _RowGradients:
         self.model = model
         outputs = simulation.outputs
         from_logits = (
-            outputs == "logit"
+            outputs == 'logit'
             if outputs is not None
-            else not bool(getattr(model, "probability_output", True))
+            else not bool(getattr(model, 'probability_output', True))
         )
         self.loss_fn = simulation.plan.imbalance.loss(from_logits=from_logits)
         dp = simulation.plan.dp
         self.clip_norm = None if dp is None else dp.clip_norm
         self.clip_scale = simulation.plan.imbalance.clip_scale
 
-    def rows(self, state: State, features: torch.Tensor, targets: torch.Tensor) -> FloatVector:
+    def rows(
+        self, state: State, features: torch.Tensor, targets: torch.Tensor
+    ) -> FloatVector:
         """One row of numbers per record."""
         set_state(self.model, state)
         self.model.train()
@@ -227,7 +231,9 @@ class _RowGradients:
             x, y = features[begin : begin + _CHUNK], targets[begin : begin + _CHUNK]
             gradients = per_record_gradients(self.model, self.loss_fn, x, y)
             if self.clip_norm is None:
-                flat = torch.cat([g.detach().double().flatten(1) for g in gradients.values()], 1)
+                flat = torch.cat(
+                    [g.detach().double().flatten(1) for g in gradients.values()], 1
+                )
             else:
                 flat = clipped_records(gradients, self.clip_norm, self.clip_scale(y))
             pieces.append(flat.numpy())
@@ -235,12 +241,16 @@ class _RowGradients:
             return np.zeros((0, len(_trainable_positions(self.model))))
         return np.concatenate(pieces)
 
-    def total(self, state: State, features: torch.Tensor, targets: torch.Tensor) -> FloatVector:
+    def total(
+        self, state: State, features: torch.Tensor, targets: torch.Tensor
+    ) -> FloatVector:
         """The sum over the records."""
         result: FloatVector = self.rows(state, features, targets).sum(axis=0)
         return result
 
-    def losses(self, state: State, features: torch.Tensor, targets: torch.Tensor) -> FloatVector:
+    def losses(
+        self, state: State, features: torch.Tensor, targets: torch.Tensor
+    ) -> FloatVector:
         """Each record's loss under ``state``."""
         set_state(self.model, state)
         self.model.eval()
@@ -310,22 +320,28 @@ class _UpdateAttack:
         path_points: int = 1,
     ) -> None:
         if path_points < 1:
-            raise ValueError("path_points must be at least 1")
+            raise ValueError('path_points must be at least 1')
         self.path_points = path_points
         dp = simulation.plan.dp
         if isinstance(dp, ClientLevelDP):
             raise ValueError(
-                "this audit asks about single records; a plan that protects whole "
-                "participants needs whole participants as test units"
+                'this audit asks about single records; a plan that protects whole '
+                'participants needs whole participants as test units'
             )
-        if dp is not None and not isinstance(dp, DistributedDPSGD | CentralDPSGD | LocalDPSGD):
-            raise ValueError(f"no update attack is written for {type(dp).__name__}")
-        if not simulation.plan.single_step and simulation.optimizer != "sgd":
-            raise ValueError("the update attack on local training is written for the sgd optimizer")
+        if dp is not None and not isinstance(
+            dp, DistributedDPSGD | CentralDPSGD | LocalDPSGD
+        ):
+            raise ValueError(f'no update attack is written for {type(dp).__name__}')
+        if not simulation.plan.single_step and simulation.optimizer != 'sgd':
+            raise ValueError(
+                'the update attack on local training is written for the sgd optimizer'
+            )
         if simulation.plan.proximal_mu > 0.0:
-            raise ValueError("the update attack does not model the proximal term")
+            raise ValueError('the update attack does not model the proximal term')
         if colluders & set(canaries.rows):
-            raise ValueError("participants that work with the attacker cannot hold test records")
+            raise ValueError(
+                'participants that work with the attacker cannot hold test records'
+            )
         self.simulation = simulation
         self.attacker = attacker
         self.colluders = colluders
@@ -370,7 +386,7 @@ class _UpdateAttack:
         self.decoders = (
             {name: _Decoder.empty(len(canaries.rows[name])) for name in canaries.rows}
             if self.per_participant
-            else {"": _Decoder.empty(self.count)}
+            else {'': _Decoder.empty(self.count)}
         )
 
     # -- how much one row moves a participant's change in local training
@@ -402,7 +418,9 @@ class _UpdateAttack:
             elif view.kind == RECORD_SUMS:
                 self._sum_round(view)
             else:
-                raise ValueError(f"no update attack is written for rounds of {view.kind}")
+                raise ValueError(
+                    f'no update attack is written for rounds of {view.kind}'
+                )
         finally:
             # The attacker's arithmetic must not move the run's own random stream.
             torch.random.set_rng_state(saved)
@@ -421,7 +439,9 @@ class _UpdateAttack:
             state = {}
             for entry in state_layout(start):
                 piece = flat[entry.start : entry.stop].reshape(entry.shape)
-                state[entry.name] = torch.as_tensor(piece, dtype=start[entry.name].dtype)
+                state[entry.name] = torch.as_tensor(
+                    piece, dtype=start[entry.name].dtype
+                )
             states.append(state)
         return states
 
@@ -461,7 +481,7 @@ class _UpdateAttack:
                 begin = self.offsets[name]
                 columns[begin : begin + rows.shape[0]] = rows
         expected += 0.5 * columns.sum(axis=0)
-        self.decoders[""].add(columns, view.total[self.positions] - expected)
+        self.decoders[''].add(columns, view.total[self.positions] - expected)
 
     def _sum_round(self, view: AttackerView) -> None:
         left = view.honest_total()
@@ -479,17 +499,20 @@ class _UpdateAttack:
                 begin = self.offsets[name]
                 columns[begin : begin + rows.shape[0]] = rows
         expected += 0.5 * columns.sum(axis=0)
-        self.decoders[""].add(columns, left - expected)
+        self.decoders[''].add(columns, left - expected)
 
     def scores(self) -> FloatVector:
         if self.per_participant:
             parts = [self.decoders[name].solve() for name in self.canaries.rows]
             return np.concatenate(parts) if parts else np.zeros(0)
-        return self.decoders[""].solve()
+        return self.decoders[''].solve()
 
     def final_model_scores(self, state: State) -> FloatVector:
         """``ATTACK_FINAL_MODEL``: a record the model fits well was more likely used."""
-        parts = [-self.gradients.losses(state, *self.tested[name]) for name in self.canaries.rows]
+        parts = [
+            -self.gradients.losses(state, *self.tested[name])
+            for name in self.canaries.rows
+        ]
         return np.concatenate(parts) if parts else np.zeros(0)
 
 
@@ -566,19 +589,19 @@ def audit_run(
     probe = build(clients, dict(zip([c.name for c in clients], full, strict=True)))
     who = default_attacker(probe) if attacker is None else attacker
     if who not in (SERVER, MODEL_OBSERVER):
-        raise ValueError(f"attacker must be {SERVER!r} or {MODEL_OBSERVER!r}")
+        raise ValueError(f'attacker must be {SERVER!r} or {MODEL_OBSERVER!r}')
     together = frozenset(default_colluders(probe) if colluders is None else colluders)
     if who == MODEL_OBSERVER and together:
-        raise ValueError("a model observer has no colluders")
+        raise ValueError('a model observer has no colluders')
     canaries = choose_canaries(
         clients, seed, fraction=fraction, cap=cap, skip=together, eligible=eligible
     )
     if canaries.count == 0:
-        raise ValueError("no test records: the participants have too few rows")
+        raise ValueError('no test records: the participants have too few rows')
     reduced, declared = leave_out(clients, canaries)
     simulation = build(reduced, declared)
     if simulation.declared_rows != declared:
-        raise ValueError("build must pass declared_rows on to the Simulation")
+        raise ValueError('build must pass declared_rows on to the Simulation')
     # The attacker works from the full tables: it knows every row and every test record.
     attack = _UpdateAttack(probe, clients, canaries, who, together, path_points)
     result = simulation.run(seed, observer=attack.observe)
@@ -603,23 +626,25 @@ def audit_run(
 # ---------------------------------------------------------------------- reading the scores
 
 
-def count_guesses(scores: npt.ArrayLike, kept: npt.ArrayLike, share: float) -> tuple[int, int]:
+def count_guesses(
+    scores: npt.ArrayLike, kept: npt.ArrayLike, share: float
+) -> tuple[int, int]:
     """Guess for the surest ``share`` of the test records; return (guesses, right guesses).
 
     Half of the guesses go to the highest scores ("in"), half to the lowest ("out"). With
     a share of 1 every record is guessed for.
     """
     if not 0.0 < share <= 1.0:
-        raise ValueError("share must be in (0, 1]")
+        raise ValueError('share must be in (0, 1]')
     values = np.asarray(scores, dtype=np.float64)
     coins = np.asarray(kept, dtype=bool)
     if values.shape != coins.shape or values.ndim != 1:
-        raise ValueError("scores and coins must be two vectors of the same length")
+        raise ValueError('scores and coins must be two vectors of the same length')
     each = int(share * values.size) // 2
     if each < 1:
         return 0, 0
     # Ties are broken by position, which carries no information about the coins.
-    order = np.argsort(values, kind="stable")
+    order = np.argsort(values, kind='stable')
     lowest, highest = order[:each], order[-each:]
     right = int(np.sum(coins[highest])) + int(np.sum(~coins[lowest]))
     return 2 * each, right
@@ -642,14 +667,16 @@ def measured_advantage(scores: npt.ArrayLike, kept: npt.ArrayLike) -> float:
     values = np.asarray(scores, dtype=np.float64)
     coins = np.asarray(kept, dtype=bool)
     if values.shape != coins.shape or values.ndim != 1:
-        raise ValueError("scores and coins must be two vectors of the same length")
+        raise ValueError('scores and coins must be two vectors of the same length')
     first = np.arange(values.size) % 2 == 0
     results = []
     for chooser in (first, ~first):
         candidates = np.unique(values[chooser])
         if candidates.size == 0:
             continue
-        gains = [_advantage_at(values[chooser], coins[chooser], float(t)) for t in candidates]
+        gains = [
+            _advantage_at(values[chooser], coins[chooser], float(t)) for t in candidates
+        ]
         best = float(candidates[int(np.argmax(gains))])
         results.append(_advantage_at(values[~chooser], coins[~chooser], best))
     return float(np.mean(results)) if results else 0.0
@@ -678,31 +705,36 @@ class RunSummary:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "canaries": self.canaries,
-            "guesses": {
+            'canaries': self.canaries,
+            'guesses': {
                 attack: {share: list(pair) for share, pair in by_share.items()}
                 for attack, by_share in self.guesses.items()
             },
-            "advantage": dict(self.advantage),
-            "epsilon": self.epsilon,
-            "delta": self.delta,
-            "ceiling_mechanism": self.ceiling_mechanism,
+            'advantage': dict(self.advantage),
+            'epsilon': self.epsilon,
+            'delta': self.delta,
+            'ceiling_mechanism': self.ceiling_mechanism,
         }
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> RunSummary:
         return cls(
-            canaries=int(data["canaries"]),
+            canaries=int(data['canaries']),
             guesses={
-                attack: {share: (int(pair[0]), int(pair[1])) for share, pair in by_share.items()}
-                for attack, by_share in data["guesses"].items()
+                attack: {
+                    share: (int(pair[0]), int(pair[1]))
+                    for share, pair in by_share.items()
+                }
+                for attack, by_share in data['guesses'].items()
             },
-            advantage={attack: float(value) for attack, value in data["advantage"].items()},
-            epsilon=None if data["epsilon"] is None else float(data["epsilon"]),
-            delta=None if data["delta"] is None else float(data["delta"]),
+            advantage={
+                attack: float(value) for attack, value in data['advantage'].items()
+            },
+            epsilon=None if data['epsilon'] is None else float(data['epsilon']),
+            delta=None if data['delta'] is None else float(data['delta']),
             ceiling_mechanism=None
-            if data["ceiling_mechanism"] is None
-            else float(data["ceiling_mechanism"]),
+            if data['ceiling_mechanism'] is None
+            else float(data['ceiling_mechanism']),
         )
 
 
@@ -712,11 +744,15 @@ def summarize_run(run: AuditRun) -> RunSummary:
     return RunSummary(
         canaries=int(run.kept.size),
         guesses={
-            attack: {f"{share:g}": count_guesses(scores, run.kept, share) for share in GUESS_SHARES}
+            attack: {
+                f'{share:g}': count_guesses(scores, run.kept, share)
+                for share in GUESS_SHARES
+            }
             for attack, scores in run.scores.items()
         },
         advantage={
-            attack: measured_advantage(scores, run.kept) for attack, scores in run.scores.items()
+            attack: measured_advantage(scores, run.kept)
+            for attack, scores in run.scores.items()
         },
         epsilon=None if report is None else report.epsilon,
         delta=None if report is None else report.policy.delta,
@@ -755,9 +791,9 @@ def best_case_lower_bound(
         seed: Seed of the simulation.
     """
     if canaries < 1 or runs < 1:
-        raise ValueError("need at least one record and one run")
+        raise ValueError('need at least one record and one run')
     if not 0.0 <= advantage_ceiling <= 1.0:
-        raise ValueError("advantage_ceiling must be in [0, 1]")
+        raise ValueError('advantage_ceiling must be in [0, 1]')
     limit = min(advantage_ceiling, 1.0 - 1e-12)
     separation = 2.0 * float(stats.norm.ppf((1.0 + limit) / 2.0))
     generator = np.random.default_rng(seed)
@@ -771,7 +807,9 @@ def best_case_lower_bound(
             guesses += made
             right += correct
         limits.append(
-            one_run_epsilon_lower_bound(canaries * runs, guesses, right, delta, confidence)
+            one_run_epsilon_lower_bound(
+                canaries * runs, guesses, right, delta, confidence
+            )
         )
     return float(np.median(limits))
 
@@ -837,17 +875,27 @@ class MembershipAudit:
 
     def describe(self) -> str:
         """The outcome in plain words."""
-        limit = "none proven" if self.ceiling_mechanism is None else f"{self.ceiling_mechanism:.1%}"
-        reach = "" if self.best_case is None else f" (the most it could show: {self.best_case:.2f})"
-        verdict = "FLAGGED: leaks more than stated" if self.flagged else "not flagged"
+        limit = (
+            'none proven'
+            if self.ceiling_mechanism is None
+            else f'{self.ceiling_mechanism:.1%}'
+        )
+        reach = (
+            ''
+            if self.best_case is None
+            else f' (the most it could show: {self.best_case:.2f})'
+        )
+        verdict = 'FLAGGED: leaks more than stated' if self.flagged else 'not flagged'
         if self.above_noise_limit:
-            verdict += "; ABOVE THE LIMIT FOR THE STATED NOISE: the noise is not as stated"
+            verdict += (
+                '; ABOVE THE LIMIT FOR THE STATED NOISE: the noise is not as stated'
+            )
         return (
-            f"{self.attack} attack, {self.runs} run(s), {self.canaries} test records: "
-            f"stated budget {self.epsilon_claimed:g}, lower limit shown "
-            f"{self.epsilon_lower:.2f}{reach}; advantage {self.advantage:.1%} "
-            f"({self.advantage_low:.1%} to {self.advantage_high:.1%}), limit for the noise "
-            f"used {limit}, limit for any method {self.ceiling_any:.1%}. {verdict}."
+            f'{self.attack} attack, {self.runs} run(s), {self.canaries} test records: '
+            f'stated budget {self.epsilon_claimed:g}, lower limit shown '
+            f'{self.epsilon_lower:.2f}{reach}; advantage {self.advantage:.1%} '
+            f'({self.advantage_low:.1%} to {self.advantage_high:.1%}), limit for the noise '
+            f'used {limit}, limit for any method {self.ceiling_any:.1%}. {verdict}.'
         )
 
 
@@ -880,17 +928,21 @@ def summarize(
             that takes a moment). Without it ``best_case`` is ``None``.
     """
     if not runs:
-        raise ValueError("no runs to summarize")
-    key = f"{share:g}"
+        raise ValueError('no runs to summarize')
+    key = f'{share:g}'
     reported = [run.epsilon for run in runs if run.epsilon is not None]
     if claimed_epsilon is None:
         if len(reported) != len(runs):
-            raise ValueError("runs without a privacy report need claimed_epsilon and delta")
+            raise ValueError(
+                'runs without a privacy report need claimed_epsilon and delta'
+            )
         claimed_epsilon = max(reported)
     deltas = [run.delta for run in runs if run.delta is not None]
     if delta is None:
         if len(deltas) != len(runs):
-            raise ValueError("runs without a privacy report need claimed_epsilon and delta")
+            raise ValueError(
+                'runs without a privacy report need claimed_epsilon and delta'
+            )
         delta = max(deltas)
     canaries = sum(run.canaries for run in runs)
     made = sum(run.guesses[attack][key][0] for run in runs)
@@ -915,7 +967,9 @@ def summarize(
         low, high = (float(x) for x in np.quantile(means, [tail, 1.0 - tail]))
     else:
         low = high = float(advantages[0])
-    ceilings = [run.ceiling_mechanism for run in runs if run.ceiling_mechanism is not None]
+    ceilings = [
+        run.ceiling_mechanism for run in runs if run.ceiling_mechanism is not None
+    ]
     ceiling = max(ceilings) if len(ceilings) == len(runs) else None
     best = None
     if ceiling is not None and with_best_case:

@@ -24,7 +24,7 @@ def evaluate(
     X_test: np.ndarray[Any, Any],
     y_test: np.ndarray[Any, Any],
     in_features: int,
-    dataset: str = "stroke",
+    dataset: str = 'stroke',
     width_scale: int = 1,
 ) -> dict[str, float]:
     """Run the test rows through the model and return all yes/no measures at a 0.5 cut-off."""
@@ -52,27 +52,27 @@ def evaluate(
         auc = float(roc_auc_score(y_test, probs))
         ap = float(average_precision_score(y_test, probs))
     except ValueError:
-        auc = float("nan")
-        ap = float("nan")
+        auc = float('nan')
+        ap = float('nan')
 
     loss = float(nn.BCELoss()(torch.from_numpy(probs), torch.from_numpy(y_t)))
 
     return {
-        "accuracy": float(accuracy_score(y_test, preds)),
-        "recall": float(recall_score(y_test, preds, zero_division=0)),
-        "precision": float(precision_score(y_test, preds, zero_division=0)),
-        "f1": float(f1_score(y_test, preds, zero_division=0)),
-        "auc": auc,
-        "ap": ap,
-        "loss": loss,
-        "pred_pos_rate": float(preds.mean()),
+        'accuracy': float(accuracy_score(y_test, preds)),
+        'recall': float(recall_score(y_test, preds, zero_division=0)),
+        'precision': float(precision_score(y_test, preds, zero_division=0)),
+        'f1': float(f1_score(y_test, preds, zero_division=0)),
+        'auc': auc,
+        'ap': ap,
+        'loss': loss,
+        'pred_pos_rate': float(preds.mean()),
     }
 
 
 def primary_metric(dataset: str) -> str:
     """Headline measure of the research write-up: recall for stroke, accuracy for loan."""
-    if dataset == "stroke":
-        return "recall"
-    if dataset == "loan":
-        return "accuracy"
-    raise ValueError(f"Unknown dataset: {dataset}")
+    if dataset == 'stroke':
+        return 'recall'
+    if dataset == 'loan':
+        return 'accuracy'
+    raise ValueError(f'Unknown dataset: {dataset}')

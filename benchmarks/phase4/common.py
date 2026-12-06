@@ -18,12 +18,17 @@ import torch
 import obscuradp as odp
 from benchmarks.phase2.common import BATCH_SIZE, LOCAL_EPOCHS, ROUNDS
 from benchmarks.phase3.common import Setting, build_simulation
-from obscuradp.audit.membership import AuditRun, SimulationBuilder, audit_run, summarize_run
+from obscuradp.audit.membership import (
+    AuditRun,
+    SimulationBuilder,
+    audit_run,
+    summarize_run,
+)
 from obscuradp.mechanisms import dpsgd
 from obscuradp.tables import ClientData
 
-DATASETS = ("stroke", "loan")
-MODELS = ("network", "logistic")
+DATASETS = ('stroke', 'loan')
+MODELS = ('network', 'logistic')
 BUDGETS = (0.5, 1.0, 2.0, 4.0, 8.0)
 FEW_BUDGETS = (1.0, 8.0)
 # Seeds of the pilot (never used for a reported number) and of the reported runs. Both
@@ -31,30 +36,34 @@ FEW_BUDGETS = (1.0, 8.0)
 PILOT_SEEDS = tuple(range(90, 95))
 SEEDS = tuple(range(100, 130))
 
-BASELINE = "none"
-SILENT = "local_silent"
+BASELINE = 'none'
+SILENT = 'local_silent'
 # name: (what it is, the budgets it is run at, the models it is run with)
 ARMS: dict[str, tuple[str, tuple[float | None, ...], tuple[str, ...]]] = {
-    BASELINE: ("no protection (Phase 2 protocol)", (None,), MODELS),
-    "local": ("the default plan: every participant adds all of its own noise", BUDGETS, MODELS),
+    BASELINE: ('no protection (Phase 2 protocol)', (None,), MODELS),
+    'local': (
+        'the default plan: every participant adds all of its own noise',
+        BUDGETS,
+        MODELS,
+    ),
     SILENT: (
-        "planted defect: the default plan with its noise switched off, still stating a budget of 1",
+        'planted defect: the default plan with its noise switched off, still stating a budget of 1',
         (1.0,),
         MODELS,
     ),
-    "shared": (
-        "shared noise, ordinary (Gaussian), one assumed colluder",
+    'shared': (
+        'shared noise, ordinary (Gaussian), one assumed colluder',
         FEW_BUDGETS,
-        ("logistic",),
+        ('logistic',),
     ),
-    "shared_whole": (
-        "shared noise, whole numbers (Skellam), one assumed colluder",
+    'shared_whole': (
+        'shared noise, whole numbers (Skellam), one assumed colluder',
         FEW_BUDGETS,
-        ("logistic",),
+        ('logistic',),
     ),
 }
 # The arm whose settings an arm runs with.
-SETTINGS_OF = {SILENT: "local"}
+SETTINGS_OF = {SILENT: 'local'}
 
 
 @contextlib.contextmanager
@@ -66,7 +75,9 @@ def noise_switched_off() -> Iterator[None]:
     """
     honest = dpsgd.gaussian_noise
 
-    def silent(shape: Any, standard_deviation: float, generator: Any, **kwargs: Any) -> Any:
+    def silent(
+        shape: Any, standard_deviation: float, generator: Any, **kwargs: Any
+    ) -> Any:
         return honest(shape, 0.0, generator, **kwargs)
 
     dpsgd.gaussian_noise = silent  # type: ignore[assignment]
@@ -80,7 +91,9 @@ def builder(setting: Setting) -> SimulationBuilder:
     """How to build the simulation of ``setting`` for an audit that leaves rows out."""
     real = replace(setting, arm=SETTINGS_OF.get(setting.arm, setting.arm))
 
-    def build(rows: Sequence[ClientData], declared: Mapping[str, int]) -> odp.Simulation:
+    def build(
+        rows: Sequence[ClientData], declared: Mapping[str, int]
+    ) -> odp.Simulation:
         simulation = build_simulation(real, list(rows))
         # The audit needs no validation scores and no chosen cut-off.
         return replace(simulation, declared_rows=dict(declared), choose_threshold=False)
@@ -101,7 +114,9 @@ def audit_setting(
     torch.set_num_threads(1)
     build = builder(setting)
     options: dict[str, Any] = (
-        {} if eligible is None else {"eligible": eligible, "fraction": 1.0, "cap": 10**9}
+        {}
+        if eligible is None
+        else {'eligible': eligible, 'fraction': 1.0, 'cap': 10**9}
     )
     if setting.arm == SILENT:
         with noise_switched_off():
@@ -115,31 +130,33 @@ def run_setting(setting: Setting, clients: Sequence[ClientData]) -> dict[str, An
     summary = summarize_run(run).to_dict()
     return {
         **summary,
-        "attacker": run.attacker,
-        "colluders": list(run.colluders),
-        "test_auc": run.result.test.get("auc"),
-        "seconds": round(run.result.seconds, 2),
-        "rounds": setting.rounds,
+        'attacker': run.attacker,
+        'colluders': list(run.colluders),
+        'test_auc': run.result.test.get('auc'),
+        'seconds': round(run.result.seconds, 2),
+        'rounds': setting.rounds,
         # Kept in full for one seed of every cell, so that it can be recomputed.
-        "privacy_report": None if run.result.report is None else run.result.report.to_dict(),
+        'privacy_report': None
+        if run.result.report is None
+        else run.result.report.to_dict(),
     }
 
 
 __all__ = [
-    "ARMS",
-    "BASELINE",
-    "BATCH_SIZE",
-    "BUDGETS",
-    "DATASETS",
-    "LOCAL_EPOCHS",
-    "MODELS",
-    "PILOT_SEEDS",
-    "ROUNDS",
-    "SEEDS",
-    "SETTINGS_OF",
-    "SILENT",
-    "audit_setting",
-    "builder",
-    "noise_switched_off",
-    "run_setting",
+    'ARMS',
+    'BASELINE',
+    'BATCH_SIZE',
+    'BUDGETS',
+    'DATASETS',
+    'LOCAL_EPOCHS',
+    'MODELS',
+    'PILOT_SEEDS',
+    'ROUNDS',
+    'SEEDS',
+    'SETTINGS_OF',
+    'SILENT',
+    'audit_setting',
+    'builder',
+    'noise_switched_off',
+    'run_setting',
 ]

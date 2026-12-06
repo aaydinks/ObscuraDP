@@ -28,7 +28,10 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.x25519 import (
+    X25519PrivateKey,
+    X25519PublicKey,
+)
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
@@ -38,31 +41,31 @@ from obscuradp.crypto.roles import MissingParticipants
 
 IntVector = npt.NDArray[np.uint64]
 
-_INFO = b"obscuradp pairwise masking v1"
+_INFO = b'obscuradp pairwise masking v1'
 PUBLIC_KEY_BYTES = 32
 
 
 def _check_names(participants: Sequence[str]) -> tuple[str, ...]:
     names = tuple(participants)
     if len(names) < 2:
-        raise ValueError("a secure sum needs at least two participants")
+        raise ValueError('a secure sum needs at least two participants')
     if len(set(names)) != len(names):
-        raise ValueError("participant names must be distinct")
-    if any("|" in name or not name for name in names):
+        raise ValueError('participant names must be distinct')
+    if any('|' in name or not name for name in names):
         raise ValueError("participant names must be non-empty and must not contain '|'")
     return names
 
 
 def _check_modulus(modulus_bits: int) -> None:
     if not 1 <= modulus_bits <= 62:
-        raise ValueError("modulus_bits must be between 1 and 62")
+        raise ValueError('modulus_bits must be between 1 and 62')
 
 
 def _mask(pair_key: bytes, sum_index: int, length: int, modulus_bits: int) -> IntVector:
     """The mask of one pair for one sum: ``length`` uniform numbers below $2^k$."""
-    nonce = (0).to_bytes(4, "little") + sum_index.to_bytes(12, "little")
+    nonce = (0).to_bytes(4, 'little') + sum_index.to_bytes(12, 'little')
     stream = Cipher(algorithms.ChaCha20(pair_key, nonce), mode=None).encryptor()
-    raw = np.frombuffer(stream.update(bytes(8 * length)), dtype="<u8")
+    raw = np.frombuffer(stream.update(bytes(8 * length)), dtype='<u8')
     return np.asarray(raw & np.uint64(2**modulus_bits - 1), dtype=np.uint64)
 
 
@@ -87,15 +90,20 @@ class MaskingClient:
         """Take in everyone's public key and derive one secret per other participant."""
         names = _check_names(list(public_keys))
         if self.name not in public_keys:
-            raise ValueError("the key list must include this participant")
+            raise ValueError('the key list must include this participant')
         self._pair_keys = {}
         for other in names:
             if other == self.name:
                 continue
-            shared = self._private.exchange(X25519PublicKey.from_public_bytes(public_keys[other]))
-            pair = "|".join(sorted((self.name, other))).encode()
+            shared = self._private.exchange(
+                X25519PublicKey.from_public_bytes(public_keys[other])
+            )
+            pair = '|'.join(sorted((self.name, other))).encode()
             self._pair_keys[other] = HKDF(
-                algorithm=hashes.SHA256(), length=32, salt=None, info=_INFO + b"|" + pair
+                algorithm=hashes.SHA256(),
+                length=32,
+                salt=None,
+                info=_INFO + b'|' + pair,
             ).derive(shared)
 
     def protect(self, sum_index: int, values: npt.ArrayLike) -> bytes:
@@ -105,15 +113,17 @@ class MaskingClient:
         would reveal their difference, so a second call with the same index is refused.
         """
         if not self._pair_keys:
-            raise RuntimeError("receive_public_keys must be called before protect")
+            raise RuntimeError('receive_public_keys must be called before protect')
         if sum_index < 0:
-            raise ValueError("sum_index must not be negative")
+            raise ValueError('sum_index must not be negative')
         if sum_index in self._used:
-            raise ValueError(f"sum index {sum_index} was already used; masks are never reused")
+            raise ValueError(
+                f'sum index {sum_index} was already used; masks are never reused'
+            )
         numbers = np.asarray(values, dtype=np.uint64).ravel()
         modulus = np.uint64(2**self.modulus_bits - 1)
         if numbers.size and int(np.max(numbers)) >> self.modulus_bits:
-            raise ValueError(f"a value does not fit in {self.modulus_bits} bits")
+            raise ValueError(f'a value does not fit in {self.modulus_bits} bits')
         total = numbers.copy()
         for other, key in self._pair_keys.items():
             mask = _mask(key, sum_index, numbers.size, self.modulus_bits)
@@ -132,7 +142,9 @@ class MaskingAggregator:
         self.participants = _check_names(participants)
         self.modulus_bits = modulus_bits
 
-    def combine(self, sum_index: int, messages: Mapping[str, bytes], length: int) -> IntVector:
+    def combine(
+        self, sum_index: int, messages: Mapping[str, bytes], length: int
+    ) -> IntVector:
         """Add one message per participant. The masks cancel and the true sum remains.
 
         Args:
@@ -149,13 +161,13 @@ class MaskingAggregator:
             missing = sorted(set(self.participants) - set(messages))
             extra = sorted(set(messages) - set(self.participants))
             raise MissingParticipants(
-                f"sum {sum_index} needs a message from every participant "
-                f"(missing: {missing}, unexpected: {extra})"
+                f'sum {sum_index} needs a message from every participant '
+                f'(missing: {missing}, unexpected: {extra})'
             )
         expected = packed_size(length, self.modulus_bits)
         if any(len(message) != expected for message in messages.values()):
             raise ValueError(
-                f"every message of this sum must be {expected} bytes for {length} numbers"
+                f'every message of this sum must be {expected} bytes for {length} numbers'
             )
         total = np.zeros(length, dtype=np.uint64)
         for name in self.participants:
@@ -196,9 +208,9 @@ class PairwiseMasking:
 
     def __post_init__(self) -> None:
         if not 2 <= self.value_bits <= 24:
-            raise ValueError("value_bits must be between 2 and 24")
+            raise ValueError('value_bits must be between 2 and 24')
         if not self.value_range > 0:
-            raise ValueError("value_range must be positive")
+            raise ValueError('value_range must be positive')
 
     def modulus_bits(self, participants: int) -> int:
         """Bits per number on the wire for this many participants."""
@@ -216,17 +228,19 @@ class PairwiseMasking:
         self, participants: Sequence[str]
     ) -> tuple[dict[str, MaskingClient], MaskingAggregator]:
         """Create the clients and the aggregator for these participants."""
-        return setup_pairwise_masking(participants, self.modulus_bits(len(participants)))
+        return setup_pairwise_masking(
+            participants, self.modulus_bits(len(participants))
+        )
 
     def protection(self, participants: int) -> tuple[str, ...]:
         """Who is protected from whom, in plain words."""
         colluders = max(0, participants - 2)
         return (
-            "The server receives every update hidden under masks that only cancel in the sum. "
-            "It can read the sum of all updates and no single one.",
+            'The server receives every update hidden under masks that only cancel in the sum. '
+            'It can read the sum of all updates and no single one.',
             f"This holds if the server passes the participants' public keys on unchanged, and "
-            f"against the server working together with up to {colluders} of the {participants} "
-            "participants.",
+            f'against the server working together with up to {colluders} of the {participants} '
+            'participants.',
             "If one participant's message is missing, the sum cannot be opened and the round "
-            "must be repeated.",
+            'must be repeated.',
         )

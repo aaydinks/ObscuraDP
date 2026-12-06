@@ -17,15 +17,15 @@ from obscuradp.selection.policy import (
 )
 
 __all__ = [
-    "build_mask",
-    "mask_agreement",
-    "mask_from_private_data",
-    "mask_from_scores",
-    "private_scores",
-    "public_mask",
-    "random_jaccard_expected",
-    "random_mask",
-    "score_rank_correlation",
-    "tensor_selection",
-    "tensor_selection_agreement",
+    'build_mask',
+    'mask_agreement',
+    'mask_from_private_data',
+    'mask_from_scores',
+    'private_scores',
+    'public_mask',
+    'random_jaccard_expected',
+    'random_mask',
+    'score_rank_correlation',
+    'tensor_selection',
+    'tensor_selection_agreement',
 ]

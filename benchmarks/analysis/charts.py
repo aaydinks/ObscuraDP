@@ -14,11 +14,11 @@ from html import escape
 
 WIDTH, HEIGHT = 680, 360
 LEFT, RIGHT, TOP, BOTTOM = 64, 250, 44, 52
-INK = "#1f2933"
-GRID = "#d5dbe1"
+INK = '#1f2933'
+GRID = '#d5dbe1'
 # Colours that stay apart for readers who see red and green alike; lines also differ by dash.
-COLOURS = ("#0b6e99", "#d1495b", "#3a7d44", "#6b4e9b")
-DASHES = ("", "6 3", "2 3", "8 3 2 3")
+COLOURS = ('#0b6e99', '#d1495b', '#3a7d44', '#6b4e9b')
+DASHES = ('', '6 3', '2 3', '8 3 2 3')
 
 
 @dataclass(frozen=True)
@@ -38,7 +38,7 @@ class Level:
 
 
 def _number(value: float) -> str:
-    return f"{value:.2f}".rstrip("0").rstrip(".")
+    return f'{value:.2f}'.rstrip('0').rstrip('.')
 
 
 def _frame(title: str, body: Sequence[str], description: str) -> str:
@@ -46,23 +46,28 @@ def _frame(title: str, body: Sequence[str], description: str) -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
         f'width="{WIDTH}" height="{HEIGHT}" role="img" font-family="sans-serif" font-size="12">'
     )
-    return "\n".join(
+    return '\n'.join(
         [
             head,
-            f"<title>{escape(title)}</title>",
-            f"<desc>{escape(description)}</desc>",
+            f'<title>{escape(title)}</title>',
+            f'<desc>{escape(description)}</desc>',
             f'<rect width="{WIDTH}" height="{HEIGHT}" fill="#ffffff"/>',
             f'<text x="{LEFT}" y="24" font-size="14" font-weight="bold" fill="{INK}">'
-            f"{escape(title)}</text>",
+            f'{escape(title)}</text>',
             *body,
-            "</svg>",
-            "",
+            '</svg>',
+            '',
         ]
     )
 
 
 def _axes(
-    low: float, high: float, ticks: int, positions: Sequence[str], x_label: str, y_label: str
+    low: float,
+    high: float,
+    ticks: int,
+    positions: Sequence[str],
+    x_label: str,
+    y_label: str,
 ) -> tuple[list[str], list[float]]:
     """The grid, both axes' labels, and the x coordinate of every position."""
     inner_width = WIDTH - LEFT - RIGHT
@@ -77,14 +82,14 @@ def _axes(
         )
         parts.append(
             f'<text x="{LEFT - 8}" y="{y + 4:.1f}" text-anchor="end" fill="{INK}">'
-            f"{_number(value)}</text>"
+            f'{_number(value)}</text>'
         )
     step = inner_width / max(len(positions), 1)
     xs = [LEFT + step * (index + 0.5) for index in range(len(positions))]
     for x, label in zip(xs, positions, strict=True):
         parts.append(
             f'<text x="{x:.1f}" y="{HEIGHT - BOTTOM + 18}" text-anchor="middle" fill="{INK}">'
-            f"{escape(label)}</text>"
+            f'{escape(label)}</text>'
         )
     parts.append(
         f'<text x="{LEFT + inner_width / 2:.1f}" y="{HEIGHT - 12}" text-anchor="middle" '
@@ -125,7 +130,7 @@ def line_chart(
         )
         parts.append(
             f'<text x="{legend_x}" y="{HEIGHT - BOTTOM - 4 - 30 * index}" fill="{INK}">'
-            f"{escape(level.name)}: {level.value:.3f} (dotted)</text>"
+            f'{escape(level.name)}: {level.value:.3f} (dotted)</text>'
         )
     for index, line in enumerate(lines):
         colour, dash = COLOURS[index % len(COLOURS)], DASHES[index % len(DASHES)]
@@ -134,24 +139,27 @@ def line_chart(
             for x, value in zip(xs, line.values, strict=True)
             if value is not None
         ]
-        path = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
-        dashed = f' stroke-dasharray="{dash}"' if dash else ""
+        path = ' '.join(f'{x:.1f},{y:.1f}' for x, y in points)
+        dashed = f' stroke-dasharray="{dash}"' if dash else ''
         parts.append(
             f'<polyline points="{path}" fill="none" stroke="{colour}" stroke-width="2"{dashed}/>'
         )
         parts.extend(
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{colour}"/>' for x, y in points
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{colour}"/>'
+            for x, y in points
         )
         y = TOP + 12 + 20 * index
         parts.append(
             f'<line x1="{legend_x}" y1="{y - 4}" x2="{legend_x + 22}" y2="{y - 4}" '
             f'stroke="{colour}" stroke-width="2"{dashed}/>'
         )
-        parts.append(f'<text x="{legend_x + 28}" y="{y}" fill="{INK}">{escape(line.name)}</text>')
-    described = "; ".join(
-        f"{line.name}: "
-        + ", ".join(
-            f"{position} {_number(value)}"
+        parts.append(
+            f'<text x="{legend_x + 28}" y="{y}" fill="{INK}">{escape(line.name)}</text>'
+        )
+    described = '; '.join(
+        f'{line.name}: '
+        + ', '.join(
+            f'{position} {_number(value)}'
             for position, value in zip(positions, line.values, strict=True)
             if value is not None
         )
@@ -188,12 +196,16 @@ def bar_chart(
                 f'height="{floor - top:.1f}" fill="{colour}"/>'
             )
         y = TOP + 12 + 20 * index
-        parts.append(f'<rect x="{legend_x}" y="{y - 10}" width="14" height="10" fill="{colour}"/>')
-        parts.append(f'<text x="{legend_x + 20}" y="{y}" fill="{INK}">{escape(group.name)}</text>')
-    described = "; ".join(
-        f"{group.name}: "
-        + ", ".join(
-            f"{position} {_number(value)}"
+        parts.append(
+            f'<rect x="{legend_x}" y="{y - 10}" width="14" height="10" fill="{colour}"/>'
+        )
+        parts.append(
+            f'<text x="{legend_x + 20}" y="{y}" fill="{INK}">{escape(group.name)}</text>'
+        )
+    described = '; '.join(
+        f'{group.name}: '
+        + ', '.join(
+            f'{position} {_number(value)}'
             for position, value in zip(positions, group.values, strict=True)
             if value is not None
         )

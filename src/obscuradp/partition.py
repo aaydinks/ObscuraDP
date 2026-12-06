@@ -30,12 +30,13 @@ def iid_partition(
     """Shuffle row indices and cut them into ``num_clients`` near-equal parts."""
     _check_clients(num_clients)
     if n_rows < num_clients:
-        raise ValueError("need at least one row per participant")
-    rng = np.random.RandomState(seed)  # RandomState on purpose: same draws as the research code
+        raise ValueError('need at least one row per participant')
+    # RandomState on purpose: same draws as the research code
+    rng = np.random.RandomState(seed)
     indices = np.arange(n_rows)
     rng.shuffle(indices)
     parts = [np.array(part) for part in np.array_split(indices, num_clients)]
-    return parts, PartitionInfo(kind="iid", sizes=tuple(len(p) for p in parts))
+    return parts, PartitionInfo(kind='iid', sizes=tuple(len(p) for p in parts))
 
 
 def dirichlet_partition(
@@ -67,9 +68,10 @@ def dirichlet_partition(
     """
     _check_clients(num_clients)
     if alpha <= 0:
-        raise ValueError("alpha must be positive")
+        raise ValueError('alpha must be positive')
     y = np.asarray(labels)
-    rng = np.random.RandomState(seed)  # RandomState on purpose: same draws as the research code
+    # RandomState on purpose: same draws as the research code
+    rng = np.random.RandomState(seed)
     classes = np.unique(y)
     attempt = 0
     while True:
@@ -82,7 +84,10 @@ def dirichlet_partition(
             cuts = (np.cumsum(shares) * len(rows)).astype(int)[:-1]
             for client, chunk in enumerate(np.split(rows, cuts)):
                 client_rows[client].extend(chunk.tolist())
-        per_class = [[int((y[owned] == label).sum()) for label in classes] for owned in client_rows]
+        per_class = [
+            [int((y[owned] == label).sum()) for label in classes]
+            for owned in client_rows
+        ]
         if min(min(row_counts) for row_counts in per_class) >= min_per_class:
             for owned in client_rows:
                 rng.shuffle(owned)
@@ -92,7 +97,7 @@ def dirichlet_partition(
                 for k, label in enumerate(classes)
             }
             info = PartitionInfo(
-                kind="dirichlet",
+                kind='dirichlet',
                 sizes=tuple(len(p) for p in parts),
                 attempts=attempt,
                 class_counts=counts,
@@ -100,11 +105,11 @@ def dirichlet_partition(
             return parts, info
         if attempt > max_attempts:
             raise RuntimeError(
-                "could not give every participant enough rows of every class; "
-                "lower min_per_class or raise alpha"
+                'could not give every participant enough rows of every class; '
+                'lower min_per_class or raise alpha'
             )
 
 
 def _check_clients(num_clients: int) -> None:
     if num_clients < 1:
-        raise ValueError("num_clients must be at least 1")
+        raise ValueError('num_clients must be at least 1')

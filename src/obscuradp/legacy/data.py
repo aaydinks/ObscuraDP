@@ -19,16 +19,22 @@ from obscuradp.partition import IndexArray, dirichlet_partition, iid_partition
 
 Array = np.ndarray[Any, Any]
 
-STROKE_CONT_COLS = ["age", "avg_glucose_level", "bmi"]
-STROKE_CAT_COLS = ["gender", "ever_married", "work_type", "Residence_type", "smoking_status"]
+STROKE_CONT_COLS = ['age', 'avg_glucose_level', 'bmi']
+STROKE_CAT_COLS = [
+    'gender',
+    'ever_married',
+    'work_type',
+    'Residence_type',
+    'smoking_status',
+]
 
-LOAN_TARGET = "loan_status"
-LOAN_DROP_COLS = ["loan_id"]
+LOAN_TARGET = 'loan_status'
+LOAN_DROP_COLS = ['loan_id']
 LOAN_BINARY_CAT = {
-    "education": {"Graduate": 1, "Not Graduate": 0},
-    "self_employed": {"Yes": 1, "No": 0},
+    'education': {'Graduate': 1, 'Not Graduate': 0},
+    'self_employed': {'Yes': 1, 'No': 0},
 }
-LOAN_LABEL_MAP = {"Approved": 1, "Rejected": 0}
+LOAN_LABEL_MAP = {'Approved': 1, 'Rejected': 0}
 
 
 class Prepared(TypedDict):
@@ -49,19 +55,19 @@ def load_stroke(cfg: LegacyTrialConfig) -> tuple[Array, Array, list[str]]:
     """Load and clean the stroke table. Returns (features, labels, feature names)."""
     import pandas as pd
 
-    df = pd.read_csv(cfg.stroke_path, na_values=["N/A", "Unknown"])
-    df = df.drop(columns=["id"])
+    df = pd.read_csv(cfg.stroke_path, na_values=['N/A', 'Unknown'])
+    df = df.drop(columns=['id'])
 
     # Preserve 'Unknown' as a smoking_status category; re-read separately.
     raw = pd.read_csv(cfg.stroke_path)
-    df["smoking_status"] = raw["smoking_status"]
+    df['smoking_status'] = raw['smoking_status']
 
     # Drop rows with missing BMI and ambiguous gender='Other'.
-    df = df.dropna(subset=["bmi"]).reset_index(drop=True)
-    df = df[df["gender"] != "Other"].reset_index(drop=True)
+    df = df.dropna(subset=['bmi']).reset_index(drop=True)
+    df = df[df['gender'] != 'Other'].reset_index(drop=True)
 
-    y = df["stroke"].astype(np.int64).values
-    df = df.drop(columns=["stroke"])
+    y = df['stroke'].astype(np.int64).values
+    df = df.drop(columns=['stroke'])
 
     # One-hot encode nominal categoricals; hypertension/heart_disease already 0/1.
     df = pd.get_dummies(df, columns=STROKE_CAT_COLS, drop_first=True)
@@ -80,7 +86,7 @@ def load_loan(cfg: LegacyTrialConfig) -> tuple[Array, Array, list[str]]:
 
     # Strip whitespace from all object/string columns.
     for c in df.columns:
-        if df[c].dtype == object or str(df[c].dtype) == "str":
+        if df[c].dtype == object or str(df[c].dtype) == 'str':
             df[c] = df[c].astype(str).str.strip()
 
     # Label-encode binary categoricals and target.
@@ -101,11 +107,11 @@ def load_loan(cfg: LegacyTrialConfig) -> tuple[Array, Array, list[str]]:
 
 def load_dataset(cfg: LegacyTrialConfig, name: str) -> tuple[Array, Array, list[str]]:
     """Load ``"stroke"`` or ``"loan"``."""
-    if name == "stroke":
+    if name == 'stroke':
         return load_stroke(cfg)
-    if name == "loan":
+    if name == 'loan':
         return load_loan(cfg)
-    raise ValueError(f"Unknown dataset: {name}")
+    raise ValueError(f'Unknown dataset: {name}')
 
 
 def split_and_scale(
@@ -114,11 +120,11 @@ def split_and_scale(
     """Stratified 80/20 split, then a scaler fit on the pooled training rows."""
     if seed is None:
         seed = cfg.seed
-    if name == "stroke":
+    if name == 'stroke':
         return _split_and_scale_stroke(cfg, seed)
-    if name == "loan":
+    if name == 'loan':
         return _split_and_scale_loan(cfg, seed)
-    raise ValueError(f"Unknown dataset: {name}")
+    raise ValueError(f'Unknown dataset: {name}')
 
 
 def _split_and_scale_stroke(
@@ -146,7 +152,8 @@ def _split_and_scale_stroke(
     X_te[:, cont_idx] = scaler.transform(X_te[:, cont_idx]).astype(np.float32)
 
     # Class-balanced held-out test set: all positives + equal random negatives.
-    rng = np.random.RandomState(seed)  # RandomState on purpose: same draws as the research code
+    # RandomState on purpose: same draws as the research code
+    rng = np.random.RandomState(seed)
     pos = np.where(y_te == 1)[0]
     neg = np.where(y_te == 0)[0]
     n = min(len(pos), len(neg))
@@ -156,14 +163,14 @@ def _split_and_scale_stroke(
     X_test_bal, y_test_bal = X_te[sel], y_te[sel]
 
     info = {
-        "n_features": X.shape[1],
-        "feature_names": feature_names,
-        "n_train": len(y_tr),
-        "n_test": len(y_test_bal),
-        "train_pos_rate": float(y_tr.mean()),
-        "test_pos_rate": float(y_test_bal.mean()),
-        "scaler_kind": "standard",
-        "balanced_test": True,
+        'n_features': X.shape[1],
+        'feature_names': feature_names,
+        'n_train': len(y_tr),
+        'n_test': len(y_test_bal),
+        'train_pos_rate': float(y_tr.mean()),
+        'test_pos_rate': float(y_test_bal.mean()),
+        'scaler_kind': 'standard',
+        'balanced_test': True,
     }
     return X_tr, y_tr, X_test_bal, y_test_bal, info
 
@@ -190,14 +197,14 @@ def _split_and_scale_loan(
     X_te = scaler.transform(X_te).astype(np.float32)
 
     info = {
-        "n_features": X.shape[1],
-        "feature_names": feature_names,
-        "n_train": len(y_tr),
-        "n_test": len(y_te),
-        "train_pos_rate": float(y_tr.mean()),
-        "test_pos_rate": float(y_te.mean()),
-        "scaler_kind": "minmax",
-        "balanced_test": False,
+        'n_features': X.shape[1],
+        'feature_names': feature_names,
+        'n_train': len(y_tr),
+        'n_test': len(y_te),
+        'train_pos_rate': float(y_tr.mean()),
+        'test_pos_rate': float(y_te.mean()),
+        'scaler_kind': 'minmax',
+        'balanced_test': False,
     }
     return X_tr, y_tr, X_te, y_te, info
 
@@ -218,7 +225,7 @@ def partition(
     if seed is None:
         seed = cfg.seed
 
-    if name == "stroke":
+    if name == 'stroke':
         parts, info = dirichlet_partition(
             y_train,
             num_clients,
@@ -227,16 +234,16 @@ def partition(
             min_per_class=cfg.min_pos_per_client,
         )
         return parts, {
-            "kind": "dirichlet",
-            "attempts": info.attempts,
-            "sizes": list(info.sizes),
-            "pos_counts": [int(y_train[ix].sum()) for ix in parts],
-            "neg_counts": [int((y_train[ix] == 0).sum()) for ix in parts],
+            'kind': 'dirichlet',
+            'attempts': info.attempts,
+            'sizes': list(info.sizes),
+            'pos_counts': [int(y_train[ix].sum()) for ix in parts],
+            'neg_counts': [int((y_train[ix] == 0).sum()) for ix in parts],
         }
-    if name == "loan":
+    if name == 'loan':
         parts, info = iid_partition(len(y_train), num_clients, seed)
-        return parts, {"kind": "iid", "sizes": list(info.sizes)}
-    raise ValueError(f"Unknown dataset: {name}")
+        return parts, {'kind': 'iid', 'sizes': list(info.sizes)}
+    raise ValueError(f'Unknown dataset: {name}')
 
 
 def smote_resample(
@@ -272,7 +279,7 @@ def build_client_data(
     if seed is None:
         seed = cfg.seed
     if use_smote is None:
-        use_smote = name == "stroke"
+        use_smote = name == 'stroke'
 
     client_data = []
     for idx in parts:
@@ -284,23 +291,30 @@ def build_client_data(
 
 
 def prepare(
-    cfg: LegacyTrialConfig, dataset: str, seed: int | None = None, use_smote: bool | None = None
+    cfg: LegacyTrialConfig,
+    dataset: str,
+    seed: int | None = None,
+    use_smote: bool | None = None,
 ) -> Prepared:
     """Split, scale, partition and build participants' data once, for every arm to share."""
     if seed is None:
         seed = cfg.seed
     X_tr, y_tr, X_te, y_te, info = split_and_scale(cfg, dataset, seed=seed)
-    in_features = info["n_features"]
-    parts, part_info = partition(cfg, dataset, y_tr, num_clients=cfg.num_clients, seed=seed)
-    client_data = build_client_data(cfg, dataset, X_tr, y_tr, parts, use_smote=use_smote, seed=seed)
+    in_features = info['n_features']
+    parts, part_info = partition(
+        cfg, dataset, y_tr, num_clients=cfg.num_clients, seed=seed
+    )
+    client_data = build_client_data(
+        cfg, dataset, X_tr, y_tr, parts, use_smote=use_smote, seed=seed
+    )
     return {
-        "X_tr": X_tr,
-        "y_tr": y_tr,
-        "X_te": X_te,
-        "y_te": y_te,
-        "info": info,
-        "parts": parts,
-        "part_info": part_info,
-        "client_data": client_data,
-        "in_features": in_features,
+        'X_tr': X_tr,
+        'y_tr': y_tr,
+        'X_te': X_te,
+        'y_te': y_te,
+        'info': info,
+        'parts': parts,
+        'part_info': part_info,
+        'client_data': client_data,
+        'in_features': in_features,
     }

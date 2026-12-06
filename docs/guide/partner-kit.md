@@ -37,13 +37,13 @@ columns into the numbers the model sees:
 import obscuradp as odp
 
 declared = {
-    "features": [
-        {"name": "age", "kind": "number", "lower": 18, "upper": 95},
-        {"name": "sex", "kind": "category", "categories": ["female", "male"]},
+    'features': [
+        {'name': 'age', 'kind': 'number', 'lower': 18, 'upper': 95},
+        {'name': 'sex', 'kind': 'category', 'categories': ['female', 'male']},
     ]
 }
 schema = odp.tables.schema_from_dict(declared)
-encoded = schema.encode({"age": [40, 71, 120], "sex": ["female", "male", "unknown"]})
+encoded = schema.encode({'age': [40, 71, 120], 'sex': ['female', 'male', 'unknown']})
 print(schema.columns)
 print(encoded)  # the age of 120 is cut off at 95; "unknown" is neither category
 ```

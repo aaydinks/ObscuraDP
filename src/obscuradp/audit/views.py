@@ -28,8 +28,8 @@ import numpy as np
 from obscuradp.sim.simulation import RoundRecord
 from obscuradp.state import State
 
-SERVER = "server"
-MODEL_OBSERVER = "model observer"
+SERVER = 'server'
+MODEL_OBSERVER = 'model observer'
 
 
 @dataclass(frozen=True)
@@ -78,7 +78,9 @@ def server_view(record: RoundRecord, colluders: Collection[str] = ()) -> Attacke
     working_together = frozenset(colluders)
     if record.masked:
         visible = {
-            name: message for name, message in record.messages.items() if name in working_together
+            name: message
+            for name, message in record.messages.items()
+            if name in working_together
         }
     else:
         visible = dict(record.messages)

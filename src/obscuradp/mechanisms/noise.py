@@ -36,9 +36,13 @@ def gaussian_noise(
 ) -> torch.Tensor:
     """Independent Gaussian noise with mean 0 and the given standard deviation."""
     if not standard_deviation >= 0.0:
-        raise ValueError("standard_deviation must not be negative")
+        raise ValueError('standard_deviation must not be negative')
     if standard_deviation == 0.0:
         return torch.zeros(tuple(shape), dtype=dtype)
     return torch.normal(
-        mean=0.0, std=standard_deviation, size=tuple(shape), generator=generator, dtype=dtype
+        mean=0.0,
+        std=standard_deviation,
+        size=tuple(shape),
+        generator=generator,
+        dtype=dtype,
     )

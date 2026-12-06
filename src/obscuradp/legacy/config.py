@@ -16,10 +16,10 @@ from types import MappingProxyType
 class LegacyTrialConfig:
     """Settings of Trial 07/27. ``data_dir`` must point at the folder holding the two CSV files."""
 
-    data_dir: Path = Path("data")
-    results_dir: Path = Path("results")
-    stroke_file: str = "healthcare-dataset-stroke-data.csv"
-    loan_file: str = "loan_approval_dataset.csv"
+    data_dir: Path = Path('data')
+    results_dir: Path = Path('results')
+    stroke_file: str = 'healthcare-dataset-stroke-data.csv'
+    loan_file: str = 'loan_approval_dataset.csv'
 
     seed: int = 42
     seeds: tuple[int, ...] = (42, 43, 44, 45, 46)
@@ -31,15 +31,15 @@ class LegacyTrialConfig:
     batch_size: int = 32
     mu: float = 0.01
     lr: Mapping[str, float] = field(
-        default_factory=lambda: MappingProxyType({"stroke": 1e-4, "loan": 5e-3})
+        default_factory=lambda: MappingProxyType({'stroke': 1e-4, 'loan': 5e-3})
     )
     agg_weighted: Mapping[str, bool] = field(
-        default_factory=lambda: MappingProxyType({"stroke": False, "loan": True})
+        default_factory=lambda: MappingProxyType({'stroke': False, 'loan': True})
     )
 
     # Models
     hidden: Mapping[str, tuple[int, int]] = field(
-        default_factory=lambda: MappingProxyType({"stroke": (64, 32), "loan": (32, 16)})
+        default_factory=lambda: MappingProxyType({'stroke': (64, 32), 'loan': (32, 16)})
     )
     width_scales: tuple[int, ...] = (1, 2, 4, 8, 16, 32)
 
@@ -58,8 +58,8 @@ class LegacyTrialConfig:
     # Selective parameter encryption
     spe_fractions: tuple[float, ...] = (0.0, 0.1, 0.25, 0.5, 0.75, 1.0)
     spe_default: float = 0.25
-    mask_modes: tuple[str, ...] = ("clean", "dp", "random")
-    mask_mode_default: str = "clean"
+    mask_modes: tuple[str, ...] = ('clean', 'dp', 'random')
+    mask_mode_default: str = 'clean'
 
     # Splitting rows among participants
     dirichlet_alpha: float = 0.5
@@ -67,13 +67,13 @@ class LegacyTrialConfig:
     test_fraction: float = 0.20
 
     # Experiment grids
-    arm_stacks: tuple[str, ...] = ("plain", "dp", "he", "dp_he", "dp_spe")
-    arm_algos: tuple[str, ...] = ("fedavg", "fedprox")
-    arm_datasets: tuple[str, ...] = ("stroke", "loan")
+    arm_stacks: tuple[str, ...] = ('plain', 'dp', 'he', 'dp_he', 'dp_spe')
+    arm_algos: tuple[str, ...] = ('fedavg', 'fedprox')
+    arm_datasets: tuple[str, ...] = ('stroke', 'loan')
     frontier_epsilons: tuple[float, ...] = (0.5, 1.0, 2.0, 5.0, 9.0, 15.0, 50.0)
     frontier_fractions: tuple[float, ...] = (0.0, 0.25, 1.0)
-    frontier_algo: str = "fedprox"
-    frontier_dataset: str = "stroke"
+    frontier_algo: str = 'fedprox'
+    frontier_dataset: str = 'stroke'
     lossless_epsilons: tuple[float, ...] = (0.5, 2.0, 9.0, 50.0)
     lossless_fractions: tuple[float, ...] = (0.25, 1.0)
     sens_epsilons: tuple[float, ...] = (0.5, 2.0, 9.0, 50.0)
@@ -98,5 +98,5 @@ class LegacyTrialConfig:
     def hidden_for(self, dataset: str, width_scale: int = 1) -> tuple[int, ...]:
         """Hidden layer widths for ``dataset``, each multiplied by ``width_scale``."""
         if dataset not in self.hidden:
-            raise ValueError(f"Unknown dataset: {dataset}")
+            raise ValueError(f'Unknown dataset: {dataset}')
         return tuple(width * width_scale for width in self.hidden[dataset])

@@ -48,13 +48,15 @@ def rounded_length_limit(scale: float, dimension: int) -> int:
     exact check in ``round_records``, not by this formula.
     """
     if not scale > 0.0 or not math.isfinite(scale):
-        raise ValueError("scale must be positive")
+        raise ValueError('scale must be positive')
     if dimension < 1:
-        raise ValueError("dimension must be at least 1")
+        raise ValueError('dimension must be at least 1')
     root = math.sqrt(dimension)
     always = (scale + root) ** 2
     usually = (
-        scale**2 + dimension / 4.0 + math.sqrt(2.0 * math.log(1.0 / _BETA)) * (scale + root / 2.0)
+        scale**2
+        + dimension / 4.0
+        + math.sqrt(2.0 * math.log(1.0 / _BETA)) * (scale + root / 2.0)
     )
     return max(1, math.floor(min(always, usually)))
 
@@ -86,7 +88,9 @@ class IntegerStep:
         For whole numbers $|x| \\le x^2$, so $\\Delta_1 \\le \\Delta_2^2$; and always
         $\\Delta_1 \\le \\sqrt{m}\\,\\Delta_2$.
         """
-        return float(min(self.l2_squared, math.sqrt(self.dimension) * self.l2_sensitivity))
+        return float(
+            min(self.l2_squared, math.sqrt(self.dimension) * self.l2_sensitivity)
+        )
 
     @property
     def inflation(self) -> float:
@@ -94,16 +98,18 @@ class IntegerStep:
         return self.l2_sensitivity / self.scale
 
 
-def plan_integer_step(dimension: int, max_inflation: float = MAX_INFLATION) -> IntegerStep:
+def plan_integer_step(
+    dimension: int, max_inflation: float = MAX_INFLATION
+) -> IntegerStep:
     """The coarsest grid on which rounding lengthens a record by at most ``max_inflation``.
 
     A finer grid costs more bits per number; a coarser one needs more noise, because the
     noise has to cover the rounded length. Only the size of the model enters.
     """
     if dimension < 1:
-        raise ValueError("dimension must be at least 1")
+        raise ValueError('dimension must be at least 1')
     if not max_inflation > 1.0:
-        raise ValueError("max_inflation must be above 1")
+        raise ValueError('max_inflation must be above 1')
     low, high = 1.0, 2.0
     while math.sqrt(rounded_length_limit(high, dimension)) / high > max_inflation:
         low, high = high, high * 2.0
@@ -136,13 +142,13 @@ def round_records(
     """
     values = np.asarray(records, dtype=np.float64)
     if values.ndim != 2:
-        raise ValueError("records must be a matrix with one row per record")
+        raise ValueError('records must be a matrix with one row per record')
     if l2_squared < 1:
-        raise ValueError("l2_squared must be at least 1")
+        raise ValueError('l2_squared must be at least 1')
     if values.size and not np.all(np.isfinite(values)):
-        raise ValueError("records must be finite")
+        raise ValueError('records must be finite')
     if values.size and float(np.max(np.abs(values))) >= 2.0**31:
-        raise ValueError("a record is too large for the whole-number grid")
+        raise ValueError('a record is too large for the whole-number grid')
     below = np.floor(values)
     fraction = values - below
     rounded = np.zeros(values.shape, dtype=np.int64)
@@ -171,7 +177,7 @@ def skellam_noise(
     of this kind add up to noise of the same kind with the variances added.
     """
     if not variance >= 0.0 or not math.isfinite(variance):
-        raise ValueError("variance must not be negative")
+        raise ValueError('variance must not be negative')
     if variance == 0.0:
         return np.zeros(shape, dtype=np.int64)
     half = variance / 2.0

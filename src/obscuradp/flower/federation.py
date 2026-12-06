@@ -26,7 +26,7 @@ from obscuradp.seeding import derive_seed
 from obscuradp.state import State, get_state
 
 ASSEMBLED_CAVEAT = (
-    "This report was put together by the server from what each participant reported about "
+    'This report was put together by the server from what each participant reported about '
     "its own releases. Each participant's own ledger is the record of what it spent."
 )
 
@@ -75,7 +75,9 @@ class Federation:
     def __init__(self, settings: RunSettings) -> None:
         self.settings = settings
 
-    def run(self, grid: Grid, seed: int, timeout: float | None = 3600.0) -> FederationResult:
+    def run(
+        self, grid: Grid, seed: int, timeout: float | None = 3600.0
+    ) -> FederationResult:
         """Run all rounds with the participants that ``grid`` reaches.
 
         Every participant takes part in every round. A round in which a participant does
@@ -93,7 +95,7 @@ class Federation:
                 fails.
         """
         members = self._members(grid, timeout)
-        torch.manual_seed(derive_seed(seed, "init"))
+        torch.manual_seed(derive_seed(seed, 'init'))
         state = get_state(self.settings.model_fn())
         sizes = [member.rows for member in members]
         spent: dict[str, list[dict[str, Any]]] = {member.name: [] for member in members}
@@ -104,7 +106,7 @@ class Federation:
                         {
                             ARRAYS: ArrayRecord(torch_state_dict=state),
                             CONFIG: ConfigRecord(
-                                {"round": round_index, "index": index, "seed": seed}
+                                {'round': round_index, 'index': index, 'seed': seed}
                             ),
                         }
                     ),
@@ -114,18 +116,20 @@ class Federation:
                 for index, member in enumerate(members)
             ]
             replies = _by_node(grid.send_and_receive(messages, timeout=timeout))
-            _check_replies(replies, members, f"round {round_index}")
+            _check_replies(replies, members, f'round {round_index}')
             updates = []
             for member in members:
                 answer = values_of(replies[member.node], REPLY)
-                if answer["name"] != member.name or int(answer["round"]) != round_index:
+                if answer['name'] != member.name or int(answer['round']) != round_index:
                     raise FederationError(
-                        f"round {round_index}: the answer from {member.name!r} is for "
-                        "another participant or round"
+                        f'round {round_index}: the answer from {member.name!r} is for '
+                        'another participant or round'
                     )
                 updates.append(state_of(replies[member.node]))
-                spent[member.name] = json.loads(str(answer["spent"]))
-            state = aggregate_states(updates, sizes, weighted=self.settings.weighted_average)
+                spent[member.name] = json.loads(str(answer['spent']))
+            state = aggregate_states(
+                updates, sizes, weighted=self.settings.weighted_average
+            )
         return FederationResult(
             state=state,
             report=self._report(members, spent),
@@ -137,33 +141,39 @@ class Federation:
     def _members(self, grid: Grid, timeout: float | None) -> list[_Member]:
         nodes = sorted(grid.get_node_ids())
         if not nodes:
-            raise FederationError("no participant is connected")
+            raise FederationError('no participant is connected')
         questions = [
             Message(RecordDict({}), dst_node_id=node, message_type=MessageType.QUERY)
             for node in nodes
         ]
         replies = _by_node(grid.send_and_receive(questions, timeout=timeout))
-        missing = [node for node in nodes if node not in replies or replies[node].has_error()]
+        missing = [
+            node for node in nodes if node not in replies or replies[node].has_error()
+        ]
         if missing:
             reasons = [_reason(replies[node]) for node in missing if node in replies]
             raise FederationError(
-                f"{len(missing)} of {len(nodes)} participants did not describe themselves"
-                + (": " + "; ".join(reasons) if reasons else "")
+                f'{len(missing)} of {len(nodes)} participants did not describe themselves'
+                + (': ' + '; '.join(reasons) if reasons else '')
             )
         members = []
         for node in nodes:
             described = values_of(replies[node], REPLY)
-            members.append(_Member(node, str(described["name"]), int(described["rows"]), described))
+            members.append(
+                _Member(node, str(described['name']), int(described['rows']), described)
+            )
         members.sort(key=lambda member: member.name)
         names = [member.name for member in members]
         if len(set(names)) != len(names):
-            raise FederationError("two participants use the same name")
+            raise FederationError('two participants use the same name')
         mine = json.dumps(self.settings.described(), sort_keys=True)
-        differing = [member.name for member in members if member.described["settings"] != mine]
+        differing = [
+            member.name for member in members if member.described['settings'] != mine
+        ]
         if differing:
             raise FederationError(
                 "these participants were set up with other settings than the server's "
-                f"(plan, budget, rounds, model or training settings): {', '.join(differing)}"
+                f'(plan, budget, rounds, model or training settings): {", ".join(differing)}'
             )
         return members
 
@@ -175,43 +185,47 @@ class Federation:
             return None
         first = members[0].described
         for member in members[1:]:
-            for part in ("protection", "caveats"):
+            for part in ('protection', 'caveats'):
                 if list(member.described[part]) != list(first[part]):
                     raise FederationError(
-                        f"{member.name!r} states another {part} than {members[0].name!r}"
+                        f'{member.name!r} states another {part} than {members[0].name!r}'
                     )
         flags: list[str] = []
         for member in members:
-            flags.extend(text for text in member.described["flags"] if text not in flags)
+            flags.extend(
+                text for text in member.described['flags'] if text not in flags
+            )
         ledger = PrivacyLedger.from_dict(
             {
-                "policy": policy.to_dict(),
-                "scopes": {member.name: spent[member.name] for member in members},
+                'policy': policy.to_dict(),
+                'scopes': {member.name: spent[member.name] for member in members},
             }
         )
         return PrivacyReport.from_ledger(
             ledger,
-            protection=tuple(first["protection"]),
+            protection=tuple(first['protection']),
             unsafe_flags=tuple(flags),
-            caveats=(*first["caveats"], ASSEMBLED_CAVEAT),
+            caveats=(*first['caveats'], ASSEMBLED_CAVEAT),
         )
 
 
 def _reason(reply: Message) -> str:
-    return str(reply.error.reason or "no reason given")
+    return str(reply.error.reason or 'no reason given')
 
 
 def _by_node(replies: Iterable[Message]) -> dict[int, Message]:
     return {int(reply.metadata.src_node_id): reply for reply in replies}
 
 
-def _check_replies(replies: Mapping[int, Message], members: Sequence[_Member], when: str) -> None:
+def _check_replies(
+    replies: Mapping[int, Message], members: Sequence[_Member], when: str
+) -> None:
     failed = []
     for member in members:
         reply = replies.get(member.node)
         if reply is None:
-            failed.append(f"{member.name} (no answer)")
+            failed.append(f'{member.name} (no answer)')
         elif reply.has_error():
-            failed.append(f"{member.name} ({_reason(reply)})")
+            failed.append(f'{member.name} ({_reason(reply)})')
     if failed:
-        raise FederationError(f"{when} failed: {'; '.join(failed)}")
+        raise FederationError(f'{when} failed: {"; ".join(failed)}')

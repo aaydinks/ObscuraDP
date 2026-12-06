@@ -18,28 +18,30 @@ from typing import Any
 from benchmarks.phase5.common import Setting, load, run_setting
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parents[1] / "benchmarks" / "results" / "phase5"
+RESULTS = HERE.parents[1] / 'benchmarks' / 'results' / 'phase5'
 
 
 def write_record(path: Path, record: dict[str, Any]) -> None:
     """Write a record whole and then move it into place, so a stopped run leaves no torn file."""
-    scratch = path.with_suffix(".part")
-    scratch.write_text(json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    scratch = path.with_suffix('.part')
+    scratch.write_text(
+        json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + '\n'
+    )
     scratch.replace(path)
 
 
 def slim(record: dict[str, Any]) -> dict[str, Any]:
     """What a search needs of a record: validation scores, the time and the budget spent."""
-    data = record["data"]
-    report = data.get("privacy_report") or {}
+    data = record['data']
+    report = data.get('privacy_report') or {}
     kept = {
-        "label": data["label"],
-        "validation": data["validation"],
-        "seconds": data["seconds"],
-        "epsilon_spent": report.get("epsilon"),
-        "within_budget": report.get("within_budget"),
+        'label': data['label'],
+        'validation': data['validation'],
+        'seconds': data['seconds'],
+        'epsilon_spent': report.get('epsilon'),
+        'within_budget': report.get('within_budget'),
     }
-    return {**record, "data": kept}
+    return {**record, 'data': kept}
 
 
 def label_of(setting: Setting) -> str:
@@ -57,7 +59,7 @@ def _run_group(group: Group) -> list[str]:
     pending = [
         (setting, stem)
         for setting, stem in zip(settings, names, strict=True)
-        if not (Path(directory) / f"{stem}.json").exists()
+        if not (Path(directory) / f'{stem}.json').exists()
     ]
     if not pending:
         return names
@@ -66,7 +68,7 @@ def _run_group(group: Group) -> list[str]:
         record = run_setting(setting, clients, keep_test=keep_test)
         if slimmed:
             record = slim(record)
-        write_record(Path(directory) / f"{stem}.json", record)
+        write_record(Path(directory) / f'{stem}.json', record)
     return names
 
 
@@ -97,10 +99,12 @@ def run_all(
         size = per_task or len(members)
         for begin in range(0, len(members), size):
             piece = members[begin : begin + size]
-            tasks.append((dataset, seed, piece, str(directory), keep_test, slimmed, name))
+            tasks.append(
+                (dataset, seed, piece, str(directory), keep_test, slimmed, name)
+            )
     position = {id(setting): index for index, setting in enumerate(settings)}
     tasks.sort(key=lambda task: position[id(task[2][0])])
     with multiprocessing.Pool(processes) as pool:
         for labels in pool.imap_unordered(_run_group, tasks, chunksize=1):
-            print(f"finished {len(labels)} runs: {labels[0]} ...", flush=True)
+            print(f'finished {len(labels)} runs: {labels[0]} ...', flush=True)
     return len(settings)

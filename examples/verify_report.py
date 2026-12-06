@@ -30,34 +30,36 @@ def make_a_report(folder: Path) -> Path:
     from quickstart import main as quickstart  # the script next to this one
 
     quickstart(folder)
-    return folder / "privacy_report.json"
+    return folder / 'privacy_report.json'
 
 
 def main(path: Path) -> int:
     data = odp.load_report(path)
     problems = odp.verify_report(data)
     if problems:
-        print(f"{path}: NOT CONSISTENT")
+        print(f'{path}: NOT CONSISTENT')
         for text in problems:
-            print(f"  - {text}")
+            print(f'  - {text}')
         return 1
-    print(f"{path}: consistent. epsilon = {data['epsilon']:.4g} of {data['policy']['epsilon']:g}")
-    if data["unsafe_flags"]:
-        print("The report carries unsafe flags, so its guarantee is weakened or void.")
+    print(
+        f'{path}: consistent. epsilon = {data["epsilon"]:.4g} of {data["policy"]["epsilon"]:g}'
+    )
+    if data['unsafe_flags']:
+        print('The report carries unsafe flags, so its guarantee is weakened or void.')
 
     # Claim a smaller spend than the releases add up to, and check again.
     edited = copy.deepcopy(data)
-    edited["epsilon"] = data["epsilon"] / 2
-    edited["scopes"][0]["epsilon"] = data["scopes"][0]["epsilon"] / 2
+    edited['epsilon'] = data['epsilon'] / 2
+    edited['scopes'][0]['epsilon'] = data['scopes'][0]['epsilon'] / 2
     caught = odp.verify_report(edited)
-    print(f"An edited copy is rejected with {len(caught)} problem(s), for example:")
-    print(f"  - {caught[0]}")
+    print(f'An edited copy is rejected with {len(caught)} problem(s), for example:')
+    print(f'  - {caught[0]}')
     return 0 if caught else 1
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("path", type=Path, nargs="?", help="a privacy report (JSON)")
+    parser.add_argument('path', type=Path, nargs='?', help='a privacy report (JSON)')
     arguments = parser.parse_args()
     if arguments.path is not None:
         sys.exit(main(arguments.path))
