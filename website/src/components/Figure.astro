@@ -87,7 +87,8 @@ const name = fig ? `${fig} / ${tag}` : tag;
     border: 1px solid var(--line);
     background: var(--chart-bg, var(--bg));
   }
-  /* The bar: number in the accent, a slash, the short name, and the data switch at the end. */
+  /* The bar: the number in gray like every other frame bar, a slash, the short name, and the
+     data switch at the end. */
   .figure-bar {
     display: flex;
     align-items: center;
@@ -110,7 +111,7 @@ const name = fig ? `${fig} / ${tag}` : tag;
     color: var(--ink);
   }
   .figure-no {
-    color: var(--brand);
+    color: var(--muted);
     white-space: nowrap;
   }
   .figure-sep {
@@ -186,6 +187,10 @@ const name = fig ? `${fig} / ${tag}` : tag;
     outline: 2px solid var(--brand);
     outline-offset: 4px;
     border-radius: 0;
+  }
+  /* A plate behind a label that a gridline would otherwise cross, in the color behind the chart. */
+  .figure-body :global(.chart .label-back) {
+    fill: var(--chart-bg, var(--bg));
   }
   /* The mark that the arrow keys have reached gets a ring in the ink color. */
   .figure-body :global(.chart .is-focused),

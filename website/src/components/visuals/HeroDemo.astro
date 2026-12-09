@@ -108,7 +108,7 @@ const svgLabel =
               height={barH(c)}
               rx="2"
             />
-            <text class="bin-label" x={i * barW + barW / 2} y={chartH + 16} text-anchor="middle">
+            <text class="bin-label" x={i * barW + barW / 2} y={chartH + 19} text-anchor="middle">
               {BINS[i]}
             </text>
           </g>
@@ -213,20 +213,23 @@ const svgLabel =
     stroke-width: 1;
     fill: none;
   }
+  /* Label sizes in the wide drawing, in drawing units. On laptops the drawing is shown at
+     about 0.8 of its own size (382 px for 480 units at 1366 and 1440 px wide), so these render
+     at 11.5 px and up. */
   .you-label {
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: 15px;
     fill: var(--ink);
   }
   .reveal-title {
     font-family: var(--font-sans);
     font-weight: 600;
-    font-size: 13px;
+    font-size: 15.5px;
     fill: var(--ink);
   }
   .reveal-sub {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 14.5px;
     fill: var(--muted);
   }
   .axis {
@@ -239,7 +242,7 @@ const svgLabel =
   }
   .bin-label {
     font-family: var(--font-sans);
-    font-size: 10px;
+    font-size: 14.5px;
     fill: var(--muted);
   }
   /* Phone drawing: every label takes the size set on the drawing (base.css, "Phone drawings"). */

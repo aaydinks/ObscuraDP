@@ -70,10 +70,10 @@ const letter = (name: string) => name.replace('Clinic ', '');
           aria-valuenow={EPS0.toFixed(2)}
           aria-valuetext={`epsilon ${EPS0.toFixed(1)}, ${words(EPS0)}`}
         />
-        <div class="dial-ends">
-          <span>Health records · ε &lt; 1</span>
-          <span>Language model training · higher ε</span>
-        </div>
+        <p class="dial-ends">
+          <span>Health records</span><span>ε &lt; 1</span>
+          <span>Language model training</span><span>higher ε</span>
+        </p>
       </div>
       <div class="dial-notes">
         <Bubble id="dial-worst-case" label="Worst cases" title="What the readings mean">
@@ -111,7 +111,7 @@ const letter = (name: string) => name.replace('Clinic ', '');
                   <g>
                     <rect class="true-bar" x={cx - barW - 2} y={y(TRUE[i])} width={barW} height={ih - y(TRUE[i])} />
                     <rect class="released-bar" data-i={i} x={cx + 2} y={y(released[i])} width={barW} height={ih - y(released[i])} />
-                    <text class="tick" x={cx} y={ih + 18} text-anchor="middle">
+                    <text class="tick" x={cx} y={ih + 19} text-anchor="middle">
                       {c}
                     </text>
                   </g>
@@ -270,17 +270,21 @@ const letter = (name: string) => name.replace('Clinic ', '');
       0 0 0 3px var(--bg),
       0 0 0 5px var(--ink);
   }
-  /* The two ends of the dial, one per line: the low end on the left, the high end on the right. */
+  /* Two examples under the dial, one per row: the use on the left, its budget on the right. */
   .dial-ends {
     display: grid;
-    gap: 0.125rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.125rem var(--s-2);
+    max-width: none;
+    margin: 0;
     font-size: var(--fs-micro);
     letter-spacing: 0.04em;
     line-height: 1.45;
     color: var(--muted);
   }
-  .dial-ends span:last-child {
+  .dial-ends span:nth-child(even) {
     text-align: right;
+    white-space: nowrap;
   }
 
   /* The chart: a ruled box with a caption bar on top and the key along the bottom. */
@@ -330,7 +334,14 @@ const letter = (name: string) => name.replace('Clinic ', '');
   }
   .tick {
     fill: var(--muted);
-    font-size: 12px;
+    font-size: 14px;
+  }
+  /* The wide drawing is shown at 0.65 to 0.95 of its own size, depending on its box. Its labels
+     are sized in drawing units from the box's width (a straight line close to 11.3 px times 560
+     over the drawing's width), so they render at about 11.3 px for boxes from 400 to 470 px,
+     and larger in wider boxes. */
+  .chart-wide .tick {
+    font-size: clamp(13.5px, calc(30px - 3.4cqw), 17px);
   }
   /* Phone drawing: labels take the size set on the drawing (base.css, "Phone drawings"). */
   .dial-chart.chart-compact {

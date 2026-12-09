@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 2: test accuracy per configuration, mean ± std over 5 seeds. The three privacy
 // settings are orange with round marks; standard training and encryption are ink with square
-// marks. The dashed gray line is the standard mean.
+// marks. The dashed gray line is the standard mean, named at its right end. Every value sits
+// above the dashed line, so the line never runs through a number.
 import Figure from '../Figure.astro';
 import { frame, scaleLinear, scalePoint, r2, markPath, SHAPE_FOR, dataTable } from '../../lib/chart';
 import data from '../../data/exp2-results_multiseed.json';
@@ -29,7 +30,7 @@ const pts = configs.map((c) => ({
   std: agg[c.key].accuracy.std * 100,
 }));
 
-const f = frame(600, 300, { top: 16, right: 64, bottom: 44, left: 52 });
+const f = frame(600, 300, { top: 16, right: 82, bottom: 44, left: 52 });
 const x = scalePoint<string>().domain(pts.map((p) => p.short)).range([0, f.innerW]).padding(0.6);
 const y = scaleLinear().domain([80, 96]).range([f.innerH, 0]);
 const yTicks = [80, 84, 88, 92, 96];
@@ -74,7 +75,10 @@ const table = dataTable({
         ))
       }
       <line class="stroke-muted" x1="0" x2={f.innerW} y1={r2(y(base))} y2={r2(y(base))} stroke-dasharray="3 4" stroke-width="1" />
-      <text class="value-label fill-muted halo" x={f.innerW} y={r2(y(base)) + 16} text-anchor="end">Standard FL mean</text>
+      <text class="value-label fill-muted" x={f.innerW + 6} y={r2(y(base))}>
+        <tspan x={f.innerW + 6} dy="-0.25em">Standard FL</tspan>
+        <tspan x={f.innerW + 6} dy="1.15em">mean</tspan>
+      </text>
       {
         pts.map((p) => {
           const cx = r2(x(p.short) ?? 0);
@@ -88,7 +92,7 @@ const table = dataTable({
               <line class={`stroke-${cls}`} x1={cx - 6} x2={cx + 6} y1={top} y2={top} stroke-width="1.5" />
               <line class={`stroke-${cls}`} x1={cx - 6} x2={cx + 6} y1={bottom} y2={bottom} stroke-width="1.5" />
               <path class={`fill-${cls} mark-halo`} d={markPath(SHAPE_FOR[cls], cx, cy, 6)} stroke-width="2" />
-              <text class="value-label fill-ink halo" x={cx} y={top - 8} text-anchor="middle">
+              <text class="value-label fill-ink halo" x={cx} y={r2(Math.min(top, y(base)) - 8)} text-anchor="middle">
                 {p.mean.toFixed(2)}%
               </text>
               <text class="tick" x={cx} y={f.innerH + 20} text-anchor="middle">

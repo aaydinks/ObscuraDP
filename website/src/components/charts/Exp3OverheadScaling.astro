@@ -6,7 +6,7 @@
 // round marks, plaintext the dashed ink line with square marks. The dashed line fades in rather
 // than drawing itself, because the drawing trick uses the dash pattern.
 import Figure from '../Figure.astro';
-import { frame, scaleLog, r2, linePath, logTicks, markPath, dataTable } from '../../lib/chart';
+import { frame, scaleLog, r2, linePath, logTicks, markPath, dataTable, labelBack } from '../../lib/chart';
 import data from '../../data/exp3-overhead.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
 import { compactNumber } from '../../lib/format';
@@ -47,13 +47,19 @@ const table = dataTable({
       : [r.model, r.n_params.toLocaleString('en-US'), plainVals[i].toFixed(1), heVals[i].toFixed(0), r.payload_ratio.toFixed(2)],
   ),
 });
-const labelOffsets: Record<string, [number, number]> = {
-  SmallCNN: [8, -8],
-  LSTM: [8, -8],
-  'ResNet-18': [8, 14],
-  'ResNet-34': [-8, -10],
-  'ResNet-50': [8, 14],
-  'ViT-B/16': [8, -8],
+// Where each model's name sits from its encrypted point, as [dx, dy, anchor]. The line climbs
+// to the right, so a name below and to the right of its point, or above and to the left, stays
+// off the line. SmallCNN sits above its point, clear of the axis labels to its left. ViT-B/16
+// goes above and to the left so it does not meet the series name "Encrypted" at the line's
+// end, and high enough in the time chart to clear the 100 s gridline.
+type Place = [number, number, 'start' | 'middle' | 'end'];
+const labelAt: Record<string, Place> = {
+  SmallCNN: [0, -20, 'middle'],
+  LSTM: [8, 14, 'start'],
+  'ResNet-18': [8, 20, 'start'],
+  'ResNet-34': [-8, -10, 'end'],
+  'ResNet-50': [8, 18, 'start'],
+  'ViT-B/16': [-10, isTime ? -20 : -8, 'end'],
 };
 const label = isTime
   ? `Log-log line chart of time per round against parameter count for six models. Encrypted time rises from ${heVals[0].toFixed(2)} seconds at 0.28 million parameters to ${heVals[5].toFixed(0)} seconds at 86 million, a straight line. Plaintext stays between ${plainVals[0].toFixed(3)} and ${plainVals[5].toFixed(2)} seconds.`
@@ -71,7 +77,10 @@ const cHePts = rows.map((r, i) => [cx(r.n_params), cy(heVals[i])] as [number, nu
 const cPlainPts = rows.map((r, i) => [cx(r.n_params), cy(plainVals[i])] as [number, number]);
 const letters = 'ABCDEFGH';
 // Where a letter sits from its encrypted point: above it, except where two points nearly touch.
+// There ResNet-34 goes above and to the left and ResNet-50 below and to the right, both clear
+// of the line.
 const letterAt: Record<string, { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' }> = {
+  'ResNet-34': { dx: -6, dy: -12, anchor: 'end' },
   'ResNet-50': { dx: 8, dy: 13, anchor: 'start' },
 };
 const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
@@ -116,7 +125,8 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
           <g class="draw-fade">
             <path class="fill-ink mark-halo" d={markPath('square', plainPts[i][0], plainPts[i][1], 4)} stroke-width="1.5" data-tip={`${r.model}, plaintext: ${isTime ? `${plainVals[i].toFixed(3)} s` : `${plainVals[i].toFixed(1)} MB`}`} />
             <path class="fill-brand mark-halo" d={markPath('circle', hePts[i][0], hePts[i][1], 5)} stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
-            <text class="tick fill-ink halo" x={r2(hePts[i][0]) + labelOffsets[r.model][0]} y={r2(hePts[i][1]) + labelOffsets[r.model][1]} text-anchor={labelOffsets[r.model][0] < 0 ? 'end' : 'start'} dy="0.32em">
+            <rect class="label-back" {...labelBack(r2(hePts[i][0] + labelAt[r.model][0]), r2(hePts[i][1] + labelAt[r.model][1]), r.model, labelAt[r.model][2], 12, 2)} />
+            <text class="tick fill-ink halo" x={r2(hePts[i][0] + labelAt[r.model][0])} y={r2(hePts[i][1] + labelAt[r.model][1])} text-anchor={labelAt[r.model][2]} dy="0.32em">
               {r.model}
             </text>
           </g>

@@ -160,9 +160,15 @@ const two = (n: number) => String(n).padStart(2, '0');
     background: var(--brand);
     border-color: var(--brand);
   }
+  /* Every word in it is the dark on-accent color at full strength. The line under the title
+     takes the title's weight too: thin dark strokes on orange blur toward a dark red. */
   .pl-step.is-key .pl-title,
   .pl-step.is-key .pl-text {
     color: var(--on-brand);
+    opacity: 1;
+  }
+  .pl-step.is-key .pl-text {
+    font-weight: 500;
   }
 
   /* One column: a short rule with an arrow head runs down from each stage into the next. */

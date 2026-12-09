@@ -147,6 +147,24 @@ export function markPath(shape: MarkShape, cx: number, cy: number, r: number): s
   return `M${r2(x - r)},${y}a${r},${r} 0 1,0 ${r2(2 * r)},0a${r},${r} 0 1,0 ${r2(-2 * r)},0Z`;
 }
 
+/** A plate in the color behind the chart (class `label-back`) for a label that a gridline
+ *  would otherwise run through. `x` is where the label is anchored and `y` its middle. The
+ *  width is reckoned at 0.6 em a character, the width of a digit in the chart face, which is at
+ *  least as wide as most letters, so the plate covers the label without being measured. */
+export function labelBack(
+  x: number,
+  y: number,
+  text: string,
+  anchor: 'start' | 'middle' | 'end' = 'start',
+  size = 12,
+  pad = 3,
+): { x: number; y: number; width: number; height: number } {
+  const w = text.length * size * 0.6;
+  const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+  const h = size * 1.25;
+  return { x: r2(left - pad), y: r2(y - h / 2), width: r2(w + pad * 2), height: r2(h) };
+}
+
 /** Data attributes used by the shared tooltip script. */
 export function tip(label: string): string {
   return `data-tip="${esc(label)}"`;
@@ -159,11 +177,17 @@ export interface TableSpec {
   numeric?: boolean[];
 }
 
+/** Escapes a column name and keeps its Greek letters and the micro sign in their own case:
+ *  column names are uppercased by CSS, which would turn ε into a capital that reads as E. */
+export function headText(s: string): string {
+  return esc(s).replace(/[Ͱ-Ͽµ]+/g, (m) => `<span class="keep-case">${m}</span>`);
+}
+
 /** HTML table that mirrors a chart's data (the "View data" toggle). */
 export function dataTable(spec: TableSpec): string {
   const numeric = spec.numeric ?? spec.columns.map((_, i) => i > 0);
   const head = spec.columns
-    .map((c, i) => `<th scope="col"${numeric[i] ? ' class="num"' : ''}>${esc(c)}</th>`)
+    .map((c, i) => `<th scope="col"${numeric[i] ? ' class="num"' : ''}>${headText(c)}</th>`)
     .join('');
   const body = spec.rows
     .map(
