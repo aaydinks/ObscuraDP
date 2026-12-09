@@ -2,8 +2,7 @@
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 import Section from '../components/Section.astro';
-import Photo from '../components/Photo.astro';
-import Icon from '../components/Icon.astro';
+import Bubble from '../components/Bubble.astro';
 import SkillIcon, { type SkillIconName } from '../components/SkillIcon.astro';
 import { Picture } from 'astro:assets';
 import { SITE } from '../lib/site';
@@ -13,11 +12,11 @@ import { founderStatement } from '../lib/founder';
 // .avif, .png) and it is picked up with no code changes. If several exist, the
 // first in PREFERRED wins. It is cropped to 4:5 at build time (sharp's
 // "attention" crop keeps the face in frame) and served as AVIF and WebP at
-// several widths. Without a file, a monogram card keeps the layout in place.
+// several widths. Without a file, a monogram keeps the layout in place.
 const PREFERRED = ['jpg', 'jpeg', 'webp', 'avif', 'png'];
 const RATIO = 5 / 4; // height / width
 const MIN_WIDTH = 800; // below this the photo looks soft on 2x screens
-const MAX_WIDTH = 1080; // about 3x the largest display width (340 px)
+const MAX_WIDTH = 1080; // about 3x the largest display width (320 px)
 const founderFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/brand/founder.{jpg,jpeg,webp,avif,png}', { eager: true });
 const rank = (path: string) => PREFERRED.indexOf(path.split('.').pop()!.toLowerCase());
 const founderSrc = Object.entries(founderFiles).sort(([a], [b]) => rank(a) - rank(b))[0]?.[1].default;
@@ -38,6 +37,34 @@ if (founderSrc) {
 }
 
 const statement = founderStatement.trim();
+
+// Why the next generation: two numbered rows beside the heading.
+const why = [
+  {
+    title: "Right now, they're the data.",
+    text: 'Young people are the heaviest users of AI tutors, wellness and study apps, where data rules are least mature.',
+  },
+  {
+    title: "Next, they're the builders.",
+    text: "High schoolers and undergrads already build ML models. Soon they'll ship what comes next.",
+  },
+];
+
+const highlights = [
+  {
+    title: 'AWS internship',
+    text: 'Team lead for a team of six. Trained ML models on AWS GPUs and gained hands-on experience with scalable cloud infrastructure.',
+  },
+  {
+    title: 'Urban heat island ML research',
+    text: 'Built an ML model linking urban heat islands to poverty, with 98% prediction accuracy, the highest so far.',
+  },
+  {
+    title: 'Stanford Math Tournament 2026',
+    text: "4th out of 800 in Stanford's annual national math tournament.",
+  },
+];
+
 const skills: { label: string; icon: SkillIconName }[] = [
   { label: 'Python', icon: 'python' },
   { label: 'C++', icon: 'cplusplus' },
@@ -47,317 +74,280 @@ const skills: { label: string; icon: SkillIconName }[] = [
   { label: 'Embedded systems', icon: 'chip' },
   { label: 'Soldering', icon: 'solder' },
 ];
+const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Section id="about" tone="sand" accent="teal" labelledBy="about-title">
-  <h2 id="about-title" class="visually-hidden">About</h2>
-
-  <div class="gen">
-    <div class="gen-copy">
-      <p class="kicker">The next generation</p>
-      <h3 class="gen-title">Today's users. Tomorrow's builders.</h3>
-      <ul class="rows gen-rows">
-        <li class="icon-item accent-clay">
-          <span class="icon-tile"><Icon name="data" /></span>
-          <span>
-            <strong class="icon-item-title">Right now, they're the data.</strong>
-            <span class="icon-item-text">
-              Young people are the heaviest users of AI tutors, wellness and study apps, where data rules are least
-              mature.
-            </span>
-          </span>
-        </li>
-        <li class="icon-item">
-          <span class="icon-tile"><Icon name="code" /></span>
-          <span>
-            <strong class="icon-item-title">Next, they're the builders.</strong>
-            <span class="icon-item-text">High schoolers and undergrads already build ML models. Soon they'll ship what comes next.</span>
-          </span>
-        </li>
-      </ul>
-      <blockquote class="pull">
-        <p>Today's defaults become tomorrow's standard.</p>
-      </blockquote>
-      <p class="under">Teach privacy now, or raise a generation that gives personal data away without thinking.</p>
-    </div>
-    <Photo
-      name="photo-b"
-      alt="A group of students working together around a laptop."
-      description="Students working together on a laptop."
-      credit="Photo via Unsplash"
-    />
+<Section id="about" tone="paper" index="011" label="About" meta="The next generation" labelledBy="about-title">
+  <div class="ab-head">
+    <h2 id="about-title">Today's users. Tomorrow's builders.</h2>
+    <ol class="ab-why">
+      {
+        why.map((w, i) => (
+          <li data-reveal style={`--reveal-delay: ${i * 120}ms`}>
+            <span class="row-no" aria-hidden="true">{two(i + 1)}</span>
+            <h3 class="row-title">{w.title}</h3>
+            <p class="row-text">{w.text}</p>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 
-  <article class="founder" aria-labelledby="founder-name" data-reveal>
-    <div class="portrait">
-      {
-        portrait ? (
-          <Picture
-            src={portrait.src}
-            alt="Aayush Dinker, founder of Obscura DP."
-            width={portrait.width}
-            height={portrait.height}
-            widths={portrait.widths}
-            sizes="(min-width: 640px) 340px, min(calc(100vw - 3rem), 300px)"
-            formats={['avif', 'webp']}
-            fallbackFormat="jpg"
-            background="#ffffff"
-            fit="cover"
-            position="attention"
-            quality={82}
-            class="portrait-img"
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <div class="monogram" aria-hidden="true">
-            <span>AD</span>
-          </div>
-        )
-      }
-    </div>
+  <div class="ab-standard">
+    <p class="ab-standard-line" data-lit>Today's defaults become tomorrow's standard.</p>
+    <p class="ab-standard-under">Teach privacy now, or raise a generation that gives personal data away without thinking.</p>
+  </div>
 
-    <div class="founder-main">
-      <header class="founder-head">
+  <article class="frame founder" aria-labelledby="founder-name" data-reveal>
+    <p class="frame-bar">
+      <span>11.1 / Who is behind it</span>
+      <span>Founder</span>
+    </p>
+    <div class="founder-grid">
+      <figure class="portrait">
+        {
+          portrait ? (
+            <Picture
+              src={portrait.src}
+              alt="Aayush Dinker, founder of Obscura DP."
+              width={portrait.width}
+              height={portrait.height}
+              widths={portrait.widths}
+              sizes="(min-width: 900px) 320px, (min-width: 560px) 280px, calc(100vw - 2.5rem)"
+              formats={['avif', 'webp']}
+              fallbackFormat="jpg"
+              fit="cover"
+              position="attention"
+              quality={82}
+              class="portrait-img"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <div class="monogram" aria-hidden="true">
+              <span>AD</span>
+            </div>
+          )
+        }
+        <figcaption class="portrait-cap">Fig. 11.1 / Aayush Dinker</figcaption>
+      </figure>
+
+      <div class="founder-main">
         <h3 id="founder-name">Aayush Dinker</h3>
-        <p class="role">Founder <span aria-hidden="true">·</span> Single-author project</p>
-      </header>
-      {
-        statement ? (
-          <p class="statement">{statement}</p>
-        ) : (
-          <p class="bio">
-            Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI models
-            toward specific effects that can improve communities across the globe.
-          </p>
-        )
-      }
-      <div class="founder-block">
-        <h4 class="founder-sub">Highlights</h4>
-        <ul class="rows founder-rows">
-          <li>
-            <strong>AWS internship</strong>
-            <p>Team lead for a team of six. Trained ML models on AWS GPUs and gained hands-on experience with scalable cloud infrastructure.</p>
-          </li>
-          <li>
-            <strong>Urban heat island ML research</strong>
-            <p>Built an ML model linking urban heat islands to poverty, with 98% prediction accuracy, the highest so far.</p>
-          </li>
-          <li>
-            <strong>Stanford Math Tournament 2026</strong>
-            <p>4th out of 800 in Stanford's annual national math tournament.</p>
-          </li>
-        </ul>
+        <dl class="spec founder-spec">
+          <div>
+            <dt>Role</dt>
+            <dd>Founder</dd>
+          </div>
+          <div>
+            <dt>Project</dt>
+            <dd>Single-author project</dd>
+          </div>
+          <div>
+            <dt>Background</dt>
+            <dd>
+              <Bubble id="about-background" label="Read the background" title="Background, Aayush Dinker" width="32rem">
+                {
+                  statement ? (
+                    <p>{statement}</p>
+                  ) : (
+                    <p>
+                      Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI
+                      models toward specific effects that can improve communities across the globe.
+                    </p>
+                  )
+                }
+              </Bubble>
+            </dd>
+          </div>
+          {
+            SITE.founderLinks.length > 0 && (
+              <div>
+                <dt>Links</dt>
+                <dd>
+                  <ul class="founder-links">
+                    {SITE.founderLinks.map((l) => (
+                      <li>
+                        <a href={l.href} rel="noopener me" class="arrow-link">
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+
+        <div class="highlights">
+          <h4 class="micro">Highlights</h4>
+          <ol class="hl-rows">
+            {
+              highlights.map((h, i) => (
+                <li>
+                  <span class="row-no" aria-hidden="true">{two(i + 1)}</span>
+                  <strong class="hl-title">{h.title}</strong>
+                  <p class="hl-text">{h.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
       </div>
     </div>
 
-    <div class="founder-meta">
-      <div class="founder-block">
-        <h4 class="founder-sub">Skills</h4>
-        <ul class="skills">
-          {
-            skills.map((s) => (
-              <li>
-                <SkillIcon name={s.icon} />
-                <span>{s.label}</span>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      {
-        SITE.founderLinks.length > 0 && (
-          <div class="founder-block">
-            <h4 class="founder-sub">Links</h4>
-            <ul class="founder-links">
-              {SITE.founderLinks.map((l) => (
-                <li>
-                  <a href={l.href} rel="noopener me" class="arrow-link">
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
+    <div class="skills-block">
+      <h4 class="frame-bar skills-bar">
+        <span>11.2 / Skills</span>
+        <span>{two(skills.length)}</span>
+      </h4>
+      <ul class="skills">
+        {
+          skills.map((s) => (
+            <li>
+              <SkillIcon name={s.icon} />
+              <span>{s.label}</span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </article>
 </Section>
 
 <style>
-  .gen {
+  /* The heading on the left, the two reasons in numbered rows on the right. */
+  .ab-head {
     display: grid;
     gap: var(--s-5);
-    align-items: center;
   }
-  .gen-copy {
+  .ab-head h2 {
+    max-width: 14ch;
+  }
+  .ab-why {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .ab-why > li,
+  .hl-rows > li {
     display: grid;
-    gap: var(--s-3);
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    row-gap: 0.375rem;
+    padding: var(--s-2) 0 var(--s-3);
+    border-bottom: 1px solid var(--line);
   }
-  .gen-copy .kicker {
-    margin-bottom: calc(var(--s-2) * -1);
+  .row-no {
+    grid-row: span 2;
+    font-size: var(--fs-micro);
+    line-height: 1.9;
+    letter-spacing: var(--track-label);
+    color: var(--brand);
   }
-  .gen :global(.photo-placeholder) {
-    background: var(--sand-deep);
-  }
-  .gen-title {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: var(--fs-h2);
-    line-height: var(--lh-heading);
-    letter-spacing: -0.01em;
-    max-width: 16ch;
-  }
-  .rows strong {
-    display: block;
-    margin-bottom: 0.25rem;
-  }
-  .gen-rows > li {
-    padding: var(--s-2) 0;
-  }
-  .gen-rows .icon-item-text {
-    font-size: var(--fs-body);
-  }
-  .pull {
-    margin: var(--s-2) 0 0;
-    border-left: 3px solid var(--clay);
-    padding-left: var(--s-3);
-  }
-  .pull p {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: 1.5rem;
-    line-height: 1.25;
+  .row-title,
+  .hl-title {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
     color: var(--ink);
-    letter-spacing: -0.01em;
   }
-  .under {
+  .row-text,
+  .hl-text {
+    grid-column: 2;
+    font-size: var(--fs-small);
+    line-height: 1.55;
     color: var(--muted);
-    font-size: var(--fs-body);
   }
 
-  /* Founder profile. Phones: photo, name, statement, bio, highlights, skills.
-     From 900 px: photo with skills and links in a left column, the rest on the right. */
+  /* The one line of the section, lit word by word as it crosses the screen. */
+  .ab-standard {
+    margin-top: var(--block-gap);
+    display: grid;
+    gap: var(--s-2);
+  }
+  .ab-standard-line {
+    max-width: 22ch;
+    font-size: clamp(1.75rem, 4.4vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: var(--track-heading);
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .ab-standard-under {
+    max-width: 44ch;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+
+  /* The founder: one ruled frame. Portrait and the facts side by side, skills along the foot. */
   .founder {
     margin-top: var(--block-gap);
-    padding: var(--s-3);
     background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
+  }
+  .founder > .frame-bar {
+    max-width: none;
+  }
+  .founder-grid {
     display: grid;
-    gap: var(--s-5);
-    --tile-bg: initial;
   }
   .portrait {
-    width: 100%;
-    max-width: 300px;
+    margin: 0;
+    padding: var(--s-2);
+    border-bottom: 1px solid var(--line);
   }
   .portrait-img,
   .monogram {
     display: block;
     width: 100%;
+    max-width: 280px;
     height: auto;
     aspect-ratio: 4 / 5;
-    border-radius: var(--r-panel);
+    border: 1px solid var(--line);
   }
   .portrait-img {
     object-fit: cover;
     object-position: 50% 30%;
-    background: var(--surface);
+    background: var(--paper);
   }
   .monogram {
     display: grid;
     place-items: center;
-    background: var(--brand-tint);
-    border: 1px solid var(--line);
+    background: var(--paper);
   }
   .monogram span {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: clamp(4.5rem, 9vw, 6.5rem);
+    font-size: clamp(4rem, 8vw, 6rem);
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: 0.02em;
-    color: var(--brand);
+    letter-spacing: var(--track-heading);
+    color: var(--muted);
   }
-  .founder-main,
-  .founder-meta {
+  .portrait-cap {
+    margin-top: 0.625rem;
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .founder-main {
     display: grid;
     gap: var(--s-4);
     align-content: start;
+    padding: var(--s-3) var(--s-2) var(--s-4);
+    min-width: 0;
   }
-  .founder-head h3 {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: var(--fs-h2);
+  .founder-main h3 {
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
     line-height: var(--lh-heading);
-    letter-spacing: -0.01em;
+    letter-spacing: var(--track-heading);
   }
-  .role {
-    margin-top: var(--s-1);
-    color: var(--teal);
-    font-weight: 500;
-  }
-  .role span {
-    margin-inline: 0.35em;
-  }
-  .statement {
-    margin: 0;
-    border-left: 3px solid var(--teal);
-    padding-left: var(--s-3);
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
-    line-height: 1.5;
+  .founder-spec dd {
     color: var(--ink);
-    max-width: 58ch;
-    text-wrap: pretty;
   }
-  .bio {
-    max-width: 60ch;
-  }
-  .founder-block {
-    display: grid;
-    gap: var(--s-2);
-  }
-  .founder-sub {
-    font-family: var(--font-sans);
-    font-size: var(--fs-small);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text);
-  }
-  .founder-rows > li {
-    padding: var(--s-2) 0;
-  }
-  .founder-rows li p {
-    font-size: var(--fs-body);
-  }
-  .skills {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-1);
-  }
-  .skills li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: var(--fs-small);
-    line-height: 1.4;
-    color: var(--ink);
-    padding: 0.35rem 0.8rem 0.35rem 0.65rem;
-    border: 1px solid var(--sand-line);
-    border-radius: 999px;
-    background: var(--sand);
-  }
-  /* One icon color for every badge: the site blue passes contrast on white,
-     the JavaScript brand yellow would not. */
-  .skills li :global(.skill-icon) {
-    color: var(--brand);
-    font-size: 1.05rem;
+  .founder-spec :global(.bubble-anchor) {
+    margin-top: -0.25rem;
   }
   .founder-links {
     list-style: none;
@@ -365,44 +355,121 @@ const skills: { label: string; icon: SkillIconName }[] = [
     flex-wrap: wrap;
     gap: var(--s-1) var(--s-3);
   }
-  @media (min-width: 640px) {
+  .highlights {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .hl-rows {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .hl-rows > li {
+    padding-block: var(--s-2);
+  }
+  .hl-rows > li:last-child {
+    border-bottom: 0;
+  }
+
+  /* Skills: a quiet ruled grid. The cells' right and bottom rules run under the frame's own
+     edge, so the grid never doubles a line. */
+  .skills-block {
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .skills-bar {
+    margin: 0;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .skills {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 -1px -1px 0;
+  }
+  .skills li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.75rem var(--s-2);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-small);
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .skills li :global(.skill-icon) {
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 560px) {
+    .founder-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
     .portrait {
-      max-width: 340px;
+      width: calc(280px + 2 * var(--s-2) + 1px);
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
     }
-    .founder-rows > li {
-      display: grid;
-      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-      gap: var(--s-3);
-      align-items: baseline;
+    .founder-main {
+      padding: var(--s-3);
     }
-    .founder-rows strong {
-      margin-bottom: 0;
+    .skills {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   @media (min-width: 900px) {
-    .gen {
+    .ab-head {
       grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      gap: var(--s-8);
-    }
-    .founder {
-      grid-template-columns: 300px minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
-      column-gap: var(--s-6);
-      row-gap: var(--s-4);
+      column-gap: var(--s-8);
       align-items: start;
-      padding: var(--s-5);
+    }
+    .ab-standard {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
+      column-gap: var(--s-6);
+      align-items: end;
+    }
+    .ab-standard-under {
+      padding-bottom: 0.375rem;
     }
     .portrait {
-      grid-column: 1;
-      grid-row: 1;
+      width: calc(320px + 2 * var(--s-3) + 1px);
+      padding: var(--s-3);
+    }
+    .portrait-img,
+    .monogram {
+      max-width: 320px;
     }
     .founder-main {
-      grid-column: 2;
-      grid-row: 1 / span 2;
+      padding: var(--s-3) var(--s-4) var(--s-4);
     }
-    .founder-meta {
-      grid-column: 1;
-      grid-row: 2;
+    .hl-rows > li {
+      grid-template-columns: 2.5rem minmax(0, 15rem) minmax(0, 1fr);
+      column-gap: var(--s-3);
+      align-items: baseline;
+    }
+    .hl-rows .row-no {
+      grid-row: auto;
+    }
+    .hl-text {
+      grid-column: 3;
+    }
+    .skills {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1200px) {
+    .skills {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .skills li {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      min-height: 5.5rem;
+      padding: var(--s-2);
     }
   }
 </style>

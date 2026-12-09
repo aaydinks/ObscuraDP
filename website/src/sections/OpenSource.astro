@@ -5,6 +5,7 @@ import { Picture, getImage } from 'astro:assets';
 import Section from '../components/Section.astro';
 import Tabs from '../components/Tabs.astro';
 import Rail from '../components/Rail.astro';
+import Bubble from '../components/Bubble.astro';
 import GitHubMark from '../components/GitHubMark.astro';
 import Icon from '../components/Icon.astro';
 import { SITE } from '../lib/site';
@@ -45,15 +46,15 @@ const shots = [
 const full = await Promise.all(shots.map((s) => getImage({ src: s.src, format: 'webp', width: s.src.width })));
 const screens = shots.map((s, i) => ({ ...s, full: full[i].src }));
 
-// The documents, as cards in a row that scrolls sideways.
-const docs: { title: string; href: string; meta: string; text: string; download?: boolean; accent: string }[] = [
+// The documents, as cards in a row that scrolls sideways. The license is not repeated here:
+// the facts beside the heading link it.
+const docs: { title: string; href: string; meta: string; text: string; download?: boolean }[] = [
   {
     title: 'Technical overview',
     href: overview.file,
     meta: pdfMeta,
     text: 'What the system does, the threat model, the privacy report, measured results with their conditions, limits and install steps.',
     download: true,
-    accent: 'blue',
   },
   {
     title: 'The mathematics and the models',
@@ -61,113 +62,123 @@ const docs: { title: string; href: string; meta: string; text: string; download?
     meta: mathMeta,
     text: 'The reasoning behind every number: privacy definition, budget counting, secure sum, attacker bound and the four models.',
     download: true,
-    accent: 'teal',
   },
   {
     title: 'User guide',
     href: blob('docs/guide/index.md'),
     meta: 'On GitHub',
     text: 'Choosing a privacy budget, what is not protected, two recipes, and a kit for partners.',
-    accent: 'clay',
   },
   {
     title: 'Results at a glance',
     href: blob('docs/RESULTS_OVERVIEW.md'),
     meta: 'On GitHub',
     text: 'What protection cost, what the attack tests found and how large the messages are, side by side.',
-    accent: 'green',
   },
   {
     title: 'Threat model',
     href: blob('docs/THREAT_MODEL.md'),
     meta: 'On GitHub',
     text: 'Who is protected from whom, and what is out of scope.',
-    accent: 'blue',
   },
   {
     title: 'Internal audit of the research code',
     href: blob('docs/AUDIT.md'),
     meta: 'On GitHub',
     text: 'What was wrong in the first research code, and the fix for each finding.',
-    accent: 'teal',
   },
   {
     title: 'How to cite',
     href: blob('CITATION.cff'),
     meta: 'CITATION.cff on GitHub',
     text: 'Dinker, A. Obscura DP: federated learning with a total privacy budget and a checkable privacy report.',
-    accent: 'clay',
-  },
-  {
-    title: 'License',
-    href: blob('LICENSE'),
-    meta: 'Apache 2.0',
-    text: 'Use, change and share the code, including commercially.',
-    accent: 'green',
   },
 ];
 
-const tabs = [{ label: 'What is open' }, { label: 'Install' }, ...(screens.length ? [{ label: 'What a run prints' }] : []), { label: 'Documents' }];
+const two = (n: number) => String(n).padStart(2, '0');
+// The documents stay the last tab: the browser checks open it as `:last-child`.
+const tabs = [
+  { label: 'What is open', meta: 'Library, research code, website' },
+  { label: 'Install', meta: 'From source' },
+  ...(screens.length ? [{ label: 'What a run prints', meta: `${two(screens.length)} screenshots` }] : []),
+  { label: 'Documents', meta: `${two(docs.length)} documents` },
+];
 const docsSlot = `tab-${tabs.length - 1}`;
 ---
 
-<Section id="open-source" tone="bg" labelledBy="open-source-title" class="open-source">
+<Section id="open-source" tone="bg" index="012" label="Open source" meta="The code" labelledBy="open-source-title" class="open-source">
   <div class="os-head">
-    <p class="kicker">The code</p>
-    <h2 id="open-source-title">Open source. Check it yourself.</h2>
-    <p class="lede">
-      The library, the research code and this website are on GitHub under Apache 2.0. Run it and recompute the
-      numbers it prints.
-    </p>
-    <div class="os-actions">
-      <a href={SITE.github} class="btn btn-primary" rel="noopener">
-        <GitHubMark size={18} />
-        <span>View the code on GitHub</span>
-      </a>
-      <a href={overview.file} class="btn btn-outline" download>
-        <span>Download the technical overview</span>
-      </a>
+    <div class="os-intro">
+      <h2 id="open-source-title">Open source. Check it yourself.</h2>
+      <p class="lede">The library, the research code and this website are on GitHub. Run it and recompute the numbers it prints.</p>
+      <div class="os-actions">
+        <a href={SITE.github} class="btn btn-primary" rel="noopener">
+          <GitHubMark size={18} />
+          <span>View the code on GitHub</span>
+        </a>
+        <a href={overview.file} class="btn btn-outline" download>
+          <span>Download the technical overview</span>
+        </a>
+      </div>
     </div>
-    <p class="os-meta">Technical overview: {pdfMeta}.</p>
+    <dl class="spec os-facts" data-reveal>
+      <div>
+        <dt>Repository</dt>
+        <dd>
+          <a href={SITE.github} class="gh-link" rel="noopener">
+            <GitHubMark size={16} />
+            <span>{SITE.github.replace('https://github.com/', '')}</span>
+          </a>
+        </dd>
+      </div>
+      <div>
+        <dt>License</dt>
+        <dd>
+          <a href={blob('LICENSE')} rel="noopener">Apache 2.0</a>. Use, change and share the code, including commercially.
+        </dd>
+      </div>
+      <div>
+        <dt>Languages</dt>
+        <dd>Python for the library and the research code. Astro for this website.</dd>
+      </div>
+      <div>
+        <dt>Overview</dt>
+        <dd>{pdfMeta}</dd>
+      </div>
+    </dl>
   </div>
 
   <div class="os-tabs">
-    <Tabs id="open-source-tabs" variant="pills" label="Open source" tabs={tabs}>
+    <Tabs id="open-source-tabs" variant="lines" label="Open source" tabs={tabs}>
       <div slot="tab-0" class="os-grid">
         <div class="os-col">
           <h3>What is open</h3>
-          <ul class="rows open-list">
-            <li class="icon-item accent-brand">
-              <span class="icon-tile"><Icon name="code" /></span>
-              <span>
-                <strong class="icon-item-title">The library, <code>obscuradp</code></strong>
-                <span class="icon-item-text">
-                  Private training under one total budget, three ways to add noise, a secure sum and a recomputable report.
-                </span>
+          <ol class="open-rows">
+            <li>
+              <span class="row-no" aria-hidden="true">01</span>
+              <strong class="row-title">The library, <code class="keep-case">obscuradp</code></strong>
+              <span class="row-text">
+                Private training under one total budget, three ways to add noise, a secure sum and a recomputable report.
               </span>
             </li>
-            <li class="icon-item accent-teal">
-              <span class="icon-tile"><Icon name="flask" /></span>
-              <span>
-                <strong class="icon-item-title">The research code</strong>
-                <span class="icon-item-text">
-                  The three paper replications and their pipeline, kept unchanged as the reference the library is checked
-                  against.
-                </span>
+            <li>
+              <span class="row-no" aria-hidden="true">02</span>
+              <strong class="row-title">The research code</strong>
+              <span class="row-text">
+                The three paper replications and their pipeline, kept unchanged as the reference the library is checked
+                against.
               </span>
             </li>
-            <li class="icon-item accent-clay">
-              <span class="icon-tile"><Icon name="monitor" /></span>
-              <span>
-                <strong class="icon-item-title">This website</strong>
-                <span class="icon-item-text">Astro source, with every chart drawn from the stored experiment results.</span>
-              </span>
+            <li>
+              <span class="row-no" aria-hidden="true">03</span>
+              <strong class="row-title">This website</strong>
+              <span class="row-text">Astro source, with every chart drawn from the stored experiment results.</span>
             </li>
-          </ul>
+          </ol>
         </div>
 
-        <div class="status" role="note" aria-labelledby="os-status-title">
-          <p id="os-status-title"><strong>Where it stands</strong></p>
+        <div class="frame os-status" role="note" aria-labelledby="os-status-title">
+          <p class="frame-bar"><span id="os-status-title">Where it stands</span></p>
           <ul class="status-list">
             <li>
               <Icon name="status-progress" size={18} />
@@ -195,14 +206,13 @@ const docsSlot = `tab-${tabs.length - 1}`;
           <p class="small">Requires Python 3.11 or newer.</p>
           <pre><code>git clone https://github.com/aaydinks/ObscuraDP.git</code></pre>
           <pre><code>cd ObscuraDP && bash tools/bootstrap.sh</code></pre>
-          <details class="more">
-            <summary>What the script does, or install by hand</summary>
+          <Bubble id="os-install-script" label="What the script does" title="What the script does, or install by hand" width="34rem">
             <p>
               The script creates <code>.venv</code>, installs a CPU-only build of PyTorch when it can reach the download
               server, and installs the package with its development tools. To do it by hand:
             </p>
             <pre><code>python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"</code></pre>
-          </details>
+          </Bubble>
         </div>
         <div class="os-col">
           <h3>Then check a report</h3>
@@ -222,9 +232,13 @@ const docsSlot = `tab-${tabs.length - 1}`;
               Real output of the README's first example, on made-up data. Select an image to enlarge it.
             </p>
             <Rail label="Terminal screenshots" itemWidth="34rem" class="shots-rail">
-              {screens.map((s) => (
+              {screens.map((s, i) => (
                 <li>
-                  <figure class="shot">
+                  <figure class="frame shot">
+                    <p class="frame-bar" aria-hidden="true">
+                      <span>Fig. 12.{i + 1}</span>
+                      <span>Terminal</span>
+                    </p>
                     <a href={s.full} class="shot-link" aria-label={`Open full size: ${s.caption}`}>
                       <Picture src={s.src} alt={s.alt} widths={[560, 760, 1120, 1520]} sizes="(min-width: 700px) 544px, 84vw" formats={['avif', 'webp']} loading="lazy" decoding="async" class="shot-img" />
                     </a>
@@ -241,13 +255,19 @@ const docsSlot = `tab-${tabs.length - 1}`;
         <h3>Technical documents</h3>
         <Rail label="Technical documents" itemWidth="17rem" class="docs-rail">
           {
-            docs.map((d) => (
-              <li class:list={['doc', 'is-lift', `accent-${d.accent}`]}>
+            docs.map((d, i) => (
+              <li class="doc plate is-lift">
+                <p class="doc-bar">
+                  <span>D.{two(i + 1)}</span>
+                  <span class="doc-meta">
+                    {!d.download && <GitHubMark size={14} />}
+                    <span>{d.meta}</span>
+                  </span>
+                </p>
                 <a href={d.href} class="doc-title" download={d.download} rel={d.download ? undefined : 'noopener'}>
                   {d.title}
                 </a>
-                <span class="doc-meta">{d.meta}</span>
-                <p>{d.text}</p>
+                <p class="doc-text">{d.text}</p>
               </li>
             ))
           }
@@ -258,30 +278,61 @@ const docsSlot = `tab-${tabs.length - 1}`;
 </Section>
 
 <style>
+  /* The heading and the two links on the left, the repository's facts on the right. */
   .os-head {
     display: grid;
-    gap: var(--s-3);
-    max-width: 52rem;
+    gap: var(--s-5);
   }
-  /* The label sits as close to the heading as in the other sections. */
-  .os-head h2 {
-    margin-top: calc(var(--s-1) - var(--s-3));
+  .os-intro {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .os-intro .lede {
+    max-width: 48ch;
   }
   .os-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
+    margin-top: var(--s-1);
   }
-  .os-meta,
+  .os-facts {
+    align-self: end;
+  }
+  .os-facts dd a:not(.gh-link) {
+    color: var(--ink);
+  }
+  /* The repository link: the GitHub mark and the path, set like the sources in Results. */
+  .gh-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+    margin-block: -0.375rem;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+  .gh-link:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
   .small {
     font-size: var(--fs-small);
     color: var(--muted);
   }
-  .os-meta {
-    margin-top: calc(var(--s-1) * -1);
-  }
   .os-tabs {
-    margin-top: var(--s-5);
+    margin-top: var(--block-gap);
+  }
+  /* Plain tabs, all of them on one ruled line from 768 px. */
+  @media (min-width: 768px) {
+    .os-tabs :global(.is-lines .tablist) {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
   }
   .os-grid,
   .install {
@@ -294,38 +345,67 @@ const docsSlot = `tab-${tabs.length - 1}`;
     align-content: start;
     min-width: 0;
   }
-  .os-col h3 {
+  .os-col h3,
+  .shots h3,
+  .docs h3 {
     margin-bottom: var(--s-1);
   }
-  .open-list > li {
-    padding: var(--s-2) 0;
+  /* What is open: numbered rows. */
+  .open-rows {
+    list-style: none;
+    border-top: 1px solid var(--line);
   }
-  .open-list .icon-item-text {
-    font-size: var(--fs-body);
+  .open-rows > li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    row-gap: 0.375rem;
+    padding: var(--s-2) 0 var(--s-3);
+    border-bottom: 1px solid var(--line);
   }
-  .status {
+  .row-no {
+    grid-row: span 2;
+    font-size: var(--fs-micro);
+    line-height: 1.9;
+    letter-spacing: var(--track-label);
+    color: var(--brand);
+  }
+  .row-title {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .row-text {
+    grid-column: 2;
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  /* Where it stands: a framed note. Its marks are the "in progress" yellow. */
+  .os-status {
     align-self: start;
-    padding: var(--s-3);
-    background: var(--sand);
-    border: 1px solid var(--sand-line);
-    border-left: 4px solid var(--status-progress-accent);
-    border-radius: var(--r-panel);
+  }
+  .os-status .frame-bar {
+    max-width: none;
+    color: var(--ink);
   }
   .status-list {
     list-style: none;
-    margin-top: var(--s-1);
     display: grid;
-    gap: 0.5rem;
+    gap: var(--s-2);
+    padding: var(--s-3) var(--s-2);
   }
   .status-list li {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.5rem;
+    gap: 0.75rem;
     align-items: start;
-    font-size: var(--fs-body);
+    font-size: var(--fs-small);
+    line-height: 1.55;
   }
   .status-list :global(.icon) {
-    margin-top: 0.2em;
+    margin-top: 0.15em;
     color: var(--status-progress);
   }
   pre {
@@ -339,57 +419,74 @@ const docsSlot = `tab-${tabs.length - 1}`;
   :global(#open-source .docs-rail) {
     margin-top: var(--s-3);
   }
+  /* Terminal screenshots: square frames with a figure bar, the caption under the image. */
   .shot {
     margin: 0;
     min-width: 0;
+    height: 100%;
+  }
+  .shot .frame-bar {
+    max-width: none;
   }
   .shot-link {
     display: block;
-    border-radius: 10px;
+    border-bottom: 1px solid var(--line);
   }
   .shot-link :global(img),
   .shot-img {
     width: 100%;
     height: auto;
-    border-radius: 10px;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
   }
   .shot figcaption {
-    margin-top: var(--s-2);
-    font-size: var(--fs-small);
+    padding: var(--s-2);
   }
-  /* One card per document, its accent on the left edge. */
+  /* One square card per document: number and kind on a ruled bar, the title, one line. */
   .doc {
-    display: grid;
-    gap: 0.375rem;
-    align-content: start;
-    padding: var(--s-3);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--r-panel);
+    gap: 0.75rem;
   }
-  .doc-title {
-    font-weight: 600;
-    font-size: calc(var(--fs-body) * 1.05);
-    line-height: 1.3;
+  .doc-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-2);
+    max-width: none;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
   }
   .doc-meta {
-    font-size: var(--fs-small);
-    color: var(--accent);
-    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    text-align: right;
   }
-  .doc p {
+  .doc-title {
     font-size: var(--fs-small);
-    line-height: 1.5;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .doc-title:hover {
+    color: var(--brand-deep);
+  }
+  .doc-text {
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    color: var(--muted);
   }
   @media (min-width: 900px) {
-    .os-grid {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      gap: var(--s-8);
+    .os-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--s-8);
     }
+    .os-grid,
     .install {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: var(--s-8);
     }
   }
