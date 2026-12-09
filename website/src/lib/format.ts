@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 export const pct = (x: number, digits = 2) => `${(x * 100).toFixed(digits)}%`;
 export const fixed = (x: number, digits = 2) => x.toFixed(digits);
 

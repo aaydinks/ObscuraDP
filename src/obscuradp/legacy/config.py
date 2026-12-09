@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Every setting of the Trial 07/27 research pipeline, as one frozen object.
 
 The research code kept these as module-level constants. Field names here are the same names

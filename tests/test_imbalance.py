@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Handling a rare outcome: weights from a public figure, and what is refused."""
 
 import numpy as np

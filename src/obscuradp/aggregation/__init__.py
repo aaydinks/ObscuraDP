@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Combining participants' updates into one."""
 
 from obscuradp.aggregation.fedavg import aggregate_states, fedavg_weights, weighted_mean

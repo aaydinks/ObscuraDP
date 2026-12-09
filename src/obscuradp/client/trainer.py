@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One participant's local training, private or plain.
 
 ``train_private_round`` runs a fixed number of private gradient steps on one participant's

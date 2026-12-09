@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Choosing what to encrypt without leaking through the choice."""
 
 import pytest

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Regenerate constraints/dev.txt: pinned versions of the core and development dependencies.
 # Needs uv (https://docs.astral.sh/uv/). Resolves for the oldest supported Python so the pins
 # work on every supported version. GPU helper packages are left out: constraints only pin, and

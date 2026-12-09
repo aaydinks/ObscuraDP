@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The privacy report: what a run promised, what it spent, and how to check it.
 
 A report is the library's answer to "how private was this run?". It states the promise in

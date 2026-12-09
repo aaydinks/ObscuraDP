@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Full-page and per-section screenshots at 1440x900 and 390x844.
 // Usage: node scripts/screenshots.mjs [baseUrl] [outDir]
 import { mkdirSync } from 'node:fs';

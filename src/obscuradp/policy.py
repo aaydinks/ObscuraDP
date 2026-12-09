@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The privacy promise a run must keep, stated once.
 
 A ``PrivacyPolicy`` is the single dial of the library: a total budget for the whole training

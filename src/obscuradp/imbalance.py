@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Handling a rare outcome without breaking the privacy guarantee.
 
 When few rows are positive (4% of the stroke data), a model can score well by always

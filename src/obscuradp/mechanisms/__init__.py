@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The building blocks that make a release private: sampling, clipping and noise."""
 
 from obscuradp.mechanisms.dpsgd import (

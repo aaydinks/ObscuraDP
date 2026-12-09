@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The search for a learning rate and a clipping norm, as the written plan fixes it (section 5).
 
     python -m benchmarks.phase5.search

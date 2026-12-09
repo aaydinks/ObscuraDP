@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Splitting rows among simulated participants."""
 
 import numpy as np

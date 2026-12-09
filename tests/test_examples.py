@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The scripts in ``examples/`` run as printed, offline, and leave reports that verify.
 
 Each example starts its own Python process, as a user would, and so pays for importing

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run the Phase 3 comparison and store one record per run.
 
     python -m benchmarks.phase3.run            # everything (resumes: finished runs are kept)

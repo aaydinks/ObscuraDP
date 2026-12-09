@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Real terminal screenshots for the Open source section.
 //
 // Runs the README's first example with the library from this repository, then

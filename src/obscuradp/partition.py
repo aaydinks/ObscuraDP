@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Splitting one dataset's rows among simulated participants.
 
 These functions are for simulations and benchmarks. In a real deployment each participant

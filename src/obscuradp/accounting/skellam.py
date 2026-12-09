@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """How much whole-number (Skellam) noise can leak.
 
 Skellam noise is the difference of two independent Poisson counts. It lives on the whole

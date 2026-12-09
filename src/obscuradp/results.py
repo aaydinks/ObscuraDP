@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Result records that say where they came from.
 
 A number is only as trustworthy as the trail behind it. Every result this library writes

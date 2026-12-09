@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The README's first example as a script: three participants, one total budget, one report.
 
 Three made-up participants train one shared model. Every participant adds all the noise its

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Small line and bar charts written as SVG text, with nothing but the standard library.
 
 The benchmark's figures are built from stored numbers by a script, and a test compares the

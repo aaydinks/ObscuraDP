@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Attack the private trainer and compare what the attack proves with what the ledger says.
 
 The attacker here is the strongest the guarantee allows for: it sees the noisy gradient of

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The numpy-only measures agree with scikit-learn."""
 
 from __future__ import annotations

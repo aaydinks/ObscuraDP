@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What was released, written down in a form anyone can re-check.
 
 Every time something that depends on private data leaves a participant, the library records

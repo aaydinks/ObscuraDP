@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Settings that weaken the guarantee are refused unless explicitly allowed."""
 
 import pytest

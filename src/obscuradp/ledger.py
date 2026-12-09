@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The privacy ledger: every release is written down before it happens.
 
 The ledger is where a run's privacy budget is enforced. Code that is about to let something

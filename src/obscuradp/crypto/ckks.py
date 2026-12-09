@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """CKKS encryption as a secure sum. **Research only.**
 
 CKKS is a homomorphic encryption scheme: the server can add encrypted updates without being

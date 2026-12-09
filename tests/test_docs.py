@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The user guide's examples run as printed, its commands exist, and its wording follows the rules.
 
 Every block of Python in ``docs/guide`` is run, page by page, in an empty folder. Blocks of

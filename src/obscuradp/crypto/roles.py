@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Who holds what in a secure sum.
 
 The whole point of a secure sum is that the party who adds the updates cannot read any

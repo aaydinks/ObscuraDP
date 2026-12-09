@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Choosing which records take part in one training step.
 
 The privacy accountants assume **Poisson sampling**: for every step, every record is

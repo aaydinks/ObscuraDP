@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Create .venv and install the package with its development tools.
 #
 #   bash tools/bootstrap.sh            # core + dev tools

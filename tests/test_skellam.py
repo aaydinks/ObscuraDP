@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Whole-number (Skellam) noise: the leak formula against brute force, rounding, the noise.
 
 The formula for what Skellam noise can leak is taken from a paper. These tests do not take

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The one place that loads Flower, after switching its usage reports off.
 
 Every other module of this package imports Flower's names from here, so that the switch is

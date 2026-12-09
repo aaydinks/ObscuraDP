@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Three independent ways to compute per-record gradients must agree.
 
 The library's own engine (``torch.func``), Opacus (the library the research code used) and

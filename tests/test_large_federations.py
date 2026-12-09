@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What makes thousands of participants practical to play on one machine.
 
 Participation by chance for unprotected baselines, no work for participants that sit a

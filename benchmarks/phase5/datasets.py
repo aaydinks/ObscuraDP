@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The benchmark's datasets beyond the two research tables: their sources and how they are read.
 
 Two public datasets with a natural split into participants, both as packaged by the

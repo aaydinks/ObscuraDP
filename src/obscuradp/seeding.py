@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Seeds for the separate random streams of one run.
 
 A run needs many independent random streams: one per participant per round for training,

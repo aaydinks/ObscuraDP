@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A made-up health table, split among hospitals that differ from each other.
 
 Every row is drawn from random numbers and a hand-written rule. **No row describes a real

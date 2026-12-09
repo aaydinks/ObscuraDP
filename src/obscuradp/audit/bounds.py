@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Turning an attack's success into a statement about privacy.
 
 A privacy guarantee limits every attacker. So an attack that is run many times gives a

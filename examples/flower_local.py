@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The default plan through the Flower adapter, with every machine played in one program.
 
     pip install "obscuradp[flower]"

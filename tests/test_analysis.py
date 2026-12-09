@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The figures, the website's data file and the overview are what the script writes."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run a whole federation on one machine.
 
 ``Simulation`` plays every role itself: the participants, who train on their own rows, and

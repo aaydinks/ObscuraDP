@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """``ClientLevelDP``: a budget that protects a whole participant, not one row.
 
 What must hold: the plan only runs with a budget for whole participants, no participant can

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """CKKS aggregation exactly as in Trial 07/27 (comparison only, see the package docstring).
 
 Known defects reproduced on purpose: one context object holds the secret key and encrypts,

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Measuring how good a yes/no model is, with numpy only.
 
 All functions take the model's predicted probabilities and the true 0/1 labels. Nothing here

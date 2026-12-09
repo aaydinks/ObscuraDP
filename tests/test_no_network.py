@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The library promises to send nothing anywhere.
 
 Sockets are disabled for the whole test run (see ``addopts`` in pyproject.toml), so any

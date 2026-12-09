@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Choosing which numbers of a model update get the stronger protection."""
 
 from obscuradp.selection.masks import (

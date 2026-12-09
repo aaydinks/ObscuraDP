@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Sharing the privacy noise among the participants.
 
 In the local mode every participant adds all the noise its records need. In the shared mode

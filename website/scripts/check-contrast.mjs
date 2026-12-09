@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // WCAG AA contrast check for every text/background pair the site uses.
 const tokens = {
   bg: '#ffffff',

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Extract the logo, mark and founder photo from the slide deck PDF.
 
 Usage:

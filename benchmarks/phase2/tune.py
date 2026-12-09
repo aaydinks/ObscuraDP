@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Choose the learning rate and clipping norm on made-up tables, never on the real ones.
 
 For each dataset shape, model and budget level, every combination on a small grid is run on

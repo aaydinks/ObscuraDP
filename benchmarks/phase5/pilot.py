@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The timing pilot: how long does a run take, before any run that counts?
 
     python -m benchmarks.phase5.pilot

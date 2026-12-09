@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The privacy report, recomputing it, and the command line."""
 
 import copy

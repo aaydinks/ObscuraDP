@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One participant's private round: ledger first, exact sampling, fixed divisor."""
 
 import pytest

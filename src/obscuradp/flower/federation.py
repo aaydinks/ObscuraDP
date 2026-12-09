@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The server's side of a run through Flower."""
 
 from __future__ import annotations

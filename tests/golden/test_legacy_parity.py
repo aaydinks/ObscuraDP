@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The library, wired the old way, gives exactly what the Trial 07/27 research code gives.
 
 "Exactly" means bit for bit: every array is compared with ``array_equal``, every state with

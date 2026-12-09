@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Record or check fingerprints of the frozen research folders.
 
 ``Experiment 1`` to ``3`` and ``Trial 07/27`` are the reference the library is compared

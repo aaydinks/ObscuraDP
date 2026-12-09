@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Attack a whole training run and see how well "was this record used?" can be answered.
 
 The method trains **once** (Steinke, Nasr and Jagielski, "Privacy Auditing with One (1)

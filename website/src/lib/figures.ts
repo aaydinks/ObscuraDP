@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Client behaviour shared by every Figure: the "View data" toggle, the one-time
 // draw-in when a chart scrolls into view, and tooltips on hover and focus.
 let done = false;

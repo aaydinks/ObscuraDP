@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One run of the Phase 2 benchmark: settings in, a result record out."""
 
 from __future__ import annotations

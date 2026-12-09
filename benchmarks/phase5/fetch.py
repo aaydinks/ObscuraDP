@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Fetch public dataset files once, check them against a recorded fingerprint, keep them.
 
 The library itself never opens a network connection. This module belongs to the benchmark

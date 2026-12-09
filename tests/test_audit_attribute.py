@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Guessing a hidden column: with the model, and without it as the yardstick."""
 
 import numpy as np

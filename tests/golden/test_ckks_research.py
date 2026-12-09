@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The research-only CKKS wrapper: refused by default, roles kept apart, rounded output.
 
 Needs TenSEAL, which comes with the ``legacy`` extra, so these tests run with the comparison

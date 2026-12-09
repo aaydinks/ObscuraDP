@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What a run does to protect data: the plan.
 
 A ``PrivacyPolicy`` says how much may leak. A ``Plan`` says by which means the run stays

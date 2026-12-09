@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Preparing participants' tables without spending privacy budget."""
 
 from obscuradp.tables.declaration import (

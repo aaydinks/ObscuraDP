@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Builds public/downloads/obscuradp-technical-overview.pdf from template.html with Playwright
 // (page.pdf), and records its page count and size in src/data/technical-overview.json for the
 // Open source section.

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Shared style of the two PDFs: a single-column preprint in black on white.
    Body text is KaTeX_Main (Computer Modern), code is KaTeX_Typewriter; both ship with the
    katex package. The font-face rules are added by paper.mjs. */

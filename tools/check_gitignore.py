@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Fail if an ignore rule would hide source, tests, docs or benchmark files.
 
 The root .gitignore once hid ``website/src/lib`` because of an unanchored ``lib/`` rule.

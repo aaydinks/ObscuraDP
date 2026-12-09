@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Masks over a model's flat vector, and ways to compare two masks.
 
 A mask is a boolean array with one entry per number in the flat vector (see

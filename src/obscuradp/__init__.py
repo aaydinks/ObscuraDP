@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Obscura DP: federated learning with a total privacy budget and a checkable privacy report.
 
 The pieces most programs need are available here directly::

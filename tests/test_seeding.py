@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Seeds for the separate random streams of a run."""
 
 import itertools

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Site-wide constants. Placeholders in square brackets are meant to be replaced
 // once the real values exist; they are collected here so it is a single edit.
 export const SITE = {

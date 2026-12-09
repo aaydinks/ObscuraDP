@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What runs on a participant's own machine."""
 
 from obscuradp.client.trainer import (

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Outcomes with more than two classes: labels, loss, scoring, and the two small models."""
 
 import dataclasses

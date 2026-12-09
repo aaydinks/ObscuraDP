@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Checks that the written plan came first and has not been changed since.
 
 The plan (``benchmarks/PREREGISTRATION.md``) was added by one commit. Its text above the

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Whole numbers for a secure sum whose messages carry only a slice of the noise.
 
 ``Quantizer`` cuts values off at a declared range. That is harmless when every message

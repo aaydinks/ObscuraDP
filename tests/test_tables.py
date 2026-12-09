@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Encoding from declared ranges, and each participant's three-way split."""
 
 import numpy as np

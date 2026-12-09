@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Each participant's own training, validation and test rows.
 
 Settings must be chosen on rows that are neither trained on nor used for the final score.

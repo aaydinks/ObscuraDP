@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Turning a model's state into one flat vector and back.
 
 Secure sums, encryption and averaging all work on a single vector of numbers per participant.

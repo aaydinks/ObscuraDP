@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Running a whole federation on one machine."""
 
 from obscuradp.sim.simulation import (

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Check a saved privacy report, and see that an edited one is caught.
 
 A privacy report stores every noisy release a run made. ``verify_report`` recomputes the

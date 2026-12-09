@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Install the built package into an empty environment and time a first run.
 
     python -m build

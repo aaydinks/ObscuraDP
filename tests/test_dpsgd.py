@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The private gradient step: per-record gradients, clipping and noise."""
 
 import math

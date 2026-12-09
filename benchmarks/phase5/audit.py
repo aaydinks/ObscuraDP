@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The benchmark's attack tests (section 7 of the written plan and its first amendment).
 
     python -m benchmarks.phase5.audit health

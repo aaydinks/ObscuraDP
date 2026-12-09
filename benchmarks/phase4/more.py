@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Three further attacks on the default plan (step S16), and one group of rows looked at apart.
 
     python -m benchmarks.phase4.more            # everything (resumes: finished parts are kept)

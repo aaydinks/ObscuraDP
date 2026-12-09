@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A faithful copy of the Trial 07/27 research pipeline, kept only for comparison.
 
 DO NOT USE THIS FOR REAL DATA. The research pipeline has known privacy defects: its privacy

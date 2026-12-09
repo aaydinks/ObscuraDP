@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The Phase 4 attack-test scripts: every arm on made-up rows, and the stored results.
 
 The scripts live in ``benchmarks/`` and are not part of the installed package, so these

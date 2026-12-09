@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One private gradient step (DP-SGD).
 
 The step works like this. Compute the gradient of the loss for every sampled record

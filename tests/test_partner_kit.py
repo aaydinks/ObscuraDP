@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The partner kit: a declaration of columns in a file, the dry run, the privacy label."""
 
 from __future__ import annotations

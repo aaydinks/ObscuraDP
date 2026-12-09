@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # ruff: noqa: E501 - this script builds wide Markdown tables from long string literals
 """Build the figures, the website's data file and the overview of results.
 

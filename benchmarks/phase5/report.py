@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # ruff: noqa: E501 - this script builds wide Markdown tables from long string literals
 """Check the benchmark's stored results and build its tables.
 

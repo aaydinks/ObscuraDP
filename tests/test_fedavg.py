@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Averaging participants' states in the clear."""
 
 import numpy as np

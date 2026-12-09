@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The strongest-attacker checks as a public tool (``obscuradp.audit.mechanism``).
 
 The attacks themselves are exercised at full strength where they have always been

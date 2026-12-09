@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Attack single releases with the strongest attacker the guarantee allows.
 
 Each check here builds the worst case for one way of adding the noise: a record (or a

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Page-wide motion: blocks that rise into place once, numbers that count up once, and the
 // reading-progress line in the header. All of it is skipped when the visitor asks for reduced
 // motion, and none of it hides anything if this script does not run (see Base.astro).

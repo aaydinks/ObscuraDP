@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Small ready-made models.
 
 Any ``torch.nn.Module`` can be trained with this library. The models here exist so that

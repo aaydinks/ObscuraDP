@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The privacy policy and the ledger that enforces it."""
 
 import pytest

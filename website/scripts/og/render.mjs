@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Renders public/og.png (1200x630) from template.html with Playwright.
 // If src/assets/brand/logo.png exists it replaces the text wordmark.
 import { createRequire } from 'node:module';

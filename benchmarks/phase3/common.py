@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One run of the Phase 3 comparison: an arm and its settings in, a result record out.
 
 An arm is one way of protecting a run. All arms are run on the same tables, splits and

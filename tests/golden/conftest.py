@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run the Trial 07/27 research code as the reference ("oracle") for comparison tests.
 
 The research package ``obscura`` lives in a folder whose name contains a space, is not

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Renders public/downloads/obscuradp-math-and-models.pdf from content.html and template.html.
 //
 // 1. content.html is prepared by ../pdf/paper.mjs, shared with the technical overview: LaTeX

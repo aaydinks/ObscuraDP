@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Choose every arm's settings on made-up tables, never on the real ones.
 
 For each table shape, model, arm and budget level, every combination on a small grid is run

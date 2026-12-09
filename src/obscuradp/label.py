@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A one-page "privacy label" for a trained model, written from its privacy report.
 
 A privacy report is complete and long. A label is what travels with the model: what was

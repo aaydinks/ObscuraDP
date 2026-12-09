@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A secure sum by pairwise masking.
 
 Every pair of participants agrees on a secret that the server never sees. From it both

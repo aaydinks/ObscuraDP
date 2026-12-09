@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Writing whole numbers with exactly as many bits as they need.
 
 A message of $d$ values of $k$ bits each takes $\\lceil d k / 8 \\rceil$ bytes. Byte counts

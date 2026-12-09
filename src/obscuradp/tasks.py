@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What a model is asked to predict: a yes/no outcome, or one of several classes.
 
 ``Simulation`` handles yes/no outcomes unless it is told otherwise (``YesNo``, the

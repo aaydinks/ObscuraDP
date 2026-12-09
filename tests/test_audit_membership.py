@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The attack on a whole training run (one-run method) and the auditor's self-test.
 
 What must hold: the test records and their coins are drawn as described and public sizes

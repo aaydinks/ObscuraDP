@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Checking one accountant against the others.
 
 Any single piece of privacy bookkeeping can be wrong, and a wrong budget fails silently:

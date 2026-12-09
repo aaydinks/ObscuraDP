@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Attack-based checks of the privacy the library reports.
 
 - ``obscuradp.audit.bounds``: turning an attack's success into a lower limit on the budget.

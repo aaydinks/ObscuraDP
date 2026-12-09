@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Allow ``python -m obscuradp``."""
 
 import sys

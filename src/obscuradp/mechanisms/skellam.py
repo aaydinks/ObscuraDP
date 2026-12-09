@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Whole-number noise for the shared-noise mode: rounding, the exact length check, the noise.
 
 With Gaussian noise every participant rounds its noisy numbers before the secure sum, and

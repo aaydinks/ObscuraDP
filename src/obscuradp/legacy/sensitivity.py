@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Mask scoring exactly as in Trial 07/27 (comparison only, see the package docstring).
 
 Known defects reproduced on purpose: the default "clean" scores are plain gradients of one

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rounding an update to small whole numbers.
 
 A secure sum adds whole numbers, not floating-point values, and fewer bits per number means

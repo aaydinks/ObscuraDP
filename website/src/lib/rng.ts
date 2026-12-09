@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Small seeded pseudo-random generator (mulberry32) so a server render and the
 // first client render draw the same numbers.
 export function mulberry32(seed: number): () => number {

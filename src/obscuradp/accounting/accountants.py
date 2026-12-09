@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Turning a list of events into a privacy budget, three independent ways.
 
 - **PLD** (privacy loss distributions, from Google's ``dp-accounting``) is the tight one and

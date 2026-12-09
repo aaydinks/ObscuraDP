@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run benchmark settings and store one record per run. Finished runs are kept.
 
 This module is the machinery: it takes a list of settings and runs those whose record is

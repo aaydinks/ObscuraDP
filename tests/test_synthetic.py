@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The made-up health table: the same from the same seed, shaped as described, no real row."""
 
 import numpy as np

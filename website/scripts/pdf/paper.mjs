@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Shared build steps of the two PDFs (technical overview and mathematics report).
 //
 // A source document is plain HTML with a few conventions, resolved here in Node so the

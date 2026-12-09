@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Making updates small: rounding to whole numbers and packing them tightly."""
 
 from obscuradp.compression.grid import SumGrid, plan_integer_grid, plan_sum_grid

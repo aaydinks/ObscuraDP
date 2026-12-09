@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Federated averaging in the clear.
 
 This is the reference every secure way of summing must agree with: the weighted mean of the

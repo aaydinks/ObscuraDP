@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The Trial 07/27 overhead benchmarks (comparison only, see the package docstring).
 
 Timing harnesses for encrypted aggregation and for private training. No model is trained to

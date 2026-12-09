@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The one-step modes: shared noise (``DistributedDPSGD``) and a trusted server (``CentralDPSGD``).
 
 What must hold: a single message is never exposed (no secure sum, no run), one noise level

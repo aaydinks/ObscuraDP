@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Finding the noise level that fits a total privacy budget.
 
 The user states a budget for the whole training run. Calibration answers: how much noise

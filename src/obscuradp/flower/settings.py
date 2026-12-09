@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What every machine of a run has to agree on."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Privacy accounting exactly as in Trial 07/27 (comparison only, see the package docstring).
 
 Known defect reproduced on purpose (finding G2): ``epsilon`` here is a budget for EACH

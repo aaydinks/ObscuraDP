@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Does the auditor itself work? It must catch a broken pipeline and pass a correct one.
 
 An audit that never raises a flag proves nothing, and one that flags correct code is

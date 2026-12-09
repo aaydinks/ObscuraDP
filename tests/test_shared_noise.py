@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Shared noise: the size of a slice, the grid of the secure sum, and why rounding is safe.
 
 In the shared-noise mode a single message carries only a slice of the noise. These tests

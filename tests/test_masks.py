@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Masks over a model's flat vector."""
 
 import math

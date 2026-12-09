@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Draws the data figures of the two PDFs from results stored in the repository.
 
 Every number comes from a results file; nothing is computed here except unit changes

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Data preparation exactly as in Trial 07/27 (comparison only, see the package docstring).
 
 Known defects that are reproduced here on purpose and must not be copied into new code:

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """How large encrypted messages are compared with plain ones.
 
 A ciphertext has a fixed size whether one of its slots is used or all of them. So the size

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Numbers quoted in documents are the numbers in the stored results."""
 
 from __future__ import annotations

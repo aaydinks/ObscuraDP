@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # The README's "A first example", unchanged except for the comments.
 # Run by scripts/screens/render.mjs, which captures what it prints.
 import numpy as np

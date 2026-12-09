@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A dry run that checks a setup on made-up rows, before any real row is read.
 
     obscuradp doctor

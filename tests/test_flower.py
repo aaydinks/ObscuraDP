@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The Flower adapter does what the simulator does, on machines of its own.
 
 Both sides are driven inside one process through ``obscuradp.flower.LocalGrid``, so no

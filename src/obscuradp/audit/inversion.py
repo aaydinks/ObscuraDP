@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Can whoever sees an update read a record back out of it?
 
 For the models of this library there is an exact way when a single record stands alone in

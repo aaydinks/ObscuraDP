@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Reading a record back out of an update: exact when it stands alone, lost under noise."""
 
 import numpy as np

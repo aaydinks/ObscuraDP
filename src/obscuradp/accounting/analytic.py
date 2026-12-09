@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Exact privacy of plain Gaussian noise (no subsampling).
 
 For Gaussian noise with noise multiplier $\\sigma$ (standard deviation over sensitivity) the

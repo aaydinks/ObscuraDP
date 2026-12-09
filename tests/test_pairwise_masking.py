@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The default secure sum: exact totals, unreadable single messages, no secrets on the server."""
 
 import numpy as np

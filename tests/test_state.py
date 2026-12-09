@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Flattening a model's state into one vector and back."""
 
 import numpy as np

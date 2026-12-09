@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Result records that say where they came from."""
 
 import dataclasses

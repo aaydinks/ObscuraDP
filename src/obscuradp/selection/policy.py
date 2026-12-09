@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Choosing which numbers of an update get encrypted, without leaking through the choice.
 
 With partial encryption only some numbers of each update are encrypted and the rest travel

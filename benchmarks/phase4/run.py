@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run the Phase 4 attack tests and store one file per table and seed.
 
     python -m benchmarks.phase4.run            # the reported runs (resumes where it stopped)

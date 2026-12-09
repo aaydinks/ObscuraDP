@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A table's declared columns as a file a partner can fill in.
 
 A declaration says, for every column, what values are allowed: a range for a number, a

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Evaluation exactly as in Trial 07/27 (comparison only, see the package docstring).
 
 This uses scikit-learn, as the research code did, so that results match it bit for bit.

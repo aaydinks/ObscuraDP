@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The simulation: a total budget for the whole run, clean evaluation, unsafe settings refused."""
 
 import dataclasses

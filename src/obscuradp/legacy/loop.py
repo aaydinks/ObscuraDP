@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The Trial 07/27 training loop, line for line (comparison only, see the package docstring).
 
 Five stacks: ``plain`` (federated learning only), ``dp`` (private training), ``he`` (encrypted

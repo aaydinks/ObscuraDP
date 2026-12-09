@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Shared noise: every participant adds a slice, and the slices add up inside a secure sum.
 
 With ``DistributedDPSGD`` no participant adds all the noise its rows need. Each adds a slice,

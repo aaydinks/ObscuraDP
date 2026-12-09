@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Turning attack results into lower limits on the privacy budget."""
 
 import math

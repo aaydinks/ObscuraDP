@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Hospitals with a rare outcome: the made-up health table.
 
 ``obscuradp.tables.synthetic_health`` draws a table of made-up patients spread over

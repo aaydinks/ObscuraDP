@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The ``obscuradp`` command.
 
     obscuradp report verify REPORT.json    recompute a privacy report from its recorded releases

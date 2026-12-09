@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Measure how large one update is when it is encrypted with CKKS (research-only backend).
 
     python -m benchmarks.phase3.ckks_bytes    (needs TenSEAL: the ``he`` or ``legacy`` extra)

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Watching a run from outside, and what each attacker is allowed to see of it.
 
 ``Simulation.run(observer=...)`` hands out everything that was sent in a round. The views

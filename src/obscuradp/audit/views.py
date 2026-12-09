@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What one attacker gets to see of a round.
 
 ``Simulation.run(observer=...)`` hands out a ``RoundRecord`` with everything that was sent

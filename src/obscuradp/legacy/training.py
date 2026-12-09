@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One participant's local round exactly as in Trial 07/27 (comparison only).
 
 Known defects reproduced on purpose: ``lr``, ``local_epochs`` and ``batch_size`` fall back to

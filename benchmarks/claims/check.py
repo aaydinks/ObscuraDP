@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Check that the numbers quoted in documents are the numbers in the stored results.
 
     python -m benchmarks.claims.check

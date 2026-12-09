@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Made-up tables with the public shape of the real ones, for choosing settings.
 
 Settings such as the learning rate must not be chosen by looking at results on the private

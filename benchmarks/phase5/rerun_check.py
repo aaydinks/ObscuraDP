@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Check that table runs made a second time are the runs that were stored before.
 
     python -m benchmarks.phase5.rerun_check <commit of the earlier records> <folder of new records>

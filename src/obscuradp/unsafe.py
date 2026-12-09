@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Settings that weaken or void the privacy guarantee, and how the library treats them.
 
 Some things people routinely do around private training quietly break the guarantee: making

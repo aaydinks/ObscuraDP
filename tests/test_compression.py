@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rounding updates to whole numbers and packing them tightly."""
 
 import numpy as np

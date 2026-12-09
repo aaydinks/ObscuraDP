@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The aggregation switch of Trial 07/27: plain, fully encrypted, or partly encrypted.
 
 Comparison only, see the package docstring. Every arm of the research pipeline goes through

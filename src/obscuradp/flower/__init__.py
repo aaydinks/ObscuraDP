@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run a plan across real machines with Flower.
 
 The simulator (``obscuradp.Simulation``) plays every participant on one machine. This

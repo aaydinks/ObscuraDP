@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The reported runs of the benchmark, as the written plan fixes them (sections 3, 4 and 10).
 
     python -m benchmarks.phase5.main tables

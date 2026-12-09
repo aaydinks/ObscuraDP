@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Contact form endpoint. Runs on Cloudflare Workers.
 // 1. Validate fields and the honeypot. 2. Check the Turnstile token.
 // 3. Email the message with Resend. 4. Store nothing.

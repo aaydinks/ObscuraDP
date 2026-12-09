@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Encrypted aggregation: the copy behaves like the research code.
 
 Encryption uses fresh randomness that cannot be seeded, so two encrypted runs never agree

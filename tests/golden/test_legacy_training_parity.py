@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Accounting, local training and mask scoring: the copy equals the research code bit for bit."""
 
 from __future__ import annotations

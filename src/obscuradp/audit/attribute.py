@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Can the model give away one hidden column of a record?
 
 The attacker knows a record except for one sensitive column (say, a yes/no flag), knows

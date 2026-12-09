@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Privacy bookkeeping: events, three accountants, calibration and cross-checks."""
 
 from obscuradp.accounting.accountants import (

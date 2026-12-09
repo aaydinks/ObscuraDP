@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Copies the experiment result JSON files this site renders into src/data/.
 // Run from website/: `npm run sync-data`. The copies are committed so a
 // build never depends on the parent folders being present. `npm run check:data`

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Cutting a long vector into pieces that fit one ciphertext each."""
 
 from __future__ import annotations

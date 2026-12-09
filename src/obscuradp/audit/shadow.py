@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A second opinion on "was this record used?": the shadow-model attack.
 
 The attacker here is an outsider who gets the final model. A plain look at how well the

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The whole training loop: the copy gives the research code's results.
 
 Each case runs the research code and the copy for 3 rounds of 1 local epoch on the same
