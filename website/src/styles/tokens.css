@@ -115,19 +115,6 @@
   --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
   /* Fine film grain for paper panels. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-
-  /* Old names, kept until every section has moved to the names above. */
-  --sand: var(--paper);
-  --sand-deep: var(--paper-raised);
-  --sand-line: var(--line);
-  --teal: var(--brand);
-  --teal-tint: var(--brand-tint);
-  --clay: var(--brand);
-  --clay-tint: var(--brand-tint);
-  --gold: var(--brand-soft);
-  --ink-text: var(--text);
-  --ink-muted: var(--muted);
-  --font-serif: var(--font-mono);
 }
 
 @media (min-width: 768px) {

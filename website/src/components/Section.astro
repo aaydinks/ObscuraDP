@@ -7,10 +7,10 @@
 // reading on the left edge of wide screens.
 interface Props {
   id?: string;
-  // `surface`, `sand`, `sky` and `ink` are old names: the first three mean paper, the last black.
-  tone?: 'bg' | 'paper' | 'light' | 'surface' | 'sand' | 'sky' | 'ink';
-  // `green` turns the section's kickers and icons to the "done" green. The rest mean the accent.
-  accent?: 'brand' | 'green' | 'blue' | 'teal' | 'clay';
+  // Black (the default), very dark gray, or the one off-white band.
+  tone?: 'bg' | 'paper' | 'light';
+  // `green` turns the section's marks and icons to the "done" green.
+  accent?: 'brand' | 'green';
   class?: string;
   labelledBy?: string;
   // Drops the padding on one edge, for a section that continues the one beside it.
@@ -25,12 +25,11 @@ interface Props {
   wrap?: boolean;
 }
 const { id, tone = 'bg', accent, class: cls, labelledBy, flush, index, label, meta, wrap = true } = Astro.props;
-const toneClass = { bg: 'bg', ink: 'bg', paper: 'paper', surface: 'paper', sand: 'paper', sky: 'paper', light: 'light' }[tone];
 ---
 
 <section
   id={id}
-  class:list={['section', `tone-${toneClass}`, accent && `accent-${accent}`, flush && `flush-${flush}`, cls]}
+  class:list={['section', `tone-${tone}`, accent && `accent-${accent}`, flush && `flush-${flush}`, cls]}
   aria-labelledby={labelledBy}
   data-chapter={index}
   data-chapter-name={label}

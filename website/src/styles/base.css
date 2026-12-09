@@ -250,11 +250,8 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   column-gap: var(--gutter);
 }
 
-/* The small uppercase line: section numbers, figure captions, meta. `label` is gray,
-   `kicker` takes the accent. */
+/* The small uppercase line: section numbers, figure captions, meta. */
 .label,
-.kicker,
-.eyebrow,
 .micro {
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
@@ -263,15 +260,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--muted);
-}
-
-.kicker {
-  font-weight: 500;
-  color: var(--accent, var(--brand));
-}
-
-.eyebrow {
-  margin-bottom: var(--s-2);
 }
 
 .caption,
@@ -318,12 +306,9 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--ink);
 }
 
-/* Accent: there is one accent color. `accent-green` switches a block's kicker and icons to
-   the "done" green. The other names are kept so older markup keeps working. */
-.accent-brand,
-.accent-blue,
-.accent-teal,
-.accent-clay {
+/* Accent: there is one accent color. `accent-green` switches a block's marks and icons to
+   the "done" green. */
+.accent-brand {
   --accent: var(--brand);
   --accent-tint: var(--brand-tint);
   --accent-on-dark: var(--brand);
@@ -337,7 +322,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
 
 /* A panel: one shade above the page, a thin rule around it, a trace of grain. `.is-lift`
    answers the pointer. */
-.panel-card,
 .plate {
   background: var(--paper) var(--grain);
   border: 1px solid var(--line);
@@ -905,7 +889,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   stroke: var(--chart-bg, var(--bg));
 }
 
-.panel-card,
 .plate,
 .bubble {
   --chart-bg: var(--paper);
