@@ -1,188 +1,189 @@
 ---
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
+// Why we build it: the mission in one line that lights up as it crosses the screen, the
+// vision under it, and the three principles in one ruled row. The full statements, quoted
+// word for word, and the market notes open in bubbles. This is the page's one light band.
 import Section from '../components/Section.astro';
-import Icon from '../components/Icon.astro';
+import Bubble from '../components/Bubble.astro';
+
+const principles = [
+  { title: 'Free', text: 'No license fees, so cost is never a reason to skip privacy.' },
+  { title: 'Portable', text: 'Works in any training pipeline, in any country.' },
+  { title: 'Verifiable', text: 'A proven limit you can recheck, not a promise.' },
+];
+const two = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
-<Section id="mission" tone="bg" accent="teal" labelledBy="mission-title">
-  <p class="kicker">Why we build it</p>
-  <h2 id="mission-title">Privacy for every innovator, not just big tech.</h2>
+<Section id="mission" tone="light" labelledBy="mission-title" index="005" label="Mission" meta="Why we build it">
+  <p class="micro mission-tag">Mission</p>
+  <h2 id="mission-title" class="mission-line" data-lit data-no-decode>Verifiable privacy for every innovator, not just big tech.</h2>
 
-  <div class="mission-grid">
-    <div class="mv">
-      <div class="mv-col is-mission is-lift" data-reveal>
-        <p class="kicker">Mission</p>
-        <p class="mv-lead">Verifiable privacy for every innovator, not just big tech.</p>
-        <details class="more">
-          <summary>Full mission statement</summary>
-          <blockquote class="mv-text" data-copy-exempt>
-            At Obscura, we empower individuals and innovators with cutting-edge, mathematically verifiable privacy
-            solutions. Our approach integrates differential privacy, federated learning, and homomorphic encryption to
-            ensure personal data remains secure while enabling ethical AI innovation.
-          </blockquote>
-        </details>
-      </div>
-      <div class="mv-col is-vision is-lift accent-brand" data-reveal style="--reveal-delay: 90ms">
-        <p class="kicker">Vision</p>
-        <p class="mv-lead">AI and privacy, no longer in tension.</p>
-        <details class="more">
-          <summary>Full vision statement</summary>
-          <blockquote class="mv-text" data-copy-exempt>
-            We envision a future where advanced AI and uncompromised privacy coexist harmoniously. Our goal is to create
-            a world where transparency, accountability, and ethical innovation form the bedrock of digital interactions,
-            fostering trust in technology.
-          </blockquote>
-        </details>
-      </div>
+  <div class="vision">
+    <div class="vision-copy">
+      <p class="micro">Vision</p>
+      <p class="vision-line">AI and privacy, no longer in tension.</p>
     </div>
-
-    <div class="mission-side">
-      <dl class="principles">
-        <div class="icon-item accent-teal">
-          <span class="icon-tile"><Icon name="gift" /></span>
-          <div>
-            <dt>Free</dt>
-            <dd>No license fees, so cost is never a reason to skip privacy.</dd>
-          </div>
-        </div>
-        <div class="icon-item accent-brand">
-          <span class="icon-tile"><Icon name="globe" /></span>
-          <div>
-            <dt>Portable</dt>
-            <dd>Works in any training pipeline, in any country.</dd>
-          </div>
-        </div>
-        <div class="icon-item accent-green">
-          <span class="icon-tile"><Icon name="verify" /></span>
-          <div>
-            <dt>Verifiable</dt>
-            <dd>A proven limit you can recheck, not a promise.</dd>
-          </div>
-        </div>
-      </dl>
-
-      <ul class="context">
-        <li class="icon-item accent-clay">
-          <span class="icon-tile is-small"><Icon name="building" size={20} /></span>
-          <p>
-            <strong>Already in use</strong> at Google, Apple, Microsoft and the U.S. Census Bureau. Missing: a free,
-            integrated version for everyone else.
-          </p>
-        </li>
-        <li class="icon-item accent-clay">
-          <span class="icon-tile is-small"><Icon name="chart" size={20} /></span>
-          <p>
-            <strong>A growing market:</strong> differential privacy is projected to grow from $1.8B (2025) to $6.27B (2030),
-            about 28.4% a year.
-            <span class="source">Source: The Business Research Company, March 2026.</span>
-          </p>
-        </li>
-      </ul>
+    <div class="vision-more">
+      <Bubble id="mission-full" label="Full mission statement" width="32rem">
+        <blockquote class="statement" data-copy-exempt>
+          At Obscura, we empower individuals and innovators with cutting-edge, mathematically verifiable privacy
+          solutions. Our approach integrates differential privacy, federated learning, and homomorphic encryption to
+          ensure personal data remains secure while enabling ethical AI innovation.
+        </blockquote>
+      </Bubble>
+      <Bubble id="mission-vision-full" label="Full vision statement" width="32rem">
+        <blockquote class="statement" data-copy-exempt>
+          We envision a future where advanced AI and uncompromised privacy coexist harmoniously. Our goal is to create
+          a world where transparency, accountability, and ethical innovation form the bedrock of digital interactions,
+          fostering trust in technology.
+        </blockquote>
+      </Bubble>
     </div>
+  </div>
+
+  <ol class="principles" aria-label="Principles">
+    {
+      principles.map((p, i) => (
+        <li class="principle" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+          <span class="principle-no" aria-hidden="true">{two(i)}</span>
+          <span class="principle-title">{p.title}</span>
+          <span class="principle-text">{p.text}</span>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="context">
+    <p class="micro context-label">Context</p>
+    <Bubble id="mission-in-use" label="Already in use" title="Already in use">
+      <p>
+        <strong>Already in use</strong> at Google, Apple, Microsoft and the U.S. Census Bureau. Missing: a free,
+        integrated version for everyone else.
+      </p>
+    </Bubble>
+    <Bubble id="mission-market" label="A growing market" title="A growing market">
+      <p>
+        <strong>A growing market:</strong> differential privacy is projected to grow from $1.8B (2025) to $6.27B (2030),
+        about 28.4% a year.
+      </p>
+      <p class="bubble-source">Source: The Business Research Company, March 2026.</p>
+    </Bubble>
   </div>
 </Section>
 
 <style>
-  h2 {
-    max-width: 22ch;
-    margin-top: var(--s-1);
+  .mission-tag {
+    margin-bottom: var(--s-2);
   }
-  /* Phones: one column. From 900 px: the mission and vision cards on the left, the three
-     principles and the two context notes on the right. */
-  .mission-grid {
-    margin-top: var(--s-5);
-    display: grid;
-    gap: var(--s-5);
+  /* The statement: the largest line in the section, lit word by word as it scrolls past. */
+  .mission-line {
+    max-width: 20ch;
+    font-size: clamp(2.125rem, 6.2vw, 5.5rem);
   }
-  .mv {
-    display: grid;
-    gap: var(--s-2);
-    align-content: start;
-  }
-  .mv-col {
-    display: grid;
-    gap: var(--s-2);
-    align-content: start;
-    padding: var(--s-3);
-    border-radius: var(--r-panel);
-    border: 1px solid var(--line);
-  }
-  .mv-col.is-mission {
-    background: var(--sand);
-    border-color: var(--sand-line);
-  }
-  .mv-col.is-vision {
-    background: var(--brand-tint);
-    border-color: #d5e2fb;
-  }
-  .mv-lead {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    color: var(--ink);
-    font-size: 1.5rem;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-  .mv-col .kicker {
-    margin-bottom: -0.5rem;
-  }
-  .mv-col .more > summary {
-    color: var(--accent);
-  }
-  .mv-text {
-    margin: 0;
-    color: var(--text);
-    border-left: 2px solid var(--accent);
-    padding-left: var(--s-2);
-  }
-  .mission-side {
-    display: grid;
-    gap: var(--s-4);
-    align-content: start;
-  }
-  .principles {
-    margin: 0;
+
+  .vision {
     display: grid;
     gap: var(--s-3);
+    margin-top: var(--s-6);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
   }
-  .principles dt {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: 1.5rem;
+  .vision-copy {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .vision-line {
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 500;
     line-height: 1.2;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
     color: var(--ink);
-    letter-spacing: -0.01em;
   }
-  .principles dd {
-    margin: 0.25rem 0 0;
+  .vision-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+  }
+  @media (min-width: 960px) {
+    .vision {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--s-6);
+      align-items: end;
+    }
+    .vision-more {
+      justify-content: flex-end;
+    }
+  }
+  .statement {
+    margin: 0;
+    padding-left: var(--s-2);
+    border-left: 2px solid var(--brand);
     color: var(--text);
-    font-size: var(--fs-body);
   }
-  .context {
+
+  /* The three principles in one ruled row: number, name, one line. */
+  .principles {
     list-style: none;
     display: grid;
-    gap: var(--s-2);
-    color: var(--text);
-    border-top: 1px solid var(--line);
-    padding-top: var(--s-3);
+    margin-top: var(--s-6);
+    border-top: 1px solid var(--line-strong);
   }
-  .context p {
+  .principle {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0.25rem;
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .principle-no {
+    font-size: var(--fs-micro);
+    line-height: 1.9;
+    letter-spacing: var(--track-label);
+    color: var(--brand);
+  }
+  .principle-title {
     font-size: var(--fs-small);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
   }
-  .context .icon-tile {
-    margin-top: 0.125rem;
-  }
-  .context .source {
-    display: block;
-    margin-top: 0.25rem;
+  .principle-text {
+    grid-column: 2;
+    max-width: 36ch;
     font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--muted);
   }
-  @media (min-width: 900px) {
-    .mission-grid {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: var(--s-8);
-      align-items: start;
+  @media (min-width: 768px) {
+    .principles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+    .principle {
+      padding: var(--s-2) var(--s-3) var(--s-3) 0;
+    }
+    .principle + .principle {
+      padding-left: var(--s-3);
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  .context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+    margin-top: var(--s-3);
+  }
+  .context-label {
+    margin-right: var(--s-1);
+  }
+  .bubble-source {
+    font-size: var(--fs-small);
+    color: var(--muted);
   }
 </style>

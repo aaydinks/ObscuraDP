@@ -11,154 +11,89 @@ import { SITE } from '../lib/site';
 
 const { id, url, title } = SITE.introVideo;
 const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-
-// The three parts of the talk, each linked to the section of the page that covers it.
-const chapters = [
-  { href: '#problem', title: 'The problem', text: 'Privacy law stops at borders. AI models do not.', accent: 'clay' },
-  { href: '#framework', title: 'The framework', text: 'Three protections behind one privacy setting.', accent: 'blue' },
-  { href: '#research', title: 'The research', text: 'Three replicated studies and a benchmark.', accent: 'teal' },
-];
 ---
 
-<Section id="video" tone="sky" labelledBy="video-title" class="video-section" flush="bottom">
-  <div class="video-grid">
-    <div class="video-head">
-      <p class="label">Introduction</p>
-      <h2 id="video-title">See the project explained.</h2>
-      <p class="video-lede">A short talk on the problem, the framework and the research.</p>
-    </div>
+<Section id="video" labelledBy="video-title" index="002" label="Video" meta="Project introduction" flush="bottom">
+  <div class="video-head">
+    <h2 id="video-title">See the project explained.</h2>
+    <dl class="spec video-spec" data-reveal="fade">
+      <div>
+        <dt>Covers</dt>
+        <dd>A short talk on the problem, the framework and the research.</dd>
+      </div>
+      <div>
+        <dt>Player</dt>
+        <dd>Loads from YouTube's no-cookie domain only when you press play.</dd>
+      </div>
+      <div>
+        <dt>Elsewhere</dt>
+        <dd><a href={url} rel="noopener">Watch on YouTube</a></dd>
+      </div>
+    </dl>
+  </div>
 
-    <div class="video-main" data-reveal>
+  <!-- The frame grows to full size as it comes up the screen (see the styles). -->
+  <div class="video-stage" data-scrub>
+    <figure class="frame video-fig">
+      <figcaption class="frame-bar">
+        <span>Fig. 02 / Project introduction</span>
+        <span class="video-bar-end">Plays from YouTube</span>
+      </figcaption>
       <div class="video-frame" data-video data-embed={embed} data-title={title}>
         <a class="video-facade" href={url} rel="noopener" aria-label={`Play video: ${title}`}>
-          <span class="facade-mark" aria-hidden="true"><Logo variant="mark" height={44} /></span>
+          <span class="facade-top" aria-hidden="true">
+            <span class="facade-mark"><Logo variant="mark" height={28} /></span>
+            <span>Obscura DP</span>
+          </span>
+          <span class="facade-note" aria-hidden="true">Press to play</span>
           <span class="facade-title">{title}</span>
           <span class="play" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
           </span>
-          <span class="facade-note">Plays from YouTube</span>
         </a>
       </div>
-      <p class="video-caption caption">
-        <a href={url} rel="noopener">Watch on YouTube</a>
-      </p>
-    </div>
-
-    <div class="video-side">
-      <p class="kicker">Also on this page</p>
-      <ol class="chapters">
-        {
-          chapters.map((c, i) => (
-            <li>
-              <a href={c.href} class:list={['chapter', 'is-lift', `accent-${c.accent}`]}>
-                <span class="chapter-num" aria-hidden="true">{i + 1}</span>
-                <span>
-                  <span class="chapter-title">{c.title}</span>
-                  <span class="chapter-text">{c.text}</span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+    </figure>
   </div>
 </Section>
 
 <style>
-  /* Phones: heading, video, then the three parts. From 1000 px the video sits on the left and
-     the heading and the parts share the right column. */
-  .video-grid {
+  /* Heading on the left, the short spec on the right, the framed player under both. */
+  .video-head {
     display: grid;
     gap: var(--s-4);
-    grid-template-areas:
-      'head'
-      'main'
-      'side';
+    align-items: end;
+    margin-bottom: var(--s-5);
   }
-  .video-head {
-    grid-area: head;
-    display: grid;
-    gap: var(--s-2);
-    align-content: start;
+  .video-head h2 {
+    max-width: 14ch;
   }
-  .video-main {
-    grid-area: main;
-    min-width: 0;
+  .video-spec {
+    max-width: 40rem;
   }
-  .video-side {
-    grid-area: side;
-    display: grid;
-    gap: var(--s-2);
-    align-content: start;
-  }
-  .chapters {
-    list-style: none;
-    display: grid;
-    gap: var(--s-1);
-  }
-  .chapter {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.875rem;
-    align-items: center;
-    padding: 0.875rem var(--s-2);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--accent);
-    border-radius: var(--r-panel);
-    color: var(--text);
-    text-decoration: none;
-  }
-  .chapter:hover {
-    text-decoration: none;
-    color: var(--text);
-  }
-  .chapter-num {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    background: var(--accent-tint);
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .chapter-title {
-    display: block;
-    font-weight: 600;
+  .video-spec dd a {
     color: var(--ink);
   }
-  .chapter-text {
-    display: block;
-    font-size: var(--fs-small);
-    line-height: 1.45;
-  }
-  @media (min-width: 1000px) {
-    .video-grid {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-      grid-template-areas:
-        'main head'
-        'main side';
-      grid-template-rows: auto 1fr;
+  @media (min-width: 960px) {
+    .video-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       column-gap: var(--s-6);
-      row-gap: var(--s-4);
     }
   }
-  .video-head .label {
-    margin: 0;
+
+  /* On short laptop screens the player is narrowed so the whole frame fits under the header. */
+  .video-fig {
+    margin: 0 auto;
+    max-width: max(20rem, calc((100svh - var(--header-h) - 5rem) * 16 / 9));
   }
-  .video-lede {
-    color: var(--text);
+  .video-bar-end {
+    white-space: nowrap;
   }
   .video-frame {
     position: relative;
     aspect-ratio: 16 / 9;
     width: 100%;
-    border-radius: 12px;
     overflow: hidden;
-    background: var(--ink);
-    box-shadow: var(--shadow-lift);
+    background: var(--paper);
   }
   .video-frame :global(iframe) {
     position: absolute;
@@ -167,79 +102,130 @@ const chapters = [
     height: 100%;
     border: 0;
   }
+  /* The poster: a grained field with crop marks in two corners, the title set large along
+     the bottom and one square play button in the middle. */
   .video-facade {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto;
     gap: var(--s-2);
-    padding: var(--s-3);
-    text-align: center;
-    color: #fff;
+    padding: var(--s-4);
+    color: var(--ink);
     text-decoration: none;
-    background:
-      radial-gradient(120% 90% at 50% 0%, rgba(26, 92, 244, 0.35), transparent 60%),
-      var(--ink);
+    background: var(--paper) var(--grain);
+  }
+  .video-facade::before,
+  .video-facade::after {
+    content: '';
+    position: absolute;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0 solid var(--line-strong);
+  }
+  .video-facade::before {
+    top: var(--s-2);
+    left: var(--s-2);
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .video-facade::after {
+    right: var(--s-2);
+    bottom: var(--s-2);
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+  .video-facade:hover {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .facade-top,
+  .facade-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .facade-note {
+    justify-self: end;
+    color: var(--ink);
   }
   .facade-mark {
     display: inline-flex;
-    padding: 0.5rem;
-    border-radius: 999px;
-    background: #fff;
   }
   .facade-title {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: clamp(1.15rem, 2.4vw, 1.75rem);
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    max-width: 24ch;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    align-self: end;
+    max-width: 18ch;
+    font-size: clamp(1.5rem, 4.2vw, 4rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: var(--track-heading);
+    text-transform: uppercase;
+    color: var(--ink);
   }
+  /* The one orange block of the section. */
   .play {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 4.25rem;
-    height: 4.25rem;
-    border-radius: 999px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    margin: -2.5rem 0 0 -2.5rem;
     background: var(--brand);
-    color: #fff;
-    transition: transform 0.15s ease, background-color 0.15s ease;
+    color: var(--on-brand);
+    transition:
+      background-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
   }
   .play svg {
     margin-left: 3px;
   }
   .video-facade:hover .play,
   .video-facade:focus-visible .play {
-    background: var(--brand-deep);
-    transform: scale(1.06);
+    background: var(--ink);
+    color: var(--bg);
   }
   .video-facade:focus-visible {
-    outline: 3px solid var(--brand-soft);
+    outline: 2px solid var(--brand);
     outline-offset: -6px;
   }
-  .facade-note {
-    font-size: var(--fs-small);
-    color: rgba(255, 255, 255, 0.78);
-  }
-  .video-caption {
-    margin-top: var(--s-2);
-  }
-  @media (max-width: 479px) {
-    .facade-mark,
+  @media (max-width: 559px) {
+    .video-facade {
+      padding: var(--s-2);
+    }
+    .facade-top,
     .facade-note {
       display: none;
+    }
+    .facade-title {
+      font-size: 1.125rem;
     }
     .play {
       width: 3.5rem;
       height: 3.5rem;
+      margin: -1.75rem 0 0 -1.75rem;
+    }
+    .video-bar-end {
+      display: none;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .play {
-      transition: none;
+
+  /* As the player comes up the screen it grows from 88% to full size. It is full size by the
+     time it sits in the middle of the screen. Only with scripts, without reduced motion, and
+     on screen: in print and without the page script it is simply full size. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .video-stage .video-fig {
+      transform: scale(calc(0.88 + 0.12 * min(1, var(--p, 1) * 2)));
+      transform-origin: 50% 0;
+      will-change: transform;
     }
   }
 </style>
