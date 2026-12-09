@@ -38,9 +38,9 @@ src/
   assets/photos/   photo-a.jpg, photo-b.jpg (add these; placeholders render until then)
   assets/partners/ logos of the Global Goals Week creators (see CREDITS.md before replacing or adding one)
   styles/          tokens.css (design tokens), base.css, fonts.css
-  lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), motion.ts (scroll reveals, count-up, reading progress), rng.ts, laplace.ts
+  lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), motion.ts (scroll reveals, count-up, reading progress), scrub.ts (scroll position of a block, used by the held rows), rng.ts, laplace.ts
   layouts/         Base.astro (head, header, footer, JSON-LD, Open Graph)
-  components/      Header, Footer, Section, Figure, Tabs, Rail, Marquee, Math, Photo, Logo, ContactForm, visuals/, charts/
+  components/      Header, Footer, Section, Figure, Tabs, Rail, Bubble, Marquee, Math, Photo, Logo, ContactForm, visuals/, charts/
   sections/        One file per home-page section
   pages/           index, research, credits, 404, api/contact.ts
 scripts/           sync-data, og/, extract-brand.py, make-icons, lint-copy, check-contrast, screenshots, e2e
@@ -52,27 +52,20 @@ The header links (`NAV` in `src/lib/site.ts`) follow the project's story in time
 
 ## Design system
 
-Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared classes are in `src/styles/base.css`. Add a token before adding a new raw value, and add its text and background pair to `scripts/check-contrast.mjs`.
+Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared classes are in `src/styles/base.css`. Add a token before adding a new raw value. `scripts/check-contrast.mjs` reads its colors from those two files, so add a line there for any new pair of text and background.
 
-**Section backgrounds.** `Section.astro` takes a `tone`. The home page alternates them so no two neighbors match:
+**The look.** A black page, one monospaced typeface (IBM Plex Mono; IBM Plex Sans only inside charts and for the long read on `/research`), uppercase headings, thin gray rules, square corners and one accent, orange (`--brand`). Green, yellow and pink are status marks only (done, in progress, planned). The five UN goal colors are `--sdg-3` to `--sdg-17`.
 
-| Tone | Background | Used for |
-|---|---|---|
-| `bg` | white | Results, Mission, Research, Community, Open source |
-| `sand` | beige (`--sand`) | Hero, Problem, Roadmap, About |
-| `sky` | light blue (`--blue-tint`) | Video, Why it matters, Framework, Contact |
-| `ink` | dark (`--ink`) | Impact, the moving band, the footer |
-| `surface` | cool gray | the research and credits pages |
+**Sections.** `Section.astro` draws a numbered line on top (`index="004" label="The problem"`, and an optional `meta` on the right) and takes a `tone`: `bg` (black, the default), `paper` (very dark gray) or `light` (the one off-white band). Inside `light`, and inside an orange block (`.is-accent`), the tokens are flipped, so the same classes keep working there. Use one orange block per section at most. Headings are set in capitals by the stylesheet; add `keep-case` to a symbol or unit that must keep its case.
 
-On sand and sky, hairlines take the section's shade and icon tiles turn white. A white card inside one of them (`.panel-card`, or `--tile-bg: initial` on the card) gives the tiles their tint back. Do not put blue or clay text on `--sand-deep`: it fails contrast.
-
-**Accents.** Blue is the default. `accent="teal"` (or `clay`, `green`) on a `Section`, or the class `accent-teal` on any element, changes the color of kickers, icon tiles and card edges inside it. Gold (`--gold`) is for dark backgrounds only. The five UN goal colors are `--sdg-3` to `--sdg-17`, darkened where needed so white text passes on each.
+**Shared classes.** `.label` and `.micro` (small labels), `.mega` (very large numbers), `.plate` (a ruled card), `.frame` with `.frame-bar` (a framed figure with a caption bar), `dl.spec` (ruled rows of name and value), `.btn` with `.btn-primary` or `.btn-outline`, `.arrow-link`, `.status-pill`.
 
 **Components.**
 
-- `Tabs.astro`: `variant="lines"` (the experiments) or `variant="pills"` (a row of rounded buttons that scrolls sideways on phones). `stepper` adds Back and Next under the panel. Panels go in slots `tab-0` to `tab-5`. Without JavaScript every panel is shown.
-- `Rail.astro`: a row of cards that scrolls sideways, with arrow buttons and a progress line that hide when everything fits. Pass the cards as `<li>` children. A button with `data-rail-go="2" data-rail-target="<rail id>"` jumps to the third card.
-- `Marquee.astro`: the band of phrases that drifts under the hero. It stops while the pointer rests on the phrases and from its own button. With reduced motion, without scripts and in print it stands still and wraps.
+- `Rail.astro`: a row of cards, passed as `<li>` children, with arrow buttons, a counter and a progress line. With `pin` the row holds still under the header while the page scrolls and its cards travel sideways; after the last card the page carries on down. A pinned row needs `wrap={false}` on its `Section`. It goes back to a plain row you can swipe when the cards do not fit the window, with reduced motion, without scripts and in print. A button with `data-rail-go="2" data-rail-target="<rail id>"` jumps to the third card.
+- `Tabs.astro`: `variant="lines"`, `"pills"` or `"steps"`. `steps` with `pin` is a numbered walkthrough: the section holds still while the page scrolls and the steps advance one by one. Every panel has to fit under the header for that; if one does not, the section stays a plain set of tabs. `stepper` adds Back and Next. Panels go in slots `tab-0` to `tab-5`. Without JavaScript every panel is shown.
+- `Bubble.astro`: a small button that opens extra detail in a box laid over the page (a sheet from the bottom edge on phones). It uses the browser's own popover, prints in place, and needs its own `id`. Put it between blocks, never inside a paragraph. Use it for conditions, sources and notes: the page must still make sense with every bubble closed.
+- `Marquee.astro`: the band of phrases on the opening screen. It stops while the pointer rests on the phrases and from its own button. With reduced motion, without scripts and in print it stands still and wraps.
 
 **Charts on phones.** A chart is an SVG that scales with its box, so its text scales too. A chart that is too wide for a phone therefore carries two drawings: the wide one (class `chart-wide`) and a phone drawing (class `chart-compact`), which is 320 units wide and taller, with the same numbers. Rules for anyone adding or changing a chart:
 
@@ -83,35 +76,7 @@ On sand and sky, hairlines take the section's shade and icon tiles turn white. A
 - An interactive chart must update both drawings (see the scripts in `HeroDemo.astro` and `PrivacySlider.astro`).
 - Keep the data values, the `aria-label` and the `data-tip` texts the same in both drawings.
 
-**Motion.** `data-reveal` on a block makes it rise into place once when it scrolls into view. `data-countup` on a number makes it count up once. `.is-lift` raises a card on hover. With the visitor's reduced-motion setting on, none of these move and the band stands still.
-
-## Brand assets
-
-The logo, mark and founder photo come from the slide deck PDF. Once you have the PDF:
-
-```bash
-python3 scripts/extract-brand.py path/to/deck.pdf --list   # check image indices
-python3 scripts/extract-brand.py path/to/deck.pdf          # writes src/assets/brand/* and the icons
-npm run og
-```
-
-The script needs `pdfimages` (poppler-utils) and Pillow. Until the files exist, the header shows a text wordmark and the diagrams use a simple placeholder mark. If the raster logo looks soft at 28 to 32 px, replace `src/assets/brand/logo.png` with an SVG export and update `Logo.astro`.
-
-### Founder photo
-
-The portrait in the About section is read from `src/assets/brand/founder.jpg`. No code change is needed to add or replace it.
-
-- **File:** `src/assets/brand/founder.jpg`. `.webp` also works; `.jpeg`, `.avif` and `.png` are accepted. If several exist, the first of jpg, jpeg, webp, avif, png wins.
-- **Shape:** portrait, 4:5 (for example 1000x1250, 1200x1500 or 1600x2000).
-- **Size:** at least 1000x1250 px. The build prints a warning if the 4:5 crop is under 800 px wide.
-- **Format:** JPG (quality 85 to 95) or WebP. Use PNG only if nothing else is available.
-- **Framing:** head and shoulders, face in the upper half, plain or soft background, even light.
-
-To replace it: delete the old file in `src/assets/brand/`, save the new one there as `founder.jpg`, run `npm run build` and check the About section. At build time the photo is cropped to 4:5 (sharp's "attention" crop keeps the face in frame if the source has another shape) and served as AVIF and WebP at 360 to 1080 px wide, so it stays sharp on high-density screens. It shows at 340 px wide on tablets and desktops and up to 300 px on phones, with the site's 8 px rounded corners. While no file exists, the section shows an "AD" monogram card in the same spot. Update the founder entry in `src/lib/credits.ts` if the photographer should be credited.
-
-### Founder statement
-
-The 3 to 4 sentence statement goes in `src/lib/founder.ts`: paste it between the two backticks of `founderStatement`. Write it in the first person, in plain words, with no em dashes (`npm run lint:copy` checks). It shows under the founder's name as a large serif quote. While the string is empty, nothing is shown.
+**Motion.** All of it lives in `src/lib/motion.ts` and `src/lib/scrub.ts`, and is switched on with attributes: `data-reveal` (a block rises into place once; `wipe`, `line` and `fade` are variants), `data-countup` (a number counts up once), `data-lit` (the words of a statement light up as it crosses the screen), `data-scrub` (gives the element `--p`, a number from 0 to 1 that follows it across the screen, for use in `transform` or `opacity`). Section headings come in from scrambled digits; `data-no-decode` leaves one alone. The opening screen stays in place while the next section slides over it. With the visitor's reduced-motion setting on, nothing moves, nothing holds the page and the band stands still.
 
 ## Photos
 
