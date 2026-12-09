@@ -42,7 +42,9 @@ published.
 **Update (2026-12-02, website refresh).** Outside the numbered stages: the owner's list of website
 changes went in as two pull requests, small fixes first (aaydinks/ObscuraDP#56, merged by the owner)
 and a redesign on top of it (aaydinks/ObscuraDP#57: more color, sideways rows, tabs, a shorter
-page). What was asked, changed and found is in `docs/WEBSITE_REFRESH.md`.
+page). What was asked, changed and found is in `docs/WEBSITE_REFRESH.md`. A second redesign
+(aaydinks/ObscuraDP#69, a draft: black page, rows that scroll sideways, detail in boxes that open
+over the page) is recorded in the same file.
 
 **Update (2026-12-03): S22's pull request is merged; a plan for what comes next is proposed.** The
 owner merged aaydinks/ObscuraDP#54 as `f9fb38b` on 2026-12-02, so its website changes are online

@@ -1,59 +1,52 @@
 # Website refresh (December 2026)
 
-Asked on 2026-12-02. Two pull requests, so the redesign can be dropped without losing the fixes.
+Four pull requests. The first three are merged. The fourth is a draft and can be dropped without
+losing the others.
 
-## Fixes (first pull request)
+## 1 to 3: merged
 
-| Asked | Changed |
-|---|---|
-| Top links in time order | Problem, Framework, Research, Results, Roadmap, then the rest. Page order untouched. |
-| Highlight Results | Its link is a blue pill with a green dot. |
-| Hero links as logos | Both are round icon buttons. |
-| "Since 2025" in bold | Added above the headline. |
-| GitHub logo for the four sources | The mark replaces "Source: FILE.md". |
-| Fill the gap under the video | "The real cost" and "Three blockers" sit directly under it. |
-| Circles under 2025 and 2028+ | Every roadmap line has a mark: green for done, red for planned. |
-| More green workstreams | 3 of 4 are Done. Release stays In progress: nothing is published. |
-| Global Goals Week logos | A "Took part in" card with its creators' logos and a no-endorsement line. |
+- **Fixes.** Header links in time order, Results highlighted, icon buttons in the hero, "Since
+  2025", the GitHub mark on sources, a status mark on every roadmap line, the Global Goals Week
+  card.
+- **First redesign.** Tabs, a five-step walk-through, card rows, a moving band.
+- **Chart text on phones.** Each chart has a narrower drawing for small screens; labels measure
+  12.3 to 13.7 px.
 
-## Redesign (second pull request)
+## 4: second redesign (draft)
 
 | Asked | Changed |
 |---|---|
-| More color, beige | Sections alternate beige, light blue, white and one dark band. Teal and clay join blue. The five UN goals use their own colors. Every pair passes the contrast check. |
-| Sideways and moving parts | A slow band of phrases under the hero (with a pause button), a reading-progress line in the header, and card rows that scroll sideways: results, roadmap, targets, goals, screenshots, documents. |
-| Interactive | The framework is a five-step walk-through. "Why it matters" and Open source have tabs. Roadmap lines filter by status. Goal buttons jump to their card. |
-| Shorter | 23,246 to 16,632 px on a laptop (28% less), 35,870 to 23,599 px on a phone (34% less). Nothing was cut: long parts moved into tabs and rows. |
+| Scrolling down moves the page sideways, then lets go | Results, Roadmap and the Global Goals are rows that hold still under the header while their cards travel sideways. After the last card the page scrolls down again. |
+| More scroll effects | The opening screen stays behind while Results slide over it. The framework holds still while scrolling walks its five steps. Three cards stack in Problem. The video frame grows into place. Three statements light up word by word. Headings come in from scrambled digits. |
+| The look of the example site | Black page, one monospaced typeface, thin gray rules, numbered sections, one orange accent. Mission is the single light band. Nothing was copied from the example. |
+| Cut repeats, or hide them in boxes over the page | 43 buttons open sources, conditions, UN target texts, definitions and full statements. Removed: the link list under the video, the pointer to the goals in Impact, the License card, both empty photo slots. |
 
-## Chart text on phones (third pull request)
+With reduced motion, without scripts, in print, or when a row does not fit the window, rows can be
+swiped and the steps are plain tabs. On phones only the Results row holds the page.
 
-| Asked | Changed |
-|---|---|
-| Chart text of 12 px or more at 390 and 360 px wide | Every chart carries a second, narrower drawing that takes over when its box is narrow. Labels measure 12.3 to 13.7 px on phones (were 6 to 11 px). The numbers, the source lines and the laptop drawings are unchanged. How to add one: `website/README.md`, "Charts on phones". |
+Corrected: goal 9 said three datasets (it is five); the research page called the benchmark a plan
+(it has been run).
 
 ## Findings
 
-- **Logo permission is not confirmed.** UNDP asks for written permission. Ask each owner first, or
-  delete a file in `website/src/assets/partners/` to drop a logo.
-- **Logo quality.** Small crops of the supplied image. The Global Goals Week logo was not in it, so
-  its name shows as text (`website/CREDITS.md`).
-- **Learning Planet Festival.** Run each January by the Learning Planet Institute with UNESCO. The
-  eighth edition is 25 to 29 January 2027, smaller and curated with partners, so open submissions do
-  not appear to be offered. Ways in: the interest form on learning-planet.org, or
-  festival@learningplanetinstitute.org. Its Youth Design Challenge (ages 15 to 26) fits a student
-  project best. Checked by web search only.
-- **Left open:** two empty photo slots (Problem, About). On laptops the hero illustration's labels
-  are 8 to 11 px and the dial's are 11.5 px; the phone fix below was asked to leave the laptop view
-  as it was.
+- **Logo permission is not confirmed.** UNDP asks for written permission. Ask each owner, or
+  delete a file in `website/src/assets/partners/`.
+- **More scrolling:** 26,609 px on a laptop, up from 16,632, because held stretches add distance
+  while the screen stands still. Phones: 24,393 px, up from 23,599.
+- **The social preview image** still shows the old look (`scripts/og/template.html`).
+- **Possibly out of date:** goal 9's "How we'll know" still lists publishing the benchmark as a
+  plan.
+- **Learning Planet Festival.** Next: 25 to 29 January 2027, curated with partners. Ways in: the
+  interest form on learning-planet.org, or its Youth Design Challenge (ages 15 to 26). Checked by
+  web search only.
 
 ## Rolling back
 
-Leave the second pull request unmerged, or press Revert on it after merging. The fixes are not
-affected.
+Leave the fourth pull request unmerged, or press Revert on it after merging.
 
 ## Checks run
 
-Build, copy rules, color contrast, data files, 66 registered numbers, 76 browser checks.
+Build, copy rules, contrast (104 pairs), data files, 66 registered numbers, 89 browser checks.
 
 <!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

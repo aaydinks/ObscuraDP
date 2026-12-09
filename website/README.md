@@ -77,6 +77,34 @@ Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared
 
 **Motion.** All of it lives in `src/lib/motion.ts` and `src/lib/scrub.ts`, and is switched on with attributes: `data-reveal` (a block rises into place once; `wipe`, `line` and `fade` are variants), `data-countup` (a number counts up once), `data-lit` (the words of a statement light up as it crosses the screen), `data-scrub` (gives the element `--p`, a number from 0 to 1 that follows it across the screen, for use in `transform` or `opacity`). Section headings come in from scrambled digits; `data-no-decode` leaves one alone. The opening screen stays in place while the next section slides over it. With the visitor's reduced-motion setting on, nothing moves, nothing holds the page and the band stands still.
 
+## Brand assets
+
+The logo, mark and founder photo come from the slide deck PDF. Once you have the PDF:
+
+```bash
+python3 scripts/extract-brand.py path/to/deck.pdf --list   # check image indices
+python3 scripts/extract-brand.py path/to/deck.pdf          # writes src/assets/brand/* and the icons
+npm run og
+```
+
+The script needs `pdfimages` (poppler-utils) and Pillow. The header and footer show the mark (`mark.png`, drawn in gray) beside the name typed in the site's own typeface, with DP in orange; see `Logo.astro`. The full logo file `logo.png` has dark lettering that does not read on a black page, so the pages no longer show it. It is still used by the social preview image.
+
+### Founder photo
+
+The portrait in the About section is read from `src/assets/brand/founder.jpg`. No code change is needed to add or replace it.
+
+- **File:** `src/assets/brand/founder.jpg`. `.webp` also works; `.jpeg`, `.avif` and `.png` are accepted. If several exist, the first of jpg, jpeg, webp, avif, png wins.
+- **Shape:** portrait, 4:5 (for example 1000x1250, 1200x1500 or 1600x2000).
+- **Size:** at least 1000x1250 px. The build prints a warning if the 4:5 crop is under 800 px wide.
+- **Format:** JPG (quality 85 to 95) or WebP. Use PNG only if nothing else is available.
+- **Framing:** head and shoulders, face in the upper half, plain or soft background, even light.
+
+To replace it: delete the old file in `src/assets/brand/`, save the new one there as `founder.jpg`, run `npm run build` and check the About section. At build time the photo is cropped to 4:5 (sharp's "attention" crop keeps the face in frame if the source has another shape) and served as AVIF and WebP at 360 to 1080 px wide, so it stays sharp on high-density screens. It shows at about 320 px wide on desktops, 280 px on tablets and the full column width on phones, in a square-cornered frame. While no file exists, the section shows an "AD" monogram in the same spot. Update the founder entry in `src/lib/credits.ts` if the photographer should be credited.
+
+### Founder statement
+
+The 3 to 4 sentence statement goes in `src/lib/founder.ts`: paste it between the two backticks of `founderStatement`. Write it in the first person, in plain words, with no em dashes (`npm run lint:copy` checks). It opens from the "Read the background" button in the founder's frame. While the string is empty, a short stand-in line is shown there instead.
+
 ## Contact form
 
 Flow: browser validation → `POST /api/contact` → honeypot check → server validation → Turnstile `siteverify` → one email through Resend's REST API → nothing stored.
