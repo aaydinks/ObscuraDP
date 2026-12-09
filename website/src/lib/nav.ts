@@ -22,15 +22,16 @@ export function initNav(): void {
       menu.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
       btn.setAttribute('aria-label', 'Close menu');
-      document.body.style.overflow = 'hidden';
-      focusables()[0]?.focus();
+      // The page is not locked while the menu is open: the menu covers it and keeps scrolling
+      // to itself (see its styles). A lock on <body> turns the body into its own scrolling box,
+      // and everything that sticks, this header included, would let go.
+      focusables()[0]?.focus({ preventScroll: true });
     };
     const close = (refocus = true) => {
       menu.hidden = true;
       btn.setAttribute('aria-expanded', 'false');
       btn.setAttribute('aria-label', 'Open menu');
-      document.body.style.overflow = '';
-      if (refocus) btn.focus();
+      if (refocus) btn.focus({ preventScroll: true });
     };
     btn.addEventListener('click', () => (menu.hidden ? open() : close()));
     menu.addEventListener('click', (e) => {
@@ -61,12 +62,11 @@ export function initNav(): void {
     });
   }
 
-  // Current section marking (home page only, where sections exist)
+  // Current section marking (home page only, where sections exist). Every numbered section is
+  // watched, so the mark clears while a section without a link of its own is on screen.
   const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('.primary-nav a[data-nav]'));
-  const sections = links
-    .map((a) => document.getElementById(a.dataset.nav ?? ''))
-    .filter((s): s is HTMLElement => Boolean(s));
-  if (!sections.length || !('IntersectionObserver' in window)) return;
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id][data-chapter-name]'));
+  if (!links.length || !sections.length || !('IntersectionObserver' in window)) return;
 
   const headerH = header.offsetHeight;
   let current = '';
@@ -123,8 +123,8 @@ export function initNav(): void {
         }
       }
       if (lockedTo) return;
-      if (best) setCurrent(best);
-      else if (window.scrollY < 200) setCurrent('');
+      // No section under the header line means the opening screen or the footer.
+      setCurrent(best);
     },
     { rootMargin: `-${headerH + 1}px 0px -55% 0px`, threshold: [0, 0.1, 0.5] },
   );

@@ -7,8 +7,9 @@ import { NAV, SITE } from '../lib/site';
 
 interface Props {
   home?: boolean; // on the home page links are #id, elsewhere /#id
+  current?: string; // away from the home page: the nav item this page belongs to
 }
-const { home = true } = Astro.props;
+const { home = true, current } = Astro.props;
 const prefix = home ? '' : '/';
 ---
 
@@ -23,7 +24,12 @@ const prefix = home ? '' : '/';
         {
           NAV.map((item) => (
             <li>
-              <a href={`${prefix}#${item.id}`} data-nav={item.id} class:list={{ 'is-featured': item.featured }}>
+              <a
+                href={`${prefix}#${item.id}`}
+                data-nav={item.id}
+                class:list={{ 'is-featured': item.featured }}
+                aria-current={!home && item.id === current ? 'true' : undefined}
+              >
                 {item.featured && <span class="featured-dot" aria-hidden="true" />}
                 {item.label}
               </a>
@@ -62,7 +68,12 @@ const prefix = home ? '' : '/';
         {
           NAV.map((item) => (
             <li>
-              <a href={`${prefix}#${item.id}`} data-nav={item.id} class:list={{ 'is-featured': item.featured }}>
+              <a
+                href={`${prefix}#${item.id}`}
+                data-nav={item.id}
+                class:list={{ 'is-featured': item.featured }}
+                aria-current={!home && item.id === current ? 'true' : undefined}
+              >
                 {item.label}
                 {item.featured && <span class="featured-tag">Measured</span>}
               </a>
@@ -86,8 +97,10 @@ const prefix = home ? '' : '/';
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(0, 0, 0, 0.78);
-    backdrop-filter: saturate(160%) blur(12px);
+    /* Nearly solid: a see-through bar smeared the orange blocks and turned gray over the light
+       band as they passed under it. */
+    background: rgba(0, 0, 0, 0.94);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
   /* Reading progress: a thin line along the header's lower edge that fills as the page scrolls. */
@@ -274,12 +287,32 @@ const prefix = home ? '' : '/';
   .menu-btn[aria-expanded='true'] .menu-icon::after {
     transform: translateY(-5px) rotate(-45deg);
   }
+  /* The menu lies over the page, from the bar to the foot of the screen, so opening it moves
+     nothing underneath. Its content is always a pixel taller than it is, which makes it a
+     scrolling box that keeps every scroll to itself, so the page behind stays still. */
   .mobile-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100dvh - var(--header-h));
     border-top: 1px solid var(--line);
     background: var(--bg);
     padding: var(--s-2) var(--side) var(--s-4);
-    max-height: calc(100dvh - var(--header-h));
     overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mobile-menu[hidden] {
+    display: none;
+  }
+  .mobile-menu nav {
+    min-height: calc(100% + 1px);
+  }
+  .site-header:has(.mobile-menu:not([hidden])) .header-inner {
+    touch-action: none;
+  }
+  .mobile-menu li a[aria-current='true'] {
+    color: var(--brand);
   }
   .mobile-menu ul {
     list-style: none;

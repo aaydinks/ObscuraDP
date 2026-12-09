@@ -59,7 +59,7 @@ const two = (n: number) => String(n).padStart(2, '0');
 
 <Section id="framework" labelledBy="framework-title" index="006" label="The framework">
   <div class="fw-tabs">
-    <Tabs id="framework-tabs" variant="steps" stepper pin figure="Fig. 03" label="The framework in five steps" tabs={steps}>
+    <Tabs id="framework-tabs" variant="steps" stepper pin figure="Fig. 06" label="The framework in five steps" tabs={steps}>
       <div slot="head">
         <h2 id="framework-title">Three protections, one pipeline.</h2>
         <p class="lede fw-lede">Five short steps, one idea each.</p>
@@ -234,6 +234,13 @@ const two = (n: number) => String(n).padStart(2, '0');
 <style>
   h2 {
     max-width: 20ch;
+  }
+  /* Beside the panel the heading has a third of the row, so it is set smaller and reads as
+     two lines. */
+  @media (min-width: 960px) {
+    h2 {
+      font-size: clamp(1.75rem, 2.4vw, 2.375rem);
+    }
   }
   .fw-lede {
     margin-top: var(--s-2);

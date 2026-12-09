@@ -353,7 +353,10 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   margin-top: auto;
 }
 
+/* `--bg` turns orange too, so anything that inverts itself (dark fill, page-colored words)
+   stays readable on the plate. */
 .is-accent {
+  --bg: var(--brand);
   --ink: var(--on-brand);
   --text: var(--on-brand);
   --muted: var(--on-brand);
@@ -377,6 +380,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
 
 /* A bubble opened from an orange plate goes back to the page's own colors. */
 .is-accent .bubble {
+  --bg: #000000;
   --ink: #f5f5f7;
   --text: #d2d2d7;
   --muted: #a1a1a6;
@@ -499,6 +503,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
 }
 
 .arrow-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -517,6 +522,13 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   border-right: 1.5px solid currentColor;
   transform: rotate(45deg);
   transition: transform var(--t-hover) var(--ease);
+}
+
+/* A taller target than the small letters, for fingers. */
+.arrow-link::before {
+  content: '';
+  position: absolute;
+  inset: -0.875rem -0.25rem;
 }
 
 .arrow-link:hover {

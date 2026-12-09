@@ -86,6 +86,7 @@ const jsonLd = {
         }
         [data-tabs] [role='tablist'],
         [data-tabs] .steps,
+        [data-tabs] .tabs-bar-count,
         [data-rail-controls],
         [data-marquee-toggle],
         [data-roadmap] .filter,
@@ -107,7 +108,7 @@ const jsonLd = {
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
     <div id="top"></div>
-    <Header home={home} />
+    <Header home={home} current={path.startsWith('/research') ? 'research' : undefined} />
     <!-- The reading on the left edge of wide screens. It repeats what the page already says,
          so it is hidden from screen readers. -->
     <div class="hud" data-hud aria-hidden="true">
