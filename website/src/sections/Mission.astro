@@ -1,0 +1,187 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Section from '../components/Section.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Section id="mission" tone="bg" accent="teal" labelledBy="mission-title">
+  <p class="kicker">Why we build it</p>
+  <h2 id="mission-title">Privacy for every innovator, not just big tech.</h2>
+
+  <div class="mission-grid">
+    <div class="mv">
+      <div class="mv-col is-mission is-lift" data-reveal>
+        <p class="kicker">Mission</p>
+        <p class="mv-lead">Verifiable privacy for every innovator, not just big tech.</p>
+        <details class="more">
+          <summary>Full mission statement</summary>
+          <blockquote class="mv-text" data-copy-exempt>
+            At Obscura, we empower individuals and innovators with cutting-edge, mathematically verifiable privacy
+            solutions. Our approach integrates differential privacy, federated learning, and homomorphic encryption to
+            ensure personal data remains secure while enabling ethical AI innovation.
+          </blockquote>
+        </details>
+      </div>
+      <div class="mv-col is-vision is-lift accent-blue" data-reveal style="--reveal-delay: 90ms">
+        <p class="kicker">Vision</p>
+        <p class="mv-lead">AI and privacy, no longer in tension.</p>
+        <details class="more">
+          <summary>Full vision statement</summary>
+          <blockquote class="mv-text" data-copy-exempt>
+            We envision a future where advanced AI and uncompromised privacy coexist harmoniously. Our goal is to create
+            a world where transparency, accountability, and ethical innovation form the bedrock of digital interactions,
+            fostering trust in technology.
+          </blockquote>
+        </details>
+      </div>
+    </div>
+
+    <div class="mission-side">
+      <dl class="principles">
+        <div class="icon-item accent-teal">
+          <span class="icon-tile"><Icon name="gift" /></span>
+          <div>
+            <dt>Free</dt>
+            <dd>No license fees, so cost is never a reason to skip privacy.</dd>
+          </div>
+        </div>
+        <div class="icon-item accent-blue">
+          <span class="icon-tile"><Icon name="globe" /></span>
+          <div>
+            <dt>Portable</dt>
+            <dd>Works in any training pipeline, in any country.</dd>
+          </div>
+        </div>
+        <div class="icon-item accent-green">
+          <span class="icon-tile"><Icon name="verify" /></span>
+          <div>
+            <dt>Verifiable</dt>
+            <dd>A proven limit you can recheck, not a promise.</dd>
+          </div>
+        </div>
+      </dl>
+
+      <ul class="context">
+        <li class="icon-item accent-clay">
+          <span class="icon-tile is-small"><Icon name="building" size={20} /></span>
+          <p>
+            <strong>Already in use</strong> at Google, Apple, Microsoft and the U.S. Census Bureau. Missing: a free,
+            integrated version for everyone else.
+          </p>
+        </li>
+        <li class="icon-item accent-clay">
+          <span class="icon-tile is-small"><Icon name="chart" size={20} /></span>
+          <p>
+            <strong>A growing market:</strong> differential privacy is projected to grow from $1.8B (2025) to $6.27B (2030),
+            about 28.4% a year.
+            <span class="source">Source: The Business Research Company, March 2026.</span>
+          </p>
+        </li>
+      </ul>
+    </div>
+  </div>
+</Section>
+
+<style>
+  h2 {
+    max-width: 22ch;
+    margin-top: var(--s-1);
+  }
+  /* Phones: one column. From 900 px: the mission and vision cards on the left, the three
+     principles and the two context notes on the right. */
+  .mission-grid {
+    margin-top: var(--s-5);
+    display: grid;
+    gap: var(--s-5);
+  }
+  .mv {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+  .mv-col {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    padding: var(--s-3);
+    border-radius: var(--r-panel);
+    border: 1px solid var(--line);
+  }
+  .mv-col.is-mission {
+    background: var(--sand);
+    border-color: var(--sand-line);
+  }
+  .mv-col.is-vision {
+    background: var(--blue-tint);
+    border-color: #d5e2fb;
+  }
+  .mv-lead {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .mv-col .kicker {
+    margin-bottom: -0.5rem;
+  }
+  .mv-col .more > summary {
+    color: var(--accent);
+  }
+  .mv-text {
+    margin: 0;
+    color: var(--text);
+    border-left: 2px solid var(--accent);
+    padding-left: var(--s-2);
+  }
+  .mission-side {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .principles {
+    margin: 0;
+    display: grid;
+    gap: var(--s-3);
+  }
+  .principles dt {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .principles dd {
+    margin: 0.25rem 0 0;
+    color: var(--text);
+    font-size: var(--fs-body);
+  }
+  .context {
+    list-style: none;
+    display: grid;
+    gap: var(--s-2);
+    color: var(--text);
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-3);
+  }
+  .context p {
+    font-size: var(--fs-small);
+  }
+  .context .icon-tile {
+    margin-top: 0.125rem;
+  }
+  .context .source {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: var(--fs-small);
+  }
+  @media (min-width: 900px) {
+    .mission-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--s-8);
+      align-items: start;
+    }
+  }
+</style>

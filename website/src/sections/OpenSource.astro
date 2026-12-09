@@ -1,0 +1,395 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import { Picture, getImage } from 'astro:assets';
+import Section from '../components/Section.astro';
+import Tabs from '../components/Tabs.astro';
+import Rail from '../components/Rail.astro';
+import GitHubMark from '../components/GitHubMark.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../lib/site';
+import overview from '../data/technical-overview.json';
+import mathDoc from '../data/math-and-models.json';
+
+const blob = (path: string) => `${SITE.github}/blob/main/${path}`;
+const pdfMeta = `PDF, ${overview.pages} pages, ${Math.round(overview.bytes / 1024)} KB`;
+const mathMeta = `PDF, ${mathDoc.pages} pages, ${(mathDoc.bytes / 1024 / 1024).toFixed(1)} MB`;
+
+// Terminal captures made by `npm run screens` (scripts/screens/render.mjs). The
+// test-suite capture is optional, so every image is looked up rather than imported.
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/screens/*.png', { eager: true });
+const screen = (name: string) => Object.entries(files).find(([p]) => p.endsWith(`/${name}.png`))?.[1]?.default;
+const shots = [
+  {
+    name: 'privacy-report-summary',
+    alt: 'Terminal output of print(result.report.summary()). Privacy unit: one record. Total budget for the whole run: epsilon 1, delta 1e-05. Spent: epsilon 0.9996, within budget, cross-checked at 0.9961 and 1.108. Worst case for an attacker guessing whether a record was used, as true-positive rate minus false-positive rate: at most 9.8% against these releases, 46.2% for any method with this budget. Spend per participant: north 0.9995, south 0.9996, east 0.9994. Then who is protected from whom, and a list of what the report does not cover.',
+    caption:
+      "The privacy report from the README's first example: three participants, made-up data, one budget of ε = 1 for the whole run.",
+  },
+  {
+    name: 'privacy-report-verify',
+    alt: 'Terminal output. obscuradp report verify privacy_report.json prints: consistent, epsilon 0.999574 recomputed from the recorded releases of 3 scopes. Run on a copy whose stated total was changed to 0.5 by hand, it prints NOT CONSISTENT: the report states 0.5, but its recorded releases give 0.99957393.',
+    caption:
+      'Anyone can recompute the total from the report. A copy with a hand-edited total is caught.',
+  },
+  {
+    name: 'test-suite-summary',
+    alt: 'Terminal output of pytest on the fast test suite: rows of dots for passing tests up to 100%, two tests skipped because the optional packages sklearn and pandas were not installed, and the summary line 720 passed, 2 skipped, 147 deselected.',
+    caption:
+      'The fast test suite: 720 passed, 2 skipped (optional packages missing). Tests run offline; slow ones run nightly.',
+  },
+]
+  .map((s) => ({ ...s, src: screen(s.name) }))
+  .filter((s): s is typeof s & { src: ImageMetadata } => Boolean(s.src));
+// Full-size versions for "open full size", since the text is small on phones.
+const full = await Promise.all(shots.map((s) => getImage({ src: s.src, format: 'webp', width: s.src.width })));
+const screens = shots.map((s, i) => ({ ...s, full: full[i].src }));
+
+// The documents, as cards in a row that scrolls sideways.
+const docs: { title: string; href: string; meta: string; text: string; download?: boolean; accent: string }[] = [
+  {
+    title: 'Technical overview',
+    href: overview.file,
+    meta: pdfMeta,
+    text: 'What the system does, the threat model, the privacy report, measured results with their conditions, limits and install steps.',
+    download: true,
+    accent: 'blue',
+  },
+  {
+    title: 'The mathematics and the models',
+    href: mathDoc.file,
+    meta: mathMeta,
+    text: 'The reasoning behind every number: privacy definition, budget counting, secure sum, attacker bound and the four models.',
+    download: true,
+    accent: 'teal',
+  },
+  {
+    title: 'User guide',
+    href: blob('docs/guide/index.md'),
+    meta: 'On GitHub',
+    text: 'Choosing a privacy budget, what is not protected, two recipes, and a kit for partners.',
+    accent: 'clay',
+  },
+  {
+    title: 'Results at a glance',
+    href: blob('docs/RESULTS_OVERVIEW.md'),
+    meta: 'On GitHub',
+    text: 'What protection cost, what the attack tests found and how large the messages are, side by side.',
+    accent: 'green',
+  },
+  {
+    title: 'Threat model',
+    href: blob('docs/THREAT_MODEL.md'),
+    meta: 'On GitHub',
+    text: 'Who is protected from whom, and what is out of scope.',
+    accent: 'blue',
+  },
+  {
+    title: 'Internal audit of the research code',
+    href: blob('docs/AUDIT.md'),
+    meta: 'On GitHub',
+    text: 'What was wrong in the first research code, and the fix for each finding.',
+    accent: 'teal',
+  },
+  {
+    title: 'How to cite',
+    href: blob('CITATION.cff'),
+    meta: 'CITATION.cff on GitHub',
+    text: 'Dinker, A. Obscura DP: federated learning with a total privacy budget and a checkable privacy report.',
+    accent: 'clay',
+  },
+  {
+    title: 'License',
+    href: blob('LICENSE'),
+    meta: 'Apache 2.0',
+    text: 'Use, change and share the code, including commercially.',
+    accent: 'green',
+  },
+];
+
+const tabs = [{ label: 'What is open' }, { label: 'Install' }, ...(screens.length ? [{ label: 'What a run prints' }] : []), { label: 'Documents' }];
+const docsSlot = `tab-${tabs.length - 1}`;
+---
+
+<Section id="open-source" tone="bg" labelledBy="open-source-title" class="open-source">
+  <div class="os-head">
+    <p class="kicker">The code</p>
+    <h2 id="open-source-title">Open source. Check it yourself.</h2>
+    <p class="lede">
+      The library, the research code and this website are on GitHub under Apache 2.0. Run it and recompute the
+      numbers it prints.
+    </p>
+    <div class="os-actions">
+      <a href={SITE.github} class="btn btn-primary" rel="noopener">
+        <GitHubMark size={18} />
+        <span>View the code on GitHub</span>
+      </a>
+      <a href={overview.file} class="btn btn-outline" download>
+        <span>Download the technical overview</span>
+      </a>
+    </div>
+    <p class="os-meta">Technical overview: {pdfMeta}.</p>
+  </div>
+
+  <div class="os-tabs">
+    <Tabs id="open-source-tabs" variant="pills" label="Open source" tabs={tabs}>
+      <div slot="tab-0" class="os-grid">
+        <div class="os-col">
+          <h3>What is open</h3>
+          <ul class="rows open-list">
+            <li class="icon-item accent-blue">
+              <span class="icon-tile"><Icon name="code" /></span>
+              <span>
+                <strong class="icon-item-title">The library, <code>obscuradp</code></strong>
+                <span class="icon-item-text">
+                  Private training under one total budget, three ways to add noise, a secure sum and a recomputable report.
+                </span>
+              </span>
+            </li>
+            <li class="icon-item accent-teal">
+              <span class="icon-tile"><Icon name="flask" /></span>
+              <span>
+                <strong class="icon-item-title">The research code</strong>
+                <span class="icon-item-text">
+                  The three paper replications and their pipeline, kept unchanged as the reference the library is checked
+                  against.
+                </span>
+              </span>
+            </li>
+            <li class="icon-item accent-clay">
+              <span class="icon-tile"><Icon name="monitor" /></span>
+              <span>
+                <strong class="icon-item-title">This website</strong>
+                <span class="icon-item-text">Astro source, with every chart drawn from the stored experiment results.</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="status" role="note" aria-labelledby="os-status-title">
+          <p id="os-status-title"><strong>Where it stands</strong></p>
+          <ul class="status-list">
+            <li>
+              <Icon name="status-progress" size={18} />
+              <span>Under construction and <strong>not on PyPI yet</strong>. Install it from source.</span>
+            </li>
+            <li>
+              <Icon name="alert" size={18} />
+              <span>The code has <strong>not been independently audited</strong>.</span>
+            </li>
+            <li>
+              <Icon name="alert" size={18} />
+              <span>
+                The research folders are for reference only. An{' '}
+                <a href={blob('docs/AUDIT.md')} rel="noopener">internal audit</a> found that their privacy numbers do not
+                mean what a reader would assume.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div slot="tab-1" class="install">
+        <div class="os-col">
+          <h3>Install from source</h3>
+          <p class="small">Requires Python 3.11 or newer.</p>
+          <pre><code>git clone https://github.com/aaydinks/ObscuraDP.git</code></pre>
+          <pre><code>cd ObscuraDP && bash tools/bootstrap.sh</code></pre>
+          <details class="more">
+            <summary>What the script does, or install by hand</summary>
+            <p>
+              The script creates <code>.venv</code>, installs a CPU-only build of PyTorch when it can reach the download
+              server, and installs the package with its development tools. To do it by hand:
+            </p>
+            <pre><code>python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"</code></pre>
+          </details>
+        </div>
+        <div class="os-col">
+          <h3>Then check a report</h3>
+          <p class="small">
+            Run the <a href={`${SITE.github}#a-first-example`} rel="noopener">first example in the README</a> and check
+            its report:
+          </p>
+          <pre><code>obscuradp report verify privacy_report.json</code></pre>
+        </div>
+      </div>
+
+      {
+        screens.length > 0 && (
+          <div slot="tab-2" class="shots">
+            <h3>What a run prints</h3>
+            <p class="small shots-note">
+              Real output of the README's first example, on made-up data. Select an image to enlarge it.
+            </p>
+            <Rail label="Terminal screenshots" itemWidth="34rem" class="shots-rail">
+              {screens.map((s) => (
+                <li>
+                  <figure class="shot">
+                    <a href={s.full} class="shot-link" aria-label={`Open full size: ${s.caption}`}>
+                      <Picture src={s.src} alt={s.alt} widths={[560, 760, 1120, 1520]} sizes="(min-width: 700px) 544px, 84vw" formats={['avif', 'webp']} loading="lazy" decoding="async" class="shot-img" />
+                    </a>
+                    <figcaption class="caption">{s.caption}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </Rail>
+          </div>
+        )
+      }
+
+      <div slot={docsSlot} class="docs">
+        <h3>Technical documents</h3>
+        <Rail label="Technical documents" itemWidth="17rem" class="docs-rail">
+          {
+            docs.map((d) => (
+              <li class:list={['doc', 'is-lift', `accent-${d.accent}`]}>
+                <a href={d.href} class="doc-title" download={d.download} rel={d.download ? undefined : 'noopener'}>
+                  {d.title}
+                </a>
+                <span class="doc-meta">{d.meta}</span>
+                <p>{d.text}</p>
+              </li>
+            ))
+          }
+        </Rail>
+      </div>
+    </Tabs>
+  </div>
+</Section>
+
+<style>
+  .os-head {
+    display: grid;
+    gap: var(--s-3);
+    max-width: 52rem;
+  }
+  /* The label sits as close to the heading as in the other sections. */
+  .os-head h2 {
+    margin-top: calc(var(--s-1) - var(--s-3));
+  }
+  .os-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .os-meta,
+  .small {
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .os-meta {
+    margin-top: calc(var(--s-1) * -1);
+  }
+  .os-tabs {
+    margin-top: var(--s-5);
+  }
+  .os-grid,
+  .install {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .os-col {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    min-width: 0;
+  }
+  .os-col h3 {
+    margin-bottom: var(--s-1);
+  }
+  .open-list > li {
+    padding: var(--s-2) 0;
+  }
+  .open-list .icon-item-text {
+    font-size: var(--fs-body);
+  }
+  .status {
+    align-self: start;
+    padding: var(--s-3);
+    background: var(--sand);
+    border: 1px solid var(--sand-line);
+    border-left: 4px solid var(--status-progress-accent);
+    border-radius: var(--r-panel);
+  }
+  .status-list {
+    list-style: none;
+    margin-top: var(--s-1);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .status-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+    font-size: var(--fs-body);
+  }
+  .status-list :global(.icon) {
+    margin-top: 0.2em;
+    color: var(--status-progress);
+  }
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .shots-note {
+    margin-top: var(--s-1);
+  }
+  :global(#open-source .shots-rail),
+  :global(#open-source .docs-rail) {
+    margin-top: var(--s-3);
+  }
+  .shot {
+    margin: 0;
+    min-width: 0;
+  }
+  .shot-link {
+    display: block;
+    border-radius: 10px;
+  }
+  .shot-link :global(img),
+  .shot-img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
+  }
+  .shot figcaption {
+    margin-top: var(--s-2);
+    font-size: var(--fs-small);
+  }
+  /* One card per document, its accent on the left edge. */
+  .doc {
+    display: grid;
+    gap: 0.375rem;
+    align-content: start;
+    padding: var(--s-3);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--r-panel);
+  }
+  .doc-title {
+    font-weight: 600;
+    font-size: calc(var(--fs-body) * 1.05);
+    line-height: 1.3;
+  }
+  .doc-meta {
+    font-size: var(--fs-small);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .doc p {
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+  @media (min-width: 900px) {
+    .os-grid {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: var(--s-8);
+    }
+    .install {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: var(--s-8);
+    }
+  }
+</style>
