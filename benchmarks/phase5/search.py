@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The search for a learning rate and a clipping norm, as the written plan fixes it (section 5).
 

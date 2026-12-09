@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Photo credits. Fill in photographer, URLs and license when the photos are added
 // to src/assets/photos/ (photo-a.jpg, photo-b.jpg) and mirror them in CREDITS.md.

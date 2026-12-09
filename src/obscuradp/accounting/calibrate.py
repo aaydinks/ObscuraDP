@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Finding the noise level that fits a total privacy budget.
 

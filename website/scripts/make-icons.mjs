@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Fallback icons from the placeholder mark (used until the real logo mark is
 // supplied; extract-brand.py overwrites these). Writes public/favicon.svg,

@@ -195,5 +195,5 @@ npm run screenshots
 
 Lighthouse (mobile) targets 95 or higher in Performance, Accessibility, Best Practices and SEO on `/` and `/research`.
 
-<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

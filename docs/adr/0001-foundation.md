@@ -23,5 +23,5 @@ machines is a configuration change.
   report for the same configuration (S19).
 - If time runs out, the adapter is late in the cut order, and dropping it needs the owner's consent.
 
-<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

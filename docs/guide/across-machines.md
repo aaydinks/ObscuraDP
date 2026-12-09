@@ -91,5 +91,5 @@ nothing anywhere, so loading `obscuradp.flower` switches that off before Flower 
 `flower.telemetry_is_off()` says whether it is off in the running program, and `obscuradp doctor`
 checks it where Flower is installed.
 
-<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

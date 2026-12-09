@@ -97,5 +97,5 @@ that carries the mitigation. Review this file at every gate.
   as "unsupported on this platform", do not block the core.
 - Timing pilot more than twice the estimate: apply the cut order before running anything else.
 
-<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

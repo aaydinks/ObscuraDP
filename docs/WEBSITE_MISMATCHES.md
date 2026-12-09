@@ -143,5 +143,5 @@ cd website && npm run test:e2e
 
 If the headline changes, re-render the share image with `npm run og`.
 
-<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

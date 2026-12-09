@@ -80,5 +80,5 @@ the server, and that the secure sum was simulated in this run.
 - **Across real machines** this plan is not available yet: the Flower adapter runs the default plan
   only ([Across real machines](across-machines.md)).
 
-<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

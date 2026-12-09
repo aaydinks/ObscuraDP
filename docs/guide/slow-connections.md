@@ -77,5 +77,5 @@ print('sent once, at the start:', int(masked['setup_bytes']), 'bytes')
   often will lose rounds.
 - Downloads are not made smaller: every participant receives the whole model in every round.
 
-<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

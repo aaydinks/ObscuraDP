@@ -51,5 +51,5 @@ points of this page under "Not covered by this report".
 - Hand out the [privacy label](partner-kit.md) with a model, so that whoever receives it knows what
   was promised and what was not.
 
-<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

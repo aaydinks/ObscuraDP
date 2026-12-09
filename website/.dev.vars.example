@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 # Copy to .dev.vars for local development (`npm run preview`). Never commit .dev.vars.
 # Cloudflare's public Turnstile test keys: the widget always passes, siteverify always succeeds.
