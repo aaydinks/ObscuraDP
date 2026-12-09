@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Build-time SVG chart helpers. Every chart on the site is assembled from these
-// so the style stays identical: 1px gridlines, mono ticks, direct labels.
+// so the style stays identical: 1px gridlines, small sans ticks, direct labels. Colors
+// come from the chart classes in base.css, never from the markup, so a chart reads the same on
+// the black page, on a panel and in print.
 import { scaleLinear, scaleLog, scaleBand, scalePoint } from 'd3-scale';
 import { line as d3line, area as d3area, curveMonotoneX, curveLinear } from 'd3-shape';
 
@@ -120,6 +122,29 @@ export function fmtLog(v: number): string {
   if (v >= 1e3) return `${v / 1e3}K`;
   if (v >= 1) return `${v}`;
   return `${v}`;
+}
+
+/** The shape of a point mark. Series that share a chart get different shapes, so color is
+ *  never the only way to tell them apart: the accent series is round, the ink series square
+ *  and the gray series a diamond. */
+export type MarkShape = 'circle' | 'square' | 'diamond';
+
+export const SHAPE_FOR: Record<string, MarkShape> = { brand: 'circle', soft: 'circle', ink: 'square', gray: 'diamond' };
+
+/** Path of one point mark centered on (cx, cy). `r` is the radius of the round mark; the
+ *  square and the diamond are sized to look about as heavy. */
+export function markPath(shape: MarkShape, cx: number, cy: number, r: number): string {
+  const x = r2(cx);
+  const y = r2(cy);
+  if (shape === 'square') {
+    const s = r2(r * 0.88);
+    return `M${r2(x - s)},${r2(y - s)}h${r2(2 * s)}v${r2(2 * s)}h${r2(-2 * s)}Z`;
+  }
+  if (shape === 'diamond') {
+    const d = r2(r * 1.25);
+    return `M${x},${r2(y - d)}L${r2(x + d)},${y}L${x},${r2(y + d)}L${r2(x - d)},${y}Z`;
+  }
+  return `M${r2(x - r)},${y}a${r},${r} 0 1,0 ${r2(2 * r)},0a${r},${r} 0 1,0 ${r2(-2 * r)},0Z`;
 }
 
 /** Data attributes used by the shared tooltip script. */

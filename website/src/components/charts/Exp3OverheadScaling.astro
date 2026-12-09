@@ -2,9 +2,11 @@
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 3: encryption overhead grows in a straight line with model size.
-// Log-log axes, six models from SmallCNN to ViT-B/16.
+// Log-log axes, six models from SmallCNN to ViT-B/16. Encrypted is the solid orange line with
+// round marks, plaintext the dashed ink line with square marks. The dashed line fades in rather
+// than drawing itself, because the drawing trick uses the dash pattern.
 import Figure from '../Figure.astro';
-import { frame, scaleLog, r2, linePath, logTicks, dataTable } from '../../lib/chart';
+import { frame, scaleLog, r2, linePath, logTicks, markPath, dataTable } from '../../lib/chart';
 import data from '../../data/exp3-overhead.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
 import { compactNumber } from '../../lib/format';
@@ -12,8 +14,9 @@ import { compactNumber } from '../../lib/format';
 interface Props {
   measure?: 'time' | 'bytes';
   id?: string;
+  fig?: string;
 }
-const { measure = 'time', id = `fig-exp3-scaling-${measure}` } = Astro.props;
+const { measure = 'time', id = `fig-exp3-scaling-${measure}`, fig } = Astro.props;
 
 const rows = data.rows;
 const f = frame(600, 340, { top: 20, right: 90, bottom: 48, left: 60 });
@@ -76,6 +79,8 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
 
 <Figure
   id={id}
+  fig={fig}
+  tag="Experiment 3"
   title={isTime ? 'Encryption time per round grows linearly with model size' : 'Encrypted messages are about 14.4× larger at every size'}
   caption={isTime
     ? 'Log-log axes. CKKS with pure-Python TenSEAL on CPU, five clients.'
@@ -104,14 +109,14 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
         ))
       }
       <line class="axis-line" x1="0" x2={f.innerW} y1={f.innerH} y2={f.innerH} />
-      <path class="draw-line stroke-ink" d={linePath(plainPts)} fill="none" stroke-width="1.5" stroke-dasharray="4 4" />
+      <path class="draw-fade stroke-ink" d={linePath(plainPts)} fill="none" stroke-width="1.5" stroke-dasharray="4 4" />
       <path class="draw-line stroke-brand" d={linePath(hePts)} fill="none" stroke-width="2" />
       {
         rows.map((r, i) => (
           <g class="draw-fade">
-            <circle class="fill-ink" cx={r2(plainPts[i][0])} cy={r2(plainPts[i][1])} r="4" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, plaintext: ${isTime ? `${plainVals[i].toFixed(3)} s` : `${plainVals[i].toFixed(1)} MB`}`} />
-            <circle class="fill-brand" cx={r2(hePts[i][0])} cy={r2(hePts[i][1])} r="5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
-            <text class="tick fill-ink" x={r2(hePts[i][0]) + labelOffsets[r.model][0]} y={r2(hePts[i][1]) + labelOffsets[r.model][1]} text-anchor={labelOffsets[r.model][0] < 0 ? 'end' : 'start'} dy="0.32em">
+            <path class="fill-ink mark-halo" d={markPath('square', plainPts[i][0], plainPts[i][1], 4)} stroke-width="1.5" data-tip={`${r.model}, plaintext: ${isTime ? `${plainVals[i].toFixed(3)} s` : `${plainVals[i].toFixed(1)} MB`}`} />
+            <path class="fill-brand mark-halo" d={markPath('circle', hePts[i][0], hePts[i][1], 5)} stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
+            <text class="tick fill-ink halo" x={r2(hePts[i][0]) + labelOffsets[r.model][0]} y={r2(hePts[i][1]) + labelOffsets[r.model][1]} text-anchor={labelOffsets[r.model][0] < 0 ? 'end' : 'start'} dy="0.32em">
               {r.model}
             </text>
           </g>
@@ -134,10 +139,10 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
   >
     <g>
       <line class="stroke-brand" x1="4" x2="26" y1="13" y2="13" stroke-width="2" />
-      <circle class="fill-brand" cx="15" cy="13" r="4.5" stroke="#fff" stroke-width="1.5" />
+      <path class="fill-brand mark-halo" d={markPath('circle', 15, 13, 4.5)} stroke-width="1.5" />
       <text class="series-label fill-brand" x="32" y="13" dy="0.35em">Encrypted</text>
       <line class="stroke-ink" x1="150" x2="172" y1="13" y2="13" stroke-width="1.5" stroke-dasharray="4 4" />
-      <circle class="fill-ink" cx="161" cy="13" r="3.5" stroke="#fff" stroke-width="1.5" />
+      <path class="fill-ink mark-halo" d={markPath('square', 161, 13, 3.5)} stroke-width="1.5" />
       <text class="series-label fill-ink" x="178" y="13" dy="0.35em">Plaintext</text>
     </g>
     <g transform={`translate(${c.margin.left},${c.margin.top})`}>
@@ -159,15 +164,15 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
         ))
       }
       <line class="axis-line" x1="0" x2={c.innerW} y1={c.innerH} y2={c.innerH} />
-      <path class="draw-line stroke-ink" d={linePath(cPlainPts)} fill="none" stroke-width="1.5" stroke-dasharray="4 4" />
+      <path class="draw-fade stroke-ink" d={linePath(cPlainPts)} fill="none" stroke-width="1.5" stroke-dasharray="4 4" />
       <path class="draw-line stroke-brand" d={linePath(cHePts)} fill="none" stroke-width="2" />
       {
         rows.map((r, i) => {
           const at = letterAt[r.model] ?? letterAbove;
           return (
             <g class="draw-fade">
-              <circle class="fill-ink" cx={r2(cPlainPts[i][0])} cy={r2(cPlainPts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, plaintext: ${isTime ? `${plainVals[i].toFixed(3)} s` : `${plainVals[i].toFixed(1)} MB`}`} />
-              <circle class="fill-brand" cx={r2(cHePts[i][0])} cy={r2(cHePts[i][1])} r="4.5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
+              <path class="fill-ink mark-halo" d={markPath('square', cPlainPts[i][0], cPlainPts[i][1], 3.5)} stroke-width="1.5" data-tip={`${r.model}, plaintext: ${isTime ? `${plainVals[i].toFixed(3)} s` : `${plainVals[i].toFixed(1)} MB`}`} />
+              <path class="fill-brand mark-halo" d={markPath('circle', cHePts[i][0], cHePts[i][1], 4.5)} stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
               <text class="series-label fill-ink halo" x={r2(cHePts[i][0]) + at.dx} y={r2(cHePts[i][1]) + at.dy} text-anchor={at.anchor} dy="0.32em">
                 {letters[i]}
               </text>

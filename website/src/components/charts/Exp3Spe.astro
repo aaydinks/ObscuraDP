@@ -1,11 +1,18 @@
 ---
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Experiment 3: selective parameter encryption. Cost against the encrypted share.
+// Experiment 3: selective parameter encryption. Cost against the encrypted share. ResNet-18 is
+// the orange line with round marks, ResNet-50 ink with square marks, and LSTM a dashed gray line
+// with diamonds.
 import Figure from '../Figure.astro';
-import { frame, scaleLinear, r2, linePath, dataTable } from '../../lib/chart';
+import { frame, scaleLinear, r2, linePath, markPath, SHAPE_FOR, dataTable } from '../../lib/chart';
 import data from '../../data/exp3-spe.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
+
+interface Props {
+  fig?: string;
+}
+const { fig } = Astro.props;
 
 type Sweep = { p: number; he_ms: number; payload_bytes: number };
 type Model = { n_params: number; sweep: Sweep[] };
@@ -23,9 +30,14 @@ const yT = scaleLinear().domain([0, Math.ceil(maxTime / 5) * 5]).range([f.innerH
 const yB = scaleLinear().domain([0, Math.ceil(maxBytes / 500) * 500]).range([f.innerH, 0]);
 const tTicks = yT.ticks(4);
 const bTicks = yB.ticks(4);
-// Lines and dots use these; LSTM's line is light gray, but its text label stays dark.
+// Lines and marks use these. LSTM's line is gray, which is too faint for words, so its name is
+// set in the muted text color. Its line is dashed; a dashed line fades in instead of drawing
+// itself, because the drawing trick uses the dash pattern.
 const styles: Record<string, string> = { LSTM: 'gray', 'ResNet-18': 'brand', 'ResNet-50': 'ink' };
 const labelStyle = (n: string) => (styles[n] === 'gray' ? 'muted' : styles[n]);
+const dashOf = (n: string) => (styles[n] === 'gray' ? '5 4' : undefined);
+const drawOf = (n: string) => (dashOf(n) ? 'draw-fade' : 'draw-line');
+const shapeOf = (n: string) => SHAPE_FOR[styles[n]];
 
 const table = dataTable({
   caption: 'Selective encryption cost by encrypted share',
@@ -55,6 +67,8 @@ const keyX = [4, 88, 208];
 
 <Figure
   id="fig-exp3-spe"
+  fig={fig}
+  tag="Experiment 3"
   title="Encrypting only the most sensitive share of parameters"
   caption={`Both fall with the encrypted share. ResNet-18 at 25%: ${(r18[4].he_ms / 1000).toFixed(2)} s to ${(r18[1].he_ms / 1000).toFixed(2)} s, ${(r18[4].payload_bytes / 1e6).toFixed(0)} MB to ${(r18[1].payload_bytes / 1e6).toFixed(0)} MB.`}
   notes="Left: encrypt plus aggregate time per round. Right: per-client upload. Upload falls less than time because the unencrypted 75% still ships."
@@ -87,11 +101,11 @@ const keyX = [4, 88, 208];
             const last = pts[pts.length - 1];
             return (
               <g>
-                <path class={`draw-line stroke-${styles[n]}`} d={linePath(pts)} fill="none" stroke-width={n === 'ResNet-18' ? 2 : 1.5} />
+                <path class={`${drawOf(n)} stroke-${styles[n]}`} d={linePath(pts)} fill="none" stroke-width={n === 'ResNet-18' ? 2 : 1.5} stroke-dasharray={dashOf(n)} />
                 {models[n].sweep.map((s, i) => (
-                  <circle class={`draw-fade fill-${styles[n]}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${n}, ${Math.round(s.p * 100)}% encrypted: ${panel.fmt(panel.pick(s))}`} />
+                  <path class={`draw-fade fill-${styles[n]} mark-halo`} d={markPath(shapeOf(n), pts[i][0], pts[i][1], 3.5)} stroke-width="1.5" data-tip={`${n}, ${Math.round(s.p * 100)}% encrypted: ${panel.fmt(panel.pick(s))}`} />
                 ))}
-                <text class={`tick fill-${labelStyle(n)}`} x={r2(last[0]) + 8} y={r2(last[1])} dy="0.32em">
+                <text class={`tick fill-${labelStyle(n)} halo`} x={r2(last[0]) + 8} y={r2(last[1])} dy="0.32em">
                   {n}
                 </text>
               </g>
@@ -118,8 +132,8 @@ const keyX = [4, 88, 208];
       {
         names.map((n, ni) => (
           <g>
-            <line class={`stroke-${styles[n]}`} x1={keyX[ni]} x2={keyX[ni] + 20} y1="13" y2="13" stroke-width={n === 'ResNet-18' ? 2 : 1.5} />
-            <circle class={`fill-${styles[n]}`} cx={keyX[ni] + 10} cy="13" r="3.5" stroke="#fff" stroke-width="1.5" />
+            <line class={`stroke-${styles[n]}`} x1={keyX[ni]} x2={keyX[ni] + 20} y1="13" y2="13" stroke-width={n === 'ResNet-18' ? 2 : 1.5} stroke-dasharray={dashOf(n)} />
+            <path class={`fill-${styles[n]} mark-halo`} d={markPath(shapeOf(n), keyX[ni] + 10, 13, 3.5)} stroke-width="1.5" />
             <text class={`value-label fill-${labelStyle(n)}`} x={keyX[ni] + 26} y="13" dy="0.35em">
               {n}
             </text>
@@ -153,9 +167,9 @@ const keyX = [4, 88, 208];
               const pts = models[n].sweep.map((s) => [cx(s.p), y(panel.pick(s))] as [number, number]);
               return (
                 <g>
-                  <path class={`draw-line stroke-${styles[n]}`} d={linePath(pts)} fill="none" stroke-width={n === 'ResNet-18' ? 2 : 1.5} />
+                  <path class={`${drawOf(n)} stroke-${styles[n]}`} d={linePath(pts)} fill="none" stroke-width={n === 'ResNet-18' ? 2 : 1.5} stroke-dasharray={dashOf(n)} />
                   {models[n].sweep.map((s, i) => (
-                    <circle class={`draw-fade fill-${styles[n]}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${n}, ${Math.round(s.p * 100)}% encrypted: ${panel.fmt(panel.pick(s))}`} />
+                    <path class={`draw-fade fill-${styles[n]} mark-halo`} d={markPath(shapeOf(n), pts[i][0], pts[i][1], 3.5)} stroke-width="1.5" data-tip={`${n}, ${Math.round(s.p * 100)}% encrypted: ${panel.fmt(panel.pick(s))}`} />
                   ))}
                 </g>
               );

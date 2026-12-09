@@ -1,63 +1,178 @@
 ---
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Wraps an SVG chart with its caption, source note and a "View data" toggle.
+// Wraps an SVG chart in a ruled frame. The bar on top carries the figure's number and a short
+// name ("FIG. 07.1 / EXPERIMENT 2") and the "View data" switch; the data table opens inside the
+// frame, under the chart. The caption sits below the frame, and the method notes and the source
+// wait behind two small buttons that open them as bubbles.
+//
+// The frame takes the color the chart's outlines are drawn in (`--chart-bg`): black on the page,
+// the panel color inside a panel.
+import Bubble from './Bubble.astro';
+
 interface Props {
   id: string;
   title?: string;
   caption?: string;
-  notes?: string; // longer method notes, shown behind a "Chart notes" disclosure
+  notes?: string; // longer method notes, behind the "Chart notes" button
   source?: string; // may contain inline HTML (links)
   table: string; // HTML table string from dataTable()
   class?: string;
+  // The number in the bar, such as "Fig. 07.1". Left out where the page gives figures no numbers.
+  fig?: string;
+  // A few words after the number, such as "Experiment 2".
+  tag?: string;
   // Box width in px below which the narrow drawing in the "compact" slot replaces the wide one.
   swap?: 480 | 520 | 560;
 }
-const { id, title, caption, notes, source, table, class: cls, swap = 480 } = Astro.props;
+const { id, title, caption, notes, source, table, class: cls, fig, tag = 'Chart', swap = 480 } = Astro.props;
 // A chart may pass a second, narrow drawing for phones (see "Phone drawings" in base.css).
 const hasCompact = Astro.slots.has('compact');
+const name = fig ? `${fig} / ${tag}` : tag;
 ---
 
 <figure class:list={['figure', cls]} id={id}>
-  {title && <p class="figure-title">{title}</p>}
-  <div class:list={['figure-body', hasCompact && `chart-swap swap-${swap}`]}>
-    <slot />
-    <slot name="compact" />
+  <div class="figure-frame">
+    <div class="figure-bar">
+      <p class="figure-id">
+        {
+          fig && (
+            <>
+              <span class="figure-no">{fig}</span>
+              <span class="figure-sep" aria-hidden="true">/</span>
+            </>
+          )
+        }
+        <span>{tag}</span>
+      </p>
+      <button class="view-data" type="button" aria-expanded="false" aria-controls={`${id}-table`}>View data</button>
+    </div>
+    {title && <p class="figure-title">{title}</p>}
+    <div class:list={['figure-body', hasCompact && `chart-swap swap-${swap}`]}>
+      <slot />
+      <slot name="compact" />
+    </div>
+    <div class="figure-table" id={`${id}-table`} hidden set:html={table} />
   </div>
   <span class="figure-live visually-hidden" aria-live="polite"></span>
-  <figcaption>
-    {caption && <span class="caption">{caption}</span>}
-    {source && <span class="source" set:html={source} />}
-    {
-      notes && (
-        <details class="more figure-notes">
-          <summary>Chart notes</summary>
-          <p>{notes}</p>
-        </details>
-      )
-    }
-    <button class="view-data" type="button" aria-expanded="false" aria-controls={`${id}-table`}>
-      View data
-    </button>
-  </figcaption>
-  <div class="figure-table" id={`${id}-table`} hidden set:html={table} />
+  {
+    (caption || notes || source) && (
+      <figcaption>
+        {caption && <p class="figure-caption">{caption}</p>}
+        {(notes || source) && (
+          <div class="figure-more">
+            {notes && (
+              <Bubble id={`${id}-notes`} label="Chart notes" title={`${name}: notes`}>
+                <p>{notes}</p>
+              </Bubble>
+            )}
+            {source && (
+              <Bubble id={`${id}-source`} label="Source" title={`${name}: source`}>
+                <p set:html={source} />
+              </Bubble>
+            )}
+          </div>
+        )}
+      </figcaption>
+    )
+  }
 </figure>
 
 <style>
   .figure {
     margin: 0;
+    min-width: 0;
+  }
+  .figure-frame {
+    border: 1px solid var(--line);
+    background: var(--chart-bg, var(--bg));
+  }
+  /* The bar: number in the accent, a slash, the short name, and the data switch at the end. */
+  .figure-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 0 0 0.75rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .figure-id {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.625rem;
+    max-width: none;
+    min-width: 0;
+    color: var(--ink);
+  }
+  .figure-no {
+    color: var(--brand);
+    white-space: nowrap;
+  }
+  .figure-sep {
+    color: var(--line-strong);
+  }
+  /* "View data": quiet, gray words with a small table mark, in the corner of the bar. */
+  .view-data {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: stretch;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 0;
+    border-left: 1px solid var(--line);
+    background: none;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
+  }
+  .view-data::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.625rem;
+    border: 1px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) 0 50% / 100% 1px no-repeat;
+  }
+  .view-data:hover {
+    color: var(--ink);
+    background: var(--paper-raised);
+  }
+  .view-data[aria-expanded='true'] {
+    color: var(--ink);
+  }
+  .view-data[aria-expanded='true']::before {
+    border-color: var(--brand);
+    background-image: linear-gradient(var(--brand), var(--brand));
+  }
+  .view-data:focus-visible {
+    outline-offset: -2px;
   }
   .figure-title {
-    font-weight: 600;
+    max-width: none;
+    padding: var(--s-2) var(--s-2) 0;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.45;
     color: var(--ink);
-    font-size: var(--fs-body);
-    margin-bottom: var(--s-2);
   }
   .figure-body {
     position: relative;
+    padding: var(--s-2) 0.5rem var(--s-2);
     overflow-x: auto;
     overflow-y: hidden;
-    padding-bottom: 2px;
     contain: inline-size;
   }
   .figure-body :global(.chart) {
@@ -70,65 +185,88 @@ const hasCompact = Astro.slots.has('compact');
   .figure-body :global(.chart:focus-visible) {
     outline: 2px solid var(--brand);
     outline-offset: 4px;
-    border-radius: 4px;
+    border-radius: 0;
   }
-  .figure-body :global(.is-focused) {
+  /* The mark that the arrow keys have reached gets a ring in the ink color. */
+  .figure-body :global(.chart .is-focused),
+  .figure-body :global(.chart .is-focused .mark-halo) {
     stroke: var(--ink);
     stroke-width: 2;
   }
-  .figure-hint {
-    font-size: var(--fs-label);
-    color: var(--muted);
-    font-family: var(--font-sans);
+  .figure-body :global(.chart .is-focused text:not(.halo)) {
+    stroke: none;
   }
-  figcaption {
-    margin-top: var(--s-2);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    align-items: baseline;
-  }
-  figcaption .caption,
-  figcaption .source {
-    flex: 1 1 100%;
-  }
-  .figure-notes {
-    flex: 0 1 auto;
-  }
-  .figure-notes[open] {
-    flex-basis: 100%;
-    order: 1;
-  }
-  .figure-notes p {
-    max-width: 70ch;
-    color: var(--muted);
-  }
-  .view-data {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--muted);
-    font-family: var(--font-sans);
-    font-size: var(--fs-label);
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .view-data:hover {
-    color: var(--brand);
-  }
+  /* The data table opens inside the frame, under a rule. */
   .figure-table {
-    margin-top: var(--s-2);
     overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--r-panel);
+    border-top: 1px solid var(--line);
+    contain: inline-size;
   }
   .figure-table :global(table) {
-    font-size: var(--fs-caption);
+    font-size: var(--fs-small);
   }
   .figure-table :global(th),
   .figure-table :global(td) {
     padding: 0.5rem 0.75rem;
+  }
+  .figure-table :global(td) {
+    color: var(--text);
+  }
+  /* Row names are model and setting names, so they keep their case. */
+  .figure-table :global(tbody th) {
+    font-size: var(--fs-small);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .figure-table :global(thead th) {
+    vertical-align: bottom;
+    border-bottom-color: var(--line-strong);
+  }
+  .figure-table :global(tbody tr:last-child > *) {
+    border-bottom: 0;
+  }
+  figcaption {
+    display: grid;
+    gap: var(--s-1);
+    margin-top: 0.75rem;
+  }
+  .figure-caption {
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .figure-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+  }
+  /* In print every chart is drawn in full, also one that was never scrolled to, and the data
+     switch has nothing to do. */
+  @media print {
+    .figure-body :global(.chart .draw-bar) {
+      transform: none !important;
+    }
+    .figure-body :global(.chart .draw-line) {
+      stroke-dashoffset: 0 !important;
+    }
+    .figure-body :global(.chart .draw-fade) {
+      opacity: 1 !important;
+    }
+    .view-data {
+      display: none;
+    }
+  }
+  @media (min-width: 600px) {
+    .figure-bar {
+      padding-left: var(--s-2);
+    }
+    .view-data {
+      padding-inline: var(--s-2);
+    }
+    .figure-body {
+      padding: var(--s-2);
+    }
   }
 </style>
 

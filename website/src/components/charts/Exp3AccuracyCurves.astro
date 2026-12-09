@@ -1,20 +1,34 @@
 ---
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Experiment 3: three-way accuracy over six rounds, ResNet-18 on CIFAR-10.
+// Experiment 3: three-way accuracy over six rounds, ResNet-18 on CIFAR-10. The three lines lie
+// close together, so each has its own mark and the selective one is dashed: plaintext ink with
+// squares, full encryption orange with circles, selective gray with diamonds.
 import Figure from '../Figure.astro';
-import { frame, scaleLinear, r2, linePath, dataTable } from '../../lib/chart';
+import { frame, scaleLinear, r2, linePath, markPath, SHAPE_FOR, dataTable } from '../../lib/chart';
 import data from '../../data/exp3-accuracy.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
+
+interface Props {
+  fig?: string;
+}
+const { fig } = Astro.props;
 
 const curves = data.curves as Record<string, number[]>;
 const series = [
   { key: 'plaintext', label: 'Plaintext', cls: 'ink', dash: '' },
   { key: 'full HE', label: 'Full encryption', cls: 'brand', dash: '' },
-  { key: 'SPE (p=0.25)', label: 'Selective (25%)', cls: 'soft', dash: '' },
-];
+  { key: 'SPE (p=0.25)', label: 'Selective (25%)', cls: 'gray', dash: '5 4' },
+].map((s) => ({
+  ...s,
+  shape: SHAPE_FOR[s.cls],
+  width: s.cls === 'brand' ? 2 : 1.5,
+  // A dashed line fades in rather than drawing itself: the drawing trick uses the dash pattern.
+  draw: s.dash ? 'draw-fade' : 'draw-line',
+  text: s.cls === 'gray' ? 'muted' : s.cls,
+}));
 const rounds = curves['plaintext'].length;
-const f = frame(600, 300, { top: 16, right: 120, bottom: 44, left: 52 });
+const f = frame(630, 300, { top: 16, right: 150, bottom: 44, left: 52 });
 const x = scaleLinear().domain([1, rounds]).range([0, f.innerW]);
 const y = scaleLinear().domain([15, 45]).range([f.innerH, 0]);
 const yTicks = [15, 20, 25, 30, 35, 40, 45];
@@ -37,6 +51,8 @@ const table = dataTable({
 
 <Figure
   id="fig-exp3-accuracy"
+  fig={fig}
+  tag="Experiment 3"
   title="Accuracy is unchanged by encryption (ResNet-18, CIFAR-10, 6 rounds)"
   caption={`The three curves end within 1.4 points; the encrypted aggregate matches plaintext to within ${agreement.toExponential(1)}.`}
   notes="Axis starts at 15%. The remaining spread comes from floating-point nondeterminism in training, not from encryption. Shortened run: 6 rounds on a 5,000-image training subset."
@@ -70,11 +86,11 @@ const table = dataTable({
           const dy = si === 0 ? -8 : si === 1 ? 4 : 16;
           return (
             <g>
-              <path class={`draw-line stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.cls === 'brand' ? 2 : 1.5} />
+              <path class={`${s.draw} stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.width} stroke-dasharray={s.dash || undefined} />
               {curves[s.key].map((v, i) => (
-                <circle class={`draw-fade fill-${s.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${s.label}, round ${i + 1}: ${(v * 100).toFixed(2)}%`} />
+                <path class={`draw-fade fill-${s.cls} mark-halo`} d={markPath(s.shape, pts[i][0], pts[i][1], 3.5)} stroke-width="1.5" data-tip={`${s.label}, round ${i + 1}: ${(v * 100).toFixed(2)}%`} />
               ))}
-              <text class={`series-label fill-${s.cls === 'soft' ? 'muted' : s.cls}`} x={r2(last[0]) + 10} y={r2(last[1]) + dy} dy="0.32em">
+              <text class={`series-label fill-${s.text}`} x={r2(last[0]) + 10} y={r2(last[1]) + dy} dy="0.32em">
                 {s.label} {(curves[s.key][rounds - 1] * 100).toFixed(1)}%
               </text>
             </g>
@@ -98,9 +114,9 @@ const table = dataTable({
       {
         series.map((s, si) => (
           <g>
-            <line class={`stroke-${s.cls}`} x1="4" x2="26" y1={13 + si * 22} y2={13 + si * 22} stroke-width={s.cls === 'brand' ? 2 : 1.5} />
-            <circle class={`fill-${s.cls}`} cx="15" cy={13 + si * 22} r="4" stroke="#fff" stroke-width="1.5" />
-            <text class={`series-label fill-${s.cls === 'soft' ? 'muted' : s.cls}`} x="32" y={13 + si * 22} dy="0.35em">
+            <line class={`stroke-${s.cls}`} x1="4" x2="26" y1={13 + si * 22} y2={13 + si * 22} stroke-width={s.width} stroke-dasharray={s.dash || undefined} />
+            <path class={`fill-${s.cls} mark-halo`} d={markPath(s.shape, 15, 13 + si * 22, 4)} stroke-width="1.5" />
+            <text class={`series-label fill-${s.text}`} x="32" y={13 + si * 22} dy="0.35em">
               {s.label} {(curves[s.key][rounds - 1] * 100).toFixed(1)}%
             </text>
           </g>
@@ -131,9 +147,9 @@ const table = dataTable({
           const pts = curves[s.key].map((v, i) => [cx(i + 1), cy(v * 100)] as [number, number]);
           return (
             <g>
-              <path class={`draw-line stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.cls === 'brand' ? 2 : 1.5} />
+              <path class={`${s.draw} stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.width} stroke-dasharray={s.dash || undefined} />
               {curves[s.key].map((v, i) => (
-                <circle class={`draw-fade fill-${s.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${s.label}, round ${i + 1}: ${(v * 100).toFixed(2)}%`} />
+                <path class={`draw-fade fill-${s.cls} mark-halo`} d={markPath(s.shape, pts[i][0], pts[i][1], 3.5)} stroke-width="1.5" data-tip={`${s.label}, round ${i + 1}: ${(v * 100).toFixed(2)}%`} />
               ))}
             </g>
           );

@@ -2,8 +2,14 @@
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Average cost of a data breach, 2025 (USD millions). Numbers from the brief.
+// The global average is the gray bar it is measured against; the two larger costs are orange.
 import Figure from '../Figure.astro';
 import { frame, scaleLinear, r2, dataTable } from '../../lib/chart';
+
+interface Props {
+  fig?: string;
+}
+const { fig } = Astro.props;
 
 const rows = [
   { label: 'Global average', value: 4.44 },
@@ -34,6 +40,8 @@ const table = dataTable({
 
 <Figure
   id="fig-breach-cost"
+  fig={fig}
+  tag="Data breaches"
   title="Average cost of a data breach, 2025 (USD millions)"
   source={`Source: IBM, <em>Cost of a Data Breach Report 2025</em>, as cited in Accountable, "Healthcare Data Breach Statistics 2025".`}
   table={table}
@@ -59,7 +67,7 @@ const table = dataTable({
                 {r.label}
               </text>
               <rect
-                class:list={['draw-bar', i === 0 ? 'fill-ink' : 'fill-brand']}
+                class:list={['draw-bar', i === 0 ? 'fill-gray' : 'fill-brand']}
                 x="0"
                 y={r2(y)}
                 width={r2(x(r.value))}
@@ -100,7 +108,7 @@ const table = dataTable({
               </text>
               {ticks.map((t) => <line class="grid-line" x1={r2(cx(t))} x2={r2(cx(t))} y1={y - 3} y2={y + c.barH + 3} />)}
               <rect
-                class:list={['draw-bar', i === 0 ? 'fill-ink' : 'fill-brand']}
+                class:list={['draw-bar', i === 0 ? 'fill-gray' : 'fill-brand']}
                 x="0"
                 y={y}
                 width={r2(cx(r.value))}

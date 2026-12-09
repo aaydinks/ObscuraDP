@@ -86,7 +86,7 @@ export function initFigures(): void {
   document.querySelectorAll<SVGElement>('.chart[tabindex="0"]').forEach((svg) => {
     const marks = Array.from(svg.querySelectorAll<Element>('[data-tip]'));
     if (!marks.length) return;
-    const live = svg.parentElement?.parentElement?.querySelector<HTMLElement>('.figure-live') ?? null;
+    const live = svg.closest('figure')?.querySelector<HTMLElement>('.figure-live') ?? null;
     let idx = -1;
     const focusMark = (i: number) => {
       idx = (i + marks.length) % marks.length;
