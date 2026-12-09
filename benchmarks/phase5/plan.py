@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Checks that the written plan came first and has not been changed since.
 

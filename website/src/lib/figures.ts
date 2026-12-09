@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Client behaviour shared by every Figure: the "View data" toggle, the one-time
 // draw-in when a chart scrolls into view, and tooltips on hover and focus.

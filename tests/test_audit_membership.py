@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The attack on a whole training run (one-run method) and the auditor's self-test.
 

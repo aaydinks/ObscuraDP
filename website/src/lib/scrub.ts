@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Scroll-linked progress. An element registered here gets a number from 0 to 1 that follows
 // the page scroll, as the CSS variable `--p` and through an optional callback. One scroll

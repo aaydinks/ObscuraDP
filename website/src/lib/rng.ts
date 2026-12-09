@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Small seeded pseudo-random generator (mulberry32) so a server render and the
 // first client render draw the same numbers.

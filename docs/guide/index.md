@@ -36,5 +36,5 @@ and to try a setup on made-up rows. Do not rely on it alone to protect real peop
    result file it comes from, and a test fails when the two disagree (`benchmarks/claims/` in the
    repository).
 
-<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

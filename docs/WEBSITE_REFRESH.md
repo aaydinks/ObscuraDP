@@ -48,5 +48,5 @@ Leave the fourth pull request unmerged, or press Revert on it after merging.
 
 Build, copy rules, contrast (104 pairs), data files, 66 registered numbers, 89 browser checks.
 
-<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Page-wide motion: blocks that come into place once, numbers that count up once, headings
 // that settle out of a run of digits, a statement that lights up word by word, moves that

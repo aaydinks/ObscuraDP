@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // WCAG AA contrast check for every text/background pair the site uses.
 // Colors are read from the stylesheets, so this cannot drift from what the pages show:

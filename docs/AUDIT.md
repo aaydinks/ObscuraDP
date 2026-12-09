@@ -419,5 +419,5 @@ Port these, do not rewrite them.
 | Test patterns | `Trial 07/27/run_smoke.py` (7 checks), `Trial 07/27/verify_claims.py` (`parse_documented_verdicts`, independent references) |
 | Website charts | `website/src/lib/chart.ts`, `website/src/components/charts/Exp1RecallCurve.astro`, `Exp3OverheadScaling.astro` |
 
-<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

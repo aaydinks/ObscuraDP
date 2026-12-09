@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 # ruff: noqa: E501 - this script builds wide Markdown tables from long string literals
 """Check every stored run of the Phase 4 attack tests and build their tables.
