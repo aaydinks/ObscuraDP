@@ -1,0 +1,399 @@
+---
+// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+// A small button that opens a bubble of extra detail on top of the page, next to the button.
+// Use it for notes, conditions and lists that most readers can skip. A click outside, the
+// Escape key or the close button shuts it. On phones it opens as a sheet from the bottom edge.
+//
+// It is built on the browser's own popover, so it opens without the page script (centered on
+// the screen), and where popovers are not supported the detail simply shows in place. In print
+// the detail is printed in place.
+//
+// Put it between blocks, not inside a paragraph: the bubble is a block of its own.
+interface Props {
+  // Unique on the page.
+  id: string;
+  // The words on the button.
+  label: string;
+  // The heading inside the bubble. Defaults to the label.
+  title?: string;
+  class?: string;
+  // `chip` is a bordered pill, `link` is plain underlined words.
+  variant?: 'chip' | 'link';
+  // Widest the bubble gets, as a CSS length.
+  width?: string;
+}
+const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
+---
+
+<div class:list={['bubble-anchor', cls]}>
+  <button type="button" class:list={['bubble-btn', `is-${variant}`]} popovertarget={id} data-bubble-btn>
+    <span class="bubble-plus" aria-hidden="true"></span>
+    <span class="bubble-label">{label}</span>
+  </button>
+  <div
+    class="bubble"
+    id={id}
+    popover
+    role="dialog"
+    aria-labelledby={`${id}-title`}
+    data-bubble
+    style={width ? `--bubble-w: ${width}` : undefined}
+  >
+    <div class="bubble-head">
+      <p class="bubble-title" id={`${id}-title`}>{title ?? label}</p>
+      <button type="button" class="bubble-close" popovertarget={id} popovertargetaction="hide" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+    <div class="bubble-body">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .bubble-anchor {
+    display: inline-block;
+    max-width: 100%;
+  }
+  .bubble-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+    padding: 0 0.875rem 0 0.625rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color var(--t-hover) var(--ease),
+      border-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
+  }
+  /* A plus that turns into a cross while the bubble is open. */
+  .bubble-plus {
+    position: relative;
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    transition: transform 220ms var(--ease);
+  }
+  .bubble-plus::before,
+  .bubble-plus::after {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 0.75px) 0 auto 0;
+    height: 1.5px;
+    background: var(--accent, var(--brand));
+  }
+  .bubble-plus::after {
+    transform: rotate(90deg);
+  }
+  .bubble-btn:hover,
+  .bubble-btn[aria-expanded='true'],
+  .bubble-anchor:has(.bubble:popover-open) .bubble-btn {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .bubble-btn:hover .bubble-plus::before,
+  .bubble-btn:hover .bubble-plus::after,
+  .bubble-anchor:has(.bubble:popover-open) .bubble-btn:not(.is-link) .bubble-plus::before,
+  .bubble-anchor:has(.bubble:popover-open) .bubble-btn:not(.is-link) .bubble-plus::after {
+    background: var(--bg);
+  }
+  .bubble-btn.is-link:hover .bubble-plus::before,
+  .bubble-btn.is-link:hover .bubble-plus::after {
+    background: var(--brand);
+  }
+  .bubble-anchor:has(.bubble:popover-open) .bubble-plus {
+    transform: rotate(45deg);
+  }
+  .bubble-btn.is-link {
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .bubble-btn.is-link:hover,
+  .bubble-anchor:has(.bubble:popover-open) .bubble-btn.is-link {
+    background: none;
+    color: var(--brand);
+  }
+
+  .bubble {
+    /* Without the page script the browser centers the bubble on the screen. */
+    width: min(var(--bubble-w, 26rem), calc(100vw - 1.5rem));
+    max-height: min(32rem, calc(100dvh - var(--header-h) - 1.5rem));
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-bubble);
+    background: var(--paper);
+    color: var(--text);
+    box-shadow: var(--shadow-pop);
+    overflow: visible;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .bubble::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+  /* Placed beside its button by the page script. */
+  .bubble.is-anchored {
+    inset: auto;
+    margin: 0;
+    left: var(--bubble-x, 0.75rem);
+    top: var(--bubble-y, 0.75rem);
+  }
+  /* The small pointer that ties the bubble to its button. */
+  .bubble.is-anchored::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--bubble-tail, 1.5rem) - 6px);
+    top: -6.5px;
+    width: 11px;
+    height: 11px;
+    border-left: 1px solid var(--line-strong);
+    border-top: 1px solid var(--line-strong);
+    background: var(--paper);
+    transform: rotate(45deg);
+  }
+  .bubble.is-anchored[data-side='above']::before {
+    top: auto;
+    bottom: -6.5px;
+    transform: rotate(225deg);
+  }
+  /* On phones: a sheet along the bottom edge. */
+  .bubble.is-sheet {
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: min(78dvh, 40rem);
+    border-width: 1px 0 0;
+    border-radius: var(--r-bubble) var(--r-bubble) 0 0;
+  }
+  .bubble-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--r-bubble) var(--r-bubble) 0 0;
+    background: var(--paper);
+  }
+  .bubble-title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+  .bubble-close {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .bubble-close:hover {
+    background: var(--line);
+  }
+  .bubble-body {
+    max-height: inherit;
+    padding: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .bubble.is-anchored .bubble-body,
+  .bubble:not(.is-sheet) .bubble-body {
+    max-height: calc(min(32rem, 100dvh - var(--header-h) - 1.5rem) - 3.25rem);
+  }
+  .bubble.is-sheet .bubble-body {
+    max-height: calc(min(78dvh, 40rem) - 3.25rem);
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+  .bubble-body > :global(* + *) {
+    margin-top: 0.75rem;
+  }
+  .bubble-body :global(p) {
+    max-width: none;
+  }
+
+  /* Opening: the bubble fades in and settles by a few pixels. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bubble {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      transition:
+        opacity 180ms var(--ease),
+        transform 180ms var(--ease),
+        overlay 180ms allow-discrete,
+        display 180ms allow-discrete;
+    }
+    .bubble:popover-open {
+      opacity: 1;
+      transform: none;
+    }
+    @starting-style {
+      .bubble:popover-open {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+      }
+    }
+    .bubble.is-sheet {
+      transform: translateY(24px);
+    }
+    .bubble.is-sheet:popover-open {
+      transform: none;
+    }
+    @starting-style {
+      .bubble.is-sheet:popover-open {
+        transform: translateY(24px);
+      }
+    }
+  }
+
+  /* A browser without popovers shows the detail in place, as a plain boxed note. */
+  @supports not selector(:popover-open) {
+    .bubble-btn,
+    .bubble-close {
+      display: none;
+    }
+    .bubble {
+      position: static;
+      width: auto;
+      max-height: none;
+      opacity: 1;
+      transform: none;
+      box-shadow: none;
+    }
+    .bubble-body {
+      max-height: none !important;
+    }
+  }
+
+  /* In print the detail is printed where its button stood. */
+  @media print {
+    .bubble-btn,
+    .bubble-close {
+      display: none !important;
+    }
+    .bubble {
+      display: block !important;
+      position: static !important;
+      width: auto !important;
+      max-height: none !important;
+      margin: 0.5rem 0 !important;
+      opacity: 1 !important;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+    .bubble::before {
+      display: none !important;
+    }
+    .bubble-body {
+      max-height: none !important;
+      overflow: visible !important;
+    }
+  }
+</style>
+
+<script>
+  // Put each open bubble beside its button: under it when there is room, above it otherwise,
+  // and never past the edge of the screen. It follows the button while the page scrolls and
+  // shuts once the button has left the screen.
+  const SHEET = 600;
+  const GAP = 12;
+
+  document.querySelectorAll<HTMLElement>('[data-bubble]').forEach((pop) => {
+    const btn = document.querySelector<HTMLButtonElement>(`[data-bubble-btn][popovertarget="${pop.id}"]`);
+    if (!btn || typeof pop.showPopover !== 'function') return;
+    let queued = false;
+
+    const place = () => {
+      queued = false;
+      if (!pop.matches(':popover-open')) return;
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      if (vw < SHEET) {
+        pop.classList.add('is-sheet');
+        pop.classList.remove('is-anchored');
+        return;
+      }
+      pop.classList.remove('is-sheet');
+      pop.classList.add('is-anchored');
+      const r = btn.getBoundingClientRect();
+      const top = document.getElementById('site-header')?.offsetHeight ?? 0;
+      if (r.bottom < top || r.top > vh) {
+        pop.hidePopover();
+        return;
+      }
+      const w = pop.offsetWidth;
+      const h = pop.offsetHeight;
+      const x = Math.max(GAP, Math.min(r.left, vw - w - GAP));
+      const below = r.bottom + GAP;
+      const above = r.top - GAP - h;
+      const fitsBelow = below + h <= vh - GAP;
+      const side = fitsBelow || above < top + GAP ? 'below' : 'above';
+      const y = side === 'below' ? Math.max(top + GAP, Math.min(below, vh - h - GAP)) : above;
+      pop.dataset.side = side;
+      pop.style.setProperty('--bubble-x', `${Math.round(x)}px`);
+      pop.style.setProperty('--bubble-y', `${Math.round(y)}px`);
+      pop.style.setProperty('--bubble-tail', `${Math.round(Math.max(18, Math.min(r.left + r.width / 2 - x, w - 18)))}px`);
+    };
+    const request = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(place);
+    };
+
+    pop.addEventListener('toggle', (e) => {
+      const open = (e as ToggleEvent).newState === 'open';
+      if (open) {
+        place();
+        window.addEventListener('scroll', request, { passive: true });
+        window.addEventListener('resize', request, { passive: true });
+      } else {
+        window.removeEventListener('scroll', request);
+        window.removeEventListener('resize', request);
+      }
+    });
+    // Decide between sheet and bubble before the first frame, so the opening move starts from
+    // the right place.
+    pop.addEventListener('beforetoggle', (e) => {
+      if ((e as ToggleEvent).newState !== 'open') return;
+      const sheet = document.documentElement.clientWidth < SHEET;
+      pop.classList.toggle('is-sheet', sheet);
+      pop.classList.toggle('is-anchored', !sheet);
+    });
+  });
+</script>

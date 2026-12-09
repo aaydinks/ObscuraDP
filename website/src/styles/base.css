@@ -8,39 +8,46 @@
   box-sizing: border-box;
 }
 
+/* `clip`, not `hidden`: a hidden axis can still be scrolled by the browser (when focus moves to
+   something off to the side, for example), and it would stop the pinned sections from sticking. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 16px);
   -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   font-feature-settings: 'kern' 1;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
+/* Headings are uppercase. Mark a heading (or a span inside it) `keep-case` when it holds a
+   symbol that must not change, such as a Greek letter or a unit. */
 h1,
 h2,
 h3,
 h4 {
   margin: 0;
   color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
 h1,
 h2 {
-  font-family: var(--font-serif);
-  font-weight: 600;
   line-height: var(--lh-heading);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--track-heading);
 }
 
 h1 {
@@ -52,10 +59,19 @@ h2 {
 }
 
 h3 {
-  font-family: var(--font-sans);
-  font-weight: 600;
   font-size: var(--fs-h3);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h4 {
+  font-size: var(--fs-small);
   line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.keep-case {
+  text-transform: none;
 }
 
 p {
@@ -68,7 +84,7 @@ p + p {
 }
 
 a {
-  color: var(--blue);
+  color: var(--ink);
   text-decoration: none;
   text-underline-offset: 3px;
   transition: color var(--t-hover) var(--ease);
@@ -76,7 +92,7 @@ a {
 
 a:hover {
   text-decoration: underline;
-  color: var(--blue-deep);
+  color: var(--brand-deep);
 }
 
 strong {
@@ -114,20 +130,32 @@ pre,
   font-variant-numeric: tabular-nums;
 }
 
+/* Running text is monospaced too, so a code word gets a faint box to set it apart. */
 code {
-  font-size: 0.9em;
+  padding: 0.05em 0.35em;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.95em;
 }
 
 pre {
   margin: 0;
   padding: var(--s-2) var(--s-3);
-  background: var(--surface);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
   overflow-x: auto;
   font-size: var(--fs-small);
   line-height: 1.55;
   color: var(--ink);
+}
+
+pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
 }
 
 table {
@@ -145,31 +173,37 @@ td {
 }
 
 th {
+  color: var(--muted);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+tbody th {
   color: var(--ink);
-  font-weight: 600;
 }
 
 tbody tr:nth-child(even) {
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 td.num,
 th.num {
   text-align: right;
-  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 ::selection {
-  background: var(--blue-tint);
-  color: var(--ink);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 /* Scroll containers must not force their parent wider than the viewport, and
@@ -180,23 +214,20 @@ th.num {
   position: relative;
 }
 
-/* Links inside running text are underlined, so color is never the only cue. */
-p a:not(.btn):not(.arrow-link),
-li a:not(.btn):not(.arrow-link),
-td a,
-dd a,
-figcaption a {
+/* Links inside running text are underlined in the accent color, so they stand apart from the
+   words around them by more than their shade. Links in a navigation list are not. */
+:is(p, li, td, dd, figcaption) a:not(.btn, .arrow-link) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--blue-soft);
+  text-decoration-color: var(--brand);
 }
 
-p a:not(.btn):not(.arrow-link):hover,
-li a:not(.btn):not(.arrow-link):hover,
-td a:hover,
-dd a:hover,
-figcaption a:hover {
+:is(p, li, td, dd, figcaption) a:not(.btn, .arrow-link):hover {
   text-decoration-color: currentColor;
+}
+
+nav :is(p, li) a:not(.btn, .arrow-link) {
+  text-decoration: none;
 }
 
 /* Grid and flex items must be allowed to shrink below their content's minimum width. */
@@ -219,112 +250,210 @@ figcaption a:hover {
   column-gap: var(--gutter);
 }
 
-.label {
-  font-family: var(--font-sans);
-  font-size: var(--fs-body);
+/* The small uppercase line: section numbers, figure captions, meta. `label` is gray,
+   `kicker` takes the accent. */
+.label,
+.kicker,
+.eyebrow,
+.micro {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
   font-weight: 400;
-  color: var(--text);
-}
-
-/* A short heading above a block: small, bold, blue. */
-.kicker {
-  font-family: var(--font-sans);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  line-height: 1.5;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
-  color: var(--accent, var(--blue));
+  color: var(--muted);
 }
 
-.tone-ink .kicker {
-  color: var(--accent-on-dark, var(--blue-soft));
+.kicker {
+  font-weight: 500;
+  color: var(--accent, var(--brand));
 }
 
 .eyebrow {
-  font-family: var(--font-sans);
-  font-size: var(--fs-body);
-  color: var(--text);
   margin-bottom: var(--s-2);
 }
 
 .caption,
 .source {
-  font-family: var(--font-sans);
-  font-size: var(--fs-body);
-  color: var(--text);
-  line-height: var(--lh-body);
+  font-size: var(--fs-small);
+  color: var(--muted);
+  line-height: 1.55;
   max-width: var(--measure);
 }
 
 .source a {
-  color: var(--text);
+  color: var(--muted);
   text-decoration: underline;
 }
 
 .source a:hover {
-  color: var(--blue);
+  color: var(--ink);
 }
 
 .lede {
-  font-size: calc(var(--fs-body) * 1.12);
+  font-size: calc(var(--fs-body) * 1.14);
   color: var(--text);
 }
 
+/* A number set large. */
 .stat {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.05em;
   line-height: 1;
-  color: var(--blue);
+  color: var(--ink);
 }
 
-/* Accent: a section, a card or one row can switch its kicker and icon-tile color.
-   Blue is the default; teal, clay and green are the three others. */
-.accent-blue {
-  --accent: var(--blue);
-  --accent-tint: var(--blue-tint);
-  --accent-on-dark: var(--blue-soft);
+/* The largest type on the site: one number or a few words across a card or a band. */
+.mega {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mega);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
-.accent-teal {
-  --accent: var(--teal);
-  --accent-tint: var(--teal-tint);
-  --accent-on-dark: #7fd6c9;
-}
-
+/* Accent: there is one accent color. `accent-green` switches a block's kicker and icons to
+   the "done" green. The other names are kept so older markup keeps working. */
+.accent-brand,
+.accent-blue,
+.accent-teal,
 .accent-clay {
-  --accent: var(--clay);
-  --accent-tint: var(--clay-tint);
-  --accent-on-dark: var(--gold);
+  --accent: var(--brand);
+  --accent-tint: var(--brand-tint);
+  --accent-on-dark: var(--brand);
 }
 
 .accent-green {
   --accent: var(--status-done);
   --accent-tint: var(--status-done-tint);
-  --accent-on-dark: #75e0a7;
+  --accent-on-dark: var(--status-done);
 }
 
-/* A white card that sits on a sand or sky section. `.is-lift` raises it on hover. */
-.panel-card {
-  background: var(--bg);
+/* A panel: one shade above the page, a thin rule around it, a trace of grain. `.is-lift`
+   answers the pointer. */
+.panel-card,
+.plate {
+  background: var(--paper) var(--grain);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
   padding: var(--s-3);
-  /* Icon tiles inside a white card go back to their tinted fill. */
-  --tile-bg: initial;
 }
 
 .is-lift {
   transition:
-    transform var(--t-hover) var(--ease),
-    box-shadow var(--t-hover) var(--ease),
+    background-color var(--t-hover) var(--ease),
     border-color var(--t-hover) var(--ease);
 }
 
 .is-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
+  background-color: var(--paper-raised);
+  border-color: var(--line-strong);
+}
+
+/* A plate is one card in a sideways row: a column with its label on top and its links at the
+   bottom. `is-accent` is the one orange plate a row may have; everything on it turns dark. */
+.plate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}
+
+.plate > .plate-end {
+  margin-top: auto;
+}
+
+.is-accent {
+  --ink: var(--on-brand);
+  --text: var(--on-brand);
+  --muted: var(--on-brand);
+  --line: rgba(10, 10, 11, 0.28);
+  --line-strong: var(--on-brand);
+  --accent: var(--on-brand);
+  --paper: var(--brand);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+
+.is-accent :focus-visible {
+  outline-color: var(--on-brand);
+}
+
+.is-accent ::selection {
+  background: var(--on-brand);
+  color: var(--brand);
+}
+
+/* A bubble opened from an orange plate goes back to the page's own colors. */
+.is-accent .bubble {
+  --ink: #f5f5f7;
+  --text: #d2d2d7;
+  --muted: #a1a1a6;
+  --line: #38383a;
+  --line-strong: #787880;
+  --accent: var(--brand);
+  --paper: #151517;
+}
+
+/* A framed figure: a thin rule around it and a caption bar such as "FIG. 02 / THE PIPELINE". */
+.frame {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 2rem;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.frame-bar.is-foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Short facts in ruled rows: a small gray name on the left, the value on the right. */
+.spec {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.spec > div {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 0.36fr) minmax(0, 1fr);
+  column-gap: var(--s-2);
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.spec dt {
+  font-size: var(--fs-micro);
+  line-height: 1.9;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spec dd {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--text);
 }
 
 /* Buttons */
@@ -335,10 +464,13 @@ figcaption a:hover {
   gap: 0.5rem;
   height: 44px;
   padding: 0 1.25rem;
-  border-radius: var(--r-control);
+  border-radius: var(--r-pill);
   border: 1px solid transparent;
+  font-family: var(--font-mono);
   font-weight: 500;
-  font-size: var(--fs-small);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
@@ -354,29 +486,25 @@ figcaption a:hover {
 }
 
 .btn-primary {
-  background: var(--blue);
-  color: #fff;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .btn-primary:hover {
-  background: var(--blue-deep);
-  color: #fff;
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .btn-outline {
   background: transparent;
   color: var(--ink);
-  border-color: var(--line);
+  border-color: var(--line-strong);
 }
 
 .btn-outline:hover {
+  background: var(--ink);
   border-color: var(--ink);
-  color: var(--ink);
-}
-
-.tone-sand .btn-outline,
-.tone-sky .btn-outline {
-  background: var(--bg);
+  color: var(--bg);
 }
 
 .btn[disabled],
@@ -388,23 +516,31 @@ figcaption a:hover {
 .arrow-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
+  font-size: var(--fs-micro);
   font-weight: 500;
-  color: var(--blue);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--accent, var(--brand));
 }
 
 .arrow-link::after {
   content: '';
-  width: 0.55em;
-  height: 0.55em;
+  width: 0.5em;
+  height: 0.5em;
   border-top: 1.5px solid currentColor;
   border-right: 1.5px solid currentColor;
   transform: rotate(45deg);
   transition: transform var(--t-hover) var(--ease);
 }
 
+.arrow-link:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
 .arrow-link:hover::after {
-  transform: translateX(2px) rotate(45deg);
+  transform: translateX(3px) rotate(45deg);
 }
 
 /* Icons (src/components/Icon.astro): one 24px grid, a 1.5px stroke at every size. */
@@ -418,21 +554,17 @@ figcaption a:hover {
   vector-effect: non-scaling-stroke;
 }
 
-/* A soft square behind an icon that labels a row or a step. */
+/* A ruled square behind an icon that labels a row or a step. */
 .icon-tile {
   display: inline-grid;
   place-items: center;
   flex: none;
   width: 2.5rem;
   height: 2.5rem;
+  border: 1px solid var(--line);
   border-radius: var(--r-control);
-  background: var(--tile-bg, var(--accent-tint, var(--blue-tint)));
-  color: var(--accent, var(--blue));
-}
-
-.tone-ink .icon-tile {
-  background: rgba(143, 192, 248, 0.14);
-  color: var(--accent-on-dark, var(--blue-soft));
+  background: var(--tile-bg, transparent);
+  color: var(--accent, var(--brand));
 }
 
 .icon-tile.is-small {
@@ -450,7 +582,7 @@ figcaption a:hover {
 
 .icon-item-title {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
   line-height: 1.35;
 }
@@ -461,14 +593,6 @@ figcaption a:hover {
   font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--text);
-}
-
-.tone-ink .icon-item-title {
-  color: #fff;
-}
-
-.tone-ink .icon-item-text {
-  color: var(--ink-text);
 }
 
 /* A list of short lines, each led by a check mark. */
@@ -490,21 +614,20 @@ figcaption a:hover {
   color: var(--status-done);
 }
 
-.tone-ink .check-list > li > .icon {
-  color: var(--blue-soft);
-}
-
-/* "More detail" disclosure: long conditions and explanations stay one click away. */
+/* "More detail" disclosure that opens in place. For detail that should float over the page
+   instead, use the Bubble component. */
 .more > summary {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.5rem;
   min-height: 28px;
   cursor: pointer;
   list-style: none;
-  font-size: var(--fs-small);
+  font-size: var(--fs-micro);
   font-weight: 500;
-  color: var(--blue);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--accent, var(--brand));
 }
 
 .more > summary::-webkit-details-marker {
@@ -526,7 +649,7 @@ figcaption a:hover {
 }
 
 .more > summary:hover {
-  text-decoration: underline;
+  color: var(--ink);
 }
 
 .more > :not(summary) {
@@ -534,21 +657,19 @@ figcaption a:hover {
   font-size: var(--fs-small);
 }
 
-.tone-ink .more > summary {
-  color: var(--blue-soft);
-}
-
-/* Status pill: text plus its own mark, on a tint of the status color. */
+/* Status pill: text plus its own mark, on a dark tint of the status color. */
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.125rem 0.625rem 0.125rem 0.4375rem;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
   border: 1px solid;
-  border-radius: 999px;
-  font-family: var(--font-sans);
-  font-size: var(--fs-small);
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
   font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -600,17 +721,54 @@ figcaption a:hover {
   left: var(--side);
   z-index: 100;
   padding: 0.5rem 0.75rem;
-  background: var(--ink);
-  color: #fff;
-  border-radius: var(--r-control);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 
 .skip-link:focus {
   top: 0.5rem;
+  color: var(--on-brand);
   text-decoration: none;
 }
 
-/* Chart primitives, shared by every SVG figure */
+/* A light band. Inside it the color tokens flip, so everything built from them (cards, pills,
+   charts, bubbles) follows without rules of its own. */
+.tone-light {
+  --bg: #f5f5f7;
+  --surface: #ececef;
+  --paper: #ffffff;
+  --paper-raised: #ffffff;
+  --ink: #0a0a0b;
+  --text: #1d1d1f;
+  --muted: #515154;
+  --dim: #6e6e73;
+  --line: #c7c7cc;
+  --line-strong: #6e6e73;
+  --brand: #c92500;
+  --brand-deep: #a01d00;
+  --brand-soft: #e0704f;
+  --brand-tint: #fbe4dd;
+  --on-brand: #ffffff;
+  --error: #b42318;
+  --chart-gray: #8e8e93;
+  --status-done: #067647;
+  --status-done-tint: #dcfae6;
+  --status-done-accent: #17b26a;
+  --status-progress: #93370d;
+  --status-progress-tint: #fef0c7;
+  --status-progress-accent: #fdb022;
+  --status-planned: #a11043;
+  --status-planned-tint: #fde7ef;
+  --status-planned-accent: #f49ac1;
+  --grain: none;
+  color-scheme: light;
+}
+
+/* Chart primitives, shared by every SVG figure. Chart labels stay in the sans: it is narrower
+   than the monospace, and the label sizes below were tuned for it. */
 .chart {
   width: 100%;
   height: auto;
@@ -628,7 +786,7 @@ figcaption a:hover {
 }
 
 .chart .axis-line {
-  stroke: var(--line);
+  stroke: var(--line-strong);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
@@ -653,8 +811,8 @@ figcaption a:hover {
   font-size: 12px;
 }
 
-.chart .fill-blue {
-  fill: var(--blue);
+.chart .fill-brand {
+  fill: var(--brand);
 }
 
 .chart .fill-ink {
@@ -662,15 +820,15 @@ figcaption a:hover {
 }
 
 .chart .fill-soft {
-  fill: var(--blue-soft);
+  fill: var(--brand-soft);
 }
 
 .chart .fill-muted {
   fill: var(--muted);
 }
 
-.chart .stroke-blue {
-  stroke: var(--blue);
+.chart .stroke-brand {
+  stroke: var(--brand);
 }
 
 .chart .stroke-ink {
@@ -678,7 +836,7 @@ figcaption a:hover {
 }
 
 .chart .stroke-soft {
-  stroke: var(--blue-soft);
+  stroke: var(--brand-soft);
 }
 
 .chart .stroke-muted {
@@ -733,13 +891,23 @@ figcaption a:hover {
   font-weight: 600;
 }
 
-/* A label inside the plot gets a white edge, so a gridline never runs through its letters.
-   Every chart sits on a white background. */
+/* A label or a mark inside the plot gets an edge in the color of what is behind the chart, so
+   a gridline never runs through it. A chart on a panel sets --chart-bg to the panel's color. */
 .chart .halo {
   paint-order: stroke;
-  stroke: var(--bg);
+  stroke: var(--chart-bg, var(--bg));
   stroke-width: 3px;
   stroke-linejoin: round;
+}
+
+.chart .mark-halo {
+  stroke: var(--chart-bg, var(--bg));
+}
+
+.panel-card,
+.plate,
+.bubble {
+  --chart-bg: var(--paper);
 }
 
 @container (max-width: 379.98px) {
@@ -827,27 +995,153 @@ figcaption a:hover {
   }
 }
 
-/* Blocks marked data-reveal rise into place once, the first time they scroll into view.
-   The `js` class is set in the page head, so nothing is hidden without JavaScript. The page
-   script removes the attribute when the move is over, which hands hover effects back. */
+/* Blocks marked data-reveal come into place once, the first time they scroll into view.
+   The plain attribute rises and fades in. `data-reveal="wipe"` is uncovered from left to
+   right, `data-reveal="line"` is a rule that draws itself from the left, and
+   `data-reveal="fade"` only fades. The `js` class is set in the page head, so nothing is
+   hidden without JavaScript. The page script removes the attribute when the move is over,
+   which hands hover effects back. */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     transition:
-      opacity 600ms var(--ease) var(--reveal-delay, 0ms),
-      transform 600ms var(--ease) var(--reveal-delay, 0ms);
+      opacity 700ms var(--ease-out) var(--reveal-delay, 0ms),
+      transform 700ms var(--ease-out) var(--reveal-delay, 0ms),
+      clip-path 900ms var(--ease-out) var(--reveal-delay, 0ms);
   }
 
   .js [data-reveal]:not(.is-in) {
     opacity: 0;
     transform: translateY(18px);
   }
+
+  .js [data-reveal='fade']:not(.is-in) {
+    transform: none;
+  }
+
+  .js [data-reveal='wipe'] {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .js [data-reveal='wipe']:not(.is-in) {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .js [data-reveal='line'] {
+    transform-origin: left center;
+  }
+
+  .js [data-reveal='line']:not(.is-in) {
+    opacity: 1;
+    transform: scaleX(0);
+  }
 }
 
-/* In print, blocks that have not been scrolled to yet show anyway, and so does every tab panel. */
+/* A statement whose words light up one after the other as it crosses the screen. The page
+   script splits it into words; without the script, and with reduced motion, it is simply lit. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-lit].is-split .lit-w {
+    color: var(--dim);
+    transition: color 320ms var(--ease);
+  }
+
+  .js [data-lit].is-split .lit-w.is-lit {
+    color: var(--ink);
+  }
+}
+
+/* The reading on the left edge of wide screens: the number and name of the section on screen,
+   and how far down the page it is. */
+.hud {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  padding: 0 0.875rem;
+  transform: translate(calc(-50% + 1.125rem), -50%) rotate(-90deg);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  pointer-events: none;
+  mix-blend-mode: difference;
+  transition: opacity 200ms var(--ease);
+}
+
+/* It steps aside while a full-width row has cards passing under it. */
+html:has(.rail[data-held]) .hud {
+  opacity: 0;
+}
+
+.hud b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.hud-line {
+  position: relative;
+  width: 5rem;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.hud-line i {
+  position: absolute;
+  inset: 0;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (min-width: 1100px) and (min-height: 560px) {
+  .js .hud {
+    display: flex;
+  }
+}
+
+/* In print the page goes back to dark type on white, blocks that have not been scrolled to
+   yet show anyway, and so does every tab panel. */
 @media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --paper: #ffffff;
+    --paper-raised: #ffffff;
+    --ink: #000000;
+    --text: #1a1a1a;
+    --muted: #444444;
+    --dim: #000000;
+    --line: #bbbbbb;
+    --line-strong: #666666;
+    --brand: #b32100;
+    --brand-deep: #b32100;
+    --brand-soft: #d9795f;
+    --brand-tint: #fbe4dd;
+    --on-brand: #ffffff;
+    --status-done: #067647;
+    --status-done-tint: #ffffff;
+    --status-progress: #93370d;
+    --status-progress-tint: #ffffff;
+    --status-planned: #a11043;
+    --status-planned-tint: #ffffff;
+    --grain: none;
+    color-scheme: light;
+  }
+
+  .hud {
+    display: none !important;
+  }
+
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
     transition: none !important;
   }
 
@@ -870,24 +1164,23 @@ figcaption a:hover {
   }
 }
 
-/* Tooltip for charts */
+/* Tooltip for charts: light on the dark page. */
 .chart-tip {
   position: fixed;
   z-index: 50;
   pointer-events: none;
   background: var(--ink);
   visibility: hidden;
-  color: #fff;
+  color: var(--bg);
   font-family: var(--font-sans);
   font-size: 13px;
   line-height: 1.4;
   padding: 0.375rem 0.5rem;
-  border-radius: 4px;
+  border-radius: 2px;
   max-width: 260px;
   opacity: 0;
   transition: opacity 120ms var(--ease);
 }
-
 
 .chart-tip.is-visible {
   opacity: 1;

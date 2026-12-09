@@ -95,7 +95,7 @@ const table = dataTable({
                   <text class="tick" x="-10" y={yy + barH / 2} dy="0.35em" text-anchor="end">
                     {b.label}
                   </text>
-                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-blue']} x="0" y={yy} width={w} height={barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
+                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-brand']} x="0" y={yy} width={w} height={barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
                   <text class="value-label fill-ink" x={w + 6} y={yy + barH / 2} dy="0.35em">
                     {b.fmt}
                   </text>
@@ -141,7 +141,7 @@ const table = dataTable({
                     {b.fmt}
                   </text>
                   {p.ticks.map((t) => <line class="grid-line" x1={r2(x(t))} x2={r2(x(t))} y1={yy - 3} y2={yy + c.barH + 3} />)}
-                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-blue']} x="0" y={yy} width={w} height={c.barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
+                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-brand']} x="0" y={yy} width={w} height={c.barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
                 </g>
               );
             })}

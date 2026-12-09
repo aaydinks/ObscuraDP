@@ -6,32 +6,17 @@ import Icon from '../components/Icon.astro';
 import Marquee from '../components/Marquee.astro';
 import { SITE } from '../lib/site';
 
-// The four selling points. Each must stay true of the repository: the status line above
+// The four selling points. Each must stay true of the repository: the status line under
 // them says the code is at the research stage and not independently audited
 // (docs/WEBSITE_MISMATCHES.md, item 18).
-const points: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string; accent: string }[] = [
-  {
-    icon: 'shield',
-    title: 'Provable privacy',
-    text: 'A proven limit on what the model reveals about any one record.',
-    accent: 'blue',
-  },
-  { icon: 'code', title: 'Free and open', text: 'Apache 2.0 license. No fees to use it.', accent: 'teal' },
-  {
-    icon: 'network',
-    title: 'Learns across organizations',
-    text: 'One shared model. Each site keeps its own data.',
-    accent: 'clay',
-  },
-  {
-    icon: 'verify',
-    title: 'Checked, not promised',
-    text: 'Published attack tests and a verify command you can run.',
-    accent: 'green',
-  },
+const points: { title: string; text: string }[] = [
+  { title: 'Provable privacy', text: 'A proven limit on what the model reveals about any one record.' },
+  { title: 'Free and open', text: 'Apache 2.0 license. No fees to use it.' },
+  { title: 'Learns across organizations', text: 'One shared model. Each site keeps its own data.' },
+  { title: 'Checked, not promised', text: 'Published attack tests and a verify command you can run.' },
 ];
 
-// The moving band under the hero. Every phrase restates something the page says in full below.
+// The moving band under the headline. Every phrase restates something the page says in full below.
 const band = [
   'Differential privacy',
   'Federated learning',
@@ -40,96 +25,131 @@ const band = [
   'A privacy report you can recheck',
   'Published attack tests',
   'Three studies replicated',
+  'Uploads 52–53% smaller per round',
   'Research stage, not yet audited',
   'Since 2025',
 ];
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="label">
-        Open-source privacy framework for AI <span class="since" aria-hidden="true">·</span>{' '}
-        <strong>Since 2025</strong>
-      </p>
-      <h1 id="hero-title">Mathematically guaranteed privacy, free for every AI pipeline.</h1>
-      <p class="lede">
-        Train AI on sensitive data without exposing the people in it. Three proven protections, one privacy setting.
-      </p>
-      <div class="hero-actions">
-        <a href="#framework" class="btn btn-primary">See how it works</a>
-        <a href="#research" class="icon-link">
-          <span class="icon-link-mark"><Icon name="paper" size={20} /></span>
-          <span>Read the research</span>
-        </a>
-        <a href="#video" class="icon-link">
-          <span class="icon-link-mark is-play"><Icon name="play" size={20} /></span>
-          <span>Watch the intro</span>
-        </a>
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <div class="wrap">
+    <div class="hero-frame">
+      <div class="hero-bar">
+        <p class="hero-id"><span class="hero-no">000</span><span class="hero-sep" aria-hidden="true">/</span> Open-source privacy framework for AI</p>
+        <p class="hero-since"><strong>Since 2025</strong></p>
       </div>
-      <div class="hero-notes">
-      <p class="hero-measured">
-        <span class="hero-badge">Measured</span> Uploads 52–53% smaller per round with the default secure sum.{' '}
-        <a href="#results">See results</a>
-      </p>
-      <p class="status">
-        <Icon name="alert" size={18} />
-        <span>{SITE.statusLine}</span>
-      </p>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">Mathematically guaranteed privacy, free for every AI pipeline.</h1>
+          <p class="lede">
+            Train AI on sensitive data without exposing the people in it. Three proven protections, one privacy setting.
+          </p>
+          <div class="hero-actions">
+            <a href="#framework" class="btn btn-primary">See how it works</a>
+            <a href="#research" class="icon-link">
+              <span class="icon-link-mark"><Icon name="paper" size={18} /></span>
+              <span>Read the research</span>
+            </a>
+            <a href="#video" class="icon-link">
+              <span class="icon-link-mark is-play"><Icon name="play" size={18} /></span>
+              <span>Watch the intro</span>
+            </a>
+          </div>
+        </div>
+        <figure class="hero-visual">
+          <figcaption class="frame-bar">
+            <span>Fig. 01</span>
+            <span>One person, in or out</span>
+          </figcaption>
+          <HeroDemo />
+        </figure>
+      </div>
+      <Marquee items={band} label="Obscura DP in short" />
+      <ul class="points" aria-label="Why Obscura DP">
+        {
+          points.map((p, i) => (
+            <li class="point">
+              <span class="point-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="point-title">{p.title}</span>
+              <span class="point-text">{p.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="hero-foot">
+        <p class="status">
+          <Icon name="alert" size={16} />
+          <span>{SITE.statusLine}</span>
+        </p>
+        <a href="#results" class="hero-scroll">Scroll to explore <span aria-hidden="true">↓</span></a>
       </div>
     </div>
-    <div class="hero-visual">
-      <HeroDemo />
-    </div>
-    <ul class="points" aria-label="Why Obscura DP">
-      {
-        points.map((p) => (
-          <li class:list={['point', 'icon-item', 'is-lift', `accent-${p.accent}`]}>
-            <span class="icon-tile">
-              <Icon name={p.icon} />
-            </span>
-            <span>
-              <span class="icon-item-title">{p.title}</span>
-              <span class="icon-item-text">{p.text}</span>
-            </span>
-          </li>
-        ))
-      }
-    </ul>
   </div>
 </section>
-<Marquee items={band} label="Obscura DP in short" />
 
 <style>
-  /* Sand, with a soft blue glow behind the demo. Hairlines and tiles take the warm shades. */
+  /* The opening screen: one ruled frame holding the headline, the demo, the orange band and
+     four short facts. On screens tall enough to show all of it, it stays put while the next
+     section slides over it (`is-curtain`, set by the script below), sinking back and
+     darkening as it is covered. */
   .hero {
-    padding-block: var(--s-6) var(--s-6);
-    background:
-      radial-gradient(60% 70% at 88% 12%, rgba(26, 92, 244, 0.1), transparent 70%),
-      radial-gradient(45% 55% at 0% 100%, rgba(176, 71, 13, 0.07), transparent 70%),
-      var(--sand);
-    --line: var(--sand-line);
+    position: relative;
+    padding-block: var(--s-2) var(--s-4);
+    background: var(--bg);
+  }
+  .hero-frame {
+    border: 1px solid var(--line);
+  }
+  .hero-bar,
+  .hero-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: 0.625rem var(--s-2);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hero-bar {
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-bar p,
+  .hero-foot p {
+    max-width: none;
+    margin: 0;
+  }
+  .hero-id {
+    color: var(--ink);
+  }
+  .hero-no {
+    color: var(--brand);
+  }
+  .hero-sep {
+    margin-inline: 0.625rem;
+    color: var(--line-strong);
+  }
+  .hero-since {
+    white-space: nowrap;
+  }
+  .hero-since strong {
+    font-weight: 500;
   }
   .hero-grid {
     display: grid;
-    gap: var(--s-5);
-    align-items: center;
-    grid-template-areas:
-      'copy'
-      'points'
-      'visual';
   }
   .hero-copy {
-    grid-area: copy;
     display: flex;
     flex-direction: column;
     gap: var(--s-3);
-  }
-  .hero-copy .label {
-    margin: 0;
+    padding: var(--s-4) var(--s-2) var(--s-4);
   }
   .hero-copy h1 {
-    max-width: 14ch;
+    font-size: clamp(2.125rem, 4.45vw, 4.5rem);
+  }
+  .hero-copy .lede {
+    max-width: 46ch;
   }
   .hero-actions {
     display: flex;
@@ -138,27 +158,26 @@ const band = [
     gap: var(--s-2) var(--s-3);
     margin-top: var(--s-1);
   }
-  .since {
-    margin-inline: 0.15em;
-  }
   /* The two secondary links: a round mark (a paper, a play button) and its words. */
   .icon-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     min-height: 44px;
+    font-size: var(--fs-micro);
     font-weight: 500;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
     color: var(--ink);
   }
   .icon-link-mark {
     display: inline-grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 50%;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    color: var(--blue);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
     transition:
       background-color var(--t-hover) var(--ease),
       border-color var(--t-hover) var(--ease),
@@ -169,100 +188,189 @@ const band = [
     fill: currentColor;
   }
   .icon-link:hover {
-    color: var(--blue);
+    color: var(--ink);
     text-decoration: none;
   }
   .icon-link:hover .icon-link-mark {
-    background: var(--blue);
-    border-color: var(--blue);
-    color: #fff;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
   }
-  .hero-notes {
+  .hero-visual {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+  .hero-visual :global(.hero-demo) {
+    max-width: 520px;
+    margin: auto;
+    border: 0;
+    background: none;
+  }
+  /* Four facts in ruled columns. */
+  .points {
+    list-style: none;
     display: grid;
-    gap: var(--s-1);
   }
-  .hero-notes p + p {
-    margin-top: 0;
+  .point {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0.25rem;
+    padding: var(--s-2);
+    border-bottom: 1px solid var(--line);
   }
-  .hero-measured {
+  .point-no {
+    font-size: var(--fs-micro);
+    line-height: 1.9;
+    letter-spacing: var(--track-label);
+    color: var(--brand);
+  }
+  .point-title {
     font-size: var(--fs-small);
-    color: var(--text);
-  }
-  .hero-measured a {
     font-weight: 500;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--blue-soft);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
   }
-  .hero-measured a:hover {
-    text-decoration-color: currentColor;
+  .point-text {
+    grid-column: 2;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--muted);
   }
-  .hero-badge {
-    display: inline-block;
-    margin-right: 0.25rem;
-    padding: 0 0.5rem;
-    border-radius: 999px;
-    background: var(--status-done-tint);
-    color: var(--status-done);
-    font-weight: 600;
+  .hero-foot {
+    flex-wrap: wrap;
   }
   .status {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.5rem;
-    font-size: var(--fs-small);
-    color: var(--muted);
   }
   .status :global(.icon) {
-    margin-top: 0.15em;
+    flex: none;
     color: var(--status-progress);
   }
-  .hero-visual {
-    grid-area: visual;
-    display: flex;
-    justify-content: center;
+  .hero-scroll {
+    color: var(--ink);
+    white-space: nowrap;
   }
-  /* Four white cards, each with its own accent color on the top edge and the icon. */
-  .points {
-    grid-area: points;
-    list-style: none;
-    display: grid;
-    gap: var(--s-2);
+  .hero-scroll span {
+    display: inline-block;
+    color: var(--brand);
   }
-  .point {
-    padding: var(--s-2);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--accent);
-    border-radius: var(--r-panel);
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-scroll span {
+      animation: hero-bob 1.8s var(--ease) infinite;
+    }
+  }
+  @keyframes hero-bob {
+    50% {
+      transform: translateY(4px);
+    }
   }
   @media (min-width: 560px) {
     .points {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .point:nth-child(odd) {
+      border-right: 1px solid var(--line);
+    }
   }
-  @media (min-width: 900px) {
-    .hero {
-      padding-block: var(--s-8) var(--s-6);
+  @media (min-width: 960px) {
+    .hero-bar,
+    .hero-foot {
+      padding-inline: var(--s-3);
     }
     .hero-grid {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      grid-template-areas:
-        'copy visual'
-        'points points';
-      column-gap: var(--s-8);
-      row-gap: var(--s-5);
+    }
+    .hero-copy {
+      justify-content: center;
+      padding: var(--s-4) var(--s-3);
     }
     .hero-visual {
-      justify-content: flex-end;
+      border-top: 0;
+      border-left: 1px solid var(--line);
     }
-    .hero-copy h1 {
-      max-width: 19ch;
+    .hero-visual :global(.hero-demo) {
+      max-width: 430px;
+    }
+    .point {
+      padding: var(--s-2) var(--s-3);
     }
   }
   @media (min-width: 1100px) {
     .points {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+    .point:not(:last-child) {
+      border-right: 1px solid var(--line);
+    }
+  }
+
+  @media screen {
+    .hero.is-curtain {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 0;
+    }
+    .hero.is-curtain .hero-frame {
+      transform: scale(calc(1 - var(--p, 0) * 0.05));
+      transform-origin: 50% 30%;
+    }
+    .hero.is-curtain::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #000;
+      opacity: calc(var(--p, 0) * 0.82);
+      pointer-events: none;
+    }
+    /* Everything after the opening screen rides over it. */
+    .hero.is-curtain ~ :global(*) {
+      position: relative;
+      z-index: 1;
+    }
   }
 </style>
+
+<script>
+  // The opening screen stays in place while the next section slides over it, when the whole
+  // of it fits under the header and the visitor has not asked for reduced motion.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (hero) {
+    let on = false;
+    let queued = false;
+    const draw = () => {
+      queued = false;
+      if (!on) return;
+      const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)));
+      hero.style.setProperty('--p', p.toFixed(3));
+    };
+    const request = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(draw);
+    };
+    const fit = () => {
+      const header = document.getElementById('site-header')?.offsetHeight ?? 0;
+      on = !reduced.matches && window.innerWidth >= 900 && hero.offsetHeight <= window.innerHeight - header;
+      hero.classList.toggle('is-curtain', on);
+      if (!on) hero.style.removeProperty('--p');
+      request();
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', fit, { passive: true });
+    reduced.addEventListener('change', fit);
+    document.fonts?.ready.then(fit);
+    // Focus that lands on the covered screen (Shift+Tab from further down) brings it back.
+    hero.addEventListener('focusin', () => {
+      if (on && window.scrollY > hero.offsetHeight * 0.25) window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    fit();
+  }
+</script>

@@ -24,7 +24,7 @@ const yB = scaleLinear().domain([0, Math.ceil(maxBytes / 500) * 500]).range([f.i
 const tTicks = yT.ticks(4);
 const bTicks = yB.ticks(4);
 // Lines and dots use these; LSTM's line is light gray, but its text label stays dark.
-const styles: Record<string, string> = { LSTM: 'gray', 'ResNet-18': 'blue', 'ResNet-50': 'ink' };
+const styles: Record<string, string> = { LSTM: 'gray', 'ResNet-18': 'brand', 'ResNet-50': 'ink' };
 const labelStyle = (n: string) => (styles[n] === 'gray' ? 'muted' : styles[n]);
 
 const table = dataTable({

@@ -11,7 +11,6 @@ interface Props {
   label: string;
 }
 const { items, label } = Astro.props;
-const dots = ['is-blue', 'is-teal', 'is-gold', 'is-pink'];
 // Four copies, so the band has no gap on very wide screens. The first is the real list.
 const copies = [0, 1, 2, 3];
 ---
@@ -24,7 +23,7 @@ const copies = [0, 1, 2, 3];
           <ul class="marquee-list" aria-label={copy === 0 ? label : undefined} aria-hidden={copy === 0 ? undefined : 'true'}>
             {items.map((text, i) => (
               <li>
-                <span class:list={['marquee-dot', dots[i % dots.length]]} aria-hidden={copy === 0 ? 'true' : undefined} />
+                <span class="marquee-dot" aria-hidden={copy === 0 ? 'true' : undefined}>{String(i + 1).padStart(2, '0')}</span>
                 {text}
               </li>
             ))}
@@ -40,12 +39,13 @@ const copies = [0, 1, 2, 3];
 </div>
 
 <style>
+  /* The one band in the accent color: dark words on orange. */
   .marquee {
     position: relative;
     display: flex;
     align-items: center;
-    background: var(--ink);
-    color: var(--sand);
+    background: var(--brand);
+    color: var(--on-brand);
   }
   .marquee-window {
     flex: 1;
@@ -63,37 +63,25 @@ const copies = [0, 1, 2, 3];
     flex: 1;
     flex-wrap: wrap;
     justify-content: center;
-    padding: 0.625rem var(--side);
+    padding: 0.5rem var(--side);
   }
   .marquee-list[aria-hidden='true'] {
     display: none;
   }
   .marquee-list li {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.625rem;
-    padding: 0.1875rem 0.5rem;
-    font-size: var(--fs-small);
+    padding: 0.1875rem 0.625rem;
+    font-size: var(--fs-micro);
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
     white-space: nowrap;
   }
+  /* The small number in front of each phrase. */
   .marquee-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-  }
-  .marquee-dot.is-blue {
-    background: var(--blue-soft);
-  }
-  .marquee-dot.is-teal {
-    background: #7fd6c9;
-  }
-  .marquee-dot.is-gold {
-    background: var(--gold);
-  }
-  .marquee-dot.is-pink {
-    background: var(--status-planned-accent);
+    font-weight: 400;
   }
   .marquee-toggle {
     flex: none;
@@ -105,14 +93,14 @@ const copies = [0, 1, 2, 3];
     border: 0;
     border-radius: 50%;
     background: none;
-    color: var(--sand);
+    color: var(--on-brand);
     cursor: pointer;
   }
   .marquee-toggle:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(10, 10, 11, 0.14);
   }
   .marquee-toggle:focus-visible {
-    outline: 2px solid var(--blue-soft);
+    outline: 2px solid var(--on-brand);
     outline-offset: -4px;
   }
   .marquee-toggle .icon-play,
@@ -143,7 +131,7 @@ const copies = [0, 1, 2, 3];
       padding: 0;
     }
     .marquee.is-live .marquee-list li {
-      padding: 0.875rem 1.5rem;
+      padding: 0.75rem 1.5rem;
     }
     .marquee.is-live .marquee-list[aria-hidden='true'] {
       display: flex;

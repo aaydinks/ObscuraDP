@@ -1,38 +1,43 @@
 /* SPDX-FileCopyrightText: 2026 The Obscura DP contributors */
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Design tokens. Every color, type size and spacing step on the site comes from here. */
+/* Design tokens. Every color, type size and spacing step on the site comes from here.
+   The look: a black page, off-white type set in one monospaced family, thin gray rules,
+   and a single red-orange accent. */
 :root {
-  /* Color */
-  --bg: #ffffff;
-  --surface: #f6f8fb;
-  --ink: #101828;
-  --text: #344054;
-  /* Secondary wording uses the same color as body text. */
-  --muted: #344054;
-  --line: #e4e7ec;
-  --blue: #1a5cf4;
-  --blue-deep: #0b3fd6;
-  --blue-soft: #8fc0f8;
-  --blue-tint: #eef4ff;
-  --error: #b42318;
-  /* Text on the one dark section */
-  --ink-text: #f6f8fb;
-  --ink-muted: #f6f8fb;
-  /* Light gray for non-text chart marks only (lines, dots), never for words */
-  --chart-gray: #98a2b3;
+  color-scheme: dark;
 
-  /* Warm family: sand is the beige background of every other section. Ink, body text, blue,
-     teal and clay all pass AA on --sand. On --sand-deep use ink and body text only. */
-  --sand: #f7f1e6;
-  --sand-deep: #efe5d3;
-  --sand-line: #e2d6c0;
-  /* Accents beside blue, for kickers, icon tiles, card edges and numbers. Each has a dark
-     shade for words and icons and a tint for fills. Gold is for the dark sections only. */
-  --teal: #0b6b63;
-  --teal-tint: #d8f1ec;
-  --clay: #b0470d;
-  --clay-tint: #fbe9dc;
-  --gold: #f3c26b;
+  /* Color */
+  --bg: #000000;
+  /* One step above black, for bands that sit between black sections. */
+  --surface: #0b0b0c;
+  /* Panels, cards and bubbles. */
+  --paper: #151517;
+  --paper-raised: #1d1d20;
+  /* Headings and anything that has to stand out. */
+  --ink: #f5f5f7;
+  /* Running text. */
+  --text: #d2d2d7;
+  /* Labels, captions and meta lines. */
+  --muted: #a1a1a6;
+  /* Words that have not been lit yet in a scroll-lit statement. Still passes AA on black. */
+  --dim: #86868b;
+  /* Thin rules between things. */
+  --line: #38383a;
+  /* Borders of controls, and rules that need to be seen from further away. */
+  --line-strong: #787880;
+  /* The one accent. Dark text goes on it, never white. */
+  --brand: #ff2f00;
+  /* Hover on accent-colored words. */
+  --brand-deep: #ff6a45;
+  /* A lighter orange for the second series in a chart and for underlines. */
+  --brand-soft: #ffa58c;
+  /* A very dark orange for fills behind accent-colored words and icons. */
+  --brand-tint: #2a0d06;
+  --on-brand: #0a0a0b;
+  --error: #ff6b61;
+  /* Gray for non-text chart marks only (lines, dots), never for words. */
+  --chart-gray: #6e6e73;
+
   /* UN goal colors, darkened where needed so white text passes AA on each. */
   --sdg-3: #3a7f2a;
   --sdg-4: #c5192d;
@@ -40,35 +45,41 @@
   --sdg-16: #00689d;
   --sdg-17: #19486a;
 
-  /* Status: green for done, yellow for in progress, light pink for planned.
+  /* Status: green for done, yellow for in progress, pink for planned. These are the only
+     other hues on the site and they are used for small marks and pills, nothing else.
      The plain token is the text and icon color, `-tint` is the pill background,
      `-accent` is for borders and fills only, never for words. Each status also
      has its own mark (check, half circle, open circle), so color is never the only cue. */
-  --status-done: #067647;
-  --status-done-tint: #dcfae6;
-  --status-done-accent: #17b26a;
-  --status-progress: #93370d;
-  --status-progress-tint: #fef0c7;
-  --status-progress-accent: #fdb022;
-  --status-planned: #a11043;
-  --status-planned-tint: #fde7ef;
-  --status-planned-accent: #f49ac1;
+  --status-done: #4ade80;
+  --status-done-tint: #0c2416;
+  --status-done-accent: #30d158;
+  --status-progress: #ffd60a;
+  --status-progress-tint: #2a2300;
+  --status-progress-accent: #ffd60a;
+  --status-planned: #ff9ec7;
+  --status-planned-tint: #2e1320;
+  --status-planned-accent: #ff6fae;
 
-  /* Type */
-  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  /* Type. One monospaced family carries headings, labels, controls and running text.
+     The sans is kept for the small print inside charts and for long reading pages. */
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --fs-body: 1.0625rem; /* 17px */
-  --fs-small: 0.9375rem; /* 15px */
-  /* Captions, labels and meta lines use the body size, like paragraphs. */
-  --fs-caption: var(--fs-body);
-  --fs-label: var(--fs-body);
-  --fs-h3: 1.25rem;
-  --fs-h2: clamp(1.9rem, 3.2vw, 2.75rem);
-  --fs-h1: clamp(2.5rem, 5vw, 4rem);
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --fs-body: 0.875rem; /* 14px */
+  --fs-small: 0.8125rem; /* 13px */
+  /* Uppercase labels: section numbers, figure captions, control text. */
+  --fs-micro: 0.6875rem; /* 11px */
+  --fs-caption: var(--fs-small);
+  --fs-label: var(--fs-small);
+  --fs-h3: 1.0625rem;
+  --fs-h2: clamp(1.75rem, 4.4vw, 3.75rem);
+  --fs-h1: clamp(2.125rem, 6.4vw, 5.75rem);
+  /* Giant numerals and the closing line. */
+  --fs-mega: clamp(3.5rem, 11vw, 10rem);
   --lh-body: 1.6;
-  --lh-heading: 1.1;
-  --measure: 68ch;
+  --lh-heading: 1.02;
+  --track-heading: -0.05em;
+  --track-label: 0.08em;
+  --measure: 62ch;
 
   /* Spacing, 8px scale */
   --s-1: 0.5rem;
@@ -87,25 +98,45 @@
   /* Gap between the blocks inside one section. */
   --block-gap: var(--s-6);
   --gutter: 1.5rem;
-  --side: 1.5rem;
-  --max-width: 1200px;
+  --side: 1.25rem;
+  --max-width: 1360px;
 
-  /* Shape and motion */
-  --r-panel: 8px;
-  --r-control: 6px;
+  /* Shape and motion. Panels and cards are square. Buttons and chips are pills. */
+  --r-panel: 0px;
+  --r-control: 0px;
+  --r-pill: 999px;
+  --r-bubble: 10px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --t-hover: 160ms;
-  --header-h: 64px;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px rgba(16, 24, 40, 0.06);
-  --shadow-lift: 0 2px 4px rgba(16, 24, 40, 0.06), 0 14px 32px rgba(16, 24, 40, 0.1);
+  --header-h: 56px;
+  --shadow-card: none;
+  --shadow-lift: none;
+  --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  /* Fine film grain for paper panels. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Old names, kept until every section has moved to the names above. */
+  --sand: var(--paper);
+  --sand-deep: var(--paper-raised);
+  --sand-line: var(--line);
+  --teal: var(--brand);
+  --teal-tint: var(--brand-tint);
+  --clay: var(--brand);
+  --clay-tint: var(--brand-tint);
+  --gold: var(--brand-soft);
+  --ink-text: var(--text);
+  --ink-muted: var(--muted);
+  --font-serif: var(--font-mono);
 }
 
 @media (min-width: 768px) {
   :root {
-    --fs-body: 1.125rem; /* 18px */
-    --side: 2.5rem;
+    --fs-body: 0.9375rem; /* 15px */
+    --side: clamp(2rem, 3.15vw, 4rem);
     --section-y: var(--s-10);
     --block-gap: var(--s-8);
+    --header-h: 60px;
   }
 }
 

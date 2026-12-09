@@ -270,7 +270,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
   .monogram {
     display: grid;
     place-items: center;
-    background: var(--blue-tint);
+    background: var(--brand-tint);
     border: 1px solid var(--line);
   }
   .monogram span {
@@ -279,7 +279,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
     font-size: clamp(4.5rem, 9vw, 6.5rem);
     line-height: 1;
     letter-spacing: 0.02em;
-    color: var(--blue);
+    color: var(--brand);
   }
   .founder-main,
   .founder-meta {
@@ -356,7 +356,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
   /* One icon color for every badge: the site blue passes contrast on white,
      the JavaScript brand yellow would not. */
   .skills li :global(.skill-icon) {
-    color: var(--blue);
+    color: var(--brand);
     font-size: 1.05rem;
   }
   .founder-links {

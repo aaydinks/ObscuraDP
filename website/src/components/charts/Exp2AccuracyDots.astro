@@ -72,7 +72,7 @@ const table = dataTable({
           const cy = r2(y(p.mean));
           const top = r2(y(p.mean + p.std));
           const bottom = r2(y(p.mean - p.std));
-          const cls = p.kind === 'dp' ? 'blue' : 'ink';
+          const cls = p.kind === 'dp' ? 'brand' : 'ink';
           return (
             <g class="draw-fade" data-tip={`${p.label}: ${p.mean.toFixed(2)}% ± ${p.std.toFixed(2)}`}>
               <line class={`stroke-${cls}`} x1={cx} x2={cx} y1={top} y2={bottom} stroke-width="1.5" />
@@ -110,7 +110,7 @@ const table = dataTable({
           const mid = r2(cx(p.mean));
           const lo = r2(cx(p.mean - p.std));
           const hi = r2(cx(p.mean + p.std));
-          const cls = p.kind === 'dp' ? 'blue' : 'ink';
+          const cls = p.kind === 'dp' ? 'brand' : 'ink';
           return (
             <g>
               <text class="series-label fill-ink" x="0" y={c.labelY + i * c.pitch}>

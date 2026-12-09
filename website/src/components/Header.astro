@@ -15,7 +15,7 @@ const prefix = home ? '' : '/';
 <header class="site-header" id="site-header">
   <div class="wrap header-inner">
     <a href={home ? '#top' : '/'} class="brand" aria-label="Obscura DP home">
-      <Logo height={30} />
+      <Logo height={26} />
     </a>
 
     <nav class="primary-nav" aria-label="Primary">
@@ -86,31 +86,24 @@ const prefix = home ? '' : '/';
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: saturate(180%) blur(8px);
-    border-bottom: 1px solid transparent;
-    transition:
-      box-shadow var(--t-hover) var(--ease),
-      border-color var(--t-hover) var(--ease);
-  }
-  .site-header.is-scrolled {
-    border-bottom-color: var(--line);
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: saturate(160%) blur(12px);
+    border-bottom: 1px solid var(--line);
   }
   /* Reading progress: a thin line along the header's lower edge that fills as the page scrolls. */
   .scroll-progress {
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(var(--header-h) - 2px);
-    height: 3px;
+    top: calc(var(--header-h) - 1px);
+    height: 2px;
     pointer-events: none;
     overflow: hidden;
   }
   .scroll-progress span {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, var(--blue), var(--teal) 55%, var(--clay));
+    background: var(--brand);
     transform: scaleX(0);
     transform-origin: left center;
   }
@@ -144,9 +137,11 @@ const prefix = home ? '' : '/';
   }
   .primary-nav a {
     white-space: nowrap;
-    color: var(--text);
-    font-size: var(--fs-small);
+    color: var(--muted);
+    font-size: var(--fs-micro);
     font-weight: 500;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
     padding: 0.5rem 0;
     position: relative;
   }
@@ -159,9 +154,9 @@ const prefix = home ? '' : '/';
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--blue);
+    bottom: 0.125rem;
+    height: 1px;
+    background: var(--brand);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--t-hover) var(--ease);
@@ -172,47 +167,50 @@ const prefix = home ? '' : '/';
   .primary-nav a[aria-current='true']::after {
     transform: scaleX(1);
   }
-  /* The featured link (Results) is a filled pill with a green "measured" dot, so it stands
-     out from the plain links around it. Its current-section line sits inside the pill. */
+  /* The featured link (Results) is a ruled pill with a green "measured" dot, so it stands
+     out from the plain links around it. It fills when it is the current section. */
   .primary-nav a.is-featured {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    background: var(--blue-tint);
-    color: var(--blue);
-    font-weight: 600;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    color: var(--ink);
     text-decoration: none;
     transition:
       background-color var(--t-hover) var(--ease),
+      border-color var(--t-hover) var(--ease),
       color var(--t-hover) var(--ease);
   }
   .primary-nav a.is-featured:hover,
   .primary-nav a.is-featured[aria-current='true'] {
-    background: var(--blue);
-    color: #fff;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
   }
   .primary-nav a.is-featured::after {
     display: none;
   }
   .featured-dot {
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
     border-radius: 50%;
     background: var(--status-done-accent);
-    box-shadow: 0 0 0 2px #fff;
   }
   .header-actions {
     margin-left: auto;
     display: flex;
     align-items: center;
-    gap: var(--s-2);
+    gap: var(--s-1);
+  }
+  .header-actions :global(.btn) {
+    height: 36px;
+    padding: 0 1rem;
   }
   .gh-link {
     display: none;
     gap: 0.45rem;
-    padding: 0 1rem;
   }
   .gh-icon {
     width: 44px;
@@ -221,13 +219,15 @@ const prefix = home ? '' : '/';
     align-items: center;
     justify-content: center;
     color: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: var(--r-control);
-    transition: border-color var(--t-hover) var(--ease);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    transition:
+      background-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
   }
   .gh-icon:hover {
-    color: var(--ink);
-    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
   }
   .header-cta {
     display: none;
@@ -239,18 +239,17 @@ const prefix = home ? '' : '/';
     align-items: center;
     justify-content: center;
     background: none;
-    border: 1px solid var(--line);
-    border-radius: var(--r-control);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
     cursor: pointer;
   }
   .menu-icon,
   .menu-icon::before,
   .menu-icon::after {
     display: block;
-    width: 18px;
-    height: 2px;
+    width: 16px;
+    height: 1.5px;
     background: var(--ink);
-    border-radius: 1px;
     position: relative;
     transition: transform var(--t-hover) var(--ease);
   }
@@ -261,56 +260,62 @@ const prefix = home ? '' : '/';
     left: 0;
   }
   .menu-icon::before {
-    top: -6px;
+    top: -5px;
   }
   .menu-icon::after {
-    top: 6px;
+    top: 5px;
   }
   .menu-btn[aria-expanded='true'] .menu-icon {
     background: transparent;
   }
   .menu-btn[aria-expanded='true'] .menu-icon::before {
-    transform: translateY(6px) rotate(45deg);
+    transform: translateY(5px) rotate(45deg);
   }
   .menu-btn[aria-expanded='true'] .menu-icon::after {
-    transform: translateY(-6px) rotate(-45deg);
+    transform: translateY(-5px) rotate(-45deg);
   }
   .mobile-menu {
     border-top: 1px solid var(--line);
     background: var(--bg);
     padding: var(--s-2) var(--side) var(--s-4);
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
   }
   .mobile-menu ul {
     list-style: none;
     border-top: 1px solid var(--line);
     margin-bottom: var(--s-3);
+    counter-reset: menu;
   }
   .mobile-menu li {
     border-bottom: 1px solid var(--line);
   }
   .mobile-menu li a {
-    display: block;
-    padding: 0.875rem 0;
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .mobile-menu li a.menu-gh,
-  .mobile-menu li a.is-featured {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
+    padding: 0.875rem 0;
+    color: var(--ink);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
   }
-  .mobile-menu li a.is-featured {
-    color: var(--blue);
-    font-weight: 600;
+  .mobile-menu li a[data-nav]::before {
+    counter-increment: menu;
+    content: '0' counter(menu);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    color: var(--brand);
   }
   .featured-tag {
-    padding: 0 0.5rem;
-    border-radius: 999px;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--status-done-accent);
+    border-radius: var(--r-pill);
     background: var(--status-done-tint);
     color: var(--status-done);
-    font-size: var(--fs-small);
-    font-weight: 600;
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
   }
   .mobile-menu .btn {
     width: 100%;
@@ -326,7 +331,7 @@ const prefix = home ? '' : '/';
       display: block;
     }
     .header-actions {
-      margin-left: 0;
+      margin-left: var(--s-2);
     }
     .gh-link {
       display: inline-flex;

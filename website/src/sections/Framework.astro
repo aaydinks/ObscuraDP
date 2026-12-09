@@ -59,13 +59,14 @@ const steps = [
 ];
 ---
 
-<Section id="framework" tone="sky" labelledBy="framework-title">
-  <p class="kicker">The framework</p>
-  <h2 id="framework-title">Three protections, one pipeline.</h2>
-  <p class="lede fw-lede">Five short steps. Use the buttons to move through them.</p>
+<Section id="framework" labelledBy="framework-title" index="006" label="The framework">
 
   <div class="fw-tabs">
-    <Tabs id="framework-tabs" variant="pills" stepper label="The framework in five steps" tabs={steps}>
+    <Tabs id="framework-tabs" variant="steps" stepper pin figure="Fig. 03" label="The framework in five steps" tabs={steps}>
+      <div slot="head">
+        <h2 id="framework-title">Three protections, one pipeline.</h2>
+        <p class="lede fw-lede">Five short steps. Keep scrolling, or use the list.</p>
+      </div>
       <div slot="tab-0" class="guarantee">
         <div class="guarantee-copy">
           <h3>The guarantee</h3>

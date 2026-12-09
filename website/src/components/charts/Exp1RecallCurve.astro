@@ -21,7 +21,7 @@ const xTicks = [0.5, 1, 2, 5, 9, 15, 50];
 const yTicks = [0, 0.2, 0.4, 0.6, 0.8, 1];
 
 const methods = [
-  { key: 'FedProx' as const, label: 'FedProx + rebalancing', cls: 'blue' },
+  { key: 'FedProx' as const, label: 'FedProx + rebalancing', cls: 'brand' },
   { key: 'FedAvg' as const, label: 'FedAvg + rebalancing', cls: 'ink' },
 ];
 const get = (m: 'FedProx' | 'FedAvg', e: number) => sweep[m][e.toFixed(1)].recall;
@@ -80,7 +80,7 @@ const table = dataTable({
             y0: y(Math.max(0, get(m.key, e).mean - get(m.key, e).std)),
             y1: y(Math.min(1, get(m.key, e).mean + get(m.key, e).std)),
           }));
-          return <path class={`draw-fade fill-${m.cls === 'blue' ? 'soft' : 'gray'}`} d={bandPath(band)} opacity={m.cls === 'blue' ? 0.35 : 0.3} />;
+          return <path class={`draw-fade fill-${m.cls === 'brand' ? 'soft' : 'gray'}`} d={bandPath(band)} opacity={m.cls === 'brand' ? 0.35 : 0.3} />;
         })
       }
       <line class="stroke-muted" x1="0" x2={f.innerW} y1={r2(y(baseline))} y2={r2(y(baseline))} stroke-dasharray="2 4" stroke-width="1.5" />
@@ -91,7 +91,7 @@ const table = dataTable({
           const last = pts[pts.length - 1];
           return (
             <g>
-              <path class={`draw-line stroke-${m.cls}`} d={linePath(pts)} fill="none" stroke-width={m.cls === 'blue' ? 2.25 : 1.5} />
+              <path class={`draw-line stroke-${m.cls}`} d={linePath(pts)} fill="none" stroke-width={m.cls === 'brand' ? 2.25 : 1.5} />
               {eps.map((e, i) => (
                 <circle class={`draw-fade fill-${m.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="4" stroke="#fff" stroke-width="1.5" data-tip={`${m.label}, ε = ${e}: recall ${get(m.key, e).mean.toFixed(3)} ± ${get(m.key, e).std.toFixed(3)}`} />
               ))}
@@ -121,7 +121,7 @@ const table = dataTable({
       {
         methods.map((m, mi) => (
           <g>
-            <line class={`stroke-${m.cls}`} x1="4" x2="26" y1={13 + mi * 22} y2={13 + mi * 22} stroke-width={m.cls === 'blue' ? 2.25 : 1.5} />
+            <line class={`stroke-${m.cls}`} x1="4" x2="26" y1={13 + mi * 22} y2={13 + mi * 22} stroke-width={m.cls === 'brand' ? 2.25 : 1.5} />
             <circle class={`fill-${m.cls}`} cx="15" cy={13 + mi * 22} r="4" stroke="#fff" stroke-width="1.5" />
             <text class={`series-label fill-${m.cls}`} x="32" y={13 + mi * 22} dy="0.35em">
               {m.label}
@@ -158,7 +158,7 @@ const table = dataTable({
             y0: cy(Math.max(0, get(m.key, e).mean - get(m.key, e).std)),
             y1: cy(Math.min(1, get(m.key, e).mean + get(m.key, e).std)),
           }));
-          return <path class={`draw-fade fill-${m.cls === 'blue' ? 'soft' : 'gray'}`} d={bandPath(band)} opacity={m.cls === 'blue' ? 0.35 : 0.3} />;
+          return <path class={`draw-fade fill-${m.cls === 'brand' ? 'soft' : 'gray'}`} d={bandPath(band)} opacity={m.cls === 'brand' ? 0.35 : 0.3} />;
         })
       }
       <line class="stroke-muted" x1="0" x2={c.innerW} y1={r2(cy(baseline))} y2={r2(cy(baseline))} stroke-dasharray="2 4" stroke-width="1.5" />
@@ -167,7 +167,7 @@ const table = dataTable({
           const pts = eps.map((e) => [cx(e), cy(get(m.key, e).mean)] as [number, number]);
           return (
             <g>
-              <path class={`draw-line stroke-${m.cls}`} d={linePath(pts)} fill="none" stroke-width={m.cls === 'blue' ? 2.25 : 1.5} />
+              <path class={`draw-line stroke-${m.cls}`} d={linePath(pts)} fill="none" stroke-width={m.cls === 'brand' ? 2.25 : 1.5} />
               {eps.map((e, i) => (
                 <circle class={`draw-fade fill-${m.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${m.label}, ε = ${e}: recall ${get(m.key, e).mean.toFixed(3)} ± ${get(m.key, e).std.toFixed(3)}`} />
               ))}

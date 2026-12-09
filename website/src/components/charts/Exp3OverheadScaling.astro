@@ -105,19 +105,19 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
       }
       <line class="axis-line" x1="0" x2={f.innerW} y1={f.innerH} y2={f.innerH} />
       <path class="draw-line stroke-ink" d={linePath(plainPts)} fill="none" stroke-width="1.5" stroke-dasharray="4 4" />
-      <path class="draw-line stroke-blue" d={linePath(hePts)} fill="none" stroke-width="2" />
+      <path class="draw-line stroke-brand" d={linePath(hePts)} fill="none" stroke-width="2" />
       {
         rows.map((r, i) => (
           <g class="draw-fade">
             <circle class="fill-ink" cx={r2(plainPts[i][0])} cy={r2(plainPts[i][1])} r="4" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, plaintext: ${isTime ? `${plainVals[i].toFixed(3)} s` : `${plainVals[i].toFixed(1)} MB`}`} />
-            <circle class="fill-blue" cx={r2(hePts[i][0])} cy={r2(hePts[i][1])} r="5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
+            <circle class="fill-brand" cx={r2(hePts[i][0])} cy={r2(hePts[i][1])} r="5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
             <text class="tick fill-ink" x={r2(hePts[i][0]) + labelOffsets[r.model][0]} y={r2(hePts[i][1]) + labelOffsets[r.model][1]} text-anchor={labelOffsets[r.model][0] < 0 ? 'end' : 'start'} dy="0.32em">
               {r.model}
             </text>
           </g>
         ))
       }
-      <text class="series-label fill-blue" x={f.innerW + 8} y={r2(hePts[5][1])} dy="0.35em">Encrypted</text>
+      <text class="series-label fill-brand" x={f.innerW + 8} y={r2(hePts[5][1])} dy="0.35em">Encrypted</text>
       <text class="series-label fill-ink" x={f.innerW + 8} y={r2(plainPts[5][1])} dy="0.35em">Plaintext</text>
       <text class="axis-title" x={f.innerW / 2} y={f.innerH + 40} text-anchor="middle">Model parameters (log scale)</text>
     </g>
@@ -133,9 +133,9 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
     data-animate
   >
     <g>
-      <line class="stroke-blue" x1="4" x2="26" y1="13" y2="13" stroke-width="2" />
-      <circle class="fill-blue" cx="15" cy="13" r="4.5" stroke="#fff" stroke-width="1.5" />
-      <text class="series-label fill-blue" x="32" y="13" dy="0.35em">Encrypted</text>
+      <line class="stroke-brand" x1="4" x2="26" y1="13" y2="13" stroke-width="2" />
+      <circle class="fill-brand" cx="15" cy="13" r="4.5" stroke="#fff" stroke-width="1.5" />
+      <text class="series-label fill-brand" x="32" y="13" dy="0.35em">Encrypted</text>
       <line class="stroke-ink" x1="150" x2="172" y1="13" y2="13" stroke-width="1.5" stroke-dasharray="4 4" />
       <circle class="fill-ink" cx="161" cy="13" r="3.5" stroke="#fff" stroke-width="1.5" />
       <text class="series-label fill-ink" x="178" y="13" dy="0.35em">Plaintext</text>
@@ -160,14 +160,14 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
       }
       <line class="axis-line" x1="0" x2={c.innerW} y1={c.innerH} y2={c.innerH} />
       <path class="draw-line stroke-ink" d={linePath(cPlainPts)} fill="none" stroke-width="1.5" stroke-dasharray="4 4" />
-      <path class="draw-line stroke-blue" d={linePath(cHePts)} fill="none" stroke-width="2" />
+      <path class="draw-line stroke-brand" d={linePath(cHePts)} fill="none" stroke-width="2" />
       {
         rows.map((r, i) => {
           const at = letterAt[r.model] ?? letterAbove;
           return (
             <g class="draw-fade">
               <circle class="fill-ink" cx={r2(cPlainPts[i][0])} cy={r2(cPlainPts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, plaintext: ${isTime ? `${plainVals[i].toFixed(3)} s` : `${plainVals[i].toFixed(1)} MB`}`} />
-              <circle class="fill-blue" cx={r2(cHePts[i][0])} cy={r2(cHePts[i][1])} r="4.5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
+              <circle class="fill-brand" cx={r2(cHePts[i][0])} cy={r2(cHePts[i][1])} r="4.5" stroke="#fff" stroke-width="1.5" data-tip={`${r.model}, encrypted: ${isTime ? `${heVals[i].toFixed(2)} s` : `${heVals[i].toFixed(0)} MB`}`} />
               <text class="series-label fill-ink halo" x={r2(cHePts[i][0]) + at.dx} y={r2(cHePts[i][1]) + at.dy} text-anchor={at.anchor} dy="0.32em">
                 {letters[i]}
               </text>

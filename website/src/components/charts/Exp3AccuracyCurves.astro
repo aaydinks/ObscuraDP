@@ -10,7 +10,7 @@ import { EXPERIMENT_FOLDERS } from '../../lib/site';
 const curves = data.curves as Record<string, number[]>;
 const series = [
   { key: 'plaintext', label: 'Plaintext', cls: 'ink', dash: '' },
-  { key: 'full HE', label: 'Full encryption', cls: 'blue', dash: '' },
+  { key: 'full HE', label: 'Full encryption', cls: 'brand', dash: '' },
   { key: 'SPE (p=0.25)', label: 'Selective (25%)', cls: 'soft', dash: '' },
 ];
 const rounds = curves['plaintext'].length;
@@ -70,7 +70,7 @@ const table = dataTable({
           const dy = si === 0 ? -8 : si === 1 ? 4 : 16;
           return (
             <g>
-              <path class={`draw-line stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.cls === 'blue' ? 2 : 1.5} />
+              <path class={`draw-line stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.cls === 'brand' ? 2 : 1.5} />
               {curves[s.key].map((v, i) => (
                 <circle class={`draw-fade fill-${s.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${s.label}, round ${i + 1}: ${(v * 100).toFixed(2)}%`} />
               ))}
@@ -98,7 +98,7 @@ const table = dataTable({
       {
         series.map((s, si) => (
           <g>
-            <line class={`stroke-${s.cls}`} x1="4" x2="26" y1={13 + si * 22} y2={13 + si * 22} stroke-width={s.cls === 'blue' ? 2 : 1.5} />
+            <line class={`stroke-${s.cls}`} x1="4" x2="26" y1={13 + si * 22} y2={13 + si * 22} stroke-width={s.cls === 'brand' ? 2 : 1.5} />
             <circle class={`fill-${s.cls}`} cx="15" cy={13 + si * 22} r="4" stroke="#fff" stroke-width="1.5" />
             <text class={`series-label fill-${s.cls === 'soft' ? 'muted' : s.cls}`} x="32" y={13 + si * 22} dy="0.35em">
               {s.label} {(curves[s.key][rounds - 1] * 100).toFixed(1)}%
@@ -131,7 +131,7 @@ const table = dataTable({
           const pts = curves[s.key].map((v, i) => [cx(i + 1), cy(v * 100)] as [number, number]);
           return (
             <g>
-              <path class={`draw-line stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.cls === 'blue' ? 2 : 1.5} />
+              <path class={`draw-line stroke-${s.cls}`} d={linePath(pts)} fill="none" stroke-width={s.cls === 'brand' ? 2 : 1.5} />
               {curves[s.key].map((v, i) => (
                 <circle class={`draw-fade fill-${s.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${s.label}, round ${i + 1}: ${(v * 100).toFixed(2)}%`} />
               ))}

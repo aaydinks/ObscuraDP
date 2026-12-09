@@ -90,7 +90,7 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
     /* Local colors, so the figure also reads on the dark section (overrides below). */
     --pl-card: var(--bg);
     --pl-line: var(--line);
-    --pl-arrow: var(--blue);
+    --pl-arrow: var(--brand);
     --pl-title: var(--ink);
     --pl-text: var(--text);
     --pl-chip: var(--surface);
@@ -102,7 +102,7 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
     margin: 0;
   }
   :global(.tone-sky) .pipeline {
-    --pl-behind: var(--blue-tint);
+    --pl-behind: var(--brand-tint);
   }
   :global(.tone-sand) .pipeline {
     --pl-behind: var(--sand);
@@ -115,7 +115,7 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
   :global(.tone-ink) .pipeline {
     --pl-card: rgba(255, 255, 255, 0.04);
     --pl-line: rgba(255, 255, 255, 0.16);
-    --pl-arrow: var(--blue-soft);
+    --pl-arrow: var(--brand-soft);
     --pl-title: #fff;
     --pl-text: var(--ink-text);
     --pl-chip: rgba(255, 255, 255, 0.08);
@@ -123,7 +123,7 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
   }
   :global(.tone-ink) .pipeline .icon-tile {
     background: rgba(143, 192, 248, 0.14);
-    color: var(--blue-soft);
+    color: var(--brand-soft);
   }
 
   .pl-track {

@@ -14,7 +14,7 @@ const mailHref = mail.startsWith('[') ? '#contact' : `mailto:${mail}`;
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div class="footer-brand">
-      <span class="footer-mark"><Logo variant="mark" height={28} /></span>
+      <Logo height={28} />
       <p>Obscura DP. Provable privacy for AI, free for everyone. Research stage, not yet independently audited.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
@@ -43,11 +43,12 @@ const mailHref = mail.startsWith('[') ? '#contact' : `mailto:${mail}`;
 </footer>
 
 <style>
-  /* The page ends on the dark tone, with sand text. */
+  /* The page ends on black, under one last rule. */
   .site-footer {
-    background: var(--ink);
-    color: var(--sand);
-    padding: var(--s-6) 0 var(--s-6);
+    background: var(--bg);
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding: var(--s-5) 0 var(--s-5);
     font-size: var(--fs-small);
   }
   .footer-inner {
@@ -58,32 +59,31 @@ const mailHref = mail.startsWith('[') ? '#contact' : `mailto:${mail}`;
     display: flex;
     flex-direction: column;
     gap: var(--s-2);
-    max-width: 36ch;
-  }
-  .footer-mark {
-    display: inline-flex;
-    align-self: flex-start;
-    padding: 0.5rem;
-    border-radius: 999px;
-    background: #fff;
+    max-width: 44ch;
   }
   .footer-brand p {
-    color: var(--sand);
-    font-size: var(--fs-body);
+    color: var(--text);
+    font-size: var(--fs-small);
   }
   .footer-links ul {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2) var(--s-3);
+    gap: var(--s-1) var(--s-3);
   }
   .footer-links a {
-    color: #fff;
-    text-decoration-color: rgba(255, 255, 255, 0.4);
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--ink);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    text-decoration: none;
   }
   .footer-links a:hover {
-    color: var(--gold);
-    text-decoration-color: currentColor;
+    color: var(--brand-deep);
+    text-decoration: underline;
   }
   .footer-gh {
     display: inline-flex;
@@ -93,32 +93,37 @@ const mailHref = mail.startsWith('[') ? '#contact' : `mailto:${mail}`;
   .footer-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2) var(--s-3);
-    color: var(--sand);
-    font-size: var(--fs-small);
+    gap: var(--s-1) var(--s-3);
+    color: var(--muted);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
   }
   .footer-meta a {
-    color: var(--sand);
+    color: var(--muted);
   }
   .footer-meta a:hover {
-    color: var(--gold);
+    color: var(--ink);
   }
   .footer-meta a.license {
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-decoration-color: rgba(255, 255, 255, 0.4);
-  }
-  .site-footer :global(a:focus-visible) {
-    outline-color: var(--blue-soft);
+    text-decoration-color: var(--brand);
   }
   @media (min-width: 768px) {
     .footer-inner {
       grid-template-columns: 1fr auto;
       align-items: start;
     }
+    .footer-links {
+      max-width: 34rem;
+    }
+    .footer-links ul {
+      justify-content: flex-end;
+    }
     .footer-meta {
       grid-column: 1 / -1;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 1px solid var(--line);
       padding-top: var(--s-3);
       justify-content: space-between;
     }
