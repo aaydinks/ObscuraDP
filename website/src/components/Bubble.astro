@@ -58,6 +58,7 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
     max-width: 100%;
   }
   .bubble-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -79,6 +80,12 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
       background-color var(--t-hover) var(--ease),
       border-color var(--t-hover) var(--ease),
       color var(--t-hover) var(--ease);
+  }
+  /* The button is drawn 32 px tall; this widens what a finger can hit to 44 px. */
+  .bubble-btn::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
   }
   /* A plus that turns into a cross while the bubble is open. */
   .bubble-plus {

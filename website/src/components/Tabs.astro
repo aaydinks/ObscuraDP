@@ -171,8 +171,11 @@ const two = (n: number) => String(n).padStart(2, '0');
     color: var(--accent, var(--brand));
   }
   @media (min-width: 768px) {
+    /* One column per tab, however many there are. */
     .is-lines .tablist {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
       column-gap: var(--s-4);
     }
     .is-lines .tab {

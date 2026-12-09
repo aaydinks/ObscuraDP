@@ -35,12 +35,11 @@ The Playwright scripts use the globally installed Playwright when the package ha
 src/
   data/            JSON copied from the experiments (committed)
   assets/brand/    logo.png, mark.png, founder.jpg (add these; fallbacks render until then)
-  assets/photos/   photo-a.jpg, photo-b.jpg (add these; placeholders render until then)
   assets/partners/ logos of the Global Goals Week creators (see CREDITS.md before replacing or adding one)
   styles/          tokens.css (design tokens), base.css, fonts.css
   lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), motion.ts (scroll reveals, count-up, reading progress), scrub.ts (scroll position of a block, used by the held rows), rng.ts, laplace.ts
   layouts/         Base.astro (head, header, footer, JSON-LD, Open Graph)
-  components/      Header, Footer, Section, Figure, Tabs, Rail, Bubble, Marquee, Math, Photo, Logo, ContactForm, visuals/, charts/
+  components/      Header, Footer, Section, Figure, Tabs, Rail, Bubble, Marquee, Math, Logo, ContactForm, visuals/, charts/
   sections/        One file per home-page section
   pages/           index, research, credits, 404, api/contact.ts
 scripts/           sync-data, og/, extract-brand.py, make-icons, lint-copy, check-contrast, screenshots, e2e
@@ -77,10 +76,6 @@ Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared
 - Keep the data values, the `aria-label` and the `data-tip` texts the same in both drawings.
 
 **Motion.** All of it lives in `src/lib/motion.ts` and `src/lib/scrub.ts`, and is switched on with attributes: `data-reveal` (a block rises into place once; `wipe`, `line` and `fade` are variants), `data-countup` (a number counts up once), `data-lit` (the words of a statement light up as it crosses the screen), `data-scrub` (gives the element `--p`, a number from 0 to 1 that follows it across the screen, for use in `transform` or `opacity`). Section headings come in from scrambled digits; `data-no-decode` leaves one alone. The opening screen stays in place while the next section slides over it. With the visitor's reduced-motion setting on, nothing moves, nothing holds the page and the band stands still.
-
-## Photos
-
-Put the two Unsplash photos at `src/assets/photos/photo-a.jpg` (Problem section, community health worker or clinic scene) and `src/assets/photos/photo-b.jpg` (About section, students around a laptop). Use only photos under the free Unsplash License, not Unsplash+. Record photographer, link and license in `CREDITS.md` and in `src/lib/credits.ts` (which renders `/credits`). Astro serves them as AVIF and WebP at several widths.
 
 ## Contact form
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Photo credits. Fill in photographer, URLs and license when the photos are added
-// to src/assets/photos/ (photo-a.jpg, photo-b.jpg) and mirror them in CREDITS.md.
+// Photo credits, mirrored in CREDITS.md. To add a photograph, list it here with its
+// photographer, source link and license.
 export interface Credit {
   where: string;
   file: string;
@@ -13,16 +13,6 @@ export interface Credit {
 }
 
 export const CREDITS: Credit[] = [
-  {
-    where: 'Problem section (Photo A)',
-    file: 'src/assets/photos/photo-a.jpg',
-    description: 'A health worker or clinic scene in a low- or middle-income country, natural light.',
-  },
-  {
-    where: 'About section (Photo B)',
-    file: 'src/assets/photos/photo-b.jpg',
-    description: 'Students working together on a laptop.',
-  },
   {
     where: 'About section (founder portrait)',
     file: 'src/assets/brand/founder.jpg',

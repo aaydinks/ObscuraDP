@@ -4,17 +4,14 @@
 import Base from '../layouts/Base.astro';
 import { CREDITS, FIGURE_CREDITS, ICON_CREDITS, LOGO_CREDITS } from '../lib/credits';
 
-// The About section no longer has a slot for Photo B, so it is left out here until
-// src/lib/credits.ts and CREDITS.md drop it too.
-const photos = CREDITS.filter((c) => c.file !== 'src/assets/photos/photo-b.jpg');
+const photos = CREDITS;
 const count = ['no', 'one', 'two', 'three', 'four', 'five'][photos.length] ?? String(photos.length);
 
 // A photo counts as added when its file is in the repository. One without a photographer
 // (the founder's own portrait) needs no further credit line.
-// The same lookups Photo.astro and About.astro make.
+// The same lookup About.astro makes.
 const present = new Set(
   [
-    ...Object.keys(import.meta.glob('../assets/photos/*.{jpg,jpeg,png,webp,avif}', { eager: true })),
     ...Object.keys(import.meta.glob('../assets/brand/founder.{jpg,jpeg,webp,avif,png}', { eager: true })),
   ].map((p) => p.replace('../', 'src/')),
 );
@@ -32,7 +29,7 @@ const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures 
           <span>{two(parts.length)} parts</span>
         </p>
         <h1>Credits</h1>
-        <p class="lede">The site uses at most {count} photographs. Each is listed here with its photographer and license.</p>
+        <p class="lede">{photos.length === 1 ? 'The site uses one photograph, listed here with where it came from.' : `The site uses ${count} photographs. Each is listed here with its photographer and license.`}</p>
         <ol class="toc" aria-label="On this page">
           {
             parts.map((p, i) => (

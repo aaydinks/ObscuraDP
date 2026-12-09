@@ -1111,6 +1111,19 @@ html:has(.rail[data-held]) .hud {
 /* In print the page goes back to dark type on white, blocks that have not been scrolled to
    yet show anyway, and so does every tab panel. */
 @media print {
+  /* Every chart is drawn in full, also one that was never scrolled to. */
+  .chart .draw-bar {
+    transform: none !important;
+  }
+
+  .chart .draw-line {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .chart .draw-fade {
+    opacity: 1 !important;
+  }
+
   :root {
     --bg: #ffffff;
     --surface: #ffffff;
