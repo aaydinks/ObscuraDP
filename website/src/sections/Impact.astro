@@ -80,7 +80,7 @@ const two = (n: number) => String(n).padStart(2, '0');
   <ol class="targets" aria-label="Targets">
     {
       targets.map((t, i) => (
-        <li class:list={['target', i === 0 && 'is-accent']}>
+        <li class="target">
           <p class="plate-bar">
             <span>T.{two(i + 1)}</span>
             <span class:list={['status-pill', `is-${t.state.key}`]}>
@@ -184,12 +184,6 @@ const two = (n: number) => String(n).padStart(2, '0');
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
   }
-  /* The orange cell covers the rules around it. */
-  .target.is-accent {
-    margin: -1px 0 0 -1px;
-    border: 1px solid var(--brand);
-    background: var(--brand);
-  }
   @media (min-width: 640px) {
     .targets {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -218,12 +212,6 @@ const two = (n: number) => String(n).padStart(2, '0');
   .plate-bar .status-pill :global(.icon) {
     width: 14px;
     height: 14px;
-  }
-  /* On the orange cell the status reads in the cell's own dark ink; its mark keeps the shape. */
-  .is-accent .status-pill {
-    color: var(--on-brand);
-    background: transparent;
-    border-color: var(--on-brand);
   }
   .target-value {
     margin-top: var(--s-2);

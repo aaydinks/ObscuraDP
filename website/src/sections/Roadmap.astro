@@ -100,7 +100,7 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
 const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
 ---
 
-<Section id="roadmap" tone="paper" index="008" label="Roadmap" meta="2025 to 2028+" labelledBy="roadmap-title" wrap={false}>
+<Section id="roadmap" index="008" label="Roadmap" meta="2025 to 2028+" labelledBy="roadmap-title" wrap={false}>
   <Rail label="Roadmap" itemWidth="21rem" class="roadmap-rail" pin>
     <div slot="head" class="rm-head">
       <h2 id="roadmap-title">From a reproducible base to global reach.</h2>
@@ -121,6 +121,9 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
           }
         </div>
         <p class="visually-hidden" aria-live="polite" data-roadmap-live></p>
+        <div class="rm-none" data-group="ws">
+          <p data-empty hidden>No workstream has this status.</p>
+        </div>
       </div>
     </div>
 
@@ -159,21 +162,13 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
       ))
     }
 
-    <li class="plate ws-intro" data-group="ws">
-      <p class="plate-bar">
-        <span>W.01–W.{two(workstreams.length)}</span>
-      </p>
-      <h3>Workstreams</h3>
-      <p class="phase-empty" data-empty hidden>
-        Nothing with this status here.
-      </p>
-      <p class="plate-end stat ws-big" aria-hidden="true">{two(workstreams.length)}</p>
-    </li>
     {
       workstreams.map((w, i) => (
         <li class="plate ws" data-state={statusKey(w.status)} data-ws>
           <p class="plate-bar">
-            <span>W.{two(i + 1)}</span>
+            <span>
+              Workstream <span aria-hidden="true">/</span> W.{two(i + 1)}
+            </span>
             <span class:list={['status-pill', `is-${statusKey(w.status)}`]}>
               <Icon name={`status-${statusKey(w.status)}`} size={14} />
               {w.status}
@@ -377,15 +372,30 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
     color: var(--muted);
   }
 
-  /* The workstreams open with a bare plate that names them. */
-  :global(.roadmap-rail .rail-track) > .ws-intro {
-    flex-basis: min(14rem, 84%);
-    background: none;
+  /* Said under the status buttons when the status pressed has no workstream. */
+  .rm-none {
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--muted);
   }
-  .ws-intro h3 {
-    font-size: clamp(1.25rem, 1.8vw, 1.625rem);
-    line-height: 1.05;
-    letter-spacing: -0.04em;
+  .rm-none p {
+    margin-top: var(--s-1);
+  }
+  /* Beside the heading its line is kept free, so the buttons do not jump when it appears. */
+  @media (min-width: 1100px) {
+    .rm-none {
+      min-height: calc(var(--s-1) + 1.5em);
+    }
+  }
+
+  /* The workstreams are narrower than the phases, so all four fit on one screen from 1366 px. */
+  :global(.roadmap-rail .rail-track) > .ws {
+    flex-basis: min(19rem, 84%);
+  }
+  @media (min-width: 700px) {
+    .ws {
+      padding-inline: var(--s-2);
+    }
   }
   /* The number of each workstream, set large at the foot of its plate. */
   .ws-end {
@@ -408,6 +418,18 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
   .ws-what {
     font-size: var(--fs-small);
     line-height: 1.5;
+  }
+  /* On narrow screens a row that does not hold the page stacks its plates at full width
+     instead, so a short plate never sits beside a tall one. With nothing to scroll sideways,
+     the row hides its own arrows and counter. */
+  @media screen and (max-width: 699px) {
+    :global(#roadmap .roadmap-rail:not(.is-pinned) .rail-track) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    :global(#roadmap .roadmap-rail:not(.is-pinned) .rail-track > *) {
+      flex: none;
+    }
   }
   /* Without the page script the buttons would do nothing, so they are left out. */
   :global(html:not(.js)) .rm-filter {
@@ -450,7 +472,8 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
 
         buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filter === want)));
         // Lines and workstreams of other statuses are hidden. Phases stay, so the plan keeps
-        // its shape, and say so when none of their lines is left. So does the workstreams plate.
+        // its shape, and say so when none of their lines is left. A note under the buttons says
+        // so when no workstream is left.
         lines.forEach((el) => (el.hidden = want !== 'all' && el.dataset.state !== want));
         groups.forEach((g) => {
           const empty = g.querySelector<HTMLElement>('[data-empty]');
