@@ -61,6 +61,9 @@ function decode(el: HTMLElement): void {
 
 export function initMotion(): void {
   (window as unknown as { __motion?: boolean }).__motion = true;
+  // The page takes the `js` class away if this has not started within three seconds (a slow
+  // connection). It is running now, so the class goes back on.
+  document.documentElement.classList.add('js');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canObserve = 'IntersectionObserver' in window;
 
@@ -169,7 +172,13 @@ export function initMotion(): void {
         // its bottom reaches the middle.
         const r = el.getBoundingClientRect();
         const vh = window.innerHeight;
-        const k = (vh * 0.82 - r.top) / (vh * 0.34 + r.height);
+        const span = vh * 0.34 + r.height;
+        let k = (vh * 0.82 - r.top) / span;
+        // A statement near the foot of the page never gets that far up the screen. It is
+        // paced so that its last word lights as the page reaches its end instead.
+        const left = Math.max(0, document.documentElement.scrollHeight - vh - window.scrollY);
+        const most = (vh * 0.82 - (r.top - left)) / span;
+        if (most > 0 && most < 1) k /= most;
         const n = Math.max(0, Math.min(words.length, Math.round(k * words.length)));
         if (n === shown) return;
         shown = n;

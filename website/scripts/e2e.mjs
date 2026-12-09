@@ -444,6 +444,21 @@ const browser = await chromium.launch();
     swipe: Array.from(document.querySelectorAll('[data-rail-track]')).every((t) => getComputedStyle(t).overflowX !== 'hidden' && getComputedStyle(t).overflowX !== 'visible'),
   }));
   check(calm.held === 0 && calm.swipe, `reduced motion: nothing holds the page (${calm.held}) and the rows can be swiped`);
+  // The roadmap's cards differ in width. The arrow keys still move one card at a time and
+  // reach the end of the row.
+  const roadTrack = still.locator('.roadmap-rail [data-rail-track]');
+  await roadTrack.focus();
+  const roadLefts = [];
+  for (let i = 0; i < 6; i++) {
+    await still.keyboard.press('ArrowRight');
+    await still.waitForTimeout(250);
+    roadLefts.push(await roadTrack.evaluate((t) => Math.round(t.scrollLeft)));
+  }
+  const roadEnd = await roadTrack.evaluate((t) => Math.round(t.scrollWidth - t.clientWidth));
+  check(
+    roadLefts.at(-1) >= roadEnd - 2 && new Set(roadLefts).size >= 3,
+    `arrow keys walk the roadmap card by card to its end (${[...new Set(roadLefts)].join(', ')} of ${roadEnd}px)`,
+  );
   await ctx.close();
 
   // A short laptop window still gets the held results row.
@@ -451,7 +466,120 @@ const browser = await chromium.launch();
   await small.goto(base + '/', { waitUntil: 'networkidle' });
   await small.waitForTimeout(600);
   check(await small.evaluate(() => document.querySelector('.results-rail').classList.contains('is-pinned')), 'results row holds the page at 1366x768');
+  // Focus that lands on the last line of the opening screen is not left under the section
+  // that slides over it.
+  await small.locator('.hero-scroll').focus();
+  await small.waitForTimeout(1300);
+  const uncovered = await small.evaluate(() => {
+    const el = document.activeElement;
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return Boolean(hit && el.contains(hit));
+  });
+  check(uncovered, 'a focused link at the foot of the opening screen is not covered at 1366x768');
   await small.close();
+
+  // Keeping the reader's place. A window that changes size changes how tall the held
+  // sections are; the card or the step on screen has to stay the same one.
+  const keep = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await keep.goto(base + '/', { waitUntil: 'networkidle' });
+  await keep.waitForTimeout(600);
+  const holdAt = async (sel, frac) => {
+    await keep.evaluate(
+      ({ sel, frac }) => {
+        const root = document.querySelector(sel);
+        const travel = root.offsetHeight - root.firstElementChild.offsetHeight;
+        const header = document.getElementById('site-header').offsetHeight;
+        window.scrollTo({ top: window.scrollY + root.getBoundingClientRect().top - header + travel * frac, behavior: 'instant' });
+      },
+      { sel, frac },
+    );
+    await keep.waitForTimeout(450);
+  };
+  const where = () =>
+    keep.evaluate(() => {
+      const mid = window.innerHeight / 2;
+      const section = Array.from(document.querySelectorAll('main section[id]'))
+        .filter((x) => x.getBoundingClientRect().top <= mid && x.getBoundingClientRect().bottom >= mid)
+        .pop();
+      return {
+        section: section?.id,
+        card: document.querySelector('.roadmap-rail [data-rail-now]')?.textContent,
+        step: document.querySelector('#framework-tabs [role="tab"][aria-selected="true"]')?.id,
+      };
+    });
+  await holdAt('.roadmap-rail', 0.5);
+  const placed = await where();
+  await keep.setViewportSize({ width: 1280, height: 900 });
+  await keep.waitForTimeout(700);
+  const narrower = await where();
+  check(
+    narrower.section === 'roadmap' && narrower.card === placed.card,
+    `a narrower window keeps the roadmap card on screen (card ${placed.card} -> ${narrower.card}, in #${narrower.section})`,
+  );
+  await keep.setViewportSize({ width: 1440, height: 500 });
+  await keep.waitForTimeout(700);
+  const shorter = await where();
+  check(shorter.section === 'roadmap', `a window too short to hold the row leaves the reader in the roadmap (#${shorter.section})`);
+  await keep.setViewportSize({ width: 1440, height: 900 });
+  await keep.waitForTimeout(700);
+
+  // A bubble closes once its button has travelled out of the row.
+  await holdAt('.results-rail', 0.03);
+  await keep.click('[popovertarget="result-more-1"]');
+  await keep.waitForTimeout(300);
+  const bubbleOpened = await keep.evaluate(() => document.getElementById('result-more-1').matches(':popover-open'));
+  await keep.mouse.wheel(0, 700);
+  await keep.waitForTimeout(600);
+  const bubbleLeft = await keep.evaluate(() => document.getElementById('result-more-1').matches(':popover-open'));
+  check(bubbleOpened && !bubbleLeft, 'a bubble closes when its button travels out of the row');
+
+  // No nav link is marked inside a section that has none of its own.
+  await keep.evaluate(() => document.getElementById('video').scrollIntoView({ behavior: 'instant' }));
+  await keep.waitForTimeout(500);
+  const marked = await keep.locator('.primary-nav a[aria-current]').count();
+  check(marked === 0, `no nav link is marked inside the video section (${marked} marked)`);
+
+  // The statement at the foot of the page lights up all the way.
+  await keep.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await keep.waitForTimeout(600);
+  const lit = await keep.evaluate(() => {
+    const el = document.querySelector('#contact [data-lit]');
+    return [el.querySelectorAll('.lit-w.is-lit').length, el.querySelectorAll('.lit-w').length];
+  });
+  check(lit[1] > 0 && lit[0] === lit[1], `the closing line is fully lit at the foot of the page (${lit[0]} of ${lit[1]} words)`);
+
+  // In the walkthrough, focus follows the open step while the page scrolls.
+  await keep.click('.primary-nav a[data-nav="framework"]');
+  await settle(keep);
+  await keep.click('#framework-tabs-tab-0');
+  await settle(keep);
+  await keep.focus('#framework-tabs-tab-0');
+  await keep.keyboard.press('PageDown');
+  await settle(keep);
+  await keep.keyboard.press('PageDown');
+  await settle(keep);
+  const followed = await keep.evaluate(() => ({
+    focused: document.activeElement?.id,
+    selected: document.querySelector('#framework-tabs [role="tab"][aria-selected="true"]')?.id,
+  }));
+  check(
+    followed.focused === followed.selected && followed.selected !== 'framework-tabs-tab-0',
+    `focus follows the open step while the page scrolls (focus on ${followed.focused}, open ${followed.selected})`,
+  );
+
+  // Switching on reduced motion lets go of the page without losing the step.
+  await keep.click('#framework-tabs-tab-2');
+  await settle(keep);
+  await keep.waitForTimeout(300);
+  await keep.emulateMedia({ reducedMotion: 'reduce' });
+  await keep.waitForTimeout(800);
+  const calmed = await where();
+  check(
+    calmed.section === 'framework' && calmed.step === 'framework-tabs-tab-2',
+    `switching on reduced motion keeps the framework step (#${calmed.section}, ${calmed.step})`,
+  );
+  await keep.close();
 }
 
 // ---------- Mobile ----------
@@ -481,8 +609,35 @@ const browser = await chromium.launch();
   check(await page.isHidden('#mobile-menu'), 'tapping a link closes the menu');
   check((await page.evaluate(() => location.hash)) === '#research', 'mobile link updates the hash');
 
+  // Opening the menu far down the page leaves the page where it was. The press goes to the
+  // button's place on screen, because `click` would first scroll the button into view.
+  await page.evaluate(() => window.scrollTo({ top: 9000, behavior: 'instant' }));
+  await settle(page);
+  const restedAt = await page.evaluate(() => Math.round(window.scrollY));
+  const menuBtn = await page.locator('.menu-btn').boundingBox();
+  await page.mouse.click(menuBtn.x + menuBtn.width / 2, menuBtn.y + menuBtn.height / 2);
+  await page.waitForTimeout(500);
+  const opened = await page.evaluate(() => ({
+    y: Math.round(window.scrollY),
+    open: !document.getElementById('mobile-menu').hidden,
+    header: Math.round(document.getElementById('site-header').getBoundingClientRect().top),
+  }));
+  await page.mouse.move(195, 500);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(400);
+  const behind = await page.evaluate(() => Math.round(window.scrollY));
+  check(
+    opened.open && Math.abs(opened.y - restedAt) <= 2 && opened.header === 0 && Math.abs(behind - restedAt) <= 2,
+    `the menu opens over the page without moving it (scroll ${restedAt} -> ${opened.y}, ${behind} after a wheel turn over the menu)`,
+  );
+  await page.keyboard.press('Escape');
+
   const rw = await page.goto(base + '/research', { waitUntil: 'networkidle' });
   check(rw?.status() === 200, '/research loads');
+  check(
+    (await page.getAttribute('#mobile-menu a[data-nav="research"]', 'aria-current')) === 'true',
+    'the Research link is marked on /research',
+  );
   const sw2 = await page.evaluate(() => document.documentElement.scrollWidth);
   check(sw2 <= 390, `/research has no horizontal scroll at 390px (scrollWidth ${sw2})`);
   const nf = await page.goto(base + '/nope', { waitUntil: 'networkidle' });

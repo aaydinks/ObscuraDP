@@ -19,7 +19,7 @@ interface Props {
   variant?: 'lines' | 'pills' | 'steps';
   stepper?: boolean;
   pin?: boolean;
-  // Steps only: the words on the left of the panel's top bar, for example "Fig. 03".
+  // Steps only: the words on the left of the panel's top bar, for example "Fig. 06".
   figure?: string;
 }
 const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false, pin = false, figure } = Astro.props;
@@ -458,11 +458,13 @@ const two = (n: number) => String(n).padStart(2, '0');
      the tabs stick under the header for that whole distance. */
   @media screen {
     .tabs-outer.is-pinned {
+      height: calc(100vh - var(--header-h) + var(--tabs-travel, 0px));
       height: calc(100svh - var(--header-h) + var(--tabs-travel, 0px));
     }
     .tabs-outer.is-pinned > .tabs {
       position: sticky;
       top: var(--header-h);
+      height: calc(100vh - var(--header-h));
       height: calc(100svh - var(--header-h));
       padding-block: var(--s-3);
       align-content: center;
@@ -487,7 +489,7 @@ const two = (n: number) => String(n).padStart(2, '0');
 </style>
 
 <script>
-  import { scrub, unscrub, pinScrollTop } from '../lib/scrub';
+  import { scrub, unscrub, pinScrollTop, headerHeight, stableHeight, keepSpot, sizer } from '../lib/scrub';
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -542,17 +544,21 @@ const two = (n: number) => String(n).padStart(2, '0');
     };
 
     // Pinned: move the page to the stretch of scrolling that belongs to tab `i`.
+    // The move this script started is over. The listener is taken off here as well, because
+    // a move that goes nowhere (the open tab clicked again) never fires `scrollend`.
+    const release = () => {
+      window.clearTimeout(lock);
+      window.removeEventListener('scrollend', release);
+      lock = 0;
+      if (!outer || !pinned) return;
+      // Fill the open tab's line from where the page came to rest.
+      onPin(parseFloat(outer.style.getPropertyValue('--p') || '0'));
+    };
     const scrollToStep = (i: number) => {
       if (!outer) return;
       window.clearTimeout(lock);
-      const release = () => {
-        window.clearTimeout(lock);
-        lock = 0;
-        // The move is over: fill the open tab's line from where the page came to rest.
-        onPin(parseFloat(outer.style.getPropertyValue('--p') || '0'));
-      };
       lock = window.setTimeout(release, 1200);
-      window.addEventListener('scrollend', release, { once: true });
+      window.addEventListener('scrollend', release);
       window.scrollTo({ top: pinScrollTop(outer, (i + 0.12) / tabs.length), behavior: smooth() });
     };
     // Open a tab because the visitor asked for it (a click, a key, Back or Next).
@@ -606,21 +612,23 @@ const two = (n: number) => String(n).padStart(2, '0');
       const i = Math.floor(at);
       root.style.setProperty('--step-p', (lock ? 0 : at - i).toFixed(3));
       if (lock || i === current) return;
-      // If focus sits in the panel that is about to close, park it on that panel's tab.
-      const inside = panels[current].contains(document.activeElement);
+      // Focus follows the open tab: from the panel that is about to close, and from the tab
+      // that was open until now (the arrow keys start from the tab that has focus).
+      const active = document.activeElement;
+      const follow = panels[current].contains(active) || tabs.some((t) => t === active);
       select(i, false);
-      if (inside) tabs[i].focus({ preventScroll: true });
+      if (follow) tabs[i].focus({ preventScroll: true });
     };
 
     // Decide whether the tabs can be pinned: every panel has to fit on the screen with the
     // list beside or above it.
     let sized = '';
     const measurePin = () => {
-      const key = [window.innerWidth, window.innerHeight, reduced.matches].join(':');
+      const key = [window.innerWidth, stableHeight(), reduced.matches].join(':');
       if (key === sized) return;
       sized = key;
       outer.classList.add('is-pinned');
-      let roomy = !reduced.matches && window.innerHeight >= 520;
+      let roomy = !reduced.matches && stableHeight() >= 520;
       if (roomy) {
         for (let i = 0; i < panels.length && roomy; i++) {
           panels.forEach((p, j) => (p.hidden = j !== i));
@@ -636,14 +644,32 @@ const two = (n: number) => String(n).padStart(2, '0');
         pinned = false;
         return;
       }
-      const stretch = Math.max(340, Math.round(window.innerHeight * 0.62));
+      const stretch = Math.max(320, Math.round(stableHeight() * 0.5));
       outer.style.setProperty('--tabs-travel', `${tabs.length * stretch}px`);
       if (pinned) unscrub(outer);
       pinned = true;
       scrub(outer, 'pin', onPin);
     };
-    window.addEventListener('resize', measurePin, { passive: true });
-    reduced.addEventListener('change', measurePin);
+    // A window that changes size changes how long the pinned stretch is, and with it the
+    // height of the page. The reader is put back on the step they were reading.
+    sizer({
+      root: outer,
+      measure: measurePin,
+      keep: () => {
+        const was = pinned;
+        const spot = keepSpot();
+        const at = current;
+        const within = Math.min(0.98, parseFloat(root.style.getPropertyValue('--step-p') || '0') || 0);
+        return () => {
+          if (!was && !pinned) return spot();
+          if (current !== at) select(at, false);
+          const top = pinned
+            ? pinScrollTop(outer, (at + (was ? within : 0.12)) / tabs.length)
+            : window.scrollY + outer.getBoundingClientRect().top - headerHeight();
+          window.scrollTo({ top, behavior: 'instant' });
+        };
+      },
+    });
     document.fonts?.ready.then(() => {
       sized = '';
       measurePin();

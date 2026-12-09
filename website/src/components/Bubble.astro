@@ -138,6 +138,9 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }
+  .bubble-btn.is-link::after {
+    inset: -8px 0;
+  }
   .bubble-btn.is-link:hover,
   .bubble-anchor:has(.bubble:popover-open) .bubble-btn.is-link {
     background: none;
@@ -336,8 +339,8 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
 
 <script>
   // Put each open bubble beside its button: under it when there is room, above it otherwise,
-  // and never past the edge of the screen. It follows the button while the page scrolls and
-  // shuts once the button has left the screen.
+  // and never past the edge of the screen. It follows the button while the page or the row
+  // the button sits in scrolls, and shuts once the button has gone out of sight.
   const SHEET = 600;
   const GAP = 12;
 
@@ -360,7 +363,11 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
       pop.classList.add('is-anchored');
       const r = btn.getBoundingClientRect();
       const top = document.getElementById('site-header')?.offsetHeight ?? 0;
-      if (r.bottom < top || r.top > vh) {
+      // Out of sight means off the screen, or scrolled out of the sideways row it belongs to.
+      const row = btn.closest('[data-rail-track]')?.getBoundingClientRect();
+      const left = Math.max(0, row?.left ?? 0);
+      const right = Math.min(vw, row?.right ?? vw);
+      if (r.bottom < top || r.top > vh || r.right < left + 8 || r.left > right - 8) {
         pop.hidePopover();
         return;
       }
@@ -387,10 +394,11 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
       const open = (e as ToggleEvent).newState === 'open';
       if (open) {
         place();
-        window.addEventListener('scroll', request, { passive: true });
+        // Caught on the way down, so a row scrolling sideways is heard as well as the page.
+        document.addEventListener('scroll', request, { capture: true, passive: true });
         window.addEventListener('resize', request, { passive: true });
       } else {
-        window.removeEventListener('scroll', request);
+        document.removeEventListener('scroll', request, { capture: true });
         window.removeEventListener('resize', request);
       }
     });

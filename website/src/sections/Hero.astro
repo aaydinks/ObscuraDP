@@ -58,7 +58,7 @@ const band = [
         </div>
         <figure class="hero-visual">
           <figcaption class="frame-bar">
-            <span>Fig. 01</span>
+            <span>Fig. 00</span>
             <span>One person, in or out</span>
           </figcaption>
           <HeroDemo />
@@ -384,9 +384,27 @@ const band = [
     window.addEventListener('resize', fit, { passive: true });
     reduced.addEventListener('change', fit);
     document.fonts?.ready.then(fit);
-    // Focus that lands on the covered screen (Shift+Tab from further down) brings it back.
+    // Focus that lands on something the next section covers (Tab or Shift+Tab into this
+    // screen) brings it back. The browser scrolls to a newly focused element after this runs,
+    // and takes its time over it where scrolling is smooth, so the look is taken a frame
+    // later and again once that scroll has come to rest.
+    const uncover = () => {
+      const el = document.activeElement;
+      if (!on || window.scrollY <= over || !el || !hero.contains(el)) return;
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!hit || !hero.contains(hit)) window.scrollTo({ top: over, behavior: 'instant' });
+    };
+    let looking = 0;
     hero.addEventListener('focusin', () => {
-      if (on && window.scrollY > over + room * 0.25) window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(uncover);
+      window.clearTimeout(looking);
+      window.removeEventListener('scrollend', uncover);
+      window.addEventListener('scrollend', uncover, { once: true });
+      looking = window.setTimeout(() => {
+        window.removeEventListener('scrollend', uncover);
+        uncover();
+      }, 900);
     });
     fit();
   }
