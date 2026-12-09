@@ -229,5 +229,5 @@ not protected from it at all. The mode needs `allow_unsafe=True`, its report is 
 the reason, and it takes no secure sum in this version (rounding clean sums before the noise changes
 how far one row can move them, which S13 handles).
 
-<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

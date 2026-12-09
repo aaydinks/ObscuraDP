@@ -34,5 +34,5 @@ website mixes both. The code also never says what "one person" means.
   `docs/KPI_MAPPING.md`).
 - The website must say "for the whole training run, per record" wherever a budget value appears.
 
-<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

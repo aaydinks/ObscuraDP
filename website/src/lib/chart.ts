@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Build-time SVG chart helpers. Every chart on the site is assembled from these
 // so the style stays identical: 1px gridlines, mono ticks, direct labels.

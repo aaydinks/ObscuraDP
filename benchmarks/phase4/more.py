@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Three further attacks on the default plan (step S16), and one group of rows looked at apart.
 

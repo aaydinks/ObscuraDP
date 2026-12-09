@@ -266,5 +266,5 @@ comparison tests against the research code; a failing test before every privacy 
 - Phase 11: the stored list of public names equals the code; a report from every earlier format
   recomputes.
 
-<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

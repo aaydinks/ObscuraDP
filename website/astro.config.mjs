@@ -1,5 +1,5 @@
 // @ts-check
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 import { defineConfig, envField } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
