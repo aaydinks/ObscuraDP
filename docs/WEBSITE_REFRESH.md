@@ -31,8 +31,8 @@ Corrected: goal 9 said three datasets (it is five); the research page called the
 
 - **Logo permission is not confirmed.** UNDP asks for written permission. Ask each owner, or
   delete a file in `website/src/assets/partners/`.
-- **More scrolling:** 26,609 px on a laptop, up from 16,632, because held stretches add distance
-  while the screen stands still. Phones: 24,393 px, up from 23,599.
+- **More scrolling:** 23,057 px on a laptop, up from 16,632, because held stretches add distance
+  while the screen stands still. Phones: 25,219 px, up from 23,599.
 - **The social preview image** still shows the old look (`scripts/og/template.html`).
 - **Possibly out of date:** goal 9's "How we'll know" still lists publishing the benchmark as a
   plan.
@@ -46,7 +46,7 @@ Leave the fourth pull request unmerged, or press Revert on it after merging.
 
 ## Checks run
 
-Build, copy rules, contrast (104 pairs), data files, 66 registered numbers, 89 browser checks.
+Build, copy rules, contrast (104 pairs), data files, 66 registered numbers, 100 browser checks.
 
 <!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
