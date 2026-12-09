@@ -89,9 +89,8 @@ const band = [
 
 <style>
   /* The opening screen: one ruled frame holding the headline, the demo, the orange band and
-     four short facts. On screens tall enough to show all of it, it stays put while the next
-     section slides over it (`is-curtain`, set by the script below), sinking back and
-     darkening as it is covered. */
+     four short facts. On wide screens it stays put while the next section slides over it
+     (`is-curtain`, set by the script below), sinking back and darkening as it is covered. */
   .hero {
     position: relative;
     padding-block: var(--s-2) var(--s-4);
@@ -314,8 +313,12 @@ const band = [
   @media screen {
     .hero.is-curtain {
       position: sticky;
-      top: var(--header-h);
+      top: var(--hero-top, var(--header-h));
       z-index: 0;
+    }
+    .hero.is-curtain.is-covered {
+      position: relative;
+      top: auto;
     }
     .hero.is-curtain .hero-frame {
       transform: scale(calc(1 - var(--p, 0) * 0.05));
@@ -338,18 +341,24 @@ const band = [
 </style>
 
 <script>
-  // The opening screen stays in place while the next section slides over it, when the whole
-  // of it fits under the header and the visitor has not asked for reduced motion.
+  // The opening screen stays in place while the next section slides over it. A screen taller
+  // than the window first scrolls until its last line shows, then holds. Off for narrow or
+  // very short windows and when the visitor has asked for reduced motion.
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (hero) {
     let on = false;
     let queued = false;
+    let over = 0;
+    let room = 1;
     const draw = () => {
       queued = false;
       if (!on) return;
-      const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)));
+      const p = Math.max(0, Math.min(1, (window.scrollY - over) / room));
       hero.style.setProperty('--p', p.toFixed(3));
+      // Once fully covered it goes back to its own place at the top of the page, so that
+      // find-in-page and anything else that scrolls to it can reach it.
+      hero.classList.toggle('is-covered', window.scrollY >= over + room);
     };
     const request = () => {
       if (queued) return;
@@ -358,9 +367,17 @@ const band = [
     };
     const fit = () => {
       const header = document.getElementById('site-header')?.offsetHeight ?? 0;
-      on = !reduced.matches && window.innerWidth >= 900 && hero.offsetHeight <= window.innerHeight - header;
+      room = Math.max(1, window.innerHeight - header);
+      over = Math.max(0, hero.offsetHeight - room);
+      on = !reduced.matches && window.innerWidth >= 900 && window.innerHeight >= 560;
       hero.classList.toggle('is-curtain', on);
-      if (!on) hero.style.removeProperty('--p');
+      if (on) {
+        hero.style.setProperty('--hero-top', `${header - over}px`);
+      } else {
+        hero.classList.remove('is-covered');
+        hero.style.removeProperty('--hero-top');
+        hero.style.removeProperty('--p');
+      }
       request();
     };
     window.addEventListener('scroll', request, { passive: true });
@@ -369,7 +386,7 @@ const band = [
     document.fonts?.ready.then(fit);
     // Focus that lands on the covered screen (Shift+Tab from further down) brings it back.
     hero.addEventListener('focusin', () => {
-      if (on && window.scrollY > hero.offsetHeight * 0.25) window.scrollTo({ top: 0, behavior: 'instant' });
+      if (on && window.scrollY > over + room * 0.25) window.scrollTo({ top: 0, behavior: 'instant' });
     });
     fit();
   }

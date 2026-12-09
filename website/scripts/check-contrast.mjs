@@ -1,43 +1,28 @@
 // SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // WCAG AA contrast check for every text/background pair the site uses.
+// Colors are read from the stylesheets, so this cannot drift from what the pages show:
+// the page palette from the first :root block of tokens.css, and the one off-white band
+// from the .tone-light block of base.css (its names are prefixed "light.").
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+const block = (css, selector) => {
+  const start = css.indexOf(`${selector} {`);
+  if (start < 0) throw new Error(`no ${selector} block`);
+  return css.slice(start, css.indexOf('}', start));
+};
+const hexes = (text, prefix = '') => {
+  const out = {};
+  for (const m of text.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\b/g)) out[prefix + m[1]] ??= m[2];
+  return out;
+};
+
 const tokens = {
-  bg: '#ffffff',
-  surface: '#f6f8fb',
-  ink: '#101828',
-  text: '#344054',
-  muted: '#344054',
-  blue: '#1a5cf4',
-  blueDeep: '#0b3fd6',
-  blueSoft: '#8fc0f8',
-  blueTint: '#eef4ff',
-  error: '#b42318',
-  inkText: '#f6f8fb',
-  inkMuted: '#f6f8fb',
+  ...hexes(block(read('../src/styles/tokens.css'), ':root')),
+  ...hexes(block(read('../src/styles/base.css'), '.tone-light'), 'light.'),
   white: '#ffffff',
-  statusDone: '#067647',
-  statusDoneTint: '#dcfae6',
-  statusDoneAccent: '#17b26a',
-  statusProgress: '#93370d',
-  statusProgressTint: '#fef0c7',
-  statusProgressAccent: '#fdb022',
-  statusPlanned: '#a11043',
-  statusPlannedTint: '#fde7ef',
-  statusPlannedAccent: '#f49ac1',
-  sand: '#f7f1e6',
-  sandDeep: '#efe5d3',
-  teal: '#0b6b63',
-  tealTint: '#d8f1ec',
-  clay: '#b0470d',
-  clayTint: '#fbe9dc',
-  gold: '#f3c26b',
-  tealOnDark: '#7fd6c9',
-  greenOnDark: '#75e0a7',
-  sdg3: '#3a7f2a',
-  sdg4: '#c5192d',
-  sdg9: '#c2470a',
-  sdg16: '#00689d',
-  sdg17: '#19486a',
 };
 
 const lum = (hex) => {
@@ -51,91 +36,77 @@ const ratio = (a, b) => {
 };
 
 // [foreground, background, minimum, description]
-const pairs = [
-  ['ink', 'bg', 4.5, 'headings on white'],
-  ['ink', 'surface', 4.5, 'headings on surface'],
-  ['text', 'bg', 4.5, 'body on white'],
-  ['text', 'surface', 4.5, 'body on surface'],
-  ['muted', 'bg', 4.5, 'captions on white'],
-  ['muted', 'surface', 4.5, 'captions on surface'],
-  ['blue', 'bg', 4.5, 'links and stats on white'],
-  ['blue', 'surface', 4.5, 'links on surface'],
-  ['blue', 'blueTint', 4.5, 'blue text on tint'],
-  ['white', 'blue', 4.5, 'primary button text'],
-  ['white', 'blueDeep', 4.5, 'primary button hover text'],
-  ['error', 'bg', 4.5, 'form errors on white'],
-  ['white', 'ink', 4.5, 'headings on dark section'],
-  ['inkText', 'ink', 4.5, 'body on dark section'],
-  ['inkMuted', 'ink', 4.5, 'captions on dark section'],
-  ['blueSoft', 'ink', 4.5, 'numbers on dark section'],
-  ['blue', 'bg', 3, 'focus ring (non-text)'],
-  // Status pills: text and mark in the dark shade on the tint (green done, yellow in progress, pink planned).
-  ['statusDone', 'statusDoneTint', 4.5, 'Done pill text and check mark'],
-  ['statusProgress', 'statusProgressTint', 4.5, 'In progress pill text and half-circle mark'],
-  ['statusPlanned', 'statusPlannedTint', 4.5, 'Planned pill text and open-circle mark'],
-  // Status marks drawn straight on the page (roadmap item marks, timeline node outlines).
-  ['statusDone', 'bg', 4.5, 'Done mark on white'],
-  ['statusDone', 'surface', 4.5, 'Done mark on surface'],
-  ['statusProgress', 'bg', 4.5, 'In progress mark on white'],
-  ['statusProgress', 'surface', 4.5, 'In progress mark on surface'],
-  ['statusPlanned', 'bg', 4.5, 'Planned mark on white'],
-  ['statusPlanned', 'surface', 4.5, 'Planned mark on surface'],
-  // Pills on the dark section: the pill's own tint against the dark background (non-text edge).
-  ['statusDoneTint', 'ink', 3, 'Done pill shape on dark section (non-text)'],
-  ['statusProgressTint', 'ink', 3, 'In progress pill shape on dark section (non-text)'],
-  ['statusPlannedTint', 'ink', 3, 'Planned pill shape on dark section (non-text)'],
-  // Icon tiles: blue icon on its tint, and the soft-blue icon on the dark section.
-  ['blue', 'blueTint', 3, 'icon on icon tile (non-text)'],
-  ['blueSoft', 'ink', 3, 'icon on dark section (non-text)'],
-  // Caveat marks (warning triangle, half circle) on the blue-tint "Where it stands" box, and the
-  // "More detail" disclosure label, which is blue text on white and surface (covered above).
-  ['statusProgress', 'blueTint', 3, 'caveat mark on the open-source status box (non-text)'],
-  // Uppercase blue kickers above blocks: blue text on white and surface is covered above; the
-  // soft-blue kicker on the dark section is covered by 'numbers on dark section'.
+const pairs = [];
+const add = (fg, bg, min, what) => pairs.push([fg, bg, min, what]);
+const surfaces = ['bg', 'surface', 'paper', 'paper-raised'];
 
-  // Sand (beige) sections: headings, body, links, the two accents and the status marks.
-  ['ink', 'sand', 4.5, 'headings on sand'],
-  ['text', 'sand', 4.5, 'body on sand'],
-  ['blue', 'sand', 4.5, 'links on sand'],
-  ['blueDeep', 'sand', 4.5, 'link hover on sand'],
-  ['teal', 'sand', 4.5, 'teal kicker and links on sand'],
-  ['clay', 'sand', 4.5, 'clay kicker and numbers on sand'],
-  ['statusDone', 'sand', 4.5, 'Done mark on sand'],
-  ['statusProgress', 'sand', 4.5, 'In progress and caveat marks on sand'],
-  ['statusPlanned', 'sand', 4.5, 'Planned mark on sand'],
-  ['ink', 'sandDeep', 4.5, 'label on the photo placeholder'],
-  ['text', 'sandDeep', 4.5, 'body on the photo placeholder'],
-  // Sky (blue tint) sections.
-  ['ink', 'blueTint', 4.5, 'headings on sky'],
-  ['text', 'blueTint', 4.5, 'body on sky'],
-  ['statusDone', 'blueTint', 4.5, 'check marks on sky'],
-  // Accents on white and on their own tint (kickers, numbers, numbered chips, card labels).
-  ['teal', 'bg', 4.5, 'teal on white'],
-  ['teal', 'tealTint', 4.5, 'teal on its tint'],
-  ['clay', 'bg', 4.5, 'clay on white'],
-  ['clay', 'clayTint', 4.5, 'clay on its tint'],
-  // Dark sections, the moving band and the footer.
-  ['sand', 'ink', 4.5, 'sand text on dark (band, footer)'],
-  ['gold', 'ink', 4.5, 'gold kicker and numbers on dark'],
-  ['tealOnDark', 'ink', 4.5, 'light teal numbers on dark'],
-  ['greenOnDark', 'ink', 4.5, 'light green numbers on dark'],
-  // UN goal colors: white text on each card head and chip, and the color itself as text on white.
-  ['white', 'sdg3', 4.5, 'white on goal 3 green'],
-  ['white', 'sdg4', 4.5, 'white on goal 4 red'],
-  ['white', 'sdg9', 4.5, 'white on goal 9 orange'],
-  ['white', 'sdg16', 4.5, 'white on goal 16 blue'],
-  ['white', 'sdg17', 4.5, 'white on goal 17 navy'],
-];
+// The black page and its three darker-gray surfaces.
+for (const s of surfaces) {
+  add('ink', s, 4.5, `headings on ${s}`);
+  add('text', s, 4.5, `body on ${s}`);
+  add('muted', s, 4.5, `captions and labels on ${s}`);
+  add('dim', s, 4.5, `faint labels on ${s}`);
+  add('brand', s, 4.5, `orange text, links and numbers on ${s}`);
+  add('brand-deep', s, 4.5, `orange hover text on ${s}`);
+  add('brand-soft', s, 4.5, `soft orange text on ${s}`);
+  add('error', s, 4.5, `form errors on ${s}`);
+  add('line-strong', s, 3, `control borders on ${s} (non-text)`);
+  add('chart-gray', s, 3, `gray chart marks on ${s} (non-text)`);
+  add('status-done', s, 4.5, `Done mark and text on ${s}`);
+  add('status-progress', s, 4.5, `In progress mark and text on ${s}`);
+  add('status-planned', s, 4.5, `Planned mark and text on ${s}`);
+}
+add('brand', 'bg', 3, 'focus ring (non-text)');
+add('ink', 'brand-tint', 4.5, 'text on the dark orange tint');
+add('brand', 'brand-tint', 4.5, 'orange text on its tint');
+
+// Orange blocks: the main button, the moving band, the one orange plate per section.
+add('on-brand', 'brand', 4.5, 'dark text on orange');
+add('on-brand', 'brand-deep', 4.5, 'dark text on orange, hover');
+add('on-brand', 'brand', 3, 'focus ring on orange (non-text)');
+
+// Status pills: colored text on its own dark tint.
+add('status-done', 'status-done-tint', 4.5, 'Done pill');
+add('status-progress', 'status-progress-tint', 4.5, 'In progress pill');
+add('status-planned', 'status-planned-tint', 4.5, 'Planned pill');
+
+// Global Goals chips: white numbers on each official color.
+for (const n of [3, 4, 9, 16, 17]) add('white', `sdg-${n}`, 4.5, `white on goal ${n}`);
+
+// The off-white band.
+for (const s of ['bg', 'surface', 'paper']) {
+  add('light.ink', `light.${s}`, 4.5, `headings on light ${s}`);
+  add('light.text', `light.${s}`, 4.5, `body on light ${s}`);
+  add('light.muted', `light.${s}`, 4.5, `captions on light ${s}`);
+  add('light.dim', `light.${s}`, 4.5, `faint labels on light ${s}`);
+  add('light.brand', `light.${s}`, 4.5, `orange text on light ${s}`);
+  add('light.brand-deep', `light.${s}`, 4.5, `orange hover text on light ${s}`);
+  add('light.error', `light.${s}`, 4.5, `form errors on light ${s}`);
+  add('light.line-strong', `light.${s}`, 3, `control borders on light ${s} (non-text)`);
+  add('light.status-done', `light.${s}`, 4.5, `Done mark on light ${s}`);
+  add('light.status-progress', `light.${s}`, 4.5, `In progress mark on light ${s}`);
+  add('light.status-planned', `light.${s}`, 4.5, `Planned mark on light ${s}`);
+}
+add('light.on-brand', 'light.brand', 4.5, 'button text on the light band');
+add('light.on-brand', 'light.brand-deep', 4.5, 'button hover text on the light band');
+add('light.status-done', 'light.status-done-tint', 4.5, 'Done pill on the light band');
+add('light.status-progress', 'light.status-progress-tint', 4.5, 'In progress pill on the light band');
+add('light.status-planned', 'light.status-planned-tint', 4.5, 'Planned pill on the light band');
 
 let failed = 0;
 for (const [fg, bg, min, what] of pairs) {
+  if (!tokens[fg] || !tokens[bg]) {
+    failed++;
+    console.log(`FAIL  missing color: ${!tokens[fg] ? fg : bg}  (${what})`);
+    continue;
+  }
   const r = ratio(tokens[fg], tokens[bg]);
   const ok = r >= min;
   if (!ok) failed++;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${r.toFixed(2)}:1  ${fg} on ${bg}  (${what}, min ${min})`);
 }
+console.log(`${pairs.length} pairs checked`);
 if (failed) {
   console.error(`${failed} pair(s) below the minimum`);
   process.exit(1);
 }
-console.log('all pairs pass');
