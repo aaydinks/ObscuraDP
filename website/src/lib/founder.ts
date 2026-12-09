@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // The founder statement, shown in the About section under Aayush Dinker's
 // name and role line as the lead paragraph of the profile.

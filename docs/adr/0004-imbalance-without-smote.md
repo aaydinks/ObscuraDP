@@ -28,3 +28,5 @@ patient. In the largest participant, 2,460 positive rows are built from 22 real 
 - The Experiment 1 replication stays in the repository as a replication of the paper, with a note
   that its budget does not hold for real records.
 - The rare-outcome task in the benchmark uses synthetic health data with class weighting (S17).
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

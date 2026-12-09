@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The private gradient step: per-record gradients, clipping and noise."""
 

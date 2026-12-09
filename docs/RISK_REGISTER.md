@@ -96,3 +96,5 @@ that carries the mitigation. Review this file at every gate.
 - TenSEAL or OpenFHE wheels missing for a supported Python version at release time: ship that extra
   as "unsupported on this platform", do not block the core.
 - Timing pilot more than twice the estimate: apply the cut order before running anything else.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

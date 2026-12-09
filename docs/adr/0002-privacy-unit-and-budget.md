@@ -33,3 +33,5 @@ website mixes both. The code also never says what "one person" means.
 - Noise levels rise by a factor of 4 to 20 at a total budget of 1 (table 1 in
   `docs/KPI_MAPPING.md`).
 - The website must say "for the whole training run, per record" wherever a budget value appears.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

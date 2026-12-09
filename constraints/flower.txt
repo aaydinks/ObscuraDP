@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Pinned versions of the core, the development tools and the Flower adapter.
 # Regenerate with: bash tools/update_constraints.sh
 # Use with: pip install -c constraints/flower.txt -e ".[dev,flower]"

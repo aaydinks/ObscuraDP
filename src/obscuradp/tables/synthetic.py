@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """A made-up health table, split among hospitals that differ from each other.
 

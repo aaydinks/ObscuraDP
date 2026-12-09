@@ -18,3 +18,5 @@ If someone's behaviour here makes this project unwelcoming, report it through th
 <https://obscuradp.org/#contact>. Reports are kept confidential. The maintainer will review every report,
 reply to the person who made it, and may warn, temporarily exclude, or permanently exclude the person
 responsible, following the enforcement guidelines of the Contributor Covenant.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

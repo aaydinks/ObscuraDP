@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Whole-number (Skellam) noise: the leak formula against brute force, rounding, the noise.
 

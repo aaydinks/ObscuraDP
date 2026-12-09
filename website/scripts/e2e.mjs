@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Behaviour checks against a running preview: nav links and hash updates, the
 // mobile menu, keyboard focus rings, the slider's arrow keys, chart keyboard

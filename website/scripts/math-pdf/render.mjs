@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Renders public/downloads/obscuradp-math-and-models.pdf from content.html and template.html.
 //

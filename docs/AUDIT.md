@@ -418,3 +418,5 @@ Port these, do not rewrite them.
 | FedProx term applied after the private step | `Experiment 1/stroke_fl/train.py:116`, `Trial 07/27/obscura/fedprox.py:137` |
 | Test patterns | `Trial 07/27/run_smoke.py` (7 checks), `Trial 07/27/verify_claims.py` (`parse_documented_verdicts`, independent references) |
 | Website charts | `website/src/lib/chart.ts`, `website/src/components/charts/Exp1RecallCurve.astro`, `Exp3OverheadScaling.astro` |
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

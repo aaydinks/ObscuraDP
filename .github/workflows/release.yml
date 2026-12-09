@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Release to PyPI
 
 # Publishes the package to the real PyPI. Started by hand only, and only after the

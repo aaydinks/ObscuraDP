@@ -22,3 +22,5 @@ machines is a configuration change.
 - The adapter must stay thin, and a test must show that its privacy report equals the simulator's
   report for the same configuration (S19).
 - If time runs out, the adapter is late in the cut order, and dropping it needs the owner's consent.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

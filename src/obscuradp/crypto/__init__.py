@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Ways to let a server learn only the sum of participants' updates."""
 

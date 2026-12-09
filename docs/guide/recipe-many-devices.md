@@ -79,3 +79,5 @@ the server, and that the secure sum was simulated in this run.
   single rows with the default plan may then be the more honest choice.
 - **Across real machines** this plan is not available yet: the Flower adapter runs the default plan
   only ([Across real machines](across-machines.md)).
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

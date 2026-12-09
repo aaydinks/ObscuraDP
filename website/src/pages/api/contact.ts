@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Contact form endpoint. Runs on Cloudflare Workers.
 // 1. Validate fields and the honeypot. 2. Check the Turnstile token.

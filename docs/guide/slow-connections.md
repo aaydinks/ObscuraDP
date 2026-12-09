@@ -76,3 +76,5 @@ print('sent once, at the start:', int(masked['setup_bytes']), 'bytes')
 - A round in which a participant drops out fails; nothing is repeated for free. Links that drop
   often will lose rounds.
 - Downloads are not made smaller: every participant receives the whole model in every round.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

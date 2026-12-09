@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Website CI
 
 # Checks every pull request and every push to main. Builds and verifies the

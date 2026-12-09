@@ -49,3 +49,5 @@ purpose](API.md).
 ## The dry run
 
 ::: obscuradp.doctor
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

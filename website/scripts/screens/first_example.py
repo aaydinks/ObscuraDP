@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 # The README's "A first example", unchanged except for the comments.
 # Run by scripts/screens/render.mjs, which captures what it prints.

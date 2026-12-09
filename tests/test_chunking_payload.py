@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Cutting vectors into ciphertext-sized pieces, and the size arithmetic that follows."""
 

@@ -383,3 +383,5 @@ What this first version covers and what it does not:
   whether it is off in the running program.
 
 A complete example on one machine is `examples/flower_local.py`.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

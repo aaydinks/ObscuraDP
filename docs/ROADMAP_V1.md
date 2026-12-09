@@ -265,3 +265,5 @@ comparison tests against the research code; a failing test before every privacy 
 - Phase 10: every finding has a test that failed before its fix.
 - Phase 11: the stored list of public names equals the code; a report from every earlier format
   recomputes.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

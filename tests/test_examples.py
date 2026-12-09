@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The scripts in ``examples/`` run as printed, offline, and leave reports that verify.
 

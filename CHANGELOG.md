@@ -220,3 +220,5 @@ public interface.
 ### Security
 
 - Nothing released yet. The research folders must not be used with real data; see `docs/AUDIT.md`.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Laplace noise with scale b: inverse-CDF sampling from a uniform in (0, 1).
 export function laplace(rand: () => number, scale: number): number {

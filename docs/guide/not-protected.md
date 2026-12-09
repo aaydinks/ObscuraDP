@@ -50,3 +50,5 @@ points of this page under "Not covered by this report".
 - Run `obscuradp doctor` before real rows are read and `obscuradp report verify` after every run.
 - Hand out the [privacy label](partner-kit.md) with a model, so that whoever receives it knows what
   was promised and what was not.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

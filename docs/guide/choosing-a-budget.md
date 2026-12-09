@@ -75,3 +75,5 @@ A proven limit is the worst case. We also ran attacks and measured what they fou
 6. **Each participant may be stricter.**
    `PrivacyPolicy(1.0, 1e-5, per_scope_epsilon={"north": 0.5})` gives one participant a smaller
    budget than the others.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

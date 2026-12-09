@@ -184,3 +184,5 @@ From `benchmarks/results/phase2/summary.json` (200 runs, five seeds per setting)
   shared ordinary noise is at 0.36 to 0.48 of plain size. In reference table 3 the limit for the
   noise method at a budget of 8 reads 56.3%; that table is a computation of its own, and the cells
   measured later give 56.4% (`docs/PHASE4_ATTACK_TESTS.md`). The table is left as it was computed.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

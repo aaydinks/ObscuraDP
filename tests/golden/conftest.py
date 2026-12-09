@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Run the Trial 07/27 research code as the reference ("oracle") for comparison tests.
 

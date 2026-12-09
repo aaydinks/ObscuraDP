@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Pinned versions of the environment that reproduces the Trial 07/27 results bit for bit (Python 3.11, Linux x86_64).
 # Captured in Phase 0 on 2026-11-10 from: pip install -r "Trial 07/27/requirements.txt"
 # Used by the comparison tests. GPU helper packages are left out: constraints only pin.

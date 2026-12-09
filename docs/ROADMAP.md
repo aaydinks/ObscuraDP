@@ -251,3 +251,5 @@ old code, the threat model, the website corrections, the one-run audit, the writ
 - Phase 5: the research-plan tag predates every result commit; Flower and simulator reports match.
 - Phase 6: documentation snippets run in CI; fresh-machine `pip install obscuradp` and quickstart
   under 5 minutes.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

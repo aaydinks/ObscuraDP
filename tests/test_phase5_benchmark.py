@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The Phase 5 benchmark scripts: checked downloads, dataset readers, the runner.
 

@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Model construction exactly as in Trial 07/27 (comparison only, see the package docstring)."""
 

@@ -67,3 +67,5 @@ figure in them is a plot of the project's own stored results. Full details are i
 ## Fonts
 
 Source Serif 4 (Adobe), IBM Plex Sans and IBM Plex Mono (IBM), all under the SIL Open Font License 1.1, self-hosted via Fontsource.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

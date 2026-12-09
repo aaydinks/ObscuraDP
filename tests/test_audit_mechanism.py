@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The strongest-attacker checks as a public tool (``obscuradp.audit.mechanism``).
 

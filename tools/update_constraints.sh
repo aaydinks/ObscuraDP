@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 # Regenerate constraints/dev.txt: pinned versions of the core and development dependencies.
 # Needs uv (https://docs.astral.sh/uv/). Resolves for the oldest supported Python so the pins
@@ -10,6 +11,7 @@ uv pip compile pyproject.toml --extra dev --python-version 3.11 --universal --qu
   --no-annotate --no-header \
   | grep -v -i -E '^(nvidia|cuda|triton)' > constraints/dev.tmp
 {
+  echo "# SPDX-License-Identifier: Apache-2.0"
   echo "# Pinned versions of the core and development dependencies."
   echo "# Regenerate with: bash tools/update_constraints.sh"
   echo "# Use with: pip install -c constraints/dev.txt -e \".[dev]\""
@@ -27,6 +29,7 @@ uv pip compile pyproject.toml --extra dev --extra flower --python-version 3.11 -
   | grep -v -i -E '^(nvidia|cuda|triton)' > constraints/flower.tmp
 rm constraints/shared.tmp
 {
+  echo "# SPDX-License-Identifier: Apache-2.0"
   echo "# Pinned versions of the core, the development tools and the Flower adapter."
   echo "# Regenerate with: bash tools/update_constraints.sh"
   echo "# Use with: pip install -c constraints/flower.txt -e \".[dev,flower]\""

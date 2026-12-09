@@ -90,3 +90,5 @@ Flower sends usage figures to its makers unless it is told not to. This library 
 nothing anywhere, so loading `obscuradp.flower` switches that off before Flower is loaded.
 `flower.telemetry_is_off()` says whether it is off in the running program, and `obscuradp doctor`
 checks it where Flower is installed.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

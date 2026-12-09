@@ -35,3 +35,5 @@ and to try a setup on made-up rows. Do not rely on it alone to protect real peop
 3. **Numbers in these pages come from stored results.** Every figure quoted here is tied to the
    result file it comes from, and a test fails when the two disagree (`benchmarks/claims/` in the
    repository).
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

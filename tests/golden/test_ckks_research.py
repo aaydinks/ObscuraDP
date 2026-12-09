@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The research-only CKKS wrapper: refused by default, roles kept apart, rounded output.
 

@@ -96,3 +96,5 @@ the file and run `obscuradp report verify` on it.
 3. `obscuradp doctor --bounds <your file>` ends with "all in order" on every participant's machine.
 4. Everybody has read [What this does not protect against](not-protected.md).
 5. Real runs use `secure_noise=True`, and each participant keeps its ledger.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

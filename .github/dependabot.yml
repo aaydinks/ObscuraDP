@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 version: 2
 
 # One grouped pull request per ecosystem per week, to keep the noise down.

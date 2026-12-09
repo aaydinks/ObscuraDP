@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """One audited run of the Phase 4 attack tests: an arm and its settings in, counts out.
 

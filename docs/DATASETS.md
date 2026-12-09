@@ -92,3 +92,5 @@ What was not checked: the license statements above are those of the two projects
 published; their license files were not opened from the working session. The archive of the text
 dataset holds 715 roles, not the 1,129 that the roadmap named from another packaging of the same
 plays; 644 of them have enough text for at least two reading windows and are used.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

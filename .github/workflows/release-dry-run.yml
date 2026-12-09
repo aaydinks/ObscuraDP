@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Release dry run
 
 # Builds the package exactly as a release would and, if asked, uploads it to TestPyPI.

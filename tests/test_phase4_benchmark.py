@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The Phase 4 attack-test scripts: every arm on made-up rows, and the stored results.
 

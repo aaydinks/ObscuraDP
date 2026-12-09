@@ -228,3 +228,5 @@ budget, which makes it the upper limit for comparisons. The server sees clean su
 not protected from it at all. The mode needs `allow_unsafe=True`, its report is marked unsafe with
 the reason, and it takes no secure sum in this version (rounding clean sums before the noise changes
 how far one row can move them, which S13 handles).
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

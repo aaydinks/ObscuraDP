@@ -46,3 +46,5 @@ smallest example that shows it.
 ## Supported versions
 
 Only the latest release, once there is one. There are no releases yet.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

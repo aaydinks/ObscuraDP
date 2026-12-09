@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """A faithful copy of the Trial 07/27 research pipeline, kept only for comparison.
 

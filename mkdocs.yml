@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # The documentation site. Build it with:  mkdocs build --strict
 # (needs the optional extra:  pip install -e ".[docs]")
 site_name: Obscura DP

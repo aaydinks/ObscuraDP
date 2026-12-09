@@ -37,3 +37,5 @@ Three ways to let a server learn only the sum:
   option". The copy needs to follow (S22).
 - The bytes target becomes reachable for the default backend only, and the site should say so.
 - Selective encryption (SPE) only applies to the encryption backends and only in local mode.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

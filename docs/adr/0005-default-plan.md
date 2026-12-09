@@ -64,3 +64,5 @@ and whether `t` gets a default.
   bytes in total for the shared plans (to be handled with the other website items in S22).
 - If later evidence (the benchmark of steps S17 and S18, with more participants) changes the
   picture, this record is replaced, not edited.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -149,3 +149,5 @@ What the whole-participant mode assumes, as built in S14 (`obscuradp.ClientLevel
   it: it runs no secure sum at all yet.
 - How to state protection for people with many records in one dataset without asking participants to
   count them.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

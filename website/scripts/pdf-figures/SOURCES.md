@@ -31,3 +31,5 @@ from the repository root with `python website/scripts/pdf-figures/plots.py` afte
 | `plot-phase3-auc.svg` | `benchmarks/results/phase3/summary.json` (AUC on the stroke table, mean of ten seeds, four plans) | Overview, Figure 2; mathematics report, Figure 3 |
 | `plot-phase4-attack.svg` | `benchmarks/results/phase4/summary.json` (default plan, the plan's attacker: ceilings and measured advantage) | Overview, Figure 3; mathematics report, Figure 4 |
 | `plot-exp3-overhead.svg` | `Experiment 3/results/overhead.json` (CKKS time and message size against model size) | Overview, Figure 4 |
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

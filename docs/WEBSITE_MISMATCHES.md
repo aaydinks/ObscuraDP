@@ -142,3 +142,5 @@ cd website && npm run test:e2e
 ```
 
 If the headline changes, re-render the share image with `npm run og`.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """One run of the benchmark: a dataset, a way of protecting it and its settings in, a record out.
 

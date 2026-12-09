@@ -54,3 +54,5 @@ affected.
 ## Checks run
 
 Build, copy rules, color contrast, data files, 66 registered numbers, 76 browser checks.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -80,3 +80,5 @@ The quickstart's section "Choose a plan" lists all plans side by side.
 Say what the label says, in the same order: what one protected unit is, the budget, the proven limit
 on what an attacker can find out, who is protected from whom, and what is not covered. Do not say
 "your data cannot be identified": the promise is a limit, not an impossibility.
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

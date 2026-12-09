@@ -187,3 +187,5 @@ whom in general is in [`THREAT_MODEL.md`](THREAT_MODEL.md).
 3. Choose a plan and a policy as above, and run the simulation.
 
 The full list of what the package offers is in [`API.md`](API.md).
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->
