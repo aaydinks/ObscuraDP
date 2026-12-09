@@ -56,16 +56,27 @@ const browser = await chromium.launch();
   await page.waitForTimeout(900);
   check((await page.getAttribute('.primary-nav a[data-nav="roadmap"]', 'aria-current')) === 'true', 'current section marked in nav');
 
-  // Framework stepper: Next and Back walk through the five steps.
+  // Framework stepper: Next and Back walk through the five steps. While the walkthrough
+  // holds the page, the step shown follows the scroll position and each press moves the
+  // page, so start from step 1 and let the page come to rest after every press.
+  await page.click('.primary-nav a[data-nav="framework"]');
+  await settle(page);
+  await page.click('#framework-tabs-tab-0');
+  await settle(page);
   await page.click('#framework-tabs [data-tabs-next]');
+  await settle(page);
   check(await page.isVisible('#framework-tabs-panel-1'), 'framework Next shows step 2');
   check((await page.textContent('#framework-tabs [data-tabs-count]')) === '2', 'framework step counter reads 2');
   await page.click('#framework-tabs [data-tabs-prev]');
+  await settle(page);
   check(await page.isVisible('#framework-tabs-panel-0'), 'framework Back returns to step 1');
   // Next hides itself on the last step, so focus moves to Back instead of being lost.
   await page.focus('#framework-tabs [data-tabs-next]');
   const stepCount = await page.locator('#framework-tabs [role="tab"]').count();
-  for (let i = 1; i < stepCount; i++) await page.keyboard.press('Enter');
+  for (let i = 1; i < stepCount; i++) {
+    await page.keyboard.press('Enter');
+    await settle(page);
+  }
   const handedTo = await page.evaluate(() => document.activeElement?.matches('#framework-tabs [data-tabs-prev]'));
   check(handedTo === true, 'framework Next hands focus to Back on the last step');
   // Next pressed from the row of step buttons leaves the newly shown step on screen, below
@@ -90,6 +101,7 @@ const browser = await chromium.launch();
 
   // Slider arrow keys. The dial is the second step of the framework.
   await page.click('#framework-tabs-tab-1');
+  await settle(page);
   await page.focus('#eps-range');
   const before = await page.inputValue('#eps-range');
   await page.keyboard.press('ArrowRight');
