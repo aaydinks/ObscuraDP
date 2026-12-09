@@ -40,7 +40,7 @@ const browser = await chromium.launch();
   const ids = ['results', 'problem', 'framework', 'research', 'roadmap', 'impact', 'community', 'about', 'open-source'];
   for (const id of ids) {
     await page.click(`.primary-nav a[data-nav="${id}"]`);
-    await page.waitForTimeout(900);
+    await settle(page);
     const r = await page.evaluate((id) => {
       const h = document.querySelector(`#${id} h2`);
       const header = document.getElementById('site-header').getBoundingClientRect();

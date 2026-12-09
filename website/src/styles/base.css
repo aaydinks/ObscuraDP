@@ -421,6 +421,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--muted);
+  max-width: none;
 }
 
 .frame-bar.is-foot {
@@ -1091,10 +1092,12 @@ html:has(.rail[data-held]) .hud {
   background: var(--line-strong);
 }
 
+/* The reading is drawn in difference mode so it stays legible over the light band; a white
+   fill reads white on black and black on white, where orange would turn blue. */
 .hud-line i {
   position: absolute;
   inset: 0;
-  background: var(--brand);
+  background: #fff;
   transform: scaleX(0);
   transform-origin: left center;
 }
