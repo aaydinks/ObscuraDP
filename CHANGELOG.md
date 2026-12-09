@@ -221,4 +221,5 @@ public interface.
 
 - Nothing released yet. The research folders must not be used with real data; see `docs/AUDIT.md`.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

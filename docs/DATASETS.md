@@ -93,4 +93,5 @@ published; their license files were not opened from the working session. The arc
 dataset holds 715 roles, not the 1,129 that the roadmap named from another packaging of the same
 plays; 644 of them have enough text for at least two reading windows and are used.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

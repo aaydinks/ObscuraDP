@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Copies the experiment result JSON files this site renders into src/data/.
 // Run from website/: `npm run sync-data`. The copies are committed so a

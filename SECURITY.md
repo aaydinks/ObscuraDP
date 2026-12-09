@@ -47,4 +47,5 @@ smallest example that shows it.
 
 Only the latest release, once there is one. There are no releases yet.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

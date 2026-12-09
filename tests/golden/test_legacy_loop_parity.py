@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The whole training loop: the copy gives the research code's results.
 

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Hospitals with a rare outcome: the made-up health table.
 

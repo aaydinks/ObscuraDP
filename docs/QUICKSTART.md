@@ -188,4 +188,5 @@ whom in general is in [`THREAT_MODEL.md`](THREAT_MODEL.md).
 
 The full list of what the package offers is in [`API.md`](API.md).
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

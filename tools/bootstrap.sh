@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 # Create .venv and install the package with its development tools.
 #

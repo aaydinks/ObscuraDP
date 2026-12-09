@@ -29,4 +29,5 @@ patient. In the largest participant, 2,460 positive rows are built from 22 real 
   that its budget does not hold for real records.
 - The rare-outcome task in the benchmark uses synthetic health data with class weighting (S17).
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

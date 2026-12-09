@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Site-wide constants. Placeholders in square brackets are meant to be replaced
 // once the real values exist; they are collected here so it is a single edit.

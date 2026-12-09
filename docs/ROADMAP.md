@@ -252,4 +252,5 @@ old code, the threat model, the website corrections, the one-run audit, the writ
 - Phase 6: documentation snippets run in CI; fresh-machine `pip install obscuradp` and quickstart
   under 5 minutes.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

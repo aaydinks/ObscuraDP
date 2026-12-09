@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """The one-step modes: shared noise (``DistributedDPSGD``) and a trusted server (``CentralDPSGD``).
 

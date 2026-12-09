@@ -11,4 +11,5 @@ decision. Status is one of: proposed (waiting for the owner), accepted, replaced
 | 0004 | Class imbalance without SMOTE inside private training | Accepted (owner, 2026-11-10) |
 | 0005 | The default plan (which way of adding the noise) | Accepted (owner, 2026-11-11) |
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -177,4 +177,5 @@ Apache License 2.0. See [`LICENSE`](LICENSE).
 
 See [`CITATION.cff`](CITATION.cff).
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -100,4 +100,5 @@ Every number a document or the website quotes comes from a result file that comm
 - A number that turns out wrong is corrected with a dated note under "Corrections" in its document.
   It is not changed silently.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

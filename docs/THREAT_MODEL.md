@@ -150,4 +150,5 @@ What the whole-participant mode assumes, as built in S14 (`obscuradp.ClientLevel
 - How to state protection for people with many records in one dataset without asking participants to
   count them.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

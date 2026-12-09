@@ -384,4 +384,5 @@ What this first version covers and what it does not:
 
 A complete example on one machine is `examples/flower_local.py`.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

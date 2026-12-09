@@ -65,4 +65,5 @@ and whether `t` gets a default.
 - If later evidence (the benchmark of steps S17 and S18, with more participants) changes the
   picture, this record is replaced, not edited.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

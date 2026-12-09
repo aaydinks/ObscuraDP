@@ -62,4 +62,5 @@ needed in total, at the price of trusting the secure sum and an assumption about
 **Unit (of privacy).** What the budget protects: one row of a table, or one whole participant with
 everything it contributes.
 
+<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
