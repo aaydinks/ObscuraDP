@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Terminal capture</title>
+    <style>
+      @font-face {
+        font-family: 'Plex Mono';
+        font-weight: 400;
+        src: url('{{MONO_400}}') format('woff2');
+      }
+      @font-face {
+        font-family: 'Plex Mono';
+        font-weight: 600;
+        src: url('{{MONO_600}}') format('woff2');
+      }
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+      body {
+        padding: 0;
+        width: {{WIDTH}}px;
+      }
+      .window {
+        width: {{WIDTH}}px;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #101828;
+        color: #e4e7ec;
+        font-family: 'Plex Mono', ui-monospace, monospace;
+        font-size: 15px;
+        line-height: 1.55;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 16px;
+        background: #1d2939;
+        border-bottom: 1px solid #344054;
+      }
+      .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #475467;
+      }
+      .title {
+        flex: 1;
+        text-align: center;
+        margin-right: 52px;
+        color: #98a2b3;
+        font-size: 13px;
+      }
+      .body {
+        padding: 20px 24px 24px;
+      }
+      .cmd {
+        color: #8fc0f8;
+        margin-bottom: 10px;
+        white-space: pre-wrap;
+      }
+      .step + .step,
+      .comment {
+        margin-top: 18px;
+      }
+      .comment {
+        color: #98a2b3;
+        margin-bottom: 4px;
+      }
+      .ln {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .ln.blank {
+        height: 0.75em;
+      }
+      .ln.strong {
+        color: #ffffff;
+        font-weight: 600;
+      }
+      .ln.alert {
+        color: #fda29b;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <div class="bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="title">{{TITLE}}</span>
+      </div>
+      <div class="body">
+        {{BODY}}
+      </div>
+    </div>
+  </body>
+</html>
