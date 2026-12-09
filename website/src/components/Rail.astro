@@ -363,7 +363,7 @@ const hasHead = Astro.slots.has('head');
         totalEl.textContent = two(all.length);
       }
       if (jumps.length) {
-        const at = marked ?? lead;
+        const at = marked ?? (!fits && atEnd ? all.length - 1 : lead);
         jumps.forEach((j) => {
           if (Number(j.dataset.railGo) === at) j.setAttribute('aria-current', 'true');
           else j.removeAttribute('aria-current');
