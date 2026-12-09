@@ -2,11 +2,18 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 2: what encryption costs in time and bytes. Two paired bars each,
-// on a log axis because the ratios are 345x and 90x.
+// on a log axis because the ratios are 345x and 90x. Plaintext is ink, encrypted is orange, and
+// every bar is named, so color is never the only cue. Each value sits on a plate in the
+// chart's background color, so the gridlines it crosses stop at its edge.
 import Figure from '../Figure.astro';
-import { frame, scaleLog, r2, dataTable } from '../../lib/chart';
+import { frame, scaleLog, r2, dataTable, labelBack } from '../../lib/chart';
 import data from '../../data/exp2-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
+
+interface Props {
+  fig?: string;
+}
+const { fig } = Astro.props;
 
 type Agg = { agg_ms_per_round: { mean: number }; ciphertext_mb?: { mean: number } };
 const agg = data.aggregate as unknown as Record<string, Agg>;
@@ -65,6 +72,8 @@ const table = dataTable({
 
 <Figure
   id="fig-exp2-overhead"
+  fig={fig}
+  tag="Experiment 2"
   title="What encryption costs: time and bytes (log scale)"
   caption="Accuracy is unchanged, so encryption's whole cost is overhead. Log axes: read the labels, not the bar lengths."
   source={`Source: Experiment 2, <code>results/results_multiseed.json</code>. <a href="${EXPERIMENT_FOLDERS.exp2}" rel="noopener">Code and data on GitHub</a>.`}
@@ -95,7 +104,8 @@ const table = dataTable({
                   <text class="tick" x="-10" y={yy + barH / 2} dy="0.35em" text-anchor="end">
                     {b.label}
                   </text>
-                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-blue']} x="0" y={yy} width={w} height={barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
+                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-brand']} x="0" y={yy} width={w} height={barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
+                  <rect class="label-back" {...labelBack(w + 6, yy + barH / 2, b.fmt)} />
                   <text class="value-label fill-ink" x={w + 6} y={yy + barH / 2} dy="0.35em">
                     {b.fmt}
                   </text>
@@ -141,7 +151,7 @@ const table = dataTable({
                     {b.fmt}
                   </text>
                   {p.ticks.map((t) => <line class="grid-line" x1={r2(x(t))} x2={r2(x(t))} y1={yy - 3} y2={yy + c.barH + 3} />)}
-                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-blue']} x="0" y={yy} width={w} height={c.barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
+                  <rect class:list={['draw-bar', bi === 0 ? 'fill-ink' : 'fill-brand']} x="0" y={yy} width={w} height={c.barH} data-tip={`${p.title}, ${b.label}: ${b.fmt}`} />
                 </g>
               );
             })}

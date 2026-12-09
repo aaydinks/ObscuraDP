@@ -7,12 +7,21 @@ import Base from '../layouts/Base.astro';
 <Base title="Page not found · Obscura DP" description="That page does not exist." noindex path="/404">
   <section class="nf">
     <div class="wrap">
-      <p class="label">404</p>
-      <h1>There's nothing at this address.</h1>
-      <p class="lede">The page may have moved, or the link may have a typo.</p>
-      <div class="actions">
-        <a href="/" class="btn btn-primary">Back to the home page</a>
-        <a href="/research" class="arrow-link">Read the research</a>
+      <div class="frame nf-frame">
+        <p class="frame-bar">
+          <span class="nf-id"><span class="nf-no">404</span><span class="nf-sep" aria-hidden="true">/</span>Page not found</span>
+        </p>
+        <div class="nf-body">
+          <p class="mega nf-code" aria-hidden="true">404</p>
+          <div class="nf-copy">
+            <h1>There's nothing at this address.</h1>
+            <p class="lede">The page may have moved, or the link may have a typo.</p>
+            <div class="actions">
+              <a href="/" class="btn btn-primary">Back to the home page</a>
+              <a href="/research" class="arrow-link">Read the research</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -20,17 +29,51 @@ import Base from '../layouts/Base.astro';
 
 <style>
   .nf {
-    padding-block: var(--s-16) var(--s-16);
+    padding-block: var(--s-6) var(--s-16);
   }
-  .nf h1 {
+  .nf-frame > .frame-bar {
+    max-width: none;
+  }
+  .nf-id {
+    display: flex;
+    gap: 0.625rem;
+    color: var(--ink);
+  }
+  .nf-no {
+    color: var(--brand);
+  }
+  .nf-sep {
+    color: var(--line-strong);
+  }
+  .nf-body {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-5) var(--s-2) var(--s-6);
+  }
+  .nf-code {
+    color: var(--line-strong);
+  }
+  .nf-copy {
+    display: grid;
+    gap: var(--s-3);
+    align-content: end;
+  }
+  .nf-copy h1 {
     max-width: 16ch;
-    margin: var(--s-2) 0 var(--s-3);
   }
   .actions {
-    margin-top: var(--s-5);
+    margin-top: var(--s-2);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s-2) var(--s-3);
+  }
+  @media (min-width: 900px) {
+    .nf-body {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--s-6);
+      align-items: end;
+      padding: var(--s-8) var(--s-4);
+    }
   }
 </style>

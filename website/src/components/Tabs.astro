@@ -3,66 +3,95 @@
 // SPDX-License-Identifier: Apache-2.0
 // Accessible tabs. Panels are passed through named slots tab-0, tab-1, ... (up to six).
 // `variant="lines"` is the ruled list used for the experiments. `variant="pills"` is a row of
-// rounded buttons that scrolls sideways on narrow screens. `stepper` adds Back and Next
-// buttons under the panel, for content that reads in order.
+// rounded buttons that scrolls sideways on narrow screens. `variant="steps"` is a numbered
+// list beside a framed panel, for content that reads in order; the `head` slot puts a heading
+// above that list. `stepper` adds Back and Next buttons under the panel.
+//
+// With `pin`, the tabs hold still on the screen while the page is scrolled and the scroll
+// walks through them: each stretch of scrolling opens the next tab, and after the last one
+// the page carries on down. Tabs, Back, Next and the arrow keys still work and move the page
+// to match. Pinning is dropped, and the tabs behave as plain tabs, when a panel is too tall
+// for the screen, when the visitor asks for reduced motion, without scripts and in print.
 interface Props {
   id: string;
   tabs: { label: string; meta?: string }[];
   label?: string;
-  variant?: 'lines' | 'pills';
+  variant?: 'lines' | 'pills' | 'steps';
   stepper?: boolean;
+  pin?: boolean;
+  // Steps only: the words on the left of the panel's top bar, for example "Fig. 06".
+  figure?: string;
 }
-const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = Astro.props;
+const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false, pin = false, figure } = Astro.props;
+const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<div class:list={['tabs', `is-${variant}`]} data-tabs id={id}>
-  <div class="tablist" role="tablist" aria-label={label}>
-    {
-      tabs.map((t, i) => (
-        <button
-          type="button"
-          role="tab"
-          id={`${id}-tab-${i}`}
-          aria-selected={i === 0 ? 'true' : 'false'}
-          aria-controls={`${id}-panel-${i}`}
-          tabindex={i === 0 ? 0 : -1}
-          class="tab"
-        >
-          <span class="tab-index">{variant === 'pills' ? i + 1 : String(i + 1).padStart(2, '0')}</span>
-          <span class="tab-label">{t.label}</span>
-          {t.meta && <span class="tab-meta">{t.meta}</span>}
-        </button>
-      ))
-    }
+<div class="tabs-outer" data-tabs-pin={pin ? 'true' : undefined}>
+  <div class:list={['tabs', `is-${variant}`]} data-tabs id={id}>
+    <div class="tabs-side">
+      <slot name="head" />
+      <div class="tablist" role="tablist" aria-label={label}>
+        {
+          tabs.map((t, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`${id}-tab-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`${id}-panel-${i}`}
+              tabindex={i === 0 ? 0 : -1}
+              class="tab"
+            >
+              <span class="tab-index">{variant === 'pills' ? i + 1 : two(i + 1)}</span>
+              <span class="tab-label">{t.label}</span>
+              {t.meta && <span class="tab-meta">{t.meta}</span>}
+              {variant === 'steps' && <span class="tab-meter" aria-hidden="true"><i /></span>}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="tabs-main">
+      {
+        variant === 'steps' && (
+          <div class="tabs-bar" aria-hidden="true">
+            <span>{figure ?? label}</span>
+            <span class="tabs-bar-count">
+              <b data-tabs-now>01</b> / {two(tabs.length)}
+            </span>
+          </div>
+        )
+      }
+      {
+        tabs.map((_, i) => (
+          <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} class="tabpanel" hidden={i !== 0} tabindex="0">
+            {i === 0 && <slot name="tab-0" />}
+            {i === 1 && <slot name="tab-1" />}
+            {i === 2 && <slot name="tab-2" />}
+            {i === 3 && <slot name="tab-3" />}
+            {i === 4 && <slot name="tab-4" />}
+            {i === 5 && <slot name="tab-5" />}
+          </div>
+        ))
+      }
+      {
+        stepper && (
+          <div class="steps">
+            <button type="button" class="btn btn-outline step-btn" data-tabs-prev hidden>
+              <span aria-hidden="true">←</span> Back
+            </button>
+            <p class="steps-count" aria-live="polite">
+              Step <span data-tabs-count>1</span> of {tabs.length}
+            </p>
+            <button type="button" class="btn btn-primary step-btn" data-tabs-next>
+              <span>Next<span class="step-next-label">: <span data-tabs-next-label>{tabs[1]?.label}</span></span></span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        )
+      }
+    </div>
   </div>
-  {
-    tabs.map((_, i) => (
-      <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} class="tabpanel" hidden={i !== 0} tabindex="0">
-        {i === 0 && <slot name="tab-0" />}
-        {i === 1 && <slot name="tab-1" />}
-        {i === 2 && <slot name="tab-2" />}
-        {i === 3 && <slot name="tab-3" />}
-        {i === 4 && <slot name="tab-4" />}
-        {i === 5 && <slot name="tab-5" />}
-      </div>
-    ))
-  }
-  {
-    stepper && (
-      <div class="steps">
-        <button type="button" class="btn btn-outline step-btn" data-tabs-prev hidden>
-          <span aria-hidden="true">←</span> Back
-        </button>
-        <p class="steps-count" aria-live="polite">
-          Step <span data-tabs-count>1</span> of {tabs.length}
-        </p>
-        <button type="button" class="btn btn-primary step-btn" data-tabs-next>
-          <span>Next<span class="step-next-label">: <span data-tabs-next-label>{tabs[1]?.label}</span></span></span>
-          <span aria-hidden="true">→</span>
-        </button>
-      </div>
-    )
-  }
 </div>
 
 <style>
@@ -75,16 +104,16 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
     position: relative;
   }
   .tab-label {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--ink);
     font-size: var(--fs-body);
   }
   .tab:focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--brand);
     outline-offset: -2px;
   }
   .tabpanel:focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--brand);
     outline-offset: 8px;
   }
 
@@ -108,12 +137,17 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
     border-bottom: 0;
   }
   .is-lines .tab-index {
-    font-size: var(--fs-label);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
     color: var(--muted);
+  }
+  .is-lines .tab-label {
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
   }
   .is-lines .tab-meta {
     grid-column: 2;
-    font-size: var(--fs-caption);
+    font-size: var(--fs-small);
     color: var(--muted);
   }
   .is-lines .tab::after {
@@ -123,7 +157,7 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
     top: -1px;
     bottom: -1px;
     width: 3px;
-    background: var(--accent, var(--blue));
+    background: var(--accent, var(--brand));
     opacity: 0;
     transition: opacity var(--t-hover) var(--ease);
   }
@@ -131,14 +165,17 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
     opacity: 1;
   }
   .is-lines .tab[aria-selected='true'] .tab-index {
-    color: var(--accent, var(--blue));
+    color: var(--accent, var(--brand));
   }
   .is-lines .tab:hover .tab-label {
-    color: var(--accent, var(--blue));
+    color: var(--accent, var(--brand));
   }
   @media (min-width: 768px) {
+    /* One column per tab, however many there are. */
     .is-lines .tablist {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
       column-gap: var(--s-4);
     }
     .is-lines .tab {
@@ -173,28 +210,30 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     min-height: 44px;
-    padding: 0 1.125rem 0 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--bg);
+    padding: 0 1.125rem 0 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
     white-space: nowrap;
     transition:
       background-color var(--t-hover) var(--ease),
       border-color var(--t-hover) var(--ease);
   }
   .is-pills .tab-index {
-    display: inline-grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: var(--accent-tint, var(--blue-tint));
-    color: var(--accent, var(--blue));
-    font-size: var(--fs-small);
-    font-weight: 600;
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--track-label);
     line-height: 1;
+    color: var(--accent, var(--brand));
+  }
+  .is-pills .tab-index::before {
+    content: '0';
+  }
+  .is-pills .tab-label {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
   }
   .is-pills .tab-meta {
     display: none;
@@ -207,14 +246,176 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
     border-color: var(--ink);
   }
   .is-pills .tab[aria-selected='true'] .tab-label {
-    color: #fff;
+    color: var(--bg);
   }
   .is-pills .tab[aria-selected='true'] .tab-index {
-    background: #fff;
-    color: var(--ink);
+    color: var(--bg);
   }
   .is-pills .tab:focus-visible {
     outline-offset: 2px;
+  }
+
+  /* Steps: a numbered list and a framed panel. Stacked on narrow screens, where the list is a
+     row of numbers that scrolls sideways; side by side from 960 px. */
+  .is-steps .tabs-side {
+    display: grid;
+    gap: var(--s-3);
+    margin-bottom: var(--s-3);
+  }
+  .is-steps .tablist {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 calc(var(--side) * -1);
+    padding: 4px var(--side);
+    overflow-x: auto;
+    scrollbar-width: none;
+    contain: inline-size;
+  }
+  .is-steps .tablist::-webkit-scrollbar {
+    display: none;
+  }
+  .is-steps .tab {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    padding: 0 1rem 0 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    white-space: nowrap;
+  }
+  .is-steps .tab-index {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    color: var(--brand);
+  }
+  .is-steps .tab-label {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+  .is-steps .tab-meta,
+  .is-steps .tab-meter {
+    display: none;
+  }
+  .is-steps .tab[aria-selected='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .is-steps .tab[aria-selected='true'] .tab-label,
+  .is-steps .tab[aria-selected='true'] .tab-index {
+    color: var(--bg);
+  }
+  .is-steps .tabs-main {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    min-width: 0;
+  }
+  .tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    min-height: 2rem;
+    padding: 0.375rem 0.875rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tabs-bar b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .is-steps .tabpanel {
+    padding: var(--s-3);
+  }
+  .is-steps .steps {
+    margin-top: 0;
+    padding: var(--s-2) var(--s-3);
+  }
+  @media (min-width: 960px) {
+    .tabs.is-steps {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: var(--s-6);
+      align-items: start;
+    }
+    .is-steps .tabs-side {
+      margin-bottom: 0;
+      gap: var(--s-4);
+    }
+    /* The list: ruled rows. The open row shows its one-line note and a line that fills while
+       the scroll passes through it. */
+    .is-steps .tablist {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+      border-top: 1px solid var(--line);
+    }
+    .is-steps .tab {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr);
+      align-items: baseline;
+      row-gap: 0.25rem;
+      min-height: 0;
+      padding: 0.75rem 0 0.8125rem;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      white-space: normal;
+    }
+    .is-steps .tab-index {
+      color: var(--muted);
+    }
+    .is-steps .tab-label {
+      color: var(--muted);
+      transition: color var(--t-hover) var(--ease);
+    }
+    .is-steps .tab:hover .tab-label {
+      color: var(--ink);
+    }
+    .is-steps .tab[aria-selected='true'] {
+      background: none;
+      border-color: var(--line);
+    }
+    .is-steps .tab[aria-selected='true'] .tab-index {
+      color: var(--brand);
+    }
+    .is-steps .tab[aria-selected='true'] .tab-label {
+      color: var(--ink);
+    }
+    .is-steps .tab[aria-selected='true'] .tab-meta {
+      display: block;
+      grid-column: 2;
+      font-size: var(--fs-small);
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .is-steps .tab-meter {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+    }
+    .is-steps .tab[aria-selected='true'] .tab-meter {
+      display: block;
+    }
+    .is-steps .tab-meter i {
+      position: absolute;
+      inset: 0;
+      background: var(--brand);
+      transform: scaleX(var(--step-p, 1));
+      transform-origin: left center;
+    }
+    .is-steps .tabpanel {
+      padding: var(--s-4);
+    }
   }
 
   /* Back and Next under the panel. A hidden button keeps its place so the row does not jump. */
@@ -228,8 +429,10 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
     gap: var(--s-2);
   }
   .steps-count {
-    font-size: var(--fs-small);
-    color: var(--text);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
     white-space: nowrap;
   }
   .step-btn[hidden] {
@@ -250,26 +453,68 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
       display: inline;
     }
   }
+
+  /* Pinned: the wrapper is as tall as the screen plus one stretch of scrolling per tab, and
+     the tabs stick under the header for that whole distance. */
+  @media screen {
+    .tabs-outer.is-pinned {
+      height: calc(100vh - var(--header-h) + var(--tabs-travel, 0px));
+      height: calc(100svh - var(--header-h) + var(--tabs-travel, 0px));
+    }
+    .tabs-outer.is-pinned > .tabs {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      height: calc(100svh - var(--header-h));
+      padding-block: var(--s-3);
+      align-content: center;
+    }
+    .tabs-outer.is-pinned > .tabs:not(.is-steps) {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
   /* In print every panel shows (see base.css), so the buttons have nothing to do. */
   @media print {
     .tabs .tablist,
-    .tabs .steps {
+    .tabs .steps,
+    .tabs .tabs-bar {
       display: none;
+    }
+    .tabs.is-steps {
+      display: block;
     }
   }
 </style>
 
 <script>
+  import { scrub, unscrub, pinScrollTop, headerHeight, stableHeight, keepSpot, sizer } from '../lib/scrub';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
-    const list = root.querySelector<HTMLElement>(':scope > [role="tablist"]');
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>(':scope > [role="tablist"] > [role="tab"]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>(':scope > [role="tabpanel"]'));
-    const prev = root.querySelector<HTMLButtonElement>(':scope > .steps [data-tabs-prev]');
-    const next = root.querySelector<HTMLButtonElement>(':scope > .steps [data-tabs-next]');
-    const count = root.querySelector<HTMLElement>(':scope > .steps [data-tabs-count]');
-    const nextLabel = root.querySelector<HTMLElement>(':scope > .steps [data-tabs-next-label]');
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Only this set's own parts: a panel may hold another set of tabs.
+    const own = <T extends HTMLElement>(sel: string) =>
+      Array.from(root.querySelectorAll<T>(sel)).filter((el) => el.closest('[data-tabs]') === root);
+    const list = own<HTMLElement>('[role="tablist"]')[0];
+    const tabs = list ? Array.from(list.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]')) : [];
+    const panels = tabs
+      .map((t) => document.getElementById(t.getAttribute('aria-controls') ?? ''))
+      .filter((p): p is HTMLElement => Boolean(p));
+    if (!tabs.length || panels.length !== tabs.length) return;
+    const prev = own<HTMLButtonElement>('[data-tabs-prev]')[0];
+    const next = own<HTMLButtonElement>('[data-tabs-next]')[0];
+    const count = own<HTMLElement>('[data-tabs-count]')[0];
+    const nextLabel = own<HTMLElement>('[data-tabs-next-label]')[0];
+    const nowEl = own<HTMLElement>('[data-tabs-now]')[0];
+    const outer = root.parentElement?.hasAttribute('data-tabs-pin') ? root.parentElement : null;
+    const smooth = (): ScrollBehavior => (reduced.matches ? 'auto' : 'smooth');
     let current = 0;
+    // Pinned state. While `lock` is set, a move this script started is still scrolling and
+    // the tabs passing by on the way are not opened.
+    let pinned = false;
+    let lock = 0;
 
     const select = (i: number, focus = true) => {
       current = i;
@@ -279,11 +524,11 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
         t.tabIndex = on ? 0 : -1;
         panels[j].hidden = !on;
       });
-      if (focus) tabs[i].focus();
+      if (focus) tabs[i].focus({ preventScroll: pinned });
       // Keep the chosen tab in view when the row scrolls sideways.
-      if (list && list.scrollWidth > list.clientWidth) {
+      if (list.scrollWidth > list.clientWidth) {
         const t = tabs[i];
-        list.scrollTo({ left: t.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+        list.scrollTo({ left: t.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior: smooth() });
       }
       // Charts inside a previously hidden panel need their draw-in triggered.
       panels[i].querySelectorAll('.chart[data-animate]').forEach((c) => c.classList.add('is-visible'));
@@ -291,46 +536,149 @@ const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false } = 
       const had = document.activeElement;
       if (prev) prev.hidden = i === 0;
       if (next) next.hidden = i === tabs.length - 1;
-      if (next?.hidden && had === next) prev?.focus();
-      if (prev?.hidden && had === prev) next?.focus();
+      if (next?.hidden && had === next) prev?.focus({ preventScroll: pinned });
+      if (prev?.hidden && had === prev) next?.focus({ preventScroll: pinned });
       if (count) count.textContent = String(i + 1);
+      if (nowEl) nowEl.textContent = String(i + 1).padStart(2, '0');
       if (nextLabel) nextLabel.textContent = tabs[i + 1]?.querySelector('.tab-label')?.textContent ?? '';
+    };
+
+    // Pinned: move the page to the stretch of scrolling that belongs to tab `i`.
+    // The move this script started is over. The listener is taken off here as well, because
+    // a move that goes nowhere (the open tab clicked again) never fires `scrollend`.
+    const release = () => {
+      window.clearTimeout(lock);
+      window.removeEventListener('scrollend', release);
+      lock = 0;
+      if (!outer || !pinned) return;
+      // Fill the open tab's line from where the page came to rest.
+      onPin(parseFloat(outer.style.getPropertyValue('--p') || '0'));
+    };
+    const scrollToStep = (i: number) => {
+      if (!outer) return;
+      window.clearTimeout(lock);
+      lock = window.setTimeout(release, 1200);
+      window.addEventListener('scrollend', release);
+      window.scrollTo({ top: pinScrollTop(outer, (i + 0.12) / tabs.length), behavior: smooth() });
+    };
+    // Open a tab because the visitor asked for it (a click, a key, Back or Next).
+    const choose = (i: number, focus: boolean) => {
+      select(i, focus);
+      if (pinned) scrollToStep(i);
     };
 
     const step = (delta: number) => {
       const i = Math.min(tabs.length - 1, Math.max(0, current + delta));
-      select(i, false);
+      choose(i, false);
+      if (pinned) return;
       // Once the new panel is laid out, bring the tab row back just under the header if it is
       // out of sight. The page height changes with the panel, so this waits a frame.
       requestAnimationFrame(() => {
         const headerH = document.getElementById('site-header')?.offsetHeight ?? 0;
-        const row = (list ?? root).getBoundingClientRect();
+        const row = list.getBoundingClientRect();
         if (row.top >= headerH && row.bottom <= window.innerHeight) return;
         const top = window.scrollY + root.getBoundingClientRect().top - headerH - 16;
-        window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+        window.scrollTo({ top, behavior: smooth() });
       });
     };
     prev?.addEventListener('click', () => step(-1));
     next?.addEventListener('click', () => step(1));
 
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(i, false));
+      t.addEventListener('click', () => choose(i, false));
       t.addEventListener('keydown', (e) => {
         const n = tabs.length;
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
-          select((i + 1) % n);
+          choose((i + 1) % n, true);
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
-          select((i - 1 + n) % n);
+          choose((i - 1 + n) % n, true);
         } else if (e.key === 'Home') {
           e.preventDefault();
-          select(0);
+          choose(0, true);
         } else if (e.key === 'End') {
           e.preventDefault();
-          select(n - 1);
+          choose(n - 1, true);
         }
       });
     });
+
+    if (!outer) return;
+
+    // The page moved: open the tab its position stands for, and fill that tab's line.
+    const onPin = (p: number) => {
+      const at = Math.min(tabs.length - 0.001, p * tabs.length);
+      const i = Math.floor(at);
+      root.style.setProperty('--step-p', (lock ? 0 : at - i).toFixed(3));
+      if (lock || i === current) return;
+      // Focus follows the open tab: from the panel that is about to close, and from the tab
+      // that was open until now (the arrow keys start from the tab that has focus).
+      const active = document.activeElement;
+      const follow = panels[current].contains(active) || tabs.some((t) => t === active);
+      select(i, false);
+      if (follow) tabs[i].focus({ preventScroll: true });
+    };
+
+    // Decide whether the tabs can be pinned: every panel has to fit on the screen with the
+    // list beside or above it.
+    let sized = '';
+    const measurePin = () => {
+      const key = [window.innerWidth, stableHeight(), reduced.matches].join(':');
+      if (key === sized) return;
+      sized = key;
+      outer.classList.add('is-pinned');
+      let roomy = !reduced.matches && stableHeight() >= 520;
+      if (roomy) {
+        for (let i = 0; i < panels.length && roomy; i++) {
+          panels.forEach((p, j) => (p.hidden = j !== i));
+          roomy = root.scrollHeight <= root.clientHeight + 2;
+        }
+        panels.forEach((p, j) => (p.hidden = j !== current));
+      }
+      if (!roomy) {
+        outer.classList.remove('is-pinned');
+        outer.style.removeProperty('--tabs-travel');
+        root.style.removeProperty('--step-p');
+        if (pinned) unscrub(outer);
+        pinned = false;
+        return;
+      }
+      const stretch = Math.max(320, Math.round(stableHeight() * 0.5));
+      outer.style.setProperty('--tabs-travel', `${tabs.length * stretch}px`);
+      if (pinned) unscrub(outer);
+      pinned = true;
+      scrub(outer, 'pin', onPin);
+    };
+    // A window that changes size changes how long the pinned stretch is, and with it the
+    // height of the page. The reader is put back on the step they were reading.
+    sizer({
+      root: outer,
+      measure: measurePin,
+      keep: () => {
+        const was = pinned;
+        const spot = keepSpot();
+        const at = current;
+        const within = Math.min(0.98, parseFloat(root.style.getPropertyValue('--step-p') || '0') || 0);
+        return () => {
+          if (!was && !pinned) return spot();
+          if (current !== at) select(at, false);
+          const top = pinned
+            ? pinScrollTop(outer, (at + (was ? within : 0.12)) / tabs.length)
+            : window.scrollY + outer.getBoundingClientRect().top - headerHeight();
+          window.scrollTo({ top, behavior: 'instant' });
+        };
+      },
+    });
+    document.fonts?.ready.then(() => {
+      sized = '';
+      measurePin();
+    });
+    // Late content (a formula, an image) can change a panel's height.
+    window.addEventListener('load', () => {
+      sized = '';
+      measurePin();
+    });
+    measurePin();
   });
 </script>

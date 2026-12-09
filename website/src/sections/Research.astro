@@ -1,39 +1,50 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
+// The three replicated studies. One tab per experiment: a framed chart on the left, the
+// findings in ruled rows on the right, and the setup and the paper behind two small buttons.
+// The orange block at the end points to the benchmark that has been run since.
 import Section from '../components/Section.astro';
 import Tabs from '../components/Tabs.astro';
+import Bubble from '../components/Bubble.astro';
 import Exp2AccuracyDots from '../components/charts/Exp2AccuracyDots.astro';
 import Exp3OverheadScaling from '../components/charts/Exp3OverheadScaling.astro';
 import Exp1RecallCurve from '../components/charts/Exp1RecallCurve.astro';
-import Icon from '../components/Icon.astro';
 import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 ---
 
-<Section id="research" tone="bg" accent="teal" labelledBy="research-title">
-  <p class="kicker">The research</p>
-  <h2 id="research-title">Reproducible from day one.</h2>
-  <ul class="check-list intro">
-    <li>
-      <Icon name="check" size={20} />
-      <span>Three published studies replicated end to end before building anything new.</span>
-    </li>
-    <li>
-      <Icon name="check" size={20} />
-      <span>Code, data, five-seed results and replication guides for each.</span>
-    </li>
-    <li>
-      <Icon name="check" size={20} />
-      <span>
-        The plan for the next benchmark was written before it ran.{' '}
-        {SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">Read the research plan</a> : <span class="muted">(Not public yet.)</span>}
-      </span>
-    </li>
-  </ul>
+<Section id="research" index="007" label="Research" meta="Three studies replicated" labelledBy="research-title">
+  <div class="research-head">
+    <h2 id="research-title">Reproducible from day one.</h2>
+    <div class="head-side">
+      <ol class="intro">
+        <li>
+          <span class="intro-no" aria-hidden="true">01</span>
+          <span>Three published studies replicated end to end before building anything new.</span>
+        </li>
+        <li>
+          <span class="intro-no" aria-hidden="true">02</span>
+          <span>Code, data, five-seed results and replication guides for each.</span>
+        </li>
+        <li>
+          <span class="intro-no" aria-hidden="true">03</span>
+          <span>
+            The plan for the benchmark was written before it ran.{' '}
+            {!SITE.preregistrationUrl && <span class="muted">(Not public yet.)</span>}
+          </span>
+        </li>
+      </ol>
+      <p class="head-links">
+        {SITE.preregistrationUrl && <a href={SITE.preregistrationUrl} class="arrow-link" rel="noopener">Read the research plan</a>}
+        <a href="/research" class="arrow-link">Full results and methods</a>
+      </p>
+    </div>
+  </div>
 
   <div class="tabs-block">
     <Tabs
       id="research-tabs"
+      variant="lines"
       tabs={[
         { label: 'What privacy costs in accuracy', meta: 'Experiment 2 · credit risk, 5 clients' },
         { label: 'What encryption costs', meta: 'Experiment 3 · six models, 0.28M to 86M parameters' },
@@ -41,9 +52,8 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
       ]}
     >
       <div slot="tab-0" class="panel">
-        <div class="panel-chart"><Exp2AccuracyDots /></div>
+        <div class="panel-chart"><Exp2AccuracyDots fig="Fig. 07.1" /></div>
         <div class="panel-copy">
-          <p class="setup"><strong>Setup:</strong> credit-risk prediction across 5 clients, 5 rounds, mean ± std over 5 seeds.</p>
           <ul class="findings">
             <li><strong>Encryption costs no accuracy:</strong> identical to standard training at every seed.</li>
             <li><strong>Differential privacy costs a few points,</strong> more as ε tightens.</li>
@@ -52,17 +62,21 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
               and 90× larger uploads (3.7 KB to 334 KB).
             </li>
           </ul>
-          <p class="refs">
-            Replication of: <a href={PAPERS.exp2.href} rel="noopener">{PAPERS.exp2.label}</a>.<br />
-            <a href={EXPERIMENT_FOLDERS.exp2} rel="noopener">Experiment 2 on GitHub</a>.
-          </p>
+          <div class="panel-more">
+            <Bubble id="research-setup-2" label="Setup" title="Setup, Experiment 2">
+              <p>Credit-risk prediction across 5 clients, 5 rounds, mean ± std over 5 seeds.</p>
+            </Bubble>
+            <Bubble id="research-paper-2" label="Paper and code" title="Paper and code, Experiment 2">
+              <p>Replication of: <a href={PAPERS.exp2.href} rel="noopener">{PAPERS.exp2.label}</a>.</p>
+              <p><a href={EXPERIMENT_FOLDERS.exp2} rel="noopener">Experiment 2 on GitHub</a>.</p>
+            </Bubble>
+          </div>
         </div>
       </div>
 
       <div slot="tab-1" class="panel">
-        <div class="panel-chart"><Exp3OverheadScaling measure="time" id="fig-exp3-scaling-home" /></div>
+        <div class="panel-chart"><Exp3OverheadScaling measure="time" id="fig-exp3-scaling-home" fig="Fig. 07.2" /></div>
         <div class="panel-copy">
-          <p class="setup"><strong>Setup:</strong> CKKS encryption with TenSEAL, 5 clients, six models from SmallCNN to ViT-B/16.</p>
           <ul class="findings">
             <li>
               <strong>Cost grows in a straight line with model size:</strong> about 0.55–0.60 µs of encryption time per
@@ -77,20 +91,21 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
               <strong>Encrypted aggregation matches the unencrypted result</strong> to within 1.4 × 10<sup>-7</sup>.
             </li>
           </ul>
-          <p class="refs">
-            Replication of: <a href={PAPERS.exp3.href} rel="noopener">{PAPERS.exp3.label}</a>.<br />
-            <a href={EXPERIMENT_FOLDERS.exp3} rel="noopener">Experiment 3 on GitHub</a>.
-          </p>
+          <div class="panel-more">
+            <Bubble id="research-setup-3" label="Setup" title="Setup, Experiment 3">
+              <p>CKKS encryption with TenSEAL, 5 clients, six models from SmallCNN to ViT-B/16.</p>
+            </Bubble>
+            <Bubble id="research-paper-3" label="Paper and code" title="Paper and code, Experiment 3">
+              <p>Replication of: <a href={PAPERS.exp3.href} rel="noopener">{PAPERS.exp3.label}</a>.</p>
+              <p><a href={EXPERIMENT_FOLDERS.exp3} rel="noopener">Experiment 3 on GitHub</a>.</p>
+            </Bubble>
+          </div>
         </div>
       </div>
 
       <div slot="tab-2" class="panel">
-        <div class="panel-chart"><Exp1RecallCurve /></div>
+        <div class="panel-chart"><Exp1RecallCurve fig="Fig. 07.3" /></div>
         <div class="panel-copy">
-          <p class="setup">
-            <strong>Setup:</strong> stroke prediction on uneven, hospital-style data across 5 clients. ε is per round
-            (20 rounds); the whole-run total is several times larger.
-          </p>
           <ul class="findings">
             <li>
               <strong>With rebalancing (SMOTETomek), FedProx caught slightly more stroke cases than FedAvg</strong> on
@@ -102,51 +117,92 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
               positive; precision stays roughly flat. <a href="/research#experiment-1">Full results</a>.
             </li>
           </ul>
-          <p class="refs">
-            Replication of: <a href={PAPERS.exp1.href} rel="noopener">{PAPERS.exp1.label}</a>.<br />
-            <a href={EXPERIMENT_FOLDERS.exp1} rel="noopener">Experiment 1 on GitHub</a>.
-          </p>
+          <div class="panel-more">
+            <Bubble id="research-setup-1" label="Setup" title="Setup, Experiment 1">
+              <p>
+                Stroke prediction on uneven, hospital-style data across 5 clients. ε is per round (20 rounds); the
+                whole-run total is several times larger.
+              </p>
+            </Bubble>
+            <Bubble id="research-paper-1" label="Paper and code" title="Paper and code, Experiment 1">
+              <p>Replication of: <a href={PAPERS.exp1.href} rel="noopener">{PAPERS.exp1.label}</a>.</p>
+              <p><a href={EXPERIMENT_FOLDERS.exp1} rel="noopener">Experiment 1 on GitHub</a>.</p>
+            </Bubble>
+          </div>
         </div>
       </div>
     </Tabs>
   </div>
 
-  <div class="next" data-reveal>
-    <span class="icon-tile"><Icon name="target" /></span>
-    <div class="next-copy">
-      <p class="kicker">Now measured</p>
+  <div class="plate is-accent next" data-reveal>
+    <p class="next-bar">
+      <span>Now measured</span>
+      <span>Benchmark</span>
+    </p>
+    <div class="next-grid">
       <p class="next-lead">
         What a privacy budget costs in accuracy for the full stack: differential privacy, federated learning and the secure sum.
       </p>
-      <p class="next-detail">
-        On five datasets, non-IID: each participant's data looks different, as in real life. The plan was written before any run.
-      </p>
-      <a href={`${SITE.github}/blob/main/docs/RESULTS_OVERVIEW.md`} class="arrow-link" rel="noopener">Results at a glance</a>
+      <div class="next-side">
+        <p class="next-detail">
+          On five datasets, non-IID: each participant's data looks different, as in real life. The plan was written before any run.
+        </p>
+        <a href={`${SITE.github}/blob/main/docs/RESULTS_OVERVIEW.md`} class="arrow-link" rel="noopener">Results at a glance</a>
+      </div>
     </div>
   </div>
 </Section>
 
 <style>
+  /* The heading on the left, three numbered facts and two links on the right. */
+  .research-head {
+    display: grid;
+    gap: var(--s-4);
+  }
   h2 {
-    max-width: 20ch;
-    margin-top: var(--s-1);
+    max-width: 14ch;
+  }
+  .head-side {
+    display: grid;
+    gap: var(--s-3);
+    align-content: end;
   }
   .intro {
-    margin-top: var(--s-3);
-    font-size: calc(var(--fs-body) * 1.05);
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .intro li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+  }
+  .intro-no {
+    font-size: var(--fs-micro);
+    line-height: 2;
+    letter-spacing: var(--track-label);
+    color: var(--brand);
   }
   .muted {
     color: var(--muted);
   }
-  .intro :global(.icon) {
-    color: var(--teal);
+  .head-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    max-width: none;
+  }
+  .head-links a {
+    min-height: 44px;
   }
   .tabs-block {
-    margin-top: var(--s-5);
+    margin-top: var(--s-6);
   }
+  /* One panel: the framed chart beside the findings. */
   .panel {
     display: grid;
-    gap: var(--s-5);
+    gap: var(--s-4);
   }
   .panel > * {
     min-width: 0;
@@ -156,62 +212,100 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
     gap: var(--s-3);
     align-content: start;
   }
-  .setup {
-    font-size: var(--fs-body);
-  }
   .findings {
     list-style: none;
-    display: grid;
-    gap: var(--s-2);
     border-top: 1px solid var(--line);
-    padding-top: var(--s-2);
+    counter-reset: finding;
   }
   .findings li {
-    font-size: var(--fs-body);
-    padding-bottom: var(--s-2);
+    position: relative;
+    padding: var(--s-2) 0 var(--s-2) 2.5rem;
     border-bottom: 1px solid var(--line);
+    color: var(--text);
+    counter-increment: finding;
   }
-  .refs {
-    font-size: var(--fs-caption);
+  .findings li::before {
+    content: 'F.' counter(finding, decimal-leading-zero);
+    /* The number is for the eye only; screen readers skip it. */
+    content: 'F.' counter(finding, decimal-leading-zero) / '';
+    position: absolute;
+    left: 0;
+    top: var(--s-2);
+    font-size: var(--fs-micro);
+    line-height: 2.1;
+    letter-spacing: var(--track-label);
     color: var(--muted);
   }
-  .refs a {
-    display: inline;
+  .findings strong {
+    font-weight: 500;
   }
-  /* The newest result, as a sand card with a teal edge. */
-  .next {
-    margin-top: var(--s-6);
-    padding: var(--s-3);
-    background: var(--sand);
-    border: 1px solid var(--sand-line);
-    border-left: 4px solid var(--teal);
-    border-radius: var(--r-panel);
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--s-2);
-    --tile-bg: #fff;
-  }
-  .next-copy {
-    display: grid;
+  .panel-more {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--s-1);
-    justify-items: start;
   }
-  .next-copy p + p {
-    margin-top: 0;
+  /* The benchmark that has been run since: the section's one orange block. */
+  .next {
+    margin-top: var(--s-8);
+    gap: var(--s-3);
+  }
+  .next-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-2);
+    max-width: none;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+  .next-grid {
+    display: grid;
+    gap: var(--s-3);
   }
   .next-lead {
+    max-width: 30ch;
+    font-size: clamp(1.125rem, 2.1vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
     color: var(--ink);
-    font-weight: 600;
+  }
+  .next-side {
+    display: grid;
+    gap: var(--s-2);
+    align-content: end;
+    justify-items: start;
   }
   .next-detail {
+    max-width: 44ch;
     font-size: var(--fs-small);
-    margin-bottom: var(--s-1);
+  }
+  .next .arrow-link {
+    min-height: 44px;
   }
   @media (min-width: 900px) {
     .panel {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: var(--s-8);
+      gap: var(--s-6);
       align-items: start;
+    }
+    .next-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--s-6);
+    }
+  }
+  @media (min-width: 1100px) {
+    .research-head {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      column-gap: var(--s-8);
+      align-items: start;
+    }
+    .next {
+      padding: var(--s-4);
     }
   }
 </style>

@@ -2,151 +2,228 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // What a privacy failure costs and why the gap stays open. These two blocks sit right
-// under the intro video, so the page moves from the talk straight into the stakes
-// before the wider problem (the missing laws) is laid out. They share one white card:
-// two buttons switch between them, so the pair takes the height of one.
+// under the intro video (asked for in the December 2026 refresh), so the page moves from
+// the talk straight into the stakes before the wider problem (the missing laws) is laid
+// out. Two tabs switch between them, so the pair takes the height of one.
 import Section from '../components/Section.astro';
 import Tabs from '../components/Tabs.astro';
+import Bubble from '../components/Bubble.astro';
 import BreachCostBars from '../components/charts/BreachCostBars.astro';
 import BlockersDiagram from '../components/visuals/BlockersDiagram.astro';
-import Icon from '../components/Icon.astro';
+
+const harms = [
+  { title: 'Silent, permanent leaks', text: 'AI models can memorize, then reveal, the data they trained on.' },
+  { title: 'Eroded participation', text: 'People who distrust a system hold back data from health and civic services.' },
+];
+
+const blockers = [
+  { title: 'Legal', text: 'Protection stops at borders. Models and data do not.' },
+  { title: 'Economic', text: 'More data can mean better accuracy, so privacy gets treated as a cost.' },
+  { title: 'Social', text: 'Consent fatigue makes clicking "agree" an unreliable safeguard.' },
+];
+const two = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
-<Section id="stakes" tone="sky" labelledBy="stakes-title" flush="top">
-  <h2 id="stakes-title" class="stakes-title">Why it matters.</h2>
+<Section id="stakes" labelledBy="stakes-title" index="003" label="Why it matters" meta="Cost and blockers" flush="top">
+  <div class="stakes">
+    <h2 id="stakes-title" class="stakes-title">Why it matters.</h2>
 
-  <Tabs
-    id="stakes-tabs"
-    variant="pills"
-    label="Why it matters"
-    tabs={[{ label: 'The real cost' }, { label: 'Three blockers' }]}
-  >
-    <div slot="tab-0" class="panel-card stake-card cost">
-      <h3>The real cost</h3>
-      <div class="cost-grid">
-        <div class="cost-chart">
-          <BreachCostBars />
+    <Tabs id="stakes-tabs" variant="lines" label="Why it matters" tabs={[{ label: 'The real cost' }, { label: 'Three blockers' }]}>
+      <div slot="tab-0" class="cost">
+        <h3 class="visually-hidden">The real cost</h3>
+        <div class="frame cost-chart">
+          <div class="frame-bar" aria-hidden="true">
+            <span>Fig. 03.1</span>
+            <span>Breach cost, 2025</span>
+          </div>
+          <div class="cost-chart-body">
+            <BreachCostBars />
+          </div>
         </div>
-        <div class="cost-facts">
-          <ul class="rows icon-rows accent-clay">
-            <li class="icon-item">
-              <span class="icon-tile"><Icon name="eye" /></span>
-              <span>
-                <strong class="icon-item-title">Silent, permanent leaks</strong>
-                <span class="icon-item-text">AI models can memorize, then reveal, the data they trained on.</span>
-              </span>
-            </li>
-            <li class="icon-item">
-              <span class="icon-tile"><Icon name="user-minus" /></span>
-              <span>
-                <strong class="icon-item-title">Eroded participation</strong>
-                <span class="icon-item-text">People who distrust a system hold back data from health and civic services.</span>
-              </span>
-            </li>
-          </ul>
-          <div class="callout">
-            <p class="stat stat-lg">2.75 years</p>
-            <p>Blue Shield of California's leak of member health data went unnoticed this long, with no hacking involved.</p>
-            <p class="source">Source: Healthcare Dive.</p>
+
+        <div class="cost-side" data-reveal>
+          <ol class="ruled">
+            {
+              harms.map((h, i) => (
+                <li class="ruled-row">
+                  <span class="ruled-no" aria-hidden="true">{two(i)}</span>
+                  <span class="ruled-body">
+                    <strong class="ruled-title">{h.title}</strong>
+                    <span class="ruled-text">{h.text}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+
+          <div class="plate callout">
+            <p class="callout-bar">
+              <span>Case</span>
+              <span>Unnoticed for</span>
+            </p>
+            <p class="mega callout-value">2.75 years</p>
+            <p class="callout-text">Blue Shield of California's leak of member health data went unnoticed this long, with no hacking involved.</p>
+            <div class="plate-end">
+              <Bubble id="stakes-source-leak" label="Source" title="Source, the 2.75 years">
+                <p>Healthcare Dive.</p>
+              </Bubble>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div slot="tab-1" class="panel-card stake-card blockers">
-      <div class="blockers-copy">
-        <h3>Three blockers keep the gap open.</h3>
-        <ol class="rows icon-rows blockers-list">
-          <li class="icon-item accent-blue">
-            <span class="icon-tile"><Icon name="scale" /></span>
-            <span>
-              <strong class="icon-item-title"><span class="num">01</span> Legal</strong>
-              <span class="icon-item-text">Protection stops at borders. Models and data do not.</span>
-            </span>
-          </li>
-          <li class="icon-item accent-teal">
-            <span class="icon-tile"><Icon name="tag" /></span>
-            <span>
-              <strong class="icon-item-title"><span class="num">02</span> Economic</strong>
-              <span class="icon-item-text">More data can mean better accuracy, so privacy gets treated as a cost.</span>
-            </span>
-          </li>
-          <li class="icon-item accent-clay">
-            <span class="icon-tile"><Icon name="chat" /></span>
-            <span>
-              <strong class="icon-item-title"><span class="num">03</span> Social</strong>
-              <span class="icon-item-text">Consent fatigue makes clicking "agree" an unreliable safeguard.</span>
-            </span>
-          </li>
-        </ol>
+      <div slot="tab-1" class="blockers">
+        <div class="blockers-copy">
+          <h3 class="blockers-title">Three blockers keep the gap open.</h3>
+          <ol class="ruled is-large">
+            {
+              blockers.map((b, i) => (
+                <li class="ruled-row">
+                  <span class="ruled-no" aria-hidden="true">{two(i)}</span>
+                  <span class="ruled-body">
+                    <strong class="ruled-title">{b.title}</strong>
+                    <span class="ruled-text">{b.text}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <BlockersDiagram figure="Fig. 03.2" />
       </div>
-      <BlockersDiagram />
-    </div>
-  </Tabs>
+    </Tabs>
+  </div>
 </Section>
 
 <style>
   .stakes-title {
-    font-size: clamp(1.5rem, 2.4vw, 2rem);
-    margin-bottom: var(--s-3);
+    max-width: 16ch;
+    margin-bottom: var(--s-5);
   }
-  .stake-card {
+  /* Two tabs: the ruled row is split in two halves instead of thirds. */
+  @media (min-width: 768px) {
+    .stakes :global(.tabs.is-lines > .tabs-side > .tablist) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* The real cost: the chart in a frame, and beside it the two harms and the one case. */
+  .cost {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .cost-chart-body {
     padding: var(--s-3);
-    box-shadow: var(--shadow-card);
   }
-  .cost h3,
-  .blockers h3 {
-    margin-bottom: var(--s-3);
-  }
-  .icon-rows > li {
-    padding: var(--s-2) 0;
-  }
-  .icon-rows .icon-item-text {
-    font-size: var(--fs-body);
-  }
-  .cost-grid {
+  .cost-side {
     display: grid;
-    gap: var(--s-5);
+    gap: var(--s-4);
+    align-content: start;
   }
-  .callout {
-    margin-top: var(--s-4);
-    padding-top: var(--s-3);
+
+  /* A ruled list: a number on the left, a short title and one line on the right. */
+  .ruled {
+    list-style: none;
     border-top: 1px solid var(--line);
+  }
+  .ruled-row {
     display: grid;
-    gap: var(--s-1);
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: var(--s-2);
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
   }
-  .stat-lg {
-    font-size: clamp(2.25rem, 4vw, 3rem);
+  .ruled-no {
+    font-size: var(--fs-micro);
+    line-height: 1.9;
+    letter-spacing: var(--track-label);
+    color: var(--brand);
   }
+  .ruled-body {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .ruled-title {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .ruled-text {
+    max-width: 48ch;
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    color: var(--text);
+  }
+  /* The blockers: the number set large. */
+  .ruled.is-large .ruled-row {
+    grid-template-columns: clamp(3.75rem, 9vw, 5.5rem) minmax(0, 1fr);
+    padding: var(--s-3) 0;
+  }
+  .ruled.is-large .ruled-no {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: var(--ink);
+  }
+  .ruled.is-large .ruled-row:first-child .ruled-no {
+    color: var(--brand);
+  }
+  .ruled.is-large .ruled-title {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.01em;
+  }
+
+  /* The case that went unnoticed, on its own plate. The chart carries the orange. */
+  .callout {
+    gap: var(--s-2);
+  }
+  .callout-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-2);
+    max-width: none;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+  .callout-value {
+    font-size: clamp(3rem, 6vw, 5rem);
+    white-space: nowrap;
+  }
+  .callout-text {
+    max-width: 40ch;
+    font-size: var(--fs-small);
+    line-height: 1.55;
+  }
+
+  /* Three blockers: the list, then the diagram. */
   .blockers {
     display: grid;
     gap: var(--s-5);
     align-items: start;
   }
-  .blockers-list {
-    list-style: none;
+  .blockers-title {
+    max-width: 22ch;
+    margin-bottom: var(--s-3);
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
   }
-  .blockers-list .num {
-    color: var(--accent, var(--blue));
-    font-family: var(--font-mono);
-    font-size: var(--fs-small);
-    font-weight: 500;
-    margin-right: 0.25rem;
-  }
-  @media (min-width: 768px) {
-    .stake-card {
-      padding: var(--s-4) var(--s-5);
-    }
-  }
-  @media (min-width: 900px) {
-    .cost-grid {
+
+  @media (min-width: 960px) {
+    .cost {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: var(--s-8);
+      gap: var(--s-6);
       align-items: start;
     }
     .blockers {
       grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: var(--s-8);
+      gap: var(--s-6);
     }
   }
 </style>

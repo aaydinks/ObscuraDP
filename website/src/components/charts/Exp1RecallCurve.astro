@@ -2,11 +2,17 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 1: recall against the privacy budget, FedProx vs FedAvg with
-// rebalancing, ±1 std bands over five seeds, and the no-rebalancing baseline.
+// rebalancing, ±1 std bands over five seeds, and the no-rebalancing baseline. FedProx is the
+// orange line with round marks, FedAvg the ink line with square marks.
 import Figure from '../Figure.astro';
-import { frame, scaleLog, scaleLinear, r2, linePath, bandPath, dataTable } from '../../lib/chart';
+import { frame, scaleLog, scaleLinear, r2, linePath, bandPath, markPath, SHAPE_FOR, dataTable } from '../../lib/chart';
 import data from '../../data/exp1-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
+
+interface Props {
+  fig?: string;
+}
+const { fig } = Astro.props;
 
 type Stat = { mean: number; std: number };
 type Cell = { recall: Stat; precision: Stat; f1: Stat; auc: Stat };
@@ -21,9 +27,10 @@ const xTicks = [0.5, 1, 2, 5, 9, 15, 50];
 const yTicks = [0, 0.2, 0.4, 0.6, 0.8, 1];
 
 const methods = [
-  { key: 'FedProx' as const, label: 'FedProx + rebalancing', cls: 'blue' },
+  { key: 'FedProx' as const, label: 'FedProx + rebalancing', cls: 'brand' },
   { key: 'FedAvg' as const, label: 'FedAvg + rebalancing', cls: 'ink' },
-];
+  // The bands are see-through by fill-opacity, not opacity: the fade-in sets opacity itself.
+].map((m) => ({ ...m, shape: SHAPE_FOR[m.cls], band: m.cls === 'brand' ? 'fill-soft' : 'fill-ink', bandOpacity: m.cls === 'brand' ? 0.22 : 0.1 }));
 const get = (m: 'FedProx' | 'FedAvg', e: number) => sweep[m][e.toFixed(1)].recall;
 const label = `Line chart of recall against privacy budget epsilon from 0.5 to 50 on a log scale. FedProx with rebalancing falls from ${get('FedProx', 0.5).mean.toFixed(2)} to ${get('FedProx', 50).mean.toFixed(2)}; FedAvg with rebalancing from ${get('FedAvg', 0.5).mean.toFixed(2)} to ${get('FedAvg', 50).mean.toFixed(2)}. FedProx is slightly higher at every epsilon. Without rebalancing recall is zero.`;
 
@@ -48,6 +55,8 @@ const table = dataTable({
 
 <Figure
   id="fig-exp1-recall"
+  fig={fig}
+  tag="Experiment 1"
   title="Share of true stroke cases caught, by privacy budget"
   caption="Recall at a 0.5 threshold; mean ± 1 std, five seeds. Per-round ε (20 rounds), log scale."
   notes="Recall is the share of real stroke cases the model catches, at a fixed 0.5 threshold. Bands show ±1 standard deviation over five seeds. ε is the budget for each of the 20 training rounds, not for the whole run. Without rebalancing the model caught no stroke cases at all (recall 0.0 at a per-round ε of 9, all five seeds)."
@@ -80,20 +89,20 @@ const table = dataTable({
             y0: y(Math.max(0, get(m.key, e).mean - get(m.key, e).std)),
             y1: y(Math.min(1, get(m.key, e).mean + get(m.key, e).std)),
           }));
-          return <path class={`draw-fade fill-${m.cls === 'blue' ? 'soft' : 'gray'}`} d={bandPath(band)} opacity={m.cls === 'blue' ? 0.35 : 0.3} />;
+          return <path class={`draw-fade ${m.band}`} d={bandPath(band)} fill-opacity={m.bandOpacity} />;
         })
       }
       <line class="stroke-muted" x1="0" x2={f.innerW} y1={r2(y(baseline))} y2={r2(y(baseline))} stroke-dasharray="2 4" stroke-width="1.5" />
-      <text class="tick" x={f.innerW + 10} y={r2(y(baseline))} dy="0.32em">No rebalancing: 0.00</text>
+      <text class="tick halo" x={f.innerW + 10} y={r2(y(baseline))} dy="0.32em">No rebalancing: 0.00</text>
       {
         methods.map((m, mi) => {
           const pts = eps.map((e) => [x(e), y(get(m.key, e).mean)] as [number, number]);
           const last = pts[pts.length - 1];
           return (
             <g>
-              <path class={`draw-line stroke-${m.cls}`} d={linePath(pts)} fill="none" stroke-width={m.cls === 'blue' ? 2.25 : 1.5} />
+              <path class={`draw-line stroke-${m.cls}`} d={linePath(pts)} fill="none" stroke-width={m.cls === 'brand' ? 2.25 : 1.5} />
               {eps.map((e, i) => (
-                <circle class={`draw-fade fill-${m.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="4" stroke="#fff" stroke-width="1.5" data-tip={`${m.label}, ε = ${e}: recall ${get(m.key, e).mean.toFixed(3)} ± ${get(m.key, e).std.toFixed(3)}`} />
+                <path class={`draw-fade fill-${m.cls} mark-halo`} d={markPath(m.shape, pts[i][0], pts[i][1], 4)} stroke-width="1.5" data-tip={`${m.label}, ε = ${e}: recall ${get(m.key, e).mean.toFixed(3)} ± ${get(m.key, e).std.toFixed(3)}`} />
               ))}
               <text class={`series-label fill-${m.cls}`} x={r2(last[0]) + 10} y={r2(last[1]) + (mi === 0 ? -8 : 10)} dy="0.32em">
                 {m.label}
@@ -121,8 +130,8 @@ const table = dataTable({
       {
         methods.map((m, mi) => (
           <g>
-            <line class={`stroke-${m.cls}`} x1="4" x2="26" y1={13 + mi * 22} y2={13 + mi * 22} stroke-width={m.cls === 'blue' ? 2.25 : 1.5} />
-            <circle class={`fill-${m.cls}`} cx="15" cy={13 + mi * 22} r="4" stroke="#fff" stroke-width="1.5" />
+            <line class={`stroke-${m.cls}`} x1="4" x2="26" y1={13 + mi * 22} y2={13 + mi * 22} stroke-width={m.cls === 'brand' ? 2.25 : 1.5} />
+            <path class={`fill-${m.cls} mark-halo`} d={markPath(m.shape, 15, 13 + mi * 22, 4)} stroke-width="1.5" />
             <text class={`series-label fill-${m.cls}`} x="32" y={13 + mi * 22} dy="0.35em">
               {m.label}
             </text>
@@ -158,7 +167,7 @@ const table = dataTable({
             y0: cy(Math.max(0, get(m.key, e).mean - get(m.key, e).std)),
             y1: cy(Math.min(1, get(m.key, e).mean + get(m.key, e).std)),
           }));
-          return <path class={`draw-fade fill-${m.cls === 'blue' ? 'soft' : 'gray'}`} d={bandPath(band)} opacity={m.cls === 'blue' ? 0.35 : 0.3} />;
+          return <path class={`draw-fade ${m.band}`} d={bandPath(band)} fill-opacity={m.bandOpacity} />;
         })
       }
       <line class="stroke-muted" x1="0" x2={c.innerW} y1={r2(cy(baseline))} y2={r2(cy(baseline))} stroke-dasharray="2 4" stroke-width="1.5" />
@@ -167,9 +176,9 @@ const table = dataTable({
           const pts = eps.map((e) => [cx(e), cy(get(m.key, e).mean)] as [number, number]);
           return (
             <g>
-              <path class={`draw-line stroke-${m.cls}`} d={linePath(pts)} fill="none" stroke-width={m.cls === 'blue' ? 2.25 : 1.5} />
+              <path class={`draw-line stroke-${m.cls}`} d={linePath(pts)} fill="none" stroke-width={m.cls === 'brand' ? 2.25 : 1.5} />
               {eps.map((e, i) => (
-                <circle class={`draw-fade fill-${m.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3.5" stroke="#fff" stroke-width="1.5" data-tip={`${m.label}, ε = ${e}: recall ${get(m.key, e).mean.toFixed(3)} ± ${get(m.key, e).std.toFixed(3)}`} />
+                <path class={`draw-fade fill-${m.cls} mark-halo`} d={markPath(m.shape, pts[i][0], pts[i][1], 3.5)} stroke-width="1.5" data-tip={`${m.label}, ε = ${e}: recall ${get(m.key, e).mean.toFixed(3)} ± ${get(m.key, e).std.toFixed(3)}`} />
               ))}
             </g>
           );

@@ -1,153 +1,247 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
+// The gap in the law, and who falls into it. The groups are a deck of ruled cards under their
+// own heading: on tall enough screens each one holds under the header while the next slides up
+// over it, until their top bars sit in an even stack.
 import Section from '../components/Section.astro';
+import Bubble from '../components/Bubble.astro';
 import WorldMap from '../components/visuals/WorldMap.astro';
-import Photo from '../components/Photo.astro';
-import Icon from '../components/Icon.astro';
 
-const affected: { icon: Parameters<typeof Icon>[0]['name']; title: string; text: string; accent: string }[] = [
-  { icon: 'users', title: 'Patients and students', text: 'Their own records train the models that judge them.', accent: 'clay' },
-  { icon: 'building', title: 'Under-resourced organizations', text: 'Startups, labs and NGOs with no privacy team.', accent: 'teal' },
-  { icon: 'globe', title: 'Unprotected populations', text: 'No law means no floor to stand on.', accent: 'blue' },
+const affected: { title: string; text: string }[] = [
+  { title: 'Patients and students', text: 'Their own records train the models that judge them.' },
+  { title: 'Under-resourced organizations', text: 'Startups, labs and NGOs with no privacy team.' },
+  { title: 'Unprotected populations', text: 'No law means no floor to stand on.' },
 ];
+const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Section id="problem" tone="sand" accent="clay" labelledBy="problem-title">
-  <p class="kicker">The problem</p>
+<Section id="problem" labelledBy="problem-title" index="004" label="The problem" meta="Law and reach">
   <h2 id="problem-title">Privacy law is regional. AI models are global.</h2>
 
-  <div class="stat-block" data-reveal>
-    <div class="stat-map" aria-hidden="true"><WorldMap /></div>
-    <div class="stat-copy">
-      <p class="stat stat-xl">
-        <span aria-hidden="true" data-countup>29%</span>
-        <span class="visually-hidden">29 percent</span>
-      </p>
-      <p class="stat-text">of countries have no data-privacy law in force.</p>
-      <p class="source">Source: UNCTAD, <em>Data Protection and Privacy Legislation Worldwide</em> (June 2024).</p>
-      <p class="stat-explain">There, no law limits how personal data trains AI.</p>
+  <div class="frame stat" data-reveal>
+    <div class="frame-bar" aria-hidden="true">
+      <span>Fig. 04.1</span>
+      <span>World, Equal Earth projection</span>
+    </div>
+    <div class="stat-body">
+      <div class="stat-map" aria-hidden="true"><WorldMap /></div>
+      <div class="stat-copy">
+        <p class="mega stat-value">
+          <span aria-hidden="true" data-countup>29%</span>
+          <span class="visually-hidden">29 percent</span>
+        </p>
+        <p class="stat-text">of countries have no data-privacy law in force.</p>
+        <p class="stat-explain">There, no law limits how personal data trains AI.</p>
+        <Bubble id="problem-source-law" label="Source" title="Source, the 29%">
+          <p>UNCTAD, <em>Data Protection and Privacy Legislation Worldwide</em> (June 2024).</p>
+        </Bubble>
+      </div>
     </div>
   </div>
 
   <div class="affected">
-    <h3>Who's affected</h3>
-    <ul class="affected-grid">
+    <div class="affected-head">
+      <h3 class="affected-title">Who's affected</h3>
+      <p class="micro affected-count" aria-hidden="true">{two(affected.length)} groups</p>
+    </div>
+    <ol class="deck" style={`--n: ${affected.length}`}>
       {
         affected.map((a, i) => (
-          <li class:list={['affected-card', 'is-lift', `accent-${a.accent}`]} data-reveal style={`--reveal-delay: ${i * 90}ms`}>
-            <span class="icon-tile"><Icon name={a.icon} /></span>
-            <strong class="icon-item-title">{a.title}</strong>
-            <span class="icon-item-text">{a.text}</span>
+          <li class="deck-card" style={`--i: ${i}`}>
+            <p class="deck-bar" aria-hidden="true">
+              <span>04.{i + 2}</span>
+              <span>
+                {two(i + 1)} / {two(affected.length)}
+              </span>
+            </p>
+            <div class="deck-body">
+              <span class="deck-no" aria-hidden="true">{two(i + 1)}</span>
+              <div class="deck-copy">
+                <h4 class="deck-name">{a.title}</h4>
+                <p class="deck-text">{a.text}</p>
+              </div>
+            </div>
           </li>
         ))
       }
-      <li class="affected-photo">
-        <Photo
-          name="photo-a"
-          alt="A community health worker talking with a patient at a clinic."
-          description="A health worker or clinic scene in a low- or middle-income country, in natural light, people shown with dignity."
-          credit="Photo via Unsplash"
-        />
-      </li>
-    </ul>
+    </ol>
   </div>
 </Section>
 
 <style>
   h2 {
-    max-width: 20ch;
-    margin-top: var(--s-1);
+    max-width: 18ch;
   }
-  .stat-block {
+
+  /* The number over the map. The 29% is the section's one orange mark. */
+  .stat {
+    margin-top: var(--s-6);
+  }
+  .stat-body {
     position: relative;
-    margin-top: var(--s-4);
     display: grid;
-    align-items: center;
-    min-height: 280px;
+    align-items: end;
+    min-height: 300px;
+    padding: var(--s-4) var(--s-3);
+    overflow: hidden;
   }
   .stat-map {
     position: absolute;
-    inset: 0;
+    inset: var(--s-3) var(--s-3) var(--s-3) auto;
+    width: min(100%, 760px);
     display: flex;
     align-items: center;
-    justify-content: flex-end;
     pointer-events: none;
-  }
-  .stat-map :global(svg) {
-    width: min(100%, 680px);
-    margin-left: auto;
-    opacity: 0.9;
-  }
-  /* On sand the dots take a clay shade, so the map reads as warm ground. */
-  .stat-map :global(path) {
-    stroke: #d49a6a;
   }
   .stat-copy {
     position: relative;
     display: grid;
     gap: var(--s-2);
-    max-width: 46ch;
+    justify-items: start;
+    max-width: 30rem;
   }
-  .stat-xl {
-    font-size: clamp(4rem, 10vw, 7.5rem);
-    color: var(--clay);
+  .stat-value {
+    color: var(--brand);
+    white-space: nowrap;
   }
   .stat-text {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 500;
     line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
     color: var(--ink);
   }
   .stat-explain {
-    margin-top: var(--s-1);
+    font-size: var(--fs-small);
+    color: var(--text);
   }
+  /* On narrow screens the map sits above the number instead of behind it. */
+  @media (max-width: 767px) {
+    .stat-map {
+      position: static;
+      width: 100%;
+      margin-bottom: var(--s-3);
+    }
+    .stat-body {
+      min-height: 0;
+      padding: var(--s-3) var(--s-2);
+    }
+  }
+  @media (min-width: 768px) {
+    .stat-copy {
+      padding: var(--s-2) var(--s-2) 0 0;
+      background: var(--bg);
+    }
+  }
+
+  /* Who's affected: a ruled heading row, then the deck at full width. */
   .affected {
     margin-top: var(--block-gap);
   }
-  .affected h3 {
-    margin-bottom: var(--s-3);
+  .affected-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--line);
   }
-  /* Three white cards and the photo. One column on phones, two from 640 px, one row from 1000 px. */
-  .affected-grid {
+  .affected-title {
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    letter-spacing: -0.03em;
+  }
+  .affected-count {
+    max-width: none;
+  }
+
+  /* The deck. Each card is a ruled block as tall as its content: number, name, sentence. */
+  .deck {
+    --bar: 2.5rem;
     list-style: none;
     display: grid;
     gap: var(--s-2);
+    margin-top: var(--s-3);
   }
-  .affected-card {
-    display: grid;
-    gap: 0.5rem;
-    align-content: start;
-    padding: var(--s-3);
-    background: var(--bg);
+  .deck-card {
     border: 1px solid var(--line);
-    border-top: 3px solid var(--accent);
-    border-radius: var(--r-panel);
-    --tile-bg: initial;
+    background: var(--bg);
   }
-  .affected-card .icon-item-text {
-    font-size: var(--fs-body);
+  .deck-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    max-width: none;
+    height: var(--bar);
+    padding: 0 var(--s-2);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
   }
-  .affected-photo :global(.photo-placeholder) {
-    background: var(--sand-deep);
+  .deck-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem var(--s-3);
+    padding: var(--s-2);
   }
-  @media (min-width: 640px) {
-    .affected-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .deck-no {
+    font-size: clamp(2.25rem, 4vw, 3.5rem);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.8;
+    letter-spacing: -0.07em;
+    color: var(--ink);
+  }
+  .deck-copy {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .deck-name {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.01em;
+  }
+  .deck-text {
+    font-size: var(--fs-small);
+    color: var(--text);
+  }
+  /* From 768 px the name and the sentence sit side by side, like the columns of a table. */
+  @media (min-width: 768px) {
+    .deck-body {
+      grid-template-columns: 6rem minmax(0, 1fr);
+      padding: var(--s-3);
     }
-  }
-  @media (min-width: 1000px) {
-    .affected-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr);
+    .deck-copy {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      align-items: baseline;
       gap: var(--s-3);
-      align-items: start;
     }
-    .affected-card {
-      height: 100%;
+  }
+
+  /* Stacking: on screens tall enough for the deck, each card holds one bar lower than the one
+     before, and the next card slides up over it. A card keeps room below it for the bars still
+     to come, so all three reach the even stack together and then leave together. Short
+     screens, reduced motion and print get the plain list above. */
+  @media screen and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    .deck {
+      gap: 0;
     }
-    .stat-block {
-      min-height: 330px;
+    .deck-card {
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-3) + var(--i) * var(--bar));
+      margin-bottom: calc((var(--n) - 1 - var(--i)) * var(--bar));
+    }
+    .deck-card + .deck-card {
+      margin-top: var(--s-2);
+    }
+    /* A short stretch of scroll where the finished stack holds before it moves on. */
+    .deck::after {
+      content: '';
+      height: 8vh;
     }
   }
 </style>

@@ -2,11 +2,17 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 1: recall, precision, F1 and AUC against ε, FedProx vs FedAvg,
-// ±1 std bands, as four small multiples.
+// ±1 std bands, as four small multiples. FedProx is orange with round marks, FedAvg ink with
+// square marks.
 import Figure from '../Figure.astro';
-import { frame, scaleLog, scaleLinear, r2, linePath, bandPath, dataTable } from '../../lib/chart';
+import { frame, scaleLog, scaleLinear, r2, linePath, bandPath, markPath, SHAPE_FOR, dataTable } from '../../lib/chart';
 import data from '../../data/exp1-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
+
+interface Props {
+  fig?: string;
+}
+const { fig } = Astro.props;
 
 type Stat = { mean: number; std: number };
 type Cell = Record<'recall' | 'precision' | 'f1' | 'auc', Stat>;
@@ -19,9 +25,10 @@ const metrics: { key: keyof Cell; label: string }[] = [
   { key: 'auc', label: 'AUC' },
 ];
 const methods = [
-  { key: 'FedProx' as const, label: 'FedProx', cls: 'blue' },
+  { key: 'FedProx' as const, label: 'FedProx', cls: 'brand' },
   { key: 'FedAvg' as const, label: 'FedAvg', cls: 'ink' },
-];
+  // The bands are see-through by fill-opacity, not opacity: the fade-in sets opacity itself.
+].map((m) => ({ ...m, shape: SHAPE_FOR[m.cls], band: m.cls === 'brand' ? 'fill-soft' : 'fill-ink', bandOpacity: m.cls === 'brand' ? 0.22 : 0.1 }));
 const pw = 280;
 const ph = 220;
 const gap = 24;
@@ -55,6 +62,8 @@ const table = dataTable({
 
 <Figure
   id="fig-exp1-metrics"
+  fig={fig}
+  tag="Experiment 1"
   title="Recall, precision, F1 and AUC against the privacy budget"
   caption="Recall falls as ε rises while precision stays roughly flat: a more conservative model, not a worse ranking (AUC moves little)."
   notes="Mean over five seeds with ±1 standard deviation bands, both methods with SMOTETomek rebalancing. Axes start at 0.3."
@@ -100,22 +109,25 @@ const table = dataTable({
               const pts = eps.map((e) => [x(e), y(stat(e).mean)] as [number, number]);
               return (
                 <g>
-                  <path class={`draw-fade fill-${me.cls === 'blue' ? 'soft' : 'gray'}`} d={bandPath(band)} opacity={me.cls === 'blue' ? 0.35 : 0.3} />
-                  <path class={`draw-line stroke-${me.cls}`} d={linePath(pts)} fill="none" stroke-width={me.cls === 'blue' ? 2 : 1.5} />
+                  <path class={`draw-fade ${me.band}`} d={bandPath(band)} fill-opacity={me.bandOpacity} />
+                  <path class={`draw-line stroke-${me.cls}`} d={linePath(pts)} fill="none" stroke-width={me.cls === 'brand' ? 2 : 1.5} />
                   {eps.map((e, i) => (
-                    <circle class={`draw-fade fill-${me.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3" stroke="#fff" stroke-width="1.25" data-tip={`${me.label}, ${m.label}, ε = ${e}: ${stat(e).mean.toFixed(3)} ± ${stat(e).std.toFixed(3)}`} />
+                    <path class={`draw-fade fill-${me.cls} mark-halo`} d={markPath(me.shape, pts[i][0], pts[i][1], 3)} stroke-width="1.25" data-tip={`${me.label}, ${m.label}, ε = ${e}: ${stat(e).mean.toFixed(3)} ± ${stat(e).std.toFixed(3)}`} />
                   ))}
                 </g>
               );
             })}
             {mi === 0 && (
               <g>
-                <text class="series-label fill-blue" x={f.innerW - 4} y="12" text-anchor="end">
-                  FedProx
-                </text>
-                <text class="series-label fill-ink" x={f.innerW - 4} y="28" text-anchor="end">
-                  FedAvg
-                </text>
+                {methods.map((me, i) => (
+                  <g>
+                    <line class={`stroke-${me.cls}`} x1={f.innerW - 78} x2={f.innerW - 62} y1={12 + i * 16} y2={12 + i * 16} stroke-width={me.cls === 'brand' ? 2 : 1.5} />
+                    <path class={`fill-${me.cls} mark-halo`} d={markPath(me.shape, f.innerW - 70, 12 + i * 16, 3)} stroke-width="1.25" />
+                    <text class={`series-label fill-${me.cls} halo`} x={f.innerW - 56} y={12 + i * 16} dy="0.35em">
+                      {me.label}
+                    </text>
+                  </g>
+                ))}
               </g>
             )}
             <text class="axis-title" x={f.innerW / 2} y={f.innerH + 30} text-anchor="middle">
@@ -140,8 +152,8 @@ const table = dataTable({
       {
         methods.map((me, i) => (
           <g>
-            <line class={`stroke-${me.cls}`} x1={4 + i * 130} x2={26 + i * 130} y1="13" y2="13" stroke-width={me.cls === 'blue' ? 2 : 1.5} />
-            <circle class={`fill-${me.cls}`} cx={15 + i * 130} cy="13" r="3.5" stroke="#fff" stroke-width="1.25" />
+            <line class={`stroke-${me.cls}`} x1={4 + i * 130} x2={26 + i * 130} y1="13" y2="13" stroke-width={me.cls === 'brand' ? 2 : 1.5} />
+            <path class={`fill-${me.cls} mark-halo`} d={markPath(me.shape, 15 + i * 130, 13, 3.5)} stroke-width="1.25" />
             <text class={`series-label fill-${me.cls}`} x={32 + i * 130} y="13" dy="0.35em">
               {me.label}
             </text>
@@ -175,10 +187,10 @@ const table = dataTable({
             const pts = eps.map((e) => [cx(e), cy(stat(e).mean)] as [number, number]);
             return (
               <g>
-                <path class={`draw-fade fill-${me.cls === 'blue' ? 'soft' : 'gray'}`} d={bandPath(band)} opacity={me.cls === 'blue' ? 0.35 : 0.3} />
-                <path class={`draw-line stroke-${me.cls}`} d={linePath(pts)} fill="none" stroke-width={me.cls === 'blue' ? 2 : 1.5} />
+                <path class={`draw-fade ${me.band}`} d={bandPath(band)} fill-opacity={me.bandOpacity} />
+                <path class={`draw-line stroke-${me.cls}`} d={linePath(pts)} fill="none" stroke-width={me.cls === 'brand' ? 2 : 1.5} />
                 {eps.map((e, i) => (
-                  <circle class={`draw-fade fill-${me.cls}`} cx={r2(pts[i][0])} cy={r2(pts[i][1])} r="3" stroke="#fff" stroke-width="1.25" data-tip={`${me.label}, ${m.label}, ε = ${e}: ${stat(e).mean.toFixed(3)} ± ${stat(e).std.toFixed(3)}`} />
+                  <path class={`draw-fade fill-${me.cls} mark-halo`} d={markPath(me.shape, pts[i][0], pts[i][1], 3)} stroke-width="1.25" data-tip={`${me.label}, ${m.label}, ε = ${e}: ${stat(e).mean.toFixed(3)} ± ${stat(e).std.toFixed(3)}`} />
                 ))}
               </g>
             );

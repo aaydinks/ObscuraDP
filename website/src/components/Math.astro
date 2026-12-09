@@ -2,37 +2,60 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // KaTeX rendered at build time. No client JavaScript.
+// A display formula sits straight on the page in the heading color, with no box around it.
+// Its size follows `--math-size` when the parent sets one; a formula wider than its column
+// scrolls sideways inside itself rather than widening the page.
 import katex from 'katex';
 import 'katex/dist/katex-swap.min.css';
 interface Props {
   tex: string;
   display?: boolean;
   class?: string;
+  // Words for screen readers, read in place of the formula's own markup.
+  label?: string;
 }
-const { tex, display = false, class: cls } = Astro.props;
+const { tex, display = false, class: cls, label } = Astro.props;
 const html = katex.renderToString(tex, { displayMode: display, throwOnError: true, output: 'html' });
 ---
 
-{display ? <div class:list={['math-display', cls]} set:html={html} /> : <span class:list={['math-inline', cls]} set:html={html} />}
+{
+  display ? (
+    <div class:list={['math-display', cls]} role={label ? 'img' : undefined} aria-label={label}>
+      <Fragment set:html={html} />
+    </div>
+  ) : (
+    <span class:list={['math-inline', cls]} set:html={html} />
+  )
+}
 
 <style>
   .math-display {
     overflow-x: auto;
-    padding: var(--s-3) var(--s-2);
+    overflow-y: hidden;
+    padding: 0.25rem 0;
     color: var(--ink);
-    font-size: 1.15rem;
+    font-size: var(--math-size, 1.15rem);
+    line-height: 1.2;
+    scrollbar-width: thin;
   }
   .math-display :global(.katex-display) {
     margin: 0;
+    text-align: left;
+  }
+  .math-display :global(.katex-display > .katex) {
+    text-align: left;
   }
   .math-inline {
     color: var(--ink);
   }
+  .math-display :global(.katex),
+  .math-inline :global(.katex) {
+    color: inherit;
+  }
   /* Small enough on phones that a one-line formula fits at 360 px, and still about 15 px. */
   @media (max-width: 480px) {
     .math-display {
-      font-size: 0.78rem;
-      padding-inline: 0;
+      font-size: min(var(--math-size, 0.78rem), 0.78rem);
     }
   }
 </style>

@@ -1,10 +1,17 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// A row of cards that scrolls sideways. Pass the cards as <li> children. A swipe, a trackpad,
-// the two arrow buttons and the arrow keys (while the row has focus) all move it, and a thin
-// line under the row shows how far along it is. When every card fits, the buttons and the line
-// hide themselves and the row stops being a tab stop.
+// A row of cards that moves sideways. Pass the cards as <li> children. A swipe, a trackpad,
+// the two arrow buttons and the arrow keys (while the row has focus) all move it. A thin line
+// under the row shows how far along it is and a counter names the leading card. When every
+// card fits, the controls hide themselves and the row stops being a tab stop.
+//
+// With `pin`, the row holds still on the screen while the page is scrolled and the cards
+// travel sideways instead: scrolling down moves them left, and once the last card is in, the
+// page carries on down. The row then runs the full width of the screen, so place it outside
+// a `.wrap` (see `wrap={false}` on Section). The `head` slot is the heading that stays with
+// the row. A pinned row falls back to the plain swipe row when its cards are too tall for the
+// screen, when the visitor asks for reduced motion, without scripts and in print.
 //
 // A button anywhere on the page with data-rail-go="2" data-rail-target="<this id>" jumps to
 // the third card and is marked aria-current while that card leads the row.
@@ -17,24 +24,45 @@ interface Props {
   itemWidth?: string;
   // A narrower card width from 900 px up, so a short row fits without scrolling there.
   wideItemWidth?: string;
+  pin?: boolean;
 }
-const { label, id, class: cls, itemWidth = '22rem', wideItemWidth } = Astro.props;
+const { label, id, class: cls, itemWidth = '22rem', wideItemWidth, pin = false } = Astro.props;
 const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wideItemWidth}` : `--rail-item: ${itemWidth}`;
+const hasHead = Astro.slots.has('head');
 ---
 
-<div class:list={['rail', cls]} data-rail id={id} style={vars}>
-  <ul class="rail-track" tabindex="0" aria-label={label} data-rail-track>
-    <slot />
-  </ul>
-  <div class="rail-controls" data-rail-controls>
-    <div class="rail-progress" aria-hidden="true"><span data-rail-bar></span></div>
-    <div class="rail-buttons">
-      <button type="button" class="rail-btn" data-rail-prev aria-label={`${label}: previous`}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      </button>
-      <button type="button" class="rail-btn" data-rail-next aria-label={`${label}: next`}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      </button>
+<div class:list={['rail', pin && 'is-bleed', cls]} data-rail data-rail-pin={pin ? 'true' : undefined} id={id} style={vars}>
+  <div class="rail-stage" data-rail-stage>
+    {
+      hasHead && (
+        <div class:list={['rail-head', pin && 'wrap']}>
+          <slot name="head" />
+        </div>
+      )
+    }
+    <ul class="rail-track" tabindex="0" aria-label={label} data-rail-track>
+      <slot />
+    </ul>
+    <div class:list={['rail-controls', pin && 'wrap']} data-rail-controls>
+      <p class="rail-count" aria-hidden="true">
+        <b data-rail-now>01</b><span>/</span><span data-rail-total>01</span>
+      </p>
+      <div class="rail-progress" aria-hidden="true"><span data-rail-bar></span></div>
+      {
+        pin && (
+          <p class="rail-hint" aria-hidden="true">
+            Keep scrolling <span class="rail-hint-arrow">→</span>
+          </p>
+        )
+      }
+      <div class="rail-buttons">
+        <button type="button" class="rail-btn" data-rail-prev aria-label={`${label}: previous`}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <button type="button" class="rail-btn" data-rail-next aria-label={`${label}: next`}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -43,12 +71,15 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
   .rail {
     min-width: 0;
   }
+  .rail-head {
+    margin-bottom: var(--s-4);
+  }
   /* The row runs to both edges of the screen on phones, so the next card peeks in. */
   .rail-track {
     list-style: none;
     position: relative;
     display: flex;
-    gap: var(--s-3);
+    gap: var(--s-2);
     margin: 0 calc(var(--side) * -1);
     padding: 6px var(--side) 18px;
     overflow-x: auto;
@@ -62,9 +93,8 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
     display: none;
   }
   .rail-track:focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--brand);
     outline-offset: -2px;
-    border-radius: var(--r-panel);
   }
   /* Cards keep their width while the row overflows and share the spare room when it does not. */
   .rail-track > :global(*) {
@@ -79,22 +109,34 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
   }
   /* On phones each card is as tall as its own content. */
   @media (max-width: 639px) {
-    .rail-track {
+    .rail:not(.is-pinned) .rail-track {
       align-items: flex-start;
     }
   }
   /* From 768 px the edge with more cards beyond it fades out instead of cutting a card. */
   @media screen and (min-width: 768px) {
-    .rail[data-more='right'] .rail-track {
+    .rail:not(.is-bleed)[data-more='right'] .rail-track {
       mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
     }
-    .rail[data-more='left'] .rail-track {
+    .rail:not(.is-bleed)[data-more='left'] .rail-track {
       mask-image: linear-gradient(to right, transparent, #000 3rem);
     }
-    .rail[data-more='both'] .rail-track {
+    .rail:not(.is-bleed)[data-more='both'] .rail-track {
       mask-image: linear-gradient(to right, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
     }
   }
+  /* A full-width row: the first card lines up with the page's column and the cards run off
+     the right edge of the screen. */
+  .rail.is-bleed .rail-track {
+    --bleed: max(var(--side), calc((100% - var(--max-width)) / 2 + var(--side)));
+    margin: 0;
+    padding-inline: var(--bleed);
+    scroll-padding-inline: var(--bleed);
+  }
+  .rail.is-bleed .rail-track > :global(*) {
+    flex-grow: 0;
+  }
+
   .rail-controls {
     margin-top: var(--s-1);
     display: flex;
@@ -104,20 +146,42 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
   .rail-controls[hidden] {
     display: none;
   }
+  .rail-count {
+    display: flex;
+    gap: 0.375rem;
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .rail-count b {
+    font-weight: 500;
+    color: var(--ink);
+  }
   .rail-progress {
     flex: 1;
-    height: 4px;
-    border-radius: 2px;
+    height: 1px;
     background: var(--line);
-    overflow: hidden;
   }
   .rail-progress span {
     display: block;
-    height: 100%;
+    height: 3px;
+    margin-top: -1px;
     width: 30%;
-    border-radius: 2px;
-    background: var(--accent, var(--blue));
+    background: var(--accent, var(--brand));
     transition: transform 120ms linear;
+  }
+  .rail-hint {
+    display: none;
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .rail-hint-arrow {
+    display: inline-block;
+    color: var(--brand);
   }
   .rail-buttons {
     display: flex;
@@ -128,9 +192,9 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-strong);
     border-radius: 50%;
-    background: var(--bg);
+    background: transparent;
     color: var(--ink);
     cursor: pointer;
     transition:
@@ -141,12 +205,62 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
   .rail-btn:hover:not(:disabled):not([aria-disabled='true']) {
     background: var(--ink);
     border-color: var(--ink);
-    color: #fff;
+    color: var(--bg);
   }
   .rail-btn:disabled,
   .rail-btn[aria-disabled='true'] {
     opacity: 0.4;
     cursor: default;
+  }
+
+  /* Pinned: the wrapper is as tall as the screen plus the distance the cards have to travel,
+     and the stage inside it sticks under the header for that whole stretch. */
+  @media screen {
+    .rail.is-pinned {
+      height: calc(100vh - var(--header-h) + var(--rail-travel, 0px));
+      height: calc(100svh - var(--header-h) + var(--rail-travel, 0px));
+    }
+    .rail.is-pinned .rail-stage {
+      position: sticky;
+      top: var(--header-h);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--s-3);
+      height: calc(100vh - var(--header-h));
+      height: calc(100svh - var(--header-h));
+      padding-block: var(--s-3);
+    }
+    .rail.is-pinned .rail-head {
+      margin-bottom: 0;
+    }
+    .rail.is-pinned .rail-track {
+      flex: 1 0 auto;
+      max-height: 34rem;
+      padding-block: 2px;
+      scroll-snap-type: none;
+    }
+    .rail.is-pinned .rail-controls {
+      margin-top: 0;
+    }
+    .rail.is-pinned .rail-hint {
+      display: block;
+    }
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .rail.is-pinned .rail-hint-arrow {
+      animation: rail-nudge 1.6s var(--ease) infinite;
+    }
+  }
+  @keyframes rail-nudge {
+    50% {
+      transform: translateX(5px);
+    }
+  }
+  @media (max-width: 559px) {
+    .rail-hint {
+      display: none !important;
+    }
   }
   /* In print the cards wrap onto as many lines as they need, and the controls go. */
   @media print {
@@ -161,37 +275,73 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
 </style>
 
 <script>
-  const smooth = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  import { scrub, unscrub, pinScrollTop, headerHeight, stableHeight, keepSpot, sizer } from '../lib/scrub';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const smooth = (): ScrollBehavior => (reduced.matches ? 'auto' : 'smooth');
+  const two = (n: number) => String(n).padStart(2, '0');
 
   document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
+    const stage = root.querySelector<HTMLElement>('[data-rail-stage]');
     const track = root.querySelector<HTMLElement>('[data-rail-track]');
     const controls = root.querySelector<HTMLElement>('[data-rail-controls]');
     const prev = root.querySelector<HTMLButtonElement>('[data-rail-prev]');
     const next = root.querySelector<HTMLButtonElement>('[data-rail-next]');
     const bar = root.querySelector<HTMLElement>('[data-rail-bar]');
-    if (!track || !controls || !prev || !next || !bar) return;
-    const items = () => Array.from(track.children) as HTMLElement[];
+    const nowEl = root.querySelector<HTMLElement>('[data-rail-now]');
+    const totalEl = root.querySelector<HTMLElement>('[data-rail-total]');
+    if (!stage || !track || !controls || !prev || !next || !bar) return;
+    const items = () => (Array.from(track.children) as HTMLElement[]).filter((el) => !el.hidden);
     const jumps = root.id
       ? Array.from(document.querySelectorAll<HTMLElement>(`[data-rail-go][data-rail-target="${root.id}"]`))
       : [];
+    const wantsPin = root.hasAttribute('data-rail-pin');
 
+    // Pinned state. `travel` is how far the page scrolls while the row is held, `hold` is the
+    // short still stretch at each end of it, and `lastSet` is the row position this script
+    // set last, to tell its own moves from the visitor's.
+    let pinned = false;
+    let travel = 0;
+    let hold = 0;
+    // While the row is held the cards cover this many pixels sideways for each pixel of page
+    // scroll, so a long row does not take a long scroll to get through.
+    const RATE = 1.5;
+    let lastSet = -1;
+    let touchedAt = 0;
+
+    const maxLeft = () => track.scrollWidth - track.clientWidth;
     // Left edge of a card, as a scroll position of the row.
     const leftOf = (el: HTMLElement) => el.offsetLeft - (items()[0]?.offsetLeft ?? 0);
-    const step = () => {
-      const [a, b] = items();
-      return a && b ? b.offsetLeft - a.offsetLeft : track.clientWidth * 0.8;
+    // The arrows and arrow keys move one card at a time, whatever the cards' widths: forward
+    // to the next card edge, back to the one before. `aim` is where the last press is still
+    // heading, so quick presses add up instead of starting again from the same place.
+    let aim = -1;
+    let aimAt = 0;
+    const edge = (dir: 1 | -1) => {
+      const from = aim >= 0 && performance.now() - aimAt < 600 ? aim : track.scrollLeft;
+      const lefts = items().map(leftOf);
+      const to = dir > 0 ? lefts.find((l) => l > from + 4) : lefts.reverse().find((l) => l < from - 4);
+      return to ?? (dir > 0 ? maxLeft() : 0);
     };
-    const go = (left: number) => track.scrollTo({ left, behavior: smooth() });
+    // Where the page has to be for the row to sit at `left`.
+    const pageTopFor = (left: number) => pinScrollTop(root, travel > 0 ? (left / RATE + hold) / travel : 0);
+    const go = (left: number) => {
+      const to = Math.max(0, Math.min(left, maxLeft()));
+      aim = to;
+      aimAt = performance.now();
+      if (pinned) window.scrollTo({ top: pageTopFor(to), behavior: smooth() });
+      else track.scrollTo({ left: to, behavior: smooth() });
+    };
     // A jump button stays marked after its click, even when its card cannot reach the left
     // edge (the last cards of a row). Once the row comes to rest somewhere else, the mark goes.
-    let pinned: number | null = null;
+    let marked: number | null = null;
     let settle = 0;
-    const checkPinned = () => {
-      const el = pinned === null ? undefined : items()[pinned];
+    const checkMarked = () => {
+      const el = marked === null ? undefined : items()[marked];
       if (!el) return;
-      const landing = Math.min(leftOf(el), track.scrollWidth - track.clientWidth);
+      const landing = Math.min(leftOf(el), maxLeft());
       if (Math.abs(track.scrollLeft - landing) > 8) {
-        pinned = null;
+        marked = null;
         update();
       }
     };
@@ -199,8 +349,12 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
     // the ends of the row.
     const off = (b: HTMLButtonElement) => b.getAttribute('aria-disabled') === 'true';
 
+    // While cards run off the left edge of a row that crosses the middle of the screen, the
+    // reading on that edge of the screen steps aside.
+    let midway = false;
     const update = () => {
-      const max = track.scrollWidth - track.clientWidth;
+      root.toggleAttribute('data-held', midway && track.scrollLeft > 4);
+      const max = maxLeft();
       const fits = max <= 4;
       controls.hidden = fits;
       track.tabIndex = fits ? -1 : 0;
@@ -214,13 +368,20 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
       const pos = max > 0 ? track.scrollLeft / max : 0;
       bar.style.width = `${Math.min(100, shown * 100)}%`;
       bar.style.transform = `translateX(${pos * (1 / shown - 1) * 100}%)`;
+      const all = items();
+      // The leading card is the one whose left edge is nearest the scroll position. At the
+      // very end of the row that is the last card, even if it cannot reach the left edge.
+      const lead = all.reduce(
+        (best, el, i) => (Math.abs(leftOf(el) - track.scrollLeft) < best.d ? { i, d: Math.abs(leftOf(el) - track.scrollLeft) } : best),
+        { i: 0, d: Infinity },
+      ).i;
+      if (nowEl && totalEl) {
+        const count = !fits && atEnd ? all.length : lead + 1;
+        nowEl.textContent = two(count);
+        totalEl.textContent = two(all.length);
+      }
       if (jumps.length) {
-        // The leading card is the one whose left edge is nearest the scroll position.
-        const lead = items().reduce(
-          (best, el, i) => (Math.abs(leftOf(el) - track.scrollLeft) < best.d ? { i, d: Math.abs(leftOf(el) - track.scrollLeft) } : best),
-          { i: 0, d: Infinity },
-        ).i;
-        const at = pinned ?? lead;
+        const at = marked ?? (!fits && atEnd ? all.length - 1 : lead);
         jumps.forEach((j) => {
           if (Number(j.dataset.railGo) === at) j.setAttribute('aria-current', 'true');
           else j.removeAttribute('aria-current');
@@ -228,18 +389,69 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
       }
     };
 
+    // The page moved: put the row where the scroll says it should be. Right after the visitor
+    // moved the row by hand, small corrections are left out so a swipe keeps its momentum.
+    const onPin = (p: number) => {
+      const x = Math.max(0, Math.min((p * travel - hold) * RATE, maxLeft()));
+      const slack = performance.now() - touchedAt < 250 ? 3 : 0.5;
+      if (Math.abs(track.scrollLeft - x) <= slack) return;
+      lastSet = x;
+      track.scrollLeft = x;
+    };
+    // Something other than this script moved the row (a sideways swipe, focus going to a card
+    // that was out of view, the browser's find-in-page): move the page to match, so the row
+    // stays where it was put and scrolling down carries on from there.
+    const onRowMovedByHand = () => {
+      if (!pinned || Math.abs(track.scrollLeft - lastSet) <= 2) return;
+      const box = root.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      touchedAt = performance.now();
+      lastSet = track.scrollLeft;
+      const top = pageTopFor(track.scrollLeft);
+      if (Math.abs(top - window.scrollY) > 1) window.scrollTo({ top, behavior: 'instant' });
+    };
+
+    // Decide whether the row can be pinned, and how far it has to travel.
+    let sized = '';
+    const measurePin = () => {
+      if (!wantsPin) return;
+      const key = [window.innerWidth, stableHeight(), items().length, reduced.matches].join(':');
+      if (key === sized) return;
+      sized = key;
+      // Measured in the pinned layout. The travel is left as it is meanwhile, so the page
+      // does not change height (and lose its place) while this runs.
+      root.classList.add('is-pinned');
+      const max = maxLeft();
+      const roomy = stage.scrollHeight <= stage.clientHeight + 2 && track.scrollHeight <= track.clientHeight + 2;
+      if (reduced.matches || max < 48 || !roomy || stableHeight() < 480) {
+        root.classList.remove('is-pinned');
+        root.style.removeProperty('--rail-travel');
+        if (pinned) unscrub(root);
+        pinned = false;
+        return;
+      }
+      hold = Math.round(stableHeight() * 0.1);
+      travel = Math.round(max / RATE) + hold * 2;
+      root.style.setProperty('--rail-travel', `${travel}px`);
+      if (pinned) unscrub(root);
+      pinned = true;
+      lastSet = track.scrollLeft;
+      scrub(root, 'pin', onPin);
+    };
+
     prev.addEventListener('click', () => {
-      if (!off(prev)) go(track.scrollLeft - step());
+      if (!off(prev)) go(edge(-1));
     });
     next.addEventListener('click', () => {
-      if (!off(next)) go(track.scrollLeft + step());
+      if (!off(next)) go(edge(1));
     });
     track.addEventListener(
       'scroll',
       () => {
+        onRowMovedByHand();
         update();
         window.clearTimeout(settle);
-        settle = window.setTimeout(checkPinned, 150);
+        settle = window.setTimeout(checkMarked, 150);
       },
       { passive: true },
     );
@@ -247,10 +459,10 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
       if (e.target !== track) return;
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        go(track.scrollLeft + step());
+        go(edge(1));
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        go(track.scrollLeft - step());
+        go(edge(-1));
       } else if (e.key === 'Home') {
         e.preventDefault();
         go(0);
@@ -264,14 +476,60 @@ const vars = wideItemWidth ? `--rail-item: ${itemWidth}; --rail-item-wide: ${wid
         const i = Number(j.dataset.railGo);
         const el = items()[i];
         if (!el) return;
-        pinned = i;
+        marked = i;
         go(leftOf(el));
         update();
       }),
     );
-    if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
-    // Cards shown or hidden by a filter change what the row holds, so measure it again.
-    new MutationObserver(update).observe(track, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
-    update();
+    const refresh = () => {
+      measurePin();
+      update();
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(track);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        ([entry]) => {
+          midway = entry.isIntersecting;
+          update();
+        },
+        { rootMargin: '-35% 0px -35% 0px' },
+      ).observe(track);
+    }
+    // A window that changes size changes how far the row travels, and with it the height of
+    // the page. The reader is put back on the card they were looking at.
+    sizer({
+      root,
+      measure: refresh,
+      keep: () => {
+        const was = pinned;
+        const spot = keepSpot();
+        const max = maxLeft();
+        const share = max > 0 ? track.scrollLeft / max : 0;
+        // How far past the end of the held stretch the page was, if at all.
+        const past = was ? Math.max(0, headerHeight() - root.getBoundingClientRect().top - travel) : 0;
+        return () => {
+          if (!was && !pinned) return spot();
+          const left = Math.round(share * maxLeft());
+          lastSet = left;
+          track.scrollLeft = left;
+          const top = pinned
+            ? pageTopFor(left) + Math.min(past, stage.offsetHeight)
+            : window.scrollY + root.getBoundingClientRect().top - headerHeight();
+          window.scrollTo({ top, behavior: 'instant' });
+          update();
+        };
+      },
+    });
+    document.fonts?.ready.then(() => {
+      sized = '';
+      refresh();
+    });
+    // Cards shown or hidden by a filter change what the row holds, so measure it again. Text
+    // that changes inside a card (a number counting up) only needs the cheap update.
+    new MutationObserver((records) => {
+      if (records.some((r) => r.type === 'attributes' || r.target === track)) sized = '';
+      refresh();
+    }).observe(track, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    refresh();
   });
 </script>

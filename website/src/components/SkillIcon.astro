@@ -1,15 +1,18 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Small 24x24 icons for the founder's skill badges. Always decorative
-// (aria-hidden): the badge's text label carries the meaning. They draw in
-// currentColor, so the badge sets the color.
+// Small 24x24 icons for the founder's skills. Always decorative (aria-hidden): the text
+// beside each one carries the meaning. They draw in currentColor, so the list sets the color.
+//
+// Every icon is a thin line drawing, like the rest of the site's icons: no fill, and a stroke
+// that renders 1.25 px wide at any size. The three language logos are outlined rather than
+// filled, at 1 px because they have more detail, so they sit quietly beside the drawn ones.
 //
 // Python, C++ and JavaScript are copied from Simple Icons 16.39.0
 // (https://simpleicons.org). Python and C++ are CC0 1.0; the JavaScript path
 // comes from voodootikigod/logo.js and is MIT licensed. Recorded in
 // CREDITS.md and src/lib/credits.ts. The other icons are drawn for this site
-// in one line style (2 px stroke on a 24 grid, round caps and joins).
+// on the same 24 grid, with round caps and joins.
 export type SkillIconName = 'python' | 'cplusplus' | 'javascript' | 'ml' | 'web' | 'chip' | 'solder';
 interface Props {
   name: SkillIconName;
@@ -35,9 +38,9 @@ const brand = BRAND[name];
   height="16"
   aria-hidden="true"
   focusable="false"
-  fill={brand ? 'currentColor' : 'none'}
-  stroke={brand ? undefined : 'currentColor'}
-  stroke-width={brand ? undefined : 2}
+  fill="none"
+  stroke="currentColor"
+  stroke-width={brand ? 1 : 1.25}
   stroke-linecap="round"
   stroke-linejoin="round"
 >
@@ -90,5 +93,8 @@ const brand = BRAND[name];
     flex: none;
     width: 1em;
     height: 1em;
+  }
+  .skill-icon :global(*) {
+    vector-effect: non-scaling-stroke;
   }
 </style>

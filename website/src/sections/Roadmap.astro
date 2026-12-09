@@ -3,11 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import Section from '../components/Section.astro';
 import Rail from '../components/Rail.astro';
+import Bubble from '../components/Bubble.astro';
 import Icon from '../components/Icon.astro';
 
 // Status of each line follows docs/ROADMAP_STATUS.md (S1 and S3 to S21 done; S22, the release, is
 // prepared and waits at its gate). A line without a status of its own takes its phase's status,
-// so the 2025 lines show the green done mark and the 2028+ lines the red planned mark.
+// so the 2025 lines show the green done mark and the 2028+ lines the pink planned mark.
 type Status = 'Done' | 'In progress' | 'Planned';
 type Item = { text: string; status?: Status };
 
@@ -61,7 +62,8 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
   },
 ];
 
-const workstreams: { name: string; what: string; detail?: string; status: Status }[] = [
+// `what` stays on the plate; `more` opens in a bubble.
+const workstreams: { name: string; what: string; more?: string[]; status: Status }[] = [
   {
     name: 'Research and benchmarking',
     what: 'What a privacy budget costs in accuracy for the full stack, measured on five non-IID datasets.',
@@ -74,9 +76,11 @@ const workstreams: { name: string; what: string; detail?: string; status: Status
   },
   {
     name: 'Security layer',
-    what: 'A secure sum and three kinds of attack tests, built and run. The target they are measured against (attacker advantage over a coin flip of at most 5% at ε = 1) is tracked under Impact and is not yet met for every table.',
-    detail:
+    what: 'A secure sum and three kinds of attack tests, built and run.',
+    more: [
+      'The target they are measured against (attacker advantage over a coin flip of at most 5% at ε = 1) is tracked under Impact and is not yet met for every table.',
       "CKKS encryption is kept for research comparisons. The three attacks: membership inference (guessing whether a person's record was used), attribute inference (guessing a hidden detail about a person) and gradient inversion (rebuilding training data from model updates).",
+    ],
     status: 'Done',
   },
   {
@@ -87,266 +91,349 @@ const workstreams: { name: string; what: string; detail?: string; status: Status
 ];
 
 const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 'progress' : 'planned');
+const two = (n: number) => String(n).padStart(2, '0');
 
 // How many lines and workstreams carry each status, shown on the filter buttons.
 const all = [...phases.flatMap((p) => p.items.map((it) => it.status ?? p.status)), ...workstreams.map((w) => w.status)];
 const countOf = (st: Status) => all.filter((x) => x === st).length;
+// A phase with many lines gets a wider plate, which sets them in two or three columns.
+const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
 ---
 
-<Section id="roadmap" tone="sand" accent="clay" labelledBy="roadmap-title">
-  <p class="kicker">The roadmap</p>
-  <h2 id="roadmap-title">From a reproducible base to global reach.</h2>
-
-  <div class="roadmap" data-roadmap>
-    <div class="filter" role="group" aria-label="Show by status">
-      <button type="button" class="filter-btn is-all" data-filter="all" aria-pressed="true">All <span class="filter-count">{all.length}</span></button>
-      {
-        (['Done', 'In progress', 'Planned'] as Status[]).map((st) => (
-          <button type="button" class:list={['filter-btn', 'status-pill', `is-${statusKey(st)}`]} data-filter={statusKey(st)} aria-pressed="false">
-            <Icon name={`status-${statusKey(st)}`} size={16} />
-            {st} <span class="filter-count">{countOf(st)}</span>
+<Section id="roadmap" index="008" label="Roadmap" meta="2025 to 2028+" labelledBy="roadmap-title" wrap={false}>
+  <Rail label="Roadmap" itemWidth="21rem" class="roadmap-rail" pin>
+    <div slot="head" class="rm-head">
+      <h2 id="roadmap-title">From a reproducible base to global reach.</h2>
+      <div class="rm-filter">
+        <div class="filter" role="group" aria-label="Show by status">
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">
+            All <span class="filter-count">{all.length}</span>
           </button>
-        ))
-      }
-    </div>
-    <p class="visually-hidden" aria-live="polite" data-roadmap-live></p>
-
-    <Rail label="Roadmap phases" itemWidth="18rem" class="timeline">
-      {
-        phases.map((p) => (
-          <li class:list={['phase', `is-${statusKey(p.status)}`, { 'is-long': p.items.length > 6 }]}>
-            <div class="phase-head">
-              <span class="when">{p.when}</span>
-              <span class:list={['status-pill', `is-${statusKey(p.status)}`]}>
-                <Icon name={`status-${statusKey(p.status)}`} size={16} />
-                {p.status}
-              </span>
-            </div>
-            <h3>{p.name}</h3>
-            <ul class="phase-items">
-              {p.items.map((it) => {
-                const st = it.status ?? p.status;
-                return (
-                  <li class="has-status" data-state={statusKey(st)}>
-                    <span class:list={['item-mark', `is-${statusKey(st)}`]}>
-                      <Icon name={`status-${statusKey(st)}`} size={16} />
-                      <span class="visually-hidden">{st}: </span>
-                    </span>
-                    {it.text}
-                  </li>
-                );
-              })}
-            </ul>
-            <p class="phase-empty" data-empty hidden>
-              Nothing with this status here.
-            </p>
-          </li>
-        ))
-      }
-    </Rail>
-
-    <div class="workstreams">
-      <h3>Workstreams</h3>
-      <Rail label="Workstreams" itemWidth="16rem" wideItemWidth="13.25rem">
-        {
-          workstreams.map((w, i) => (
-            <li class:list={['ws', `is-${statusKey(w.status)}`]} data-state={statusKey(w.status)}>
-              <div class="ws-head">
-                <span class="ws-num">{String(i + 1).padStart(2, '0')}</span>
-                <span class:list={['status-pill', `is-${statusKey(w.status)}`]}>
-                  <Icon name={`status-${statusKey(w.status)}`} size={16} />
-                  {w.status}
+          {
+            (['Done', 'In progress', 'Planned'] as Status[]).map((st) => (
+              <button type="button" class:list={['filter-btn', `is-${statusKey(st)}`]} data-filter={statusKey(st)} aria-pressed="false">
+                <span class:list={['mark', `is-${statusKey(st)}`]}>
+                  <Icon name={`status-${statusKey(st)}`} size={16} />
                 </span>
-              </div>
-              <h4>{w.name}</h4>
-              <p class="ws-what">{w.what}</p>
-              {w.detail && (
-                <details class="more">
-                  <summary>More detail</summary>
-                  <p>{w.detail}</p>
-                </details>
-              )}
-            </li>
-          ))
-        }
-      </Rail>
-      <p class="phase-empty" data-empty hidden>
-        Nothing with this status here.
-      </p>
+                {st} <span class="filter-count">{countOf(st)}</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-roadmap-live></p>
+        <div class="rm-none" data-group="ws">
+          <p data-empty hidden>No workstream has this status.</p>
+        </div>
+      </div>
     </div>
-  </div>
+
+    {
+      phases.map((p, i) => (
+        <li class:list={['plate', 'phase', size(p.items.length)]} data-group="phase">
+          <p class="plate-bar">
+            <span>Phase {two(i + 1)}</span>
+            <span class:list={['status-pill', `is-${statusKey(p.status)}`]}>
+              <Icon name={`status-${statusKey(p.status)}`} size={14} />
+              {p.status}
+            </span>
+          </p>
+          <div class="phase-title">
+            <p class="stat phase-when">{p.when}</p>
+            <h3>{p.name}</h3>
+          </div>
+          <ul class="phase-items">
+            {p.items.map((it) => {
+              const st = it.status ?? p.status;
+              return (
+                <li data-state={statusKey(st)}>
+                  <span class:list={['mark', `is-${statusKey(st)}`]}>
+                    <Icon name={`status-${statusKey(st)}`} size={16} />
+                    <span class="visually-hidden">{st}: </span>
+                  </span>
+                  {it.text}
+                </li>
+              );
+            })}
+          </ul>
+          <p class="phase-empty" data-empty hidden>
+            Nothing with this status here.
+          </p>
+        </li>
+      ))
+    }
+
+    {
+      workstreams.map((w, i) => (
+        <li class="plate ws" data-state={statusKey(w.status)} data-ws>
+          <p class="plate-bar">
+            <span>
+              Workstream <span aria-hidden="true">/</span> W.{two(i + 1)}
+            </span>
+            <span class:list={['status-pill', `is-${statusKey(w.status)}`]}>
+              <Icon name={`status-${statusKey(w.status)}`} size={14} />
+              {w.status}
+            </span>
+          </p>
+          <h4>{w.name}</h4>
+          <p class="ws-what">{w.what}</p>
+          <div class="plate-end ws-end">
+            {w.more && (
+              <Bubble id={`roadmap-ws-${i + 1}`} label="More detail" title={w.name}>
+                {w.more.map((m) => (
+                  <p>{m}</p>
+                ))}
+              </Bubble>
+            )}
+            <span class="stat ws-big" aria-hidden="true">
+              {two(i + 1)}
+            </span>
+          </div>
+        </li>
+      ))
+    }
+  </Rail>
 </Section>
 
 <style>
-  h2 {
-    max-width: 22ch;
-    margin-top: var(--s-1);
+  /* The heading and the status buttons stay with the row while it travels. */
+  .rm-head {
+    display: grid;
+    gap: var(--s-3);
+    align-items: end;
   }
-  /* Status buttons: press one to show only its lines and workstreams. They sit inline so their
-     lines can be balanced, with no button left alone on the last. */
-  .filter {
-    margin-top: var(--s-4);
-    margin-bottom: -0.5rem;
-    text-wrap: balance;
+  /* A step smaller than other section headings, so heading, plates and controls all fit under
+     the header on a laptop screen. */
+  .rm-head h2 {
+    max-width: 28ch;
+    font-size: clamp(1.75rem, 3.6vw, 3.25rem);
   }
-  .filter-btn {
-    vertical-align: top;
-    margin: 0 0.5rem 0.5rem 0;
-    min-height: 36px;
-    cursor: pointer;
-    transition:
-      box-shadow var(--t-hover) var(--ease),
-      transform var(--t-hover) var(--ease);
-  }
-  .filter-btn.is-all {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.125rem 0.75rem;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    background: var(--bg);
-    color: var(--ink);
-    font-size: var(--fs-small);
-    font-weight: 500;
-    line-height: 1.5;
-  }
-  .filter-btn:hover {
-    transform: translateY(-1px);
-  }
-  .filter-btn[aria-pressed='true'] {
-    box-shadow: 0 0 0 2px var(--ink);
-  }
-  .filter-count {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
+  @media (min-width: 1100px) {
+    .rm-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .rm-filter {
+      padding-bottom: 0.375rem;
+    }
   }
 
-  /* Phases: three white cards. They sit side by side when they fit and scroll sideways when not. */
-  .roadmap :global(.timeline) {
-    margin-top: var(--s-4);
-  }
-  .phase {
-    padding: var(--s-3);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-top: 4px solid;
-    border-radius: var(--r-panel);
-  }
-  .phase.is-done {
-    border-top-color: var(--status-done-accent);
-  }
-  .phase.is-progress {
-    border-top-color: var(--status-progress-accent);
-  }
-  .phase.is-planned {
-    border-top-color: var(--status-planned-accent);
-  }
-  .phase-head {
+  /* Status buttons: press one to show only its lines and workstreams. */
+  .filter {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--ink);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--t-hover) var(--ease),
+      border-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
+  }
+  .filter-btn:not([data-filter='all']) {
+    padding-left: 0.75rem;
+  }
+  .filter-btn:hover {
+    border-color: var(--ink);
+  }
+  .filter-btn[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .filter-count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .filter-btn[aria-pressed='true'] .filter-count {
+    color: inherit;
+  }
+  /* On the pressed (light) button the mark sits on a dark disc, so it keeps its color. */
+  .filter-btn[aria-pressed='true'] .mark :global(circle) {
+    fill: var(--bg);
+  }
+  .filter-btn[aria-pressed='true'] .mark.is-planned :global(circle) {
+    fill: var(--status-planned-accent);
+    stroke: var(--bg);
+  }
+
+  /* The status marks: green check for done, yellow half circle for in progress, pink dot for
+     planned. These are the only places the status colors appear in this section. */
+  .mark {
+    display: inline-flex;
+    flex: none;
+  }
+  .mark.is-done {
+    color: var(--status-done);
+  }
+  .mark.is-progress {
+    color: var(--status-progress);
+  }
+  .mark.is-planned {
+    color: var(--status-planned);
+  }
+  .mark.is-done :global(circle) {
+    fill: var(--status-done-tint);
+  }
+  .mark.is-planned :global(circle) {
+    fill: var(--status-planned-accent);
+  }
+
+  /* One ruled plate per phase, then one per workstream. */
+  .plate-bar {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem var(--s-2);
-    margin-bottom: var(--s-1);
+    gap: var(--s-2);
+    max-width: none;
+    min-height: 2rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--muted);
   }
-  .when {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-    font-size: 1.5rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+  .plate-bar .status-pill :global(.icon) {
+    width: 14px;
+    height: 14px;
   }
-  .phase h3 {
-    margin-bottom: var(--s-2);
+  .phase {
+    container-type: inline-size;
+  }
+  :global(.roadmap-rail .rail-track) > .phase.is-mid {
+    flex-basis: min(40rem, 84%);
+  }
+  :global(.roadmap-rail .rail-track) > .phase.is-wide {
+    flex-basis: min(58rem, 84%);
+  }
+  .phase-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem var(--s-3);
+    padding-block: var(--s-1) 0.25rem;
+  }
+  .phase-when {
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    white-space: nowrap;
   }
   .phase-items {
     list-style: none;
     display: grid;
-    gap: 0.5rem;
+    gap: 0.625rem var(--s-3);
+    align-content: start;
     font-size: var(--fs-small);
     line-height: 1.5;
     color: var(--text);
   }
   .phase-items li {
-    position: relative;
-    padding-left: 1.625rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.625rem;
+    align-items: start;
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--line);
   }
-  .item-mark {
-    position: absolute;
-    left: 0;
-    top: 0.2em;
-    display: inline-flex;
+  .phase-items .mark {
+    margin-top: 0.1em;
   }
-  .item-mark.is-done {
-    color: var(--status-done);
+  .phase-items li[hidden],
+  .ws[hidden] {
+    display: none;
   }
-  .item-mark.is-progress {
-    color: var(--status-progress);
+  @container (min-width: 34rem) {
+    .phase-items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-  .item-mark.is-planned {
-    color: var(--status-planned);
-  }
-  /* Filled circles, so the marks read as green (done) and red (planned) dots at a glance. */
-  .item-mark.is-done :global(circle) {
-    fill: var(--status-done-tint);
-  }
-  .item-mark.is-planned :global(circle) {
-    fill: var(--status-planned-accent);
+  @container (min-width: 50rem) {
+    .phase-items {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   .phase-empty {
     font-size: var(--fs-small);
     line-height: 1.5;
     color: var(--muted);
   }
-  /* A phase with many lines is wider on large screens and sets them in two columns. */
-  @media (min-width: 1200px) {
-    .phase.is-long {
-      flex-basis: 28rem;
+
+  /* Said under the status buttons when the status pressed has no workstream. */
+  .rm-none {
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .rm-none p {
+    margin-top: var(--s-1);
+  }
+  /* Beside the heading its line is kept free, so the buttons do not jump when it appears. */
+  @media (min-width: 1100px) {
+    .rm-none {
+      min-height: calc(var(--s-1) + 1.5em);
     }
-    .phase.is-long .phase-items {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--s-3);
+  }
+
+  /* The workstreams are narrower than the phases, so all four fit on one screen from 1366 px. */
+  :global(.roadmap-rail .rail-track) > .ws {
+    flex-basis: min(19rem, 84%);
+  }
+  @media (min-width: 700px) {
+    .ws {
+      padding-inline: var(--s-2);
     }
   }
-  .workstreams {
-    margin-top: var(--s-5);
-  }
-  .workstreams > h3 {
-    margin-bottom: var(--s-2);
-  }
-  .ws {
-    display: grid;
-    gap: 0.5rem;
-    align-content: start;
-    padding: var(--s-3);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-panel);
-  }
-  .ws-head {
+  /* The number of each workstream, set large at the foot of its plate. */
+  .ws-end {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: var(--s-1);
+    gap: var(--s-2);
   }
-  .ws-num {
-    font-family: var(--font-mono);
-    color: var(--clay);
-    font-weight: 500;
+  .ws-big {
+    margin-left: auto;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    line-height: 0.85;
+    color: var(--dim);
   }
   .ws h4 {
-    font-size: var(--fs-body);
-    line-height: 1.3;
-  }
-  .ws[hidden] {
-    display: none;
+    font-size: var(--fs-h3);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
   .ws-what {
     font-size: var(--fs-small);
     line-height: 1.5;
+  }
+  /* On narrow screens a row that does not hold the page stacks its plates at full width
+     instead, so a short plate never sits beside a tall one. With nothing to scroll sideways,
+     the row hides its own arrows and counter. */
+  @media screen and (max-width: 699px) {
+    :global(#roadmap .roadmap-rail:not(.is-pinned) .rail-track) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    :global(#roadmap .roadmap-rail:not(.is-pinned) .rail-track > *) {
+      flex: none;
+    }
+  }
+  /* Without the page script the buttons would do nothing, so they are left out. */
+  :global(html:not(.js)) .rm-filter {
+    display: none;
   }
   @media print {
     .filter {
@@ -356,39 +443,67 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
 </style>
 
 <script>
-  const names: Record<string, string> = { done: 'done', progress: 'in progress', planned: 'planned' };
+  import { pinScrollTop, headerHeight } from '../lib/scrub';
 
-  document.querySelectorAll<HTMLElement>('[data-roadmap]').forEach((root) => {
-    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
-    const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-state]'));
-    const groups = Array.from(root.querySelectorAll<HTMLElement>('.phase, .workstreams'));
-    const live = root.querySelector<HTMLElement>('[data-roadmap-live]');
-    const phases = Array.from(root.querySelectorAll<HTMLElement>('.phase'));
-    const row = root.querySelector<HTMLElement>('.timeline [data-rail-track]');
+  const names: Record<string, string> = { done: 'done', progress: 'in progress', planned: 'planned' };
+  const section = document.getElementById('roadmap');
+  const rail = section?.querySelector<HTMLElement>('[data-rail]');
+  const row = rail?.querySelector<HTMLElement>('[data-rail-track]');
+  const stage = rail?.querySelector<HTMLElement>('[data-rail-stage]');
+
+  if (section && rail && row && stage) {
+    const buttons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const lines = Array.from(section.querySelectorAll<HTMLElement>('[data-state]'));
+    const groups = Array.from(section.querySelectorAll<HTMLElement>('[data-group]'));
+    const streams = Array.from(section.querySelectorAll<HTMLElement>('[data-ws]'));
+    const phases = groups.filter((g) => g.dataset.group === 'phase');
+    const live = section.querySelector<HTMLElement>('[data-roadmap-live]');
+    const shown = (els: HTMLElement[]) => els.some((el) => !el.hidden);
+
     buttons.forEach((b) =>
       b.addEventListener('click', () => {
         // Pressing the active status again goes back to showing everything.
         const want = b.getAttribute('aria-pressed') === 'true' ? 'all' : (b.dataset.filter ?? 'all');
-        root.dataset.show = want;
+        // Where the row stands before anything changes: held under the header, or not.
+        const line = headerHeight();
+        const box = rail.getBoundingClientRect();
+        const held = rail.classList.contains('is-pinned') && box.top <= line + 1 && box.bottom >= line + stage.offsetHeight - 1;
+        const stageTop = stage.getBoundingClientRect().top;
+
         buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filter === want)));
-        // Lines and workstreams of other statuses are hidden. Phases stay, so the timeline
-        // keeps its shape, and say so when none of their lines is left. So do the workstreams.
+        // Lines and workstreams of other statuses are hidden. Phases stay, so the plan keeps
+        // its shape, and say so when none of their lines is left. A note under the buttons says
+        // so when no workstream is left.
         lines.forEach((el) => (el.hidden = want !== 'all' && el.dataset.state !== want));
-        groups.forEach((p) => {
-          const empty = p.querySelector<HTMLElement>('[data-empty]');
-          if (empty) empty.hidden = p.querySelector('[data-state]:not([hidden])') !== null;
+        groups.forEach((g) => {
+          const empty = g.querySelector<HTMLElement>('[data-empty]');
+          const members = g.dataset.group === 'ws' ? streams : Array.from(g.querySelectorAll<HTMLElement>('[data-state]'));
+          if (empty) empty.hidden = shown(members);
         });
         const n = lines.filter((el) => !el.hidden).length;
         if (live) live.textContent = want === 'all' ? `Showing all ${n} items` : `Showing ${n} ${names[want] ?? want} ${n === 1 ? 'item' : 'items'}`;
-        // When the phases scroll sideways, bring the first one that still has a line to the
-        // left of the row, or go back to the start for all. The page itself does not move.
-        if (row && row.scrollWidth > row.clientWidth) {
+
+        // The row measures itself again once the hidden lines are gone (a microtask). Right
+        // after that, before anything is drawn, keep the row in view.
+        queueMicrotask(() => {
+          if (rail.classList.contains('is-pinned')) {
+            // A held row starts again from its first plate. Otherwise the row stays where it
+            // was on the screen, even though the page above or below it got shorter.
+            if (held) window.scrollTo({ top: pinScrollTop(rail, 0), behavior: 'instant' });
+            else {
+              const shift = stage.getBoundingClientRect().top - stageTop;
+              if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
+            }
+            return;
+          }
+          // A plain swipe row brings the first phase that still has a line to its left edge.
+          if (row.scrollWidth <= row.clientWidth) return;
           const first = want === 'all' ? undefined : phases.find((p) => p.querySelector('[data-state]:not([hidden])'));
           const left = first && phases[0] ? first.offsetLeft - phases[0].offsetLeft : 0;
           const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           row.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
-        }
+        });
       }),
     );
-  });
+  }
 </script>
