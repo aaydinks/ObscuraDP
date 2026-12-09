@@ -1,0 +1,1159 @@
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<div class="titleblock">
+  <h1>Obscura DP: The Mathematics and the Models</h1>
+  <p class="author">Aayush Dinker</p>
+  <p class="affil">Obscura DP project, https://obscuradp.org</p>
+  <p class="date">Technical report, {{DATE}}</p>
+</div>
+
+<div class="abstract">
+  <h2 class="nonum">Abstract</h2>
+  <p>
+    This report sets out the reasoning behind the <code>obscuradp</code> library for federated learning with
+    differential privacy. It states the privacy definition and the unit it protects, the private training
+    step as implemented, and the accounting that turns a list of noisy releases into one budget for a whole
+    training run, computed with privacy loss distributions and cross-checked with Rényi differential
+    privacy. It then treats the three ways of adding the noise (by each participant, in slices that add up
+    inside a secure sum, and as whole-number Skellam noise), the pairwise-masking secure sum and its
+    quantization, the limit a budget places on any membership attacker, and the ready-made models together
+    with class weighting. Each formula names the files of the repository where it can be checked. One step,
+    that rounding shared Gaussian noise before the secure sum leaves the budget unchanged, is argued and
+    checked numerically but not machine-proven, and is marked as such. The last sections report the measured
+    model quality and attack results with their conditions, the limitations, and the places where the
+    project's documents and its code differ. The code has not been independently audited.
+  </p>
+</div>
+<p class="keywords">
+  <strong>Keywords:</strong> differential privacy; DP-SGD; privacy accounting; privacy loss distributions;
+  secure aggregation; Skellam mechanism; membership inference.
+</p>
+<!-- CONTENTS -->
+
+<!-- ================================================================== 1 -->
+<h2 id="s1">Introduction</h2>
+
+<h3 id="s1-1">Setting</h3>
+<p>A <em>participant</em> is an organization, such as a hospital or a bank, that holds a table of
+<em>records</em>: one row per patient visit or loan application. The participants want a shared
+<em>model</em>, a function $f_\theta$ with a vector of $m$ trainable numbers $\theta \in \mathbb{R}^m$,
+without sending their rows anywhere. Obscura DP combines three ideas. In federated learning
+<cite>mcmahan2017</cite> training runs in <em>rounds</em>: in each round every participant starts from the
+current shared model, computes a change from its own rows and sends only that change, and a <em>server</em>
+combines the changes into the next shared model (Figure <a href="#fig-fl"></a>). Differential privacy
+<cite>dwork2014</cite> caps each record's influence on what is sent and adds random noise; one number, the
+<em>privacy budget</em> $\varepsilon$ with a small companion $\delta$, limits how much the whole run can depend
+on any one record (Section <a href="#s2"></a>). A secure sum <cite>bonawitz2017</cite> is a protocol by which
+the server learns the sum of the participants' messages and nothing about any single one (Section
+<a href="#s6"></a>). Every run prints a <em>privacy report</em> that lists every noisy release that was made,
+so that anyone can recompute the total budget with <code>obscuradp report verify</code>.</p>
+<p class="src"><code>README.md</code>, <code>docs/THREAT_MODEL.md</code></p>
+
+<figure id="fig-fl">
+  <img src="web:Federated_learning_process_central_case.png" style="width: 88%" alt="Four panels: a central server chooses a model, sends it to three workers, the workers train on their own data, and the server averages the results." />
+  <figcaption>One round of federated learning with a central server. Image: Jeromemetronome, via Wikimedia
+  Commons, CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:Federated_learning_process_central_case.png);
+  converted to grayscale and scaled.</figcaption>
+</figure>
+
+<h3 id="s1-2">Notation</h3>
+<p>Table <a href="#tab-notation"></a> fixes the symbols used throughout. The code writes the wire width as
+$k$; this report uses $\kappa$ to keep $k$ for participants. In the code the rounds of a run are rounds that
+are started, including any that fail.</p>
+<div class="table" id="tab-notation">
+<p class="caption">Notation, and where each quantity is set in the library.</p>
+<table>
+  <thead><tr><th style="width:15%">Symbol</th><th>Meaning</th><th style="width:31%">Where it is set</th></tr></thead>
+  <tbody>
+    <tr><td>$N$</td><td>Number of participants in a round</td><td>the federation</td></tr>
+    <tr><td>$k$ (index), $D_k$</td><td>Participant $k$ and its training table</td><td></td></tr>
+    <tr><td>$n_k$, $n$</td><td>Declared (public) number of training rows of participant $k$; $n = \sum_k n_k$</td><td><code>Simulation(declared_rows=...)</code></td></tr>
+    <tr><td>$m$</td><td>Number of trainable numbers in the model</td><td>the model</td></tr>
+    <tr><td>$R$</td><td>Number of rounds in a run</td><td><code>rounds</code></td></tr>
+    <tr><td>$E$, $B$</td><td>Local passes over the rows per round; batch size (expected, in private runs)</td><td><code>local_epochs</code>, <code>batch_size</code></td></tr>
+    <tr><td>$q$</td><td>Sampling rate, the probability that a row joins a step: $q = \min(1, B/n_k)$</td><td><code>Simulation.sampling_rate</code></td></tr>
+    <tr><td>$T$</td><td>Total number of private steps in a run</td><td><code>accounting/calibrate.py</code></td></tr>
+    <tr><td>$C$</td><td>Clipping norm: the most one record can move one step's gradient sum</td><td><code>clip_norm</code></td></tr>
+    <tr><td>$\sigma$</td><td>Noise multiplier: noise standard deviation divided by $C$</td><td>calibrated</td></tr>
+    <tr><td>$\varepsilon$, $\delta$</td><td>The privacy budget for the whole run; $\delta = 10^{-5}$ throughout</td><td><code>PrivacyPolicy</code></td></tr>
+    <tr><td>$t$, $t'$, $d$</td><td>Assumed most colluding participants; actual number colluding; assumed most missing</td><td><code>max_colluding</code>, <code>max_dropouts</code></td></tr>
+    <tr><td>$\tau$</td><td>Standard deviation of one participant's noise slice in the shared plan</td><td><code>mechanisms/shared_noise.py</code></td></tr>
+    <tr><td>$\mu$, $\Delta_2$, $\Delta_1$</td><td>Variance of whole-number noise; the most one record moves a whole-number sum in length and in summed absolute size</td><td><code>mechanisms/skellam.py</code></td></tr>
+    <tr><td>$b$, $\kappa$</td><td>Bits per value; bits per number on the wire, $\kappa = b + \lceil \log_2 N \rceil$</td><td><code>compression/quantize.py</code></td></tr>
+    <tr><td>$V$, $\gamma$</td><td>Value range $[-V, V]$ and grid step of the quantizer</td><td><code>PairwiseMasking(value_range=...)</code></td></tr>
+    <tr><td>$\eta$</td><td>Learning rate of the optimizer</td><td><code>learning_rate</code></td></tr>
+    <tr><td>$\Phi$</td><td>Cumulative distribution function of the standard normal distribution</td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="s1-3">One run, and what each party sees</h3>
+<p>A run has $R$ rounds. The library offers several <em>plans</em>, which differ in who adds the noise and
+what crosses the network. Table <a href="#tab-sees"></a> lists what the server receives under each. A
+<em>model observer</em> is anyone who sees a published model, including the final one. The threat model names
+five actors: the model observer; the aggregation server, assumed to follow the protocol while trying to learn
+from what it sees; other participants, up to $t$ of whom may pool what they know with the server; a network
+eavesdropper, handled by TLS outside the library; and, for encryption backends, a key holder who must not be
+the server.</p>
+<div class="table keep" id="tab-sees">
+<p class="caption">What the server receives in one round under each plan.</p>
+<table>
+  <thead><tr><th style="width:31%">Plan</th><th>The server receives</th><th style="width:16%">Section</th></tr></thead>
+  <tbody>
+    <tr><td><code>LocalDPSGD</code>, updates in the clear</td><td>Each participant's change to the model after $\lceil E/q \rceil$ noisy steps</td><td><a href="#s3"></a>, <a href="#s5-1"></a></td></tr>
+    <tr><td><code>LocalDPSGD</code> with the secure sum</td><td>Only the sum of the participants' rounded, weighted changes</td><td><a href="#s5-1"></a>, <a href="#s6-4"></a></td></tr>
+    <tr><td><code>DistributedDPSGD(t)</code></td><td>Only the sum of one clipped gradient sum per participant, each carrying a slice of the noise</td><td><a href="#s5-2"></a> to <a href="#s5-4"></a></td></tr>
+    <tr><td><code>ClientLevelDP</code> with the secure sum</td><td>Only the sum of clipped whole-participant changes plus noise slices</td><td><a href="#s5-5"></a></td></tr>
+    <tr><td><code>CentralDPSGD</code> (baseline only)</td><td>Each participant's clean clipped gradient sum; the server adds the noise</td><td><a href="#s5-6"></a></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="src"><code>docs/THREAT_MODEL.md</code>, <code>src/obscuradp/plan.py</code></p>
+
+<h3 id="s1-4">Status and conventions</h3>
+<p>Obscura DP is research software, and its code has not been independently audited. The formulas in this
+report were checked against the repository at commit <code>5b8e623</code> of 1 December 2026; each is taken
+from the repository or can be checked against it. A line marked <em>Source</em> under a passage names the files
+where it can be checked, with paths relative to the repository root. Definitions, lemmas and propositions are
+numbered within sections; a result taken from the literature is cited and not proven again, and a proof is
+given where the argument is the project's own. Where the repository argues a step without a proof that its
+tests can run, the text says so (Section <a href="#s5-3"></a>). The numbers in Section <a href="#s9"></a> are
+copied from the measurement memos in <code>docs/</code>, together with the conditions under which they were
+measured. The repository's research folders replicate earlier studies
+<cite>tertulino2026, scirep2025, jin2023</cite>; their privacy labels predate the internal audit and are not
+used here. The report is regenerated with <code>npm run pdf:math</code> in <code>website/</code>.</p>
+
+<!-- ================================================================== 2 -->
+<h2 id="s2">Differential privacy</h2>
+
+<h3 id="s2-1">Neighbouring datasets and the unit of protection</h3>
+<div class="env definition" data-kind="Definition" data-title="neighbouring datasets" id="def-neighbours">
+<p>Two collections of tables $D$ and $D'$ are <em>neighbours</em> if one is obtained from the other by adding or
+removing a single record, that is, a single row of one participant's training table.</p>
+</div>
+<p>This is the add-or-remove relation, and every accountant in the library uses it. The number of rows each
+participant declares is treated as public, because it sets the sampling rate and the number of steps; the
+audits hold it fixed when they leave records out. A second unit, one whole participant, is available for
+federations with thousands of participants (Section <a href="#s5-5"></a>); then $D$ and $D'$ differ by all
+the rows of one participant.</p>
+<p class="src"><code>docs/adr/0002-privacy-unit-and-budget.md</code>, <code>src/obscuradp/accounting/accountants.py</code></p>
+
+<h3 id="s2-2">The definition</h3>
+<p>A <em>mechanism</em> $M$ is a randomized procedure: given data, it returns a random output such as a model
+or a list of updates.</p>
+<div class="env definition" data-kind="Definition" data-title="differential privacy" id="def-dp">
+<p>$M$ is <em>$(\varepsilon, \delta)$-differentially private</em> if for every pair of neighbours $D, D'$ and
+every set $S$ of possible outputs</p>
+$$\label{eq-dp}\Pr[M(D) \in S] \;\le\; e^{\varepsilon}\, \Pr[M(D') \in S] + \delta.$$
+</div>
+<p>Because the relation is symmetric, the inequality also holds with $D$ and $D'$ exchanged. Whatever an
+observer looks for in the output, its probability changes by at most a factor $e^\varepsilon$ when one record
+is added or removed, apart from an additive slack $\delta$. In this project $\varepsilon$ is always the budget
+for the whole training run, never per round, and $\delta = 10^{-5}$.</p>
+<p>Counting per round was the main defect that the internal audit found in the earlier research code: a run
+labelled $\varepsilon = 9$ per round had a much larger total over 20 rounds (finding G2). The library
+therefore takes one total $(\varepsilon, \delta)$ and accepts no per-round budgets.</p>
+<p class="src"><code>docs/adr/0002-privacy-unit-and-budget.md</code>, <code>docs/AUDIT.md</code> (G2)</p>
+
+<h3 id="s2-3">Properties the library relies on</h3>
+<div class="env plain" data-kind="Proposition" data-title="post-processing" id="prop-post">
+<p>If $M$ is $(\varepsilon, \delta)$-differentially private and $g$ is any function that does not look at the
+data, then $g \circ M$ is $(\varepsilon, \delta)$-differentially private <cite>dwork2014</cite>.</p>
+</div>
+<p>Averaging noisy updates, rounding them after the noise is added, taking an optimizer step, or choosing which
+model to publish from noisy outputs therefore costs nothing extra. The library uses this in the local plan,
+where every message already carries all of its noise (Section <a href="#s6-4"></a>).</p>
+<p>Running several private mechanisms on the same data adds up their privacy loss (composition). How tightly
+the loss adds up is the job of the <em>accountants</em> (Section <a href="#s4"></a>). The library records every
+release in a <em>ledger</em> before it happens, and the budget is computed from that list, never estimated.</p>
+<p>If one person can own up to $g$ rows, protecting that person means protecting a group of $g$ records. By
+the group-privacy property of differential privacy <cite>dwork2014</cite> the protection for such a person is
+weaker by that factor, and the report states so.</p>
+<p class="src"><code>src/obscuradp/policy.py</code> (<code>max_records_per_person</code>), <code>src/obscuradp/compression/quantize.py</code></p>
+
+<h3 id="s2-4">What the budget protects, and what it does not</h3>
+<p>The budget limits what anyone who sees the released outputs can learn about whether one record was used,
+assuming the stated plan was followed. It holds against an attacker with unlimited computing power who knows
+every other record. It does not cover a server that deviates from the protocol (for example by swapping
+public keys, Section <a href="#s6-3"></a>), nor participants that send poisoned updates. It does not cover
+leaks through timing, message sizes or the pattern of which participants were online, nor the public facts
+the protocol needs (declared row counts, the feature layout, the architecture). Records shared through other
+channels are outside it, as are choices made by looking at private results outside the library, such as
+tuning settings on the real test rows. Rows kept for validation and testing are not training data and are
+not covered; the threat model states this explicitly for the whole-participant plan. Floating-point effects
+in Gaussian noise (finding G16) are closed only for the whole-number noise of Section <a href="#s5-4"></a>,
+and the reports of the other plans say so.</p>
+<p>The budget is also a worst-case limit. Section <a href="#s7"></a> turns it into a limit on any attacker's
+success, and Section <a href="#s9"></a> reports what real attacks achieved.</p>
+<p class="src"><code>docs/THREAT_MODEL.md</code> (non-goals), <code>docs/AUDIT.md</code> (G16)</p>
+
+<!-- ================================================================== 3 -->
+<h2 id="s3">DP-SGD as implemented</h2>
+<p>Private stochastic gradient descent <cite>abadi2016</cite> computes each record's gradient, shortens it,
+adds the shortened gradients, adds Gaussian noise and takes a step. This section states how the library does
+each part.</p>
+
+<h3 id="s3-1">Per-record gradients and joint clipping</h3>
+<p>For a record $(x_i, y_i)$ and loss $\ell$, the <em>per-record gradient</em> is
+$g_i = \nabla_\theta\, \ell(f_\theta(x_i), y_i) \in \mathbb{R}^m$. The library computes it for every drawn
+record separately (with <code>torch.func.vmap</code>). Its length is taken over all parameters of the model
+together (joint clipping, not layer by layer), in 64-bit arithmetic. Each gradient is then shortened to
+length at most $C$:</p>
+$$\label{eq-clip}\bar g_i \;=\; g_i \cdot \min\!\Bigl(1,\; \frac{C\,(1 - \nu)}{\lVert g_i \rVert_2}\Bigr), \qquad \nu = 10^{-6}.$$
+<p>The small margin $\nu$ ensures that rounding in floating-point arithmetic can never leave a record with
+more influence than was accounted for. A gradient that is not a finite number contributes nothing. With class
+weighting (Section <a href="#s8-3"></a>) record $i$ is shortened to $C\, s_i\,(1-\nu)$ with a factor
+$s_i \in (0, 1]$.</p>
+<div class="env plain" data-kind="Lemma" data-title="sensitivity of the clipped sum" id="lem-sens">
+<p>Adding or removing one record changes the sum $\sum_i \bar g_i$ by at most $C$ in Euclidean length, also
+with class weighting.</p>
+</div>
+<div class="proof"><p>The two sums differ by exactly the clipped gradient $\bar g_j$ of the added or removed
+record $j$, since every other term is computed from its own record alone. By <a href="#eq-clip"></a>,
+$\lVert \bar g_j \rVert_2 \le C(1-\nu) \lt C$, and with class weighting
+$\lVert \bar g_j \rVert_2 \le C s_j (1 - \nu) \le C$ because $s_j \le 1$.</p></div><!--/proof-->
+<p>This number is the <em>sensitivity</em> of the sum. The proof needs each record's gradient to depend on that
+record only, so models with layers that mix the records of a batch (batch normalization) are refused.</p>
+<p class="src"><code>src/obscuradp/mechanisms/dpsgd.py</code> (<code>clipped_sum</code>, <code>_clip_factors</code>, <code>CLIP_MARGIN</code>, <code>check_per_record_model</code>)</p>
+
+<h3 id="s3-2">Poisson sampling</h3>
+<p>For every step, every record of the participant is included independently with the same probability $q$.
+The batch size is therefore random and can be zero. This randomness is part of the guarantee: the
+accountants assume exactly this way of drawing batches, which is why the private trainer never shuffles the
+data into fixed-size batches. A step whose batch is empty still releases noise, because skipping it would
+reveal that the batch was empty (finding G27 in the research code). The rate is $q = \min(1, B / n_k)$ for
+participant $k$ with batch size $B$. Uniform draws in $[0, 1)$ are compared with $q$, so $q = 1$ always
+includes every record.</p>
+<p class="src"><code>src/obscuradp/mechanisms/sampling.py</code>, <code>src/obscuradp/sim/simulation.py</code> (<code>sampling_rate</code>)</p>
+
+<h3 id="s3-3">The noisy gradient and the update rule</h3>
+<p>Let $\mathcal{B}_s$ be the records drawn at step $s$. The noisy average gradient is</p>
+$$\label{eq-noisy}\tilde g_s \;=\; \frac{1}{q\, n_k}\Bigl(\sum_{i \in \mathcal{B}_s} \bar g_i \;+\; z_s\Bigr), \qquad z_s \sim \mathcal{N}\bigl(0,\; \sigma^2 C^2 I_m\bigr).$$
+<p>Three details carry the guarantee. The noise is sized for the sensitivity: its standard deviation is
+$\sigma C$ in every coordinate, also when class weighting shortens some records further. The divisor is
+fixed: the sum is divided by the expected batch size $q n_k$, a public number that does not depend on which
+records were drawn, whereas dividing by the actual batch size would leak it. And $n_k$ is the declared size,
+which must not change when one record is added or removed.</p>
+<p>The optimizer then takes a step. With plain gradient descent (the default, <code>optimizer="sgd"</code>) and
+the optional FedProx term <cite>li2020</cite> of strength $\lambda \ge 0$ that pulls towards the round's starting
+weights $\theta^{(r)}$,</p>
+$$\label{eq-step}\theta \;\leftarrow\; \theta - \eta\,\bigl(\tilde g_s + \lambda\,(\theta - \theta^{(r)})\bigr).$$
+<p>The FedProx term uses no data and costs no privacy. Adam can be chosen instead; like any optimizer it only
+post-processes $\tilde g_s$. Each step is therefore a Poisson-subsampled Gaussian mechanism with noise
+multiplier $\sigma$ and sampling rate $q$, applied to a sum of sensitivity $C$, and that is what the ledger
+records.</p>
+<p class="src"><code>src/obscuradp/mechanisms/dpsgd.py</code> (<code>private_gradient</code>), <code>src/obscuradp/client/trainer.py</code> (<code>train_private_round</code>)</p>
+
+<h3 id="s3-4">Steps per round and in the whole run</h3>
+<p>A round makes enough steps that each record is expected to be drawn $E$ times. With $R$ rounds,</p>
+$$\label{eq-steps}S = \Bigl\lceil \frac{E}{q} \Bigr\rceil \quad\text{steps per round}, \qquad T = R \cdot \Bigl\lceil \frac{E}{q} \Bigr\rceil \quad\text{steps in the run.}$$
+<p>Every draw counts as a step, including draws that select no record. The whole round is charged to the
+ledger before any data is touched; if it does not fit the remaining budget, nothing is trained. For example,
+under the research protocol ($R = 20$, $E = 3$, $B = 32$) a stroke participant with 220 rows has
+$q = 32/220 = 0.1455$, $S = \lceil 20.6 \rceil = 21$ and $T = 420$, and a loan participant with 683 rows has
+$q = 0.0469$, $S = 65$ and $T = 1{,}300$.</p>
+<p class="src"><code>src/obscuradp/accounting/calibrate.py</code> (<code>steps_per_round</code>, <code>total_steps</code>), <code>docs/KPI_MAPPING.md</code> (reference table 1)</p>
+
+<h3 id="s3-5">Federated averaging</h3>
+<p>In the local plan each participant runs its $S$ steps from the shared model $\theta^{(r)}$ and ends at
+$\theta^{(r)}_k$. The server forms the weighted mean <cite>mcmahan2017</cite></p>
+$$\label{eq-fedavg}\theta^{(r+1)} \;=\; \sum_{k} w_k\, \theta^{(r)}_k, \qquad w_k = \frac{n_k}{\sum_j n_j},$$
+<p class="noindent">or equal weights $w_k = 1/N$ with <code>weighted_average=False</code>. Because each
+$\theta^{(r)}_k$ already carries its participant's full noise, averaging is post-processing (Proposition
+<a href="#prop-post"></a>). Through the secure sum, participant $k$ sends its weighted change
+$w_k(\theta^{(r)}_k - \theta^{(r)})$, rounded to whole numbers (Section <a href="#s6-4"></a>), and the sum of
+the messages is the weighted average change.</p>
+<p class="src"><code>src/obscuradp/aggregation/fedavg.py</code>, <code>src/obscuradp/sim/simulation.py</code> (<code>_secure_average</code>)</p>
+
+<!-- ================================================================== 4 -->
+<h2 id="s4">Privacy accounting for a whole run</h2>
+<p>This section describes how a list of noisy releases becomes one budget, computed in two independent ways,
+and how the noise level is chosen so that the whole run fits a target.</p>
+
+<h3 id="s4-1">Events and the ledger</h3>
+<p>Every release that depends on private data is recorded as an <em>event</em>, a small record of plain
+numbers. There are three kinds: <code>SubsampledGaussianEvent</code>$(\sigma, q, T)$, standing for $T$ DP-SGD
+steps with Poisson sampling at rate $q$ and noise multiplier $\sigma$; <code>GaussianEvent</code>$(\sigma, c)$,
+Gaussian noise added $c$ times to a value of sensitivity 1; and <code>SkellamEvent</code>$(\mu, \Delta_2,
+\Delta_1, c)$, whole-number noise of variance $\mu$ added $c$ times (Section <a href="#s5-4"></a>). Events with
+identical settings are merged by adding their repetitions, and the order of releases does not change the
+total. The budget is nothing more than the result of adding the events up, so storing the events lets a third
+party recompute it. Budgets whose RDP limit (Section <a href="#s4-4"></a>) is above 200 are reported as
+unbounded, because they promise nothing and are costly to compute exactly.</p>
+<p class="src"><code>src/obscuradp/accounting/events.py</code>, <code>src/obscuradp/accounting/accountants.py</code> (<code>MEANINGLESS_EPSILON</code>)</p>
+
+<h3 id="s4-2">The Gaussian mechanism, exactly</h3>
+<div class="env plain" data-kind="Proposition" data-title="Balle and Wang" id="prop-gauss">
+<p>The Gaussian mechanism with noise multiplier $\sigma$ (standard deviation over sensitivity), without
+subsampling, is $(\varepsilon, \delta(\varepsilon))$-differentially private with the smallest possible
+$\delta$ given by <cite>balle2018</cite></p>
+$$\label{eq-gauss}\delta(\varepsilon) \;=\; \Phi\Bigl(\frac{1}{2\sigma} - \varepsilon\sigma\Bigr) \;-\; e^{\varepsilon}\, \Phi\Bigl(-\frac{1}{2\sigma} - \varepsilon\sigma\Bigr).$$
+</div>
+<p>Repeating the mechanism $c$ times is exactly one Gaussian mechanism with multiplier $\sigma / \sqrt{c}$. At
+$\varepsilon = 0$ the formula gives $\delta(0) = 2\Phi\bigl(1/(2\sigma)\bigr) - 1$, the largest possible
+advantage of any attacker (Section <a href="#s7"></a>). The library uses these closed forms as the anchor
+against which its numerical accountants are tested.</p>
+<p class="src"><code>src/obscuradp/accounting/analytic.py</code></p>
+
+<h3 id="s4-3">Privacy loss distributions</h3>
+<div class="env definition" data-kind="Definition" data-title="privacy loss distribution" id="def-pld">
+<p>For a mechanism and a pair of neighbours, let $P$ and $Q$ be the distributions of the output with and
+without the record. The <em>privacy loss</em> of an output $o$ is $L(o) = \ln\bigl(P(o)/Q(o)\bigr)$, and its
+distribution under $P$ is the <em>privacy loss distribution</em> (PLD).</p>
+</div>
+<p>The smallest $\delta$ for a given $\varepsilon$ is</p>
+$$\label{eq-pld}\delta(\varepsilon) \;=\; \mathbb{E}_{o \sim P}\bigl[\,(1 - e^{\varepsilon - L(o)})_{+}\bigr], \qquad (x)_+ = \max(x, 0).$$
+<p>When mechanisms are run one after another with fresh randomness their privacy losses add, so the PLD of $T$
+steps is the $T$-fold convolution of the PLD of one step. This is why the PLD method is tight: it composes the
+exact loss, not a bound on it. For one DP-SGD step under add or remove, the two distributions in one direction
+are a mixture and a Gaussian,</p>
+$$\label{eq-mixture}P = (1 - q)\,\mathcal{N}(0, \sigma^2) + q\,\mathcal{N}(1, \sigma^2), \qquad Q = \mathcal{N}(0, \sigma^2),$$
+<p class="noindent">along the direction of the clipped record (one coordinate suffices by symmetry);
+<code>dp-accounting</code> also computes the opposite direction and takes the worse of the two. Equations
+<a href="#eq-pld"></a> and <a href="#eq-mixture"></a> are the standard definitions that Google's
+<code>dp-accounting</code> library <cite>dpaccounting</cite> implements. Obscura DP calls it with two settings.
+The upper estimate, used for every guarantee, discretizes the loss pessimistically on a grid of spacing
+$10^{-4}$ with the "connect the dots" construction <cite>doroshenko2022</cite>, and errs on the high side. The
+lower estimate, a check, discretizes optimistically on a grid of spacing
+$\min\bigl(10^{-4}, \max(2\cdot 10^{-6},\, 0.05/T)\bigr)$, refined as runs get longer, and errs on the low side.
+The truth lies between the two.</p>
+<p class="src"><code>src/obscuradp/accounting/accountants.py</code> (<code>_pld_single</code>, <code>_interval</code>, <code>DISCRETIZATION</code>)</p>
+
+<h3 id="s4-4">Rényi differential privacy as a cross-check</h3>
+<div class="env definition" data-kind="Definition" data-title="Rényi differential privacy" id="def-rdp">
+<p>The <em>Rényi divergence</em> of order $\alpha > 1$ is
+$D_\alpha(P \,\Vert\, Q) = \frac{1}{\alpha - 1} \ln \mathbb{E}_{o \sim Q}\bigl[(P(o)/Q(o))^{\alpha}\bigr]$. A
+mechanism has the <em>RDP curve</em> $\varepsilon(\alpha)$ if this divergence is at most $\varepsilon(\alpha)$
+for all neighbours <cite>mironov2017</cite>.</p>
+</div>
+<p>Curves of consecutive mechanisms add order by order. For the Gaussian mechanism
+$\varepsilon(\alpha) = \alpha / (2\sigma^2)$; for the subsampled one the curve is computed numerically by
+<code>dp-accounting</code>. A curve becomes a budget by a conversion; the classical one <cite>mironov2017</cite>
+is</p>
+$$\label{eq-rdpconv}\varepsilon \;=\; \min_{\alpha}\Bigl(\varepsilon(\alpha) + \frac{\ln(1/\delta)}{\alpha - 1}\Bigr),$$
+<p class="noindent">and the library uses the slightly tighter conversion built into <code>dp-accounting</code>
+<cite>canonne2020</cite>. RDP is always an upper limit and looser than PLD. The library runs it as an
+independent second opinion and requires the three figures to be consistent before it reports anything (Table
+<a href="#tab-crosscheck"></a>). For the long calibrated runs the library plans, the RDP limit was measured at
+1.08 to 1.24 times the PLD estimate. For short runs with strong subsampling RDP is legitimately much looser
+(1.88 times at 60 steps, $q = 0.01$, $\sigma = 1$), so the last rule only warns.</p>
+<div class="table keep" id="tab-crosscheck">
+<p class="caption">Consistency rules between the three estimates of a budget.</p>
+<table>
+  <thead><tr><th>Rule</th><th>Checked as</th><th>On failure</th></tr></thead>
+  <tbody>
+    <tr><td>PLD lower estimate $\le$ PLD upper estimate</td><td>$\varepsilon_{\text{low}} \le \varepsilon_{\text{up}} + 10^{-6}$</td><td>run stops</td></tr>
+    <tr><td>PLD lower estimate $\le$ RDP limit</td><td>$\varepsilon_{\text{low}} \le \varepsilon_{\text{RDP}} + 10^{-6}$</td><td>run stops</td></tr>
+    <tr><td>The PLD grid is fine enough</td><td>$\varepsilon_{\text{up}} - \varepsilon_{\text{low}} \le 0.10\,\varepsilon_{\text{up}} + 0.02$</td><td>run stops</td></tr>
+    <tr><td>RDP is not unusually loose</td><td>$\varepsilon_{\text{RDP}} \le 1.35\,\varepsilon_{\text{up}} + 0.05$</td><td>warning only</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="env remark" data-kind="Remark" id="rem-band">
+<p>Decision record 0002 says that the RDP accountant "must fall inside an expected band above" PLD. The code
+enforces the first three rules of Table <a href="#tab-crosscheck"></a> and only warns on the band. This report
+describes the code; the difference has been reported to the maintainers and is listed in Section
+<a href="#s10"></a>.</p>
+</div>
+<p class="src"><code>src/obscuradp/accounting/crosscheck.py</code>, <code>docs/adr/0002-privacy-unit-and-budget.md</code> (item 6)</p>
+
+<h3 id="s4-5">Calibrating the noise to a target budget</h3>
+<p>The user states a total budget $\varepsilon^\star$. Calibration finds the smallest noise multiplier whose
+whole run fits, with $\varepsilon_{\text{PLD}}(\sigma)$ the upper estimate for
+<code>SubsampledGaussianEvent</code>$(\sigma, q, T)$ at $\delta$:</p>
+$$\label{eq-calib}\sigma^\star \;=\; \min\bigl\{\sigma : \varepsilon_{\text{PLD}}(\sigma;\, q, T, \delta) \le \varepsilon^\star\bigr\}.$$
+<p>The search is a geometric bisection, since the budget falls as the noise grows. It proceeds in three
+steps.</p>
+<ol>
+  <li>Bracket with the cheap RDP limit: start from $[0.05, 1]$ and double the upper end until RDP accepts it
+    (refuse above $10^4$). Bisect on $\sqrt{\text{low}\cdot\text{high}}$ until the ends are within a factor
+    $1 + 10^{-3}$.</li>
+  <li>RDP needs a little more noise than PLD, so its answer is a starting point from above. Confirm it with PLD
+    (walk up by 1% if PLD refuses, which is not expected), walk down by factors of 0.9 until PLD refuses, and
+    bisect again to a factor $1 + 10^{-3}$.</li>
+  <li>Return the upper end, which is always the side that fits. The chosen accountant, run on exactly the
+    returned event, reports at most $\varepsilon^\star$, so the result is certified.</li>
+</ol>
+<p>In the local plan each participant is calibrated separately with its own $q_k$ and $T_k$, so small
+participants get more noise: on the stroke table at a total budget of 1 the multiplier ranged from 3.5 for the
+largest participant to 28.9 for the smallest, and on the loan table it was 6.8 for everyone.</p>
+<p class="src"><code>src/obscuradp/accounting/calibrate.py</code> (<code>_calibrate</code>), <code>docs/GATE_PHASE2.md</code></p>
+
+<h3 id="s4-6">What an honest total budget costs</h3>
+<p>Table <a href="#tab-sigma"></a> shows the noise multiplier needed when the budget covers the whole run (20
+rounds, 3 local passes, $B = 32$, $\delta = 10^{-5}$). For comparison, the earlier research runs labelled
+"$\varepsilon = 9$" used multipliers between about 0.50 and 0.78: a correct total budget of 1 needs 4 to 20
+times more noise.</p>
+<div class="table keep" id="tab-sigma">
+<p class="caption">Noise multiplier $\sigma$ for a total budget, as PLD / RDP. Computed with
+<code>dp-accounting</code> 0.6.0; the library reproduces every PLD cell in <code>tests/test_accounting.py</code>.
+The values of $q$ and $T$ follow from <a href="#eq-steps"></a>. PLD saves about 7% to 9% of the noise
+against RDP.</p>
+<table>
+  <thead><tr><th>Participant</th><th class="r">$q$</th><th class="r">$T$</th><th class="r">$\varepsilon = 0.5$</th><th class="r">$\varepsilon = 1$</th><th class="r">$\varepsilon = 2$</th><th class="r">$\varepsilon = 4$</th><th class="r">$\varepsilon = 8$</th></tr></thead>
+  <tbody>
+    <tr><td>Stroke, 220 rows</td><td class="r">0.1455</td><td class="r">420</td><td class="r">21.05 / 22.98</td><td class="r">11.22 / 12.17</td><td class="r">6.05 / 6.53</td><td class="r">3.36 / 3.59</td><td class="r">1.96 / 2.08</td></tr>
+    <tr><td>Stroke, 393 rows</td><td class="r">0.0814</td><td class="r">740</td><td class="r">15.65 / 17.07</td><td class="r">8.35 / 9.06</td><td class="r">4.53 / 4.88</td><td class="r">2.54 / 2.72</td><td class="r">1.53 / 1.62</td></tr>
+    <tr><td>Stroke, 2,482 rows</td><td class="r">0.0129</td><td class="r">4,660</td><td class="r">6.26 / 6.82</td><td class="r">3.38 / 3.66</td><td class="r">1.91 / 2.04</td><td class="r">1.18 / 1.25</td><td class="r">0.83 / 0.87</td></tr>
+    <tr><td>Loan, 683 rows</td><td class="r">0.0469</td><td class="r">1,300</td><td class="r">11.94 / 13.04</td><td class="r">6.39 / 6.93</td><td class="r">3.49 / 3.75</td><td class="r">1.99 / 2.12</td><td class="r">1.24 / 1.31</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Two consequences shape the rest of the design. At a fixed budget, changing the batch size or the number of
+local steps moves the total injected noise very little. The levers that do help are smaller models, starting
+from a public model, and pooling the noise across participants (Section <a href="#s5-2"></a>).</p>
+<p class="src"><code>docs/KPI_MAPPING.md</code> (reference table 1)</p>
+
+<!-- ================================================================== 5 -->
+<h2 id="s5">Where the noise is added</h2>
+<p>The plans differ in where the noise enters: locally, in slices shared among up to $N - t$ honest
+participants, as whole-number noise, at the level of whole participants, or at a trusted server. Each rests on
+different assumptions.</p>
+
+<h3 id="s5-1">Local noise: <code>LocalDPSGD</code></h3>
+<p>Every participant runs the DP-SGD of Section <a href="#s3"></a> on its own rows and adds all the noise they
+need. What leaves its machine is already protected at record level, whoever receives it: the server, the other
+participants, anyone who later sees a model. Each participant may have its own budget, and the report lists
+every participant's spend and the maximum. The weakness of the plan is cost: with $N$ participants the noise
+is paid $N$ times, and small participants need large multipliers (Table <a href="#tab-sigma"></a>). It is the
+default plan (decision record 0005) because its guarantee depends on nothing beyond the participant
+itself.</p>
+<p class="src"><code>src/obscuradp/plan.py</code> (<code>LocalDPSGD</code>), <code>docs/adr/0005-default-plan.md</code></p>
+
+<h3 id="s5-2">Shared noise: <code>DistributedDPSGD(t)</code></h3>
+<p>Here each participant adds only a <em>slice</em> of the noise, and the slices add up to the full noise inside
+the secure sum, where nobody can look at a single message. Every round is one step. With $N$ participants, of
+which at most $t$ pool what they know with the server and at most $d$ are missing, the slices of the remaining
+$N - t - d$ participants must make up the full noise on their own, so each slice has standard deviation</p>
+$$\label{eq-tau}\tau \;=\; \frac{\sigma C}{\sqrt{N - t - d}}.$$
+<p>One round proceeds as follows.</p>
+<ol>
+  <li>Every row of every participant joins the round independently with probability $q = \min(1, B/n)$, where
+    $n = \sum_k n_k$.</li>
+  <li>Participant $k$ clips the gradient of each drawn row at the shared model and adds them up to $S_k$. Each
+    number of $S_k$ is limited to $[-A, A]$ before the noise, with $A$ from public numbers (below). Limiting
+    each number can only bring two sums closer together, so one row still moves $S_k$ by at most $C$.</li>
+  <li>It adds its slice $Z_k \sim \mathcal{N}(0, \tau^2 I_m)$, rounds $S_k + Z_k$ to a grid (Section
+    <a href="#s6-5"></a>), and sends it through the secure sum.</li>
+  <li>The server opens $\sum_k (S_k + Z_k)$, divides by the fixed number $q n$, and takes one optimizer
+    step.</li>
+</ol>
+<div class="env plain" data-kind="Proposition" data-title="protection of the opened sum" id="prop-shared">
+<p>Suppose at most $t$ participants collude with the server and the rounding of step 3 is ignored. Then each
+round is, for every record, a Poisson-subsampled Gaussian mechanism with sampling rate $q$ and noise multiplier
+at least $\sigma$, and charging <code>SubsampledGaussianEvent</code>$(\sigma, q, 1)$ per round to every
+participant accounts for it.</p>
+</div>
+<div class="proof"><p>Take the worst case the plan allows: $t$ participants give their own messages, and
+therefore their slices, to the server. Everything the group can compute then comes from the sum over the
+others,</p>
+$$\label{eq-Y}Y \;=\; \sum_{k\ \text{honest}} (S_k + Z_k).$$
+<p>A sum opens only when all $N$ messages are present, so at least $N - t$ slices are in $Y$ and its noise has
+standard deviation at least</p>
+$$\tau\sqrt{N - t} \;=\; \sigma C \sqrt{\frac{N - t}{N - t - d}} \;\ge\; \sigma C. \notag$$
+<p>One row moves $Y$ by at most $C$ (step 2). Rows are drawn independently with probability $q$, once per
+round. Hence $Y$ is the subsampled Gaussian mechanism with multiplier at least $\sigma$, and the group's view
+is post-processing of it (Proposition <a href="#prop-post"></a>).</p></div><!--/proof-->
+<div class="env plain" data-kind="Proposition" data-title="more colluders than assumed" id="prop-colluders">
+<p>If $t'$ participants collude, the multiplier that protects a record is</p>
+$$\label{eq-colluders}\sigma_{t'} \;=\; \sigma\,\sqrt{\frac{N - t'}{N - t - d}}.$$
+</div>
+<div class="proof"><p>As in the proof of Proposition <a href="#prop-shared"></a>, with $N - t'$ slices of
+standard deviation $\tau$ left in $Y$: $\tau\sqrt{N - t'} = \sigma_{t'} C$.</p></div><!--/proof-->
+<p>The report prints the budget for every $t'$ from 0 to $N - 1$, recomputing the stored events with
+$\sigma_{t'}$ in place of $\sigma$. A participant on its own counts as one colluder, because it knows its own
+slice and can subtract it. With $t = 0$ the stated budget therefore holds against the server and outside
+observers, and the row $t' = 1$ holds against any single participant. In this version $d$ buys nothing: the
+secure sum cannot open with a message missing, so $d > 0$ only makes every slice larger.</p>
+<p>As a worked example, take $N = 5$ and $t = 1$, $d = 0$. Each slice is $\tau = \sigma C / 2$. All five slices
+together have standard deviation $\sigma C \sqrt{5}/2 \approx 1.12\,\sigma C$, so the shared plan adds about a
+tenth more noise than a fully trusted server would, and the server never sees a message with less than that
+total.</p>
+<p>The limit before the noise is set as follows. No number of a sum of $j$ clipped gradients exceeds $jC$. The
+number of drawn rows is random; for the largest table, of $n_{\max}$ rows, the library uses</p>
+$$\label{eq-A}A \;=\; C \cdot \min\Bigl(n_{\max},\; q n_{\max} + 10\sqrt{q n_{\max}(1 - q)} + 10\Bigr),$$
+<p class="noindent">which the sum exceeds only with a probability far below $10^{-15}$ (a public
+<code>sum_bound</code> can replace it). After the noise nothing is cut off, because cutting another
+participant's number would remove part of its slice and leave a record with less noise than the budget
+assumes. Numbers wrap around modulo $2^\kappa$ instead, which is harmless (Lemma <a href="#lem-wrap"></a>).</p>
+<div class="env remark" data-kind="Remark" data-title="why a failed round is still charged" id="rem-failed">
+<p>Every pair of participants shares a secret mask (Section <a href="#s6"></a>). If a missing participant is one
+of the colluders, the group knows all masks it shares with the others, removes them from the messages that did
+arrive, and the remaining masks cancel among the honest participants: the group reads $Y$ although the
+protocol opened no sum. A test carries this attack out with real keys. The rule is therefore that whoever
+sent a message is charged for the round, opened or not. A run with dropouts ends with fewer model updates and
+is never over budget.</p>
+</div>
+<p class="src"><code>docs/SHARED_NOISE.md</code>, <code>src/obscuradp/mechanisms/shared_noise.py</code>, <code>src/obscuradp/client/trainer.py</code> (<code>private_sum_step</code>), <code>src/obscuradp/report.py</code> (<code>collusion_table</code>)</p>
+
+<h3 id="s5-3">The argued step: rounding before the secure sum</h3>
+<p>Each participant rounds its noisy numbers to a grid before the secure sum, at random and right on average,
+with grid step $\gamma = \tau/4$. Proposition <a href="#prop-shared"></a> was proven for unrounded numbers. The
+question is whether what the group sees is still computed from $Y$ alone.</p>
+<div class="env plain" data-kind="Claim" data-title="argued, not machine-proven" id="claim-rounding">
+<p>With grid step $\gamma = \tau / 4$, the group's view of the rounded messages equals, up to a difference far
+below $\delta$ summed over coordinates and rounds, something computed from $Y$ alone; the budget of Proposition
+<a href="#prop-shared"></a> is therefore unchanged.</p>
+</div>
+<div class="proof" data-sketch><p>Measure in grid steps and look at one coordinate. Randomized rounding of a
+number $x$ picks the whole number $j$ with probability $\Lambda(x - j)$, where $\Lambda(u) = \max(0,\, 1 - |u|)$
+is a hat of width 2. If $x = a + Z$ with $Z \sim \mathcal{N}(0, \tau^2)$, the rounded value has the
+probabilities of the smooth curve $\varphi_\tau * \Lambda$ (the Gaussian density blended with the hat), read off
+at the whole numbers:</p>
+$$\label{eq-round}\Pr[\operatorname{round}(a + Z) = j] \;=\; (\varphi_\tau * \Lambda)(j - a).$$
+<p>The sum of $h$ such independent whole numbers has, up to a tiny error, the probabilities of
+$\varphi_{\tau\sqrt{h}} * \Lambda^{*h}$ read off at the whole numbers. That is exactly what one obtains from the
+true noisy sum by adding $h - 1$ small noises that depend on no data and rounding once. The error comes from
+the curves not being perfectly smooth at the scale of the grid. In frequency terms the Gaussian part of each
+curve is $e^{-2\pi^2\tau^2\xi^2}$, and every error term contains two such factors whose frequencies differ by
+at least 1. Since $\xi_1^2 + \xi_2^2 \ge \tfrac{1}{2}(\xi_1 - \xi_2)^2 \ge \tfrac12$, their product is at
+most</p>
+$$\label{eq-alias}e^{-\pi^2 \tau^2} \;=\; e^{-16\pi^2} \;\approx\; e^{-158} \;\approx\; 10^{-69} \qquad (\tau = 4 \text{ grid steps}).$$
+<p>So in every coordinate the group's view equals, up to a difference of that order, something computed from
+$Y$ alone, and the differences summed over coordinates and rounds stay far below $\delta$.</p></div><!--/proof-->
+<div class="env remark" data-kind="Remark" data-title="status of the rounding claim" id="rem-status">
+<p>The claim is argued, not machine-proven. Its support consists of the argument above; an exact
+one-dimensional computation in <code>tests/test_shared_noise.py</code> that finds the two distributions equal
+to below $10^{-10}$ at the planned grid, for several group sizes and clean values, while a coarse grid (step of
+two slice widths) shows a difference above $10^{-3}$, so the check can fail; and a refusal of any other grid in
+this plan. What is missing is a proof the tests can run for all dimensions at once, and a treatment of
+floating-point effects in the noise itself. Every report of this path says so. One planning claim was
+corrected along the way: the sum of separately rounded messages is <em>not</em> distributed like one rounding of
+the plain sum (they differ by about $10^{-3}$ in total variation); it is distributed like one rounding of the
+sum plus small independent noise, which is just as good for privacy. The whole-number path of Section
+<a href="#s5-4"></a> does not have this step.</p>
+</div>
+<p class="src"><code>docs/SHARED_NOISE.md</code> (the step that is argued), <code>src/obscuradp/compression/grid.py</code> (<code>STEPS_PER_SHARE = 4</code>)</p>
+
+<h3 id="s5-4">Whole-number noise: <code>DistributedDPSGD(noise="skellam")</code></h3>
+<p>This path turns the order around so that nothing has to be argued. Every row takes part in every round
+($q = 1$), and a round has three steps.</p>
+<ol>
+  <li>Each row's clipped gradient is scaled to a grid of $c$ points per clipping norm and rounded on its own, at
+    random and right on average.</li>
+  <li>The squared length of the rounded row is computed in whole-number arithmetic and compared with a fixed
+    whole number $\Delta_2^2$. A row above it is rounded again; after 16 tries it is rounded towards zero,
+    which cannot lengthen it; a row that is still too long counts for nothing. So no row can move the sum by
+    more than $\Delta_2$, whatever floating-point arithmetic did before.</li>
+  <li>The rounded rows are added, each number is limited to a public range, and the participant adds a slice
+    of Skellam noise with variance $\mu/(N - t - d)$.</li>
+</ol>
+<p>Skellam noise is the difference of two independent Poisson counts with mean $\mu/2$ each. It has mean 0 and
+variance $\mu$, lives on the whole numbers, and the sum of independent Skellam noises is again Skellam with
+the variances added. The honest slices therefore add up to Skellam noise of variance at least $\mu$, exactly.</p>
+<p>For a model with $m$ numbers and a vector of length at most $c$, randomized rounding gives a squared length
+of at most</p>
+$$\label{eq-delta2}\Delta_2^2 \;=\; \Bigl\lfloor \min\Bigl((c + \sqrt{m})^2,\;\; c^2 + \frac{m}{4} + \sqrt{2\ln(1/\beta)}\,\bigl(c + \tfrac{\sqrt{m}}{2}\bigr)\Bigr)\Bigr\rfloor, \qquad \beta = e^{-1/2},$$
+<p class="noindent">always (first term) or with probability at least $1 - \beta$ (second term)
+<cite>kairouz2021</cite>. With $\beta = e^{-1/2}$ the factor $\sqrt{2\ln(1/\beta)}$ equals 1. The formula only
+decides how often a row has to be rounded again; the guarantee comes from the exact check of step 2. The
+library chooses the coarsest whole-number $c$ with $\Delta_2 \le 1.05\,c$, so rounding lengthens a row by at
+most 5%. The summed absolute size one row can change is $\Delta_1 = \min(\Delta_2^2,\, \sqrt{m}\,\Delta_2)$,
+since $|x| \le x^2$ for whole numbers.</p>
+<div class="env plain" data-kind="Proposition" data-title="Agarwal, Kairouz and Liu, Corollary 3.6" id="prop-skellam">
+<p>For a whole-number vector that one row changes by at most $\Delta_2$ in length and $\Delta_1$ in summed
+absolute size, Skellam noise of variance $\mu$ per number, and every whole-number order $\alpha > 1$
+<cite>agarwal2021</cite>,</p>
+$$\label{eq-skellam}\varepsilon(\alpha) \;\le\; \frac{\alpha\,\Delta_2^2}{2\mu} \;+\; \min\Bigl(\frac{(2\alpha - 1)\Delta_2^2 + 6\Delta_1}{4\mu^2},\;\; \frac{3\Delta_1}{2\mu}\Bigr).$$
+</div>
+<p>The first part is the RDP curve of Gaussian noise of the same variance; the second is the price of whole
+numbers and fades as the noise grows. Rounds add by adding curves (evaluated at the whole-number orders 2 to
+128, then sparser up to 1024), and the curve becomes a budget with the <code>dp-accounting</code> conversion.
+Calibration searches the multiplier $\sigma = \sqrt{\mu}/\Delta_2$ as in Section <a href="#s4-5"></a>, with RDP
+as the only method, since only that one is proven for this noise.</p>
+<p>The tests check that bound <a href="#eq-skellam"></a> is never below the exact value computed from the
+Skellam probabilities (42 pairs of noise level and shift at seven orders, and 200 many-dimensional cases) and is
+within 1% of exact for ample noise; that a formula made 10% too small breaks 23 tests; and that no rounded row
+ever exceeds $\Delta_2$, over random sizes and rows up to 50 times too long. The path costs about 14% more
+noise than Gaussian noise at the same budget (about 8% because only RDP is proven here, 5% from rounding),
+every row in every round, and larger messages (18 to 22 bits per number). The Poisson sampler is numpy's, not a
+certified exact sampler, and the reports say so.</p>
+<p class="src"><code>src/obscuradp/mechanisms/skellam.py</code>, <code>src/obscuradp/accounting/skellam.py</code>, <code>src/obscuradp/accounting/calibrate.py</code> (<code>calibrate_skellam</code>), <code>docs/SHARED_NOISE.md</code></p>
+
+<h3 id="s5-5">Whole-participant protection: <code>ClientLevelDP</code></h3>
+<p>Here the unit is one whole participant, with all of its rows. In each round participant $k$ takes part with
+probability $q$, decided by its own secret coin. If it takes part, it trains on its rows without noise from
+$\theta^{(r)}$, obtains the change $\Delta_k$, and shortens it with a public weight
+$w_k = n_k / \max_j n_j \le 1$:</p>
+$$\label{eq-client}\bar\Delta_k \;=\; \Delta_k \cdot w_k \cdot \min\Bigl(1,\; \frac{C(1-\nu)}{\lVert \Delta_k \rVert_2}\Bigr), \qquad \lVert \bar\Delta_k \rVert_2 \le C.$$
+<p>Noise of standard deviation $\sigma C$ is added to $\sum_k \bar\Delta_k$, either in slices through the secure
+sum (every participant sends a message every round, its change or nothing, so that nobody learns who took part)
+or by a trusted server. The model moves by the total divided by $q \sum_j w_j$. The ledger charges
+<code>SubsampledGaussianEvent</code>$(\sigma, q, 1)$ per round, calibrated over $R$ rounds. With few
+participants the noise that hides one of them swamps the signal: with five participants the model was no
+better than guessing at a budget of 1, and the library warns below 1,000 participants.</p>
+<p class="src"><code>src/obscuradp/plan.py</code> (<code>ClientLevelDP</code>), <code>src/obscuradp/client/trainer.py</code> (<code>clipped_model_change</code>), <code>docs/PHASE3_RESULTS.md</code></p>
+
+<h3 id="s5-6">The trusted-server baseline, and a summary</h3>
+<p><code>CentralDPSGD</code> uses the round of Section <a href="#s5-2"></a>, except that participants send $S_k$
+without noise and the server adds $\mathcal{N}(0, \sigma^2 C^2 I_m)$ once. It needs the least noise of any
+method and serves as an upper limit for comparisons, but the server sees clean sums, so records are not
+protected from it at all. It runs only with <code>allow_unsafe=True</code>, and its report carries the flag.
+Table <a href="#tab-placements"></a> sets the plans side by side.</p>
+<div class="table keep" id="tab-placements">
+<p class="caption">The noise placements side by side.</p>
+<table>
+  <thead><tr><th style="width:20%">Plan</th><th>Noise in one message</th><th>Noise in what is opened</th><th>Charged per round</th><th style="width:25%">Must be trusted</th></tr></thead>
+  <tbody>
+    <tr><td><code>LocalDPSGD</code></td><td>$\sigma_k C$ per step (full)</td><td>full, per participant</td><td>$(\sigma_k, q_k, \lceil E/q_k\rceil)$</td><td>nothing beyond the participant</td></tr>
+    <tr><td><code>DistributedDPSGD</code></td><td>$\sigma C/\sqrt{N-t-d}$</td><td>$\ge \sigma C$ if at most $t$ collude</td><td>$(\sigma, q, 1)$</td><td>secure sum, unchanged keys, at most $t$ colluders, rounding step</td></tr>
+    <tr><td>the same, Skellam</td><td>variance $\mu/(N-t-d)$</td><td>variance $\ge \mu$</td><td>Skellam $(\mu, \Delta_2, \Delta_1, 1)$</td><td>as above, without the rounding step</td></tr>
+    <tr><td><code>ClientLevelDP</code></td><td>$\sigma C/\sqrt{N-t-d}$</td><td>$\ge \sigma C$</td><td>$(\sigma, q, 1)$, unit: participant</td><td>as for shared noise; thousands of participants</td></tr>
+    <tr><td><code>CentralDPSGD</code></td><td>none</td><td>$\sigma C$ added by the server</td><td>$(\sigma, q, 1)$</td><td>the server, completely</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="src"><code>README.md</code> (three ways to add the noise), <code>docs/THREAT_MODEL.md</code> (planned modes)</p>
+
+<!-- ================================================================== 6 -->
+<h2 id="s6">The secure sum</h2>
+<p>The default secure sum is pairwise masking over whole numbers in the style of Bonawitz et al.
+<cite>bonawitz2017</cite>: every message looks random, and the masks cancel exactly in the sum.</p>
+
+<h3 id="s6-1">Pairwise masks</h3>
+<p>Every pair of participants $i, j$ agrees on a secret that the server never sees, and from it both derive the
+same long stream of random numbers, a <em>mask</em>. One of the two adds the mask to its update, the other
+subtracts it. The building blocks come from the <code>cryptography</code> package. For key agreement, each
+participant publishes a 32-byte X25519 public key <cite>bernstein2006</cite>, and participants $i$ and $j$
+compute the same shared secret $s_{ij}$ from their own private key and the other's public key. The key is
+derived as $K_{ij} = \mathrm{HKDF\text{-}SHA256}(s_{ij})$ <cite>rfc5869</cite>, 32 bytes, with the context string
+<code>obscuradp pairwise masking v1|</code> followed by the two names in sorted order. For sum number $s$ (the
+round, or a retry of it), the ChaCha20 key stream <cite>rfc8439</cite> under key $K_{ij}$ and a nonce made of
+the block counter 0 and $s$ as a 96-bit number, read as 64-bit words and reduced modulo $2^\kappa$, gives the
+mask $M^{(s)}_{ij} \in \mathbb{Z}_{2^\kappa}^{\,m}$.</p>
+<p>Write $i \prec j$ when the name of $i$ comes first alphabetically. Participant $i$ holds a vector of whole
+numbers $x_i \in \mathbb{Z}_{2^\kappa}^{\,m}$ and sends</p>
+$$\label{eq-mask}y_i \;=\; x_i \;+\; \sum_{j:\ i \prec j} M^{(s)}_{ij} \;-\; \sum_{j:\ j \prec i} M^{(s)}_{ij} \pmod{2^\kappa}.$$
+<p>For three participants $a \prec b \prec c$ the messages are</p>
+$$\label{eq-three}y_a = x_a + M_{ab} + M_{ac}, \qquad y_b = x_b - M_{ab} + M_{bc}, \qquad y_c = x_c - M_{ac} - M_{bc},$$
+<p class="noindent">so each mask appears once with a plus and once with a minus. A sum number is used once:
+masking two different updates with the same masks would reveal their difference, so a second call with the same
+$s$ is refused.</p>
+<p class="src"><code>src/obscuradp/crypto/pairwise_masking.py</code> (<code>_mask</code>, <code>MaskingClient.protect</code>)</p>
+
+<h3 id="s6-2">Why the masks cancel</h3>
+<div class="env plain" data-kind="Proposition" data-title="exact sum" id="prop-cancel">
+<p>The server's sum of all $N$ messages modulo $2^\kappa$ equals $\sum_i x_i \pmod{2^\kappa}$.</p>
+</div>
+<div class="proof"><p>Every unordered pair $\{i, j\}$ with $i \prec j$ contributes $+M_{ij}$ through $y_i$ and
+$-M_{ij}$ through $y_j$, so</p>
+$$\label{eq-cancel}\sum_{i=1}^{N} y_i \;=\; \sum_{i} x_i + \sum_{i \prec j}\bigl(M_{ij} - M_{ij}\bigr) \;=\; \sum_i x_i \pmod{2^\kappa}.$$
+<p>The arithmetic is exact: whole numbers modulo $2^\kappa$, computed in unsigned 64-bit integers, which wrap
+modulo $2^{64}$, a multiple of $2^\kappa$.</p></div><!--/proof-->
+<p>To read the true sum, the range must be chosen so that it does not wrap (Sections <a href="#s6-4"></a> and
+<a href="#s6-5"></a>).</p>
+
+<h3 id="s6-3">What a single message reveals</h3>
+<div class="env plain" data-kind="Proposition" data-title="hiding" id="prop-hiding">
+<p>Let $H$ be the participants that do not work with the server, with $|H| \ge 2$. If the masks were truly
+uniform, the messages of $H$, after removing the masks the server's helpers know, would be uniformly distributed
+among all vectors whose sum is $\sum_{i \in H} x_i$.</p>
+</div>
+<div class="proof" data-sketch><p>The masks shared inside $H$ are unknown to the server and its helpers. Fix one
+$i_0 \in H$. Each other $i \in H$ has a mask $M_{i_0 i}$ that appears only in $y_i$ and $y_{i_0}$; it makes
+$y_i$ uniform and independent of the rest, and $y_{i_0}$ is then fixed by the sum.</p></div><!--/proof-->
+<p>Since the masks come from ChaCha20 under keys from X25519, the real statement is computational: no efficient
+observer can tell the messages from such uniform ones. This is the standard argument for masking-based secure
+aggregation <cite>bonawitz2017</cite>, and the repository states its consequences. The server learns only the
+sum, against the server together with up to $N - 2$ participants. With two participants each can work out the
+other's update from the sum, as with any sum of two. The server must pass the public keys on unchanged; keys
+are not authenticated in this version, so a server that swaps keys could read single messages. In the local
+plan that exposes a fully noised update; in the shared plan it exposes a message with only one slice, and the
+stated budget no longer holds. Finally, the secure sum adds no privacy budget of its own: what the sum reveals
+about a record is limited only by the noise the participants added.</p>
+<p class="src"><code>docs/THREAT_MODEL.md</code> (pairwise-masking backend), <code>src/obscuradp/crypto/pairwise_masking.py</code> (module docstring)</p>
+
+<h3 id="s6-4">Quantization for the local plan, and its error</h3>
+<p>A secure sum adds whole numbers. In the local plan the <em>quantizer</em> maps each value of a weighted change
+to one of $2^b$ levels. With value range $V$ and $L = 2^b - 1$,</p>
+$$\label{eq-quant}\begin{gathered} \gamma = \frac{2V}{L}, \qquad u = \frac{\operatorname{clip}(x, -V, V) + V}{\gamma} \in [0, L], \\ Q(x) = \lfloor u \rfloor + \xi, \qquad \xi \sim \mathrm{Bernoulli}\bigl(u - \lfloor u \rfloor\bigr). \end{gathered}$$
+<p>The server turns the sum of $N$ quantized vectors back into values with</p>
+$$\label{eq-dequant}\widehat{\textstyle\sum_k x_k} \;=\; \gamma \sum_{k=1}^{N} Q(x_k) \;-\; N V.$$
+<div class="env plain" data-kind="Lemma" data-title="quantization error" id="lem-quant">
+<p>For values with $|x_k| \le V$ the estimate <a href="#eq-dequant"></a> is unbiased, and its error has variance
+at most $N\gamma^2/4$ in each coordinate.</p>
+</div>
+<div class="proof"><p>For $|x| \le V$ there is no clipping and $\mathbb{E}[Q(x)] = \lfloor u \rfloor + (u -
+\lfloor u \rfloor) = u$, so $\gamma\,\mathbb{E}[Q(x)] - V = x$ and the sum of $N$ such terms is unbiased. The
+rounding error of one value is $\gamma(\xi - f)$ with fractional part $f = u - \lfloor u \rfloor$; it is below
+$\gamma$ in size and has variance $\gamma^2 f(1-f) \le \gamma^2/4$. The participants round independently, so
+the variances add.</p></div><!--/proof-->
+<p>With the defaults $b = 12$, $V = 1$ and $N = 5$: $\gamma = 2/4095 \approx 4.9\cdot 10^{-4}$ and a standard
+deviation of at most about $5.5\cdot 10^{-4}$. Values outside $[-V, V]$ are cut off and bias the result; the run
+reports the share of cut-off values. These error bounds follow directly from <a href="#eq-quant"></a>; they are
+not stated in the repository.</p>
+<div class="env plain" data-kind="Lemma" data-title="no overflow" id="lem-overflow">
+<p>The wire width $\kappa = b + \lceil \log_2 N \rceil$ holds the sum of $N$ quantized values without
+wrapping.</p>
+</div>
+<div class="proof"><p>The sum of $N$ values below $2^b$ is at most $N(2^b - 1) \lt 2^{b + \lceil \log_2 N
+\rceil} = 2^\kappa$.</p></div><!--/proof-->
+<p>In the local plan every message already carries all of its noise, so cutting off and rounding are
+post-processing and cannot weaken the guarantee (Proposition <a href="#prop-post"></a>). That is not true when
+the noise is shared, which is why the shared plans use a different grid.</p>
+<p class="src"><code>src/obscuradp/compression/quantize.py</code> (<code>Quantizer</code>, <code>sum_bits</code>), <code>src/obscuradp/crypto/pairwise_masking.py</code> (<code>PairwiseMasking</code>: $b = 12$, $V = 1$)</p>
+
+<h3 id="s6-5">The grid for shared noise</h3>
+<p>In the shared plan a value is never cut off after the noise. The grid is planned from public numbers: step
+$\gamma = \tau / 4$ (a quarter of a slice's standard deviation), and a range that covers the limit $A$ of
+<a href="#eq-A"></a> plus ten slice standard deviations:</p>
+$$\label{eq-grid}b \;=\; \max\Bigl(2,\; \Bigl\lceil \log_2 \frac{A + 10\,\tau}{\gamma} \Bigr\rceil + 1\Bigr) \le 24, \qquad \kappa = b + \lceil \log_2 N \rceil.$$
+<p>A value is rounded at random to a multiple of $\gamma$ and written modulo $2^\kappa$. The server reads the
+opened sum $u$ as a signed number ($u - 2^\kappa$ if $u \ge 2^{\kappa-1}$) and multiplies by $\gamma$.</p>
+<div class="env plain" data-kind="Lemma" data-title="wrapping is harmless" id="lem-wrap">
+<p>$\bigl(\sum_i (a_i \bmod 2^\kappa)\bigr) \bmod 2^\kappa = \bigl(\sum_i a_i\bigr) \bmod 2^\kappa$; hence
+everything the server sees is computed from the true sum of the rounded values.</p>
+</div>
+<div class="proof"><p>Each $a_i \bmod 2^\kappa$ differs from $a_i$ by a multiple of $2^\kappa$, so the two sums
+differ by a multiple of $2^\kappa$.</p></div><!--/proof-->
+<p>A sum that wrapped would therefore only hurt accuracy, and the range makes that practically impossible. For
+Skellam noise the step is fixed by the whole-number grid ($C/c$), and only the number of bits is planned, from
+the integer bound plus ten slice standard deviations.</p>
+<p class="src"><code>src/obscuradp/compression/grid.py</code> (<code>SumGrid</code>, <code>plan_sum_grid</code>, <code>plan_integer_grid</code>)</p>
+
+<h3 id="s6-6">Missing participants</h3>
+<p>The aggregator needs one message from every participant. If one is missing, or one comes from an unknown
+sender, the sum cannot be opened (<code>MissingParticipants</code>) and the round fails. It is repeated with a
+new sum number, so masks are never reused, and the next attempt draws fresh rows, fresh noise and fresh masks.
+In the shared and whole-participant plans everyone who sent a message is still charged (Remark
+<a href="#rem-failed"></a>). Dropout-tolerant secure sums (Flower's SecAgg+) are planned, not built.</p>
+<p class="src"><code>src/obscuradp/crypto/pairwise_masking.py</code> (<code>MaskingAggregator.combine</code>), <code>docs/adr/0003-secure-sum-default.md</code></p>
+
+<h3 id="s6-7">Message sizes</h3>
+<p>A message of $m$ numbers of $\kappa$ bits takes $\lceil m\kappa/8 \rceil$ bytes, against $4m$ bytes for 32-bit
+numbers; the ratio is about $\kappa/32$ (Table <a href="#tab-bits"></a>). Key setup costs each participant 32
+bytes per participant once (160 bytes with five).</p>
+<div class="table keep" id="tab-bits">
+<p class="caption">Wire bits per value and ratio to 32 bits, from Lemma <a href="#lem-overflow"></a>.</p>
+<table>
+  <thead><tr><th>Participants $N$</th><th class="r">$b = 6$</th><th class="r">$b = 8$</th><th class="r">$b = 12$</th><th class="r">$b = 16$</th></tr></thead>
+  <tbody>
+    <tr><td>5</td><td class="r">9 bits, 0.28</td><td class="r">11 bits, 0.34</td><td class="r">15 bits, 0.47</td><td class="r">19 bits, 0.59</td></tr>
+    <tr><td>10</td><td class="r">10 bits, 0.31</td><td class="r">12 bits, 0.38</td><td class="r">16 bits, 0.50</td><td class="r">20 bits, 0.63</td></tr>
+    <tr><td>256</td><td class="r">14 bits, 0.44</td><td class="r">16 bits, 0.50</td><td class="r">20 bits, 0.63</td><td class="r">24 bits, 0.75</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Measured per round with five participants, local noise through the secure sum with 12-bit values took 0.47
+to 0.48 of the 32-bit size; shared ordinary noise 0.38 to 0.41; shared whole-number noise 0.57 to 0.69; and the
+whole-participant plan 0.31 to 0.32. The research-only CKKS encryption backend <cite>cheon2017</cite>, kept
+behind an unsafe flag because publishing decrypted values can expose its key <cite>li2021</cite>, was 17 to 59
+times larger than plain. Over a whole run the shared plans upload more in total (2 to 14 times the local plan),
+because they need 60 to 600 rounds where the local plan needs 20.</p>
+<p class="src"><code>docs/KPI_MAPPING.md</code> (reference table 2), <code>docs/PHASE3_RESULTS.md</code> (messages), <code>src/obscuradp/compression/packing.py</code></p>
+
+<!-- ================================================================== 7 -->
+<h2 id="s7">Attacker advantage</h2>
+<p>This section derives what a budget means for the best possible attacker, explains the 73% figure on the
+website, and describes how the attack tests measure real attacks.</p>
+
+<h3 id="s7-1">The membership game</h3>
+<div class="env definition" data-kind="Definition" data-title="membership advantage" id="def-adv">
+<p>A <em>membership attack</em> tries to tell whether a given record was used in training. The mechanism is run
+either with the record ("in") or without it ("out"); the attacker sees the output and answers "in" or "out". Its
+<em>true-positive rate</em> (TPR) is the probability of answering "in" when the record was in, its
+<em>false-positive rate</em> (FPR) the probability of answering "in" when it was out, and its
+<em>advantage</em> is</p>
+$$\label{eq-adv}\mathrm{Adv} \;=\; \mathrm{TPR} - \mathrm{FPR}.$$
+</div>
+<p>An advantage of 0 means no better than a coin flip; 100% means always right.</p>
+
+<h3 id="s7-2">The hypothesis-testing bound</h3>
+<div class="env plain" data-kind="Proposition" data-title="advantage ceiling" id="prop-ceiling">
+<p>Against an $(\varepsilon, \delta)$-differentially private mechanism, every attacker satisfies</p>
+$$\label{eq-tradeoff}\mathrm{TPR} \;\le\; e^{\varepsilon}\,\mathrm{FPR} + \delta, \qquad 1 - \mathrm{FPR} \;\le\; e^{\varepsilon}\,(1 - \mathrm{TPR}) + \delta,$$
+<p>and therefore</p>
+$$\label{eq-ceiling}\mathrm{Adv} \;\le\; \frac{e^{\varepsilon} - 1 + 2\delta}{e^{\varepsilon} + 1}.$$
+</div>
+<div class="proof"><p>The attacker's rule "answer in when the output falls in $S$" is a set $S$ of outputs. Applying
+<a href="#eq-dp"></a> to $S$ with the record in and out gives the first inequality, and applying it to the
+complement of $S$ in the other direction gives the second; this is the hypothesis-testing view of differential
+privacy <cite>kairouz2015</cite>. The advantage is largest where both bind. Solving the two equalities gives
+$\mathrm{FPR} = (1-\delta)/(e^\varepsilon + 1)$ and
+$\mathrm{TPR} = e^\varepsilon(1-\delta)/(e^\varepsilon + 1) + \delta$, whose difference is the right-hand side
+of <a href="#eq-ceiling"></a>.</p></div><!--/proof-->
+<p>This holds for any mechanism with that budget, and for any attacker however strong. At $\varepsilon = 1$,
+$\delta = 10^{-5}$ it is 46.2%. A guaranteed advantage of at most 5% needs a budget of about 0.10.</p>
+<p class="src"><code>src/obscuradp/accounting/accountants.py</code> (<code>general_advantage_ceiling</code>), <code>docs/AUDIT.md</code> (G8), <code>docs/KPI_MAPPING.md</code> (reference table 3)</p>
+
+<h3 id="s7-3">From advantage to accuracy: the 73% on the website</h3>
+<div class="env plain" data-kind="Corollary" data-title="accuracy and posterior" id="cor-acc">
+<p>If the record is in or out by a fair coin, the attacker's accuracy satisfies</p>
+$$\label{eq-acc}\text{accuracy} \;\le\; \frac{1 + \mathrm{Adv}}{2} \;\le\; \frac{e^{\varepsilon} + \delta}{e^{\varepsilon} + 1}, \qquad\text{and for } \delta = 0:\quad \frac{e^{\varepsilon}}{1 + e^{\varepsilon}}.$$
+<p>For a mechanism with $\delta = 0$ the same number bounds the posterior belief that a specific person is in the
+data, starting from a prior of one half.</p>
+</div>
+<div class="proof"><p>With a fair coin the accuracy is
+$\tfrac12\mathrm{TPR} + \tfrac12(1 - \mathrm{FPR}) = \tfrac12(1 + \mathrm{Adv})$; insert <a href="#eq-ceiling"></a>.
+For the posterior, Bayes' rule gives
+$\Pr[\text{in} \mid o] = \frac{p(o)}{p(o) + p'(o)} \le \frac{e^\varepsilon}{1 + e^\varepsilon}$, since
+$p(o) \le e^\varepsilon p'(o)$ when $\delta = 0$.</p></div><!--/proof-->
+<p>At $\varepsilon = 1$ this is $e/(1 + e) = 73.1\%$. That is the "proven worst case at this setting is 73%" on the
+website, computed by <code>attackerCeiling</code> in <code>website/src/lib/laplace.ts</code>. It is an accuracy (or
+posterior), not a TPR-minus-FPR advantage: the two describe the same worst case on different scales, 73.1%
+accuracy being 46.2% advantage. Likewise the website's goal of "right no more than 52.5% of the time" is the
+accuracy form of a 5% advantage (Table <a href="#tab-ceiling"></a>).</p>
+<div class="table keep" id="tab-ceiling">
+<p class="caption">The general ceiling at $\delta = 10^{-5}$.</p>
+<table>
+  <thead><tr><th>Budget $\varepsilon$</th><th class="r">0.1</th><th class="r">0.5</th><th class="r">1</th><th class="r">2</th><th class="r">4</th><th class="r">8</th></tr></thead>
+  <tbody>
+    <tr><td>Largest advantage, <a href="#eq-ceiling"></a></td><td class="r">5.0%</td><td class="r">24.5%</td><td class="r">46.2%</td><td class="r">76.2%</td><td class="r">96.4%</td><td class="r">99.9%</td></tr>
+    <tr><td>Largest accuracy, <a href="#eq-acc"></a></td><td class="r">52.5%</td><td class="r">62.2%</td><td class="r">73.1%</td><td class="r">88.1%</td><td class="r">98.2%</td><td class="r">99.97%</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="src"><code>website/src/lib/laplace.ts</code> (<code>attackerCeiling</code>), <code>website/src/sections/Impact.astro</code>, <code>docs/KPI_MAPPING.md</code></p>
+
+<h3 id="s7-4">A tighter ceiling for the noise actually added</h3>
+<p>Bound <a href="#eq-ceiling"></a> uses only the two numbers $(\varepsilon, \delta)$. For a specific noise
+mechanism the best possible attacker reaches the total variation distance between the "in" and "out" output
+distributions, which is $\delta$ at $\varepsilon = 0$. The library computes it with the PLD upper estimate,
+$\delta_{\text{PLD}}(0)$, for the exact events of a run; for a single Gaussian release it is
+$2\Phi\bigl(1/(2\sigma)\bigr) - 1$ by <a href="#eq-gauss"></a>. This ceiling is far lower than
+<a href="#eq-ceiling"></a> (Table <a href="#tab-mech-ceiling"></a>). With this noise the ceiling reaches 5% at a
+budget a little below 0.5.</p>
+<div class="table keep" id="tab-mech-ceiling">
+<p class="caption">Largest advantage against DP-SGD calibrated to exactly this budget. At $\varepsilon = 8$ in the
+loan setting, the Phase 0 table gives 56.3% and the Phase 4 run reports give 56.4%.</p>
+<table>
+  <thead><tr><th>Budget $\varepsilon$</th><th class="r">0.5</th><th class="r">1</th><th class="r">2</th><th class="r">4</th><th class="r">8</th></tr></thead>
+  <tbody>
+    <tr><td>Any mechanism, <a href="#eq-ceiling"></a></td><td class="r">24.5%</td><td class="r">46.2%</td><td class="r">76.2%</td><td class="r">96.4%</td><td class="r">99.9%</td></tr>
+    <tr><td>This noise, loan setting (683 rows, 1,300 steps)</td><td class="r">5.6%</td><td class="r">10.6%</td><td class="r">19.5%</td><td class="r">34.6%</td><td class="r">56.3% / 56.4%</td></tr>
+    <tr><td>This noise, stroke default plan (Phase 4 reports)</td><td class="r">5.7%</td><td class="r">10.7%</td><td class="r">19.8%</td><td class="r">35.6%</td><td class="r">59.5%</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="src"><code>src/obscuradp/accounting/accountants.py</code> (<code>attacker_advantage_ceiling</code>), <code>docs/KPI_MAPPING.md</code>, <code>docs/PHASE4_ATTACK_TESTS.md</code></p>
+
+<h3 id="s7-5">The counting demonstration on the website</h3>
+<p>The website's privacy slider releases a count with the Laplace mechanism <cite>dwork2006</cite>. Adding or
+removing one person changes a count by at most 1, and the released value is the true count plus Laplace noise
+of scale $1/\varepsilon$, rounded and cut off at zero (Figure <a href="#fig-laplace"></a>).</p>
+<div class="env plain" data-kind="Proposition" data-title="the slider is $(\varepsilon, 0)$-private" id="prop-laplace">
+<p>Releasing a count $c$ as $c + X$ with $X$ Laplace of scale $1/\varepsilon$, then rounding and cutting off at
+zero, is $(\varepsilon, 0)$-differentially private.</p>
+</div>
+<div class="proof"><p>The density of the release before rounding is $\frac{\varepsilon}{2}e^{-\varepsilon|o - c|}$.
+When $c$ moves by 1, $|o - c|$ changes by at most 1, so the density changes by at most a factor $e^{\varepsilon}$
+at every $o$; integrating over any set $S$ gives <a href="#eq-dp"></a> with $\delta = 0$. Rounding and cutting off
+are post-processing (Proposition <a href="#prop-post"></a>).</p></div><!--/proof-->
+<p>The noise is drawn by inverting the distribution function: with $u$ uniform on $(-\tfrac12, \tfrac12)$ and
+scale $\lambda$,</p>
+$$\label{eq-laplace}X \;=\; -\lambda\, \operatorname{sgn}(u)\, \ln\bigl(1 - 2|u|\bigr).$$
+<p>Because $\delta = 0$ here, the slider's 73% at $\varepsilon = 1$ is exactly the bound of Corollary
+<a href="#cor-acc"></a>.</p>
+<figure id="fig-laplace">
+  <img src="web:Laplace_mechanism.png" style="width: 52%" alt="Two Laplace densities of scale 2, centred at 0 and at 1, overlapping." />
+  <figcaption>Densities of a released value under the Laplace mechanism for two neighbouring inputs, true
+  answers 0 and 1, with scale 2 (that is, $\varepsilon = 1/2$). At every point the two densities differ by at
+  most a factor $e^{1/2}$. Image: Rc4, via Wikimedia Commons, CC0 1.0
+  (https://commons.wikimedia.org/wiki/File:Laplace_mechanism.png); converted to grayscale and scaled.</figcaption>
+</figure>
+<p class="src"><code>website/src/lib/laplace.ts</code> (<code>laplace</code>, <code>releaseCount</code>, <code>attackerCeiling</code>)</p>
+
+<h3 id="s7-6">Measuring real attacks: the one-run audit</h3>
+<p>A guarantee limits every attacker, so an attack run many times gives a lower limit on the true budget: if it
+tells "in" from "out" better than $\varepsilon$ allows, the true budget is larger. The library audits whole
+training runs with the method of Steinke, Nasr and Jagielski <cite>steinke2023</cite>, which trains once, in
+three steps.</p>
+<ol>
+  <li>About a quarter of each participant's real training rows (at most 250) become test records (canaries).
+    Each is kept in or left out by a fair coin. Declared sizes stay fixed.</li>
+  <li>After the run the attacker scores every test record. It guesses only for the surest share (5%, fixed on a
+    pilot before the reported runs): half "in" for the highest scores, half "out" for the lowest. Let $m$ be the
+    number of test records, $r$ the guesses and $v$ the right ones.</li>
+  <li>If the run is $(\varepsilon, \delta)$-private, the right guesses are hardly more than those of $r$ coins
+    that each come up right with probability $p_\varepsilon = e^{\varepsilon}/(e^{\varepsilon}+1)$, and the
+    p-value is</li>
+</ol>
+$$\label{eq-pvalue}p(\varepsilon) \;=\; \min\Bigl(1,\; \Pr\bigl[\mathrm{Bin}(r, p_\varepsilon) \ge v\bigr] \;+\; 2m\,\delta \max_{1 \le i \le v} \frac{\Pr\bigl[v > \mathrm{Bin}(r, p_\varepsilon) \ge v - i\bigr]}{i}\Bigr).$$
+<p>The reported lower limit is the largest $\varepsilon$ with $p(\varepsilon) \lt 0.05$, found by bisection.
+Thirty independent runs are pooled as one procedure in which a record still enters only one run; that pooling
+step is the project's own short argument, checked by brute force in a test, and is not taken from the
+paper.</p>
+<p>For the measured advantage, the test records are split into two fixed halves. The cut-off that looks best on
+one half is applied to the other, and the two results are averaged, so that the figure is not flattered by a
+cut-off fitted to the records it is measured on. A 95% interval comes from resampling whole runs.</p>
+<p>The reach of the test is short. The column "most the test could show" in the memos plays an attacker that is
+exactly as good as the proven ceiling allows: scores from two normal curves separated by
+$2\,\Phi^{-1}\bigl((1 + \mathrm{Adv}_{\max})/2\bigr)$ standard deviations, with the same numbers of records, runs
+and guesses. On tables of this size it reaches only about half of a budget of 1. The audit can therefore catch a
+pipeline whose noise is missing, but it cannot confirm a budget.</p>
+<p class="src"><code>src/obscuradp/audit/bounds.py</code> (<code>one_run_p_value</code>, <code>one_run_epsilon_lower_bound</code>), <code>src/obscuradp/audit/membership.py</code> (<code>measured_advantage</code>, <code>best_case_lower_bound</code>)</p>
+
+<h3 id="s7-7">Two further estimators</h3>
+<p>The first works from error counts, with no assumption. Inequalities <a href="#eq-tradeoff"></a> can be written
+with the false-negative rate $\mathrm{FNR} = 1 - \mathrm{TPR}$ as $\mathrm{FPR} + e^{\varepsilon}\mathrm{FNR} \ge
+1 - \delta$, and the same with the rates exchanged. Upper Clopper-Pearson confidence limits
+$\overline{\mathrm{FPR}}$ and $\overline{\mathrm{FNR}}$, each at confidence $1 - \frac{1-c}{2}$ so that both
+hold together at $c$, give</p>
+$$\label{eq-epslow}\varepsilon \;\ge\; \ln \frac{1 - \delta - \overline{\mathrm{FNR}}}{\overline{\mathrm{FPR}}} \quad\text{(and with the two rates exchanged).}$$
+<p>The second applies when the score is Gaussian in both worlds. Telling $\mathcal{N}(0,1)$ from
+$\mathcal{N}(\theta_s, 1)$ is exactly as hard as attacking Gaussian noise with multiplier $1/\theta_s$. The
+separation is estimated as $\hat\theta_s = (\bar s_1 - \bar s_0)/s_{\text{pooled}}$ with standard error
+$\sqrt{1/n_0 + 1/n_1 + \hat\theta_s^2/(2(n_0 + n_1 - 2))}$ <cite>hedges1985</cite>; the lower confidence limit of
+$\theta_s$, put into <a href="#eq-gauss"></a>, gives a lower limit on $\varepsilon$. This is used by the
+single-step checks that attack the noise itself with a hand-made worst-case record.</p>
+<p class="src"><code>src/obscuradp/audit/bounds.py</code> (<code>epsilon_lower_bound</code>, <code>gaussian_epsilon_lower_bound</code>), <code>src/obscuradp/audit/mechanism.py</code></p>
+
+<!-- ================================================================== 8 -->
+<h2 id="s8">Models and class imbalance</h2>
+<p>This section covers the ready-made models, how tables become numbers, and how a rare outcome is weighted
+without breaking the guarantee.</p>
+
+<h3 id="s8-1">From a table to numbers</h3>
+<p>Each column is encoded from a range declared in advance, never from statistics of the pooled data (finding
+G12). A numeric column with declared range $[\ell, h]$ becomes</p>
+$$\label{eq-encode}x' \;=\; 2\,\frac{\operatorname{clip}(x, \ell, h) - \ell}{h - \ell} - 1 \;\in\; [-1, 1],$$
+<p class="noindent">with missing values set to the middle of the range unless another fill is declared. A
+categorical column becomes one 0/1 column per declared category. Every output row depends only on the same
+input row and on the declaration. The stroke table encodes to 20 columns, the loan table to 13.</p>
+<p class="src"><code>src/obscuradp/tables/schema.py</code>, <code>benchmarks/phase2/tables.py</code> (<code>STROKE_SCHEMA</code>, <code>LOAN_SCHEMA</code>)</p>
+
+<h3 id="s8-2">The four ready-made models</h3>
+<p>Any PyTorch model without record-mixing layers can be trained. Four come with the library, so that examples,
+tests and benchmarks use fixed architectures (Table <a href="#tab-models"></a>). None contains batch
+normalization.</p>
+<div class="table keep" id="tab-models">
+<p class="caption">The ready-made models.</p>
+<table>
+  <thead><tr><th style="width:19%">Model</th><th>Architecture</th><th style="width:31%">Trainable numbers $m$</th></tr></thead>
+  <tbody>
+    <tr><td><code>TabularMLP</code></td><td>Linear, ReLU, ..., Linear, optional sigmoid; one output per row</td><td>$\sum_{\ell}(h_{\ell-1}h_\ell + h_\ell)$ over layers with widths $h_0$ (inputs), ..., 1</td></tr>
+    <tr><td>Logistic regression</td><td><code>TabularMLP(hidden=())</code>: one linear layer</td><td>$h_0 + 1$</td></tr>
+    <tr><td><code>SmallCNN</code></td><td>Two 5x5 convolutions (8 and 16 channels), each with ReLU and 2x2 max pooling, then Linear(128), ReLU, Linear(classes); 28x28 grey images</td><td>44,318 for 62 classes</td></tr>
+    <tr><td><code>CharGRU</code></td><td>Embedding (8), one GRU layer (128), Linear; scores the next symbol</td><td>65,322 for 90 symbols</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The tabular sizes used in the benchmarks follow from the widths: the stroke network (hidden widths 64 and 32
+on 20 inputs) has $20\cdot64+64 + 64\cdot32+32 + 32+1 = 3{,}457$ numbers and logistic regression 21; the loan
+network (32 and 16 on 13 inputs) has 993 and logistic regression 14. The docstring of <code>TabularMLP</code>
+quotes 3,137 and 929 for the research code's encodings (15 and 11 inputs). The <code>SmallCNN</code> count is
+$(1\cdot8\cdot25+8) + (8\cdot16\cdot25+16) + (256\cdot128+128) + (128\cdot62+62) = 44{,}318$, and the
+<code>CharGRU</code> count is $90\cdot8 + 3(8\cdot128 + 128\cdot128 + 2\cdot128) + (128\cdot90 + 90) = 65{,}322$.</p>
+<p>Yes/no outcomes use binary cross-entropy (on probabilities, or on raw scores for numerical stability);
+outcomes with several classes use softmax cross-entropy on raw scores. Fewer numbers to protect means less
+noise in total, which is why logistic regression was the better private model on the small stroke table at
+every budget (Section <a href="#s9"></a>).</p>
+<p class="src"><code>src/obscuradp/models.py</code>, <code>src/obscuradp/tasks.py</code>, <code>src/obscuradp/sim/simulation.py</code> (loss)</p>
+
+<h3 id="s8-3">Class weighting without breaking the guarantee</h3>
+<p>Stroke cases are 4.3% of the stroke data, so a model can score well by always saying "no". The supported
+remedy weights the loss by class, with weights from a public prior $p$, not from private counts; the benchmarks
+use the published figure that 2.9% of US adults report a stroke <cite>cdc2024</cite>. The weights are</p>
+$$\label{eq-weights}w_{+} = \frac{0.5}{p}, \qquad w_{-} = \frac{0.5}{1 - p}, \qquad \ell_w(x_i, y_i) = w_{y_i}\, \ell(x_i, y_i).$$
+<p>Both classes then carry the same total weight and the average weight is 1. In private training every
+gradient is clipped to the same length, which would cancel the weights, so the weights are also applied to the
+clipping: record $i$ is clipped to $C\, s_i$ with</p>
+$$\label{eq-scale}s_i \;=\; \frac{w_{y_i}}{\max(w_{+}, w_{-})} \in (0, 1].$$
+<div class="env plain" data-kind="Proposition" data-title="the guarantee is unchanged" id="prop-weights">
+<p>Training with the weights <a href="#eq-weights"></a> and the clipping factors <a href="#eq-scale"></a> has
+exactly the privacy guarantee of unweighted training with clipping norm $C$ and the same noise.</p>
+</div>
+<div class="proof"><p>The weights are computed from the public prior $p$ alone. No record is clipped to more than
+$C$, because $s_i \le 1$, so the sensitivity of each step is still at most $C$ (Lemma <a href="#lem-sens"></a>),
+and the noise stays sized for $C$.</p></div><!--/proof-->
+<p>With $p = 0.029$: $w_{+} \approx 17.24$, $w_{-} \approx 0.515$, and a row of the common class may pull with
+only $s \approx 0.030$ of the clipping norm, about 3%. Weights computed from the real labels are refused unless
+<code>allow_unsafe=True</code>, because that releases the label counts without paying for them.</p>
+<div class="env remark" data-kind="Remark" data-title="a consequence measured later" id="rem-rare">
+<p>Only rows of the rare class may use the full clipping norm, so only they come near what the budget allows.
+The attack tests found rare-class rows far more exposed than the average row (Section <a href="#s9-3"></a>). The
+guarantee is the same for every row; the average simply hid where the exposure is.</p>
+</div>
+<p class="src"><code>src/obscuradp/imbalance.py</code> (<code>ClassWeighted</code>), <code>docs/GATE_PHASE2.md</code></p>
+
+<h3 id="s8-4">Why oversampling is refused</h3>
+<p>The earlier research code, following the study it replicated <cite>tertulino2026</cite>, balanced each
+participant's data with SMOTETomek before private training. SMOTE builds each new row by blending real rows, so
+one real patient shapes many training rows and the budget no longer describes that patient: in the largest
+participant, 2,460 positive rows were built from 22 real ones (finding G3). Other work reaches the same
+conclusion <cite>rosenblatt2024, ganev2025</cite>. Inside a private run, non-private oversampling is refused
+unless <code>allow_unsafe=True</code>, which puts a flag in the report saying that the budget does not hold for
+real records. A second supported option is to choose the decision threshold on validation rows.</p>
+<p class="src"><code>docs/adr/0004-imbalance-without-smote.md</code>, <code>src/obscuradp/imbalance.py</code> (<code>UnsafeOversampling</code>)</p>
+
+<!-- ================================================================== 9 -->
+<h2 id="s9">Results and limitations</h2>
+<p>This section states what was measured, under exactly which conditions, and what the measurements do not
+show.</p>
+
+<h3 id="s9-1">Model quality under an honest total budget</h3>
+<p>The Phase 2 runs (10 November 2026) used the stroke and loan tables with five participants (uneven class
+mixes for stroke, an even split for loan), each keeping 70% of its rows for training, 15% for validation and 15%
+for the final score. They used local noise, 20 rounds of 3 local passes, an expected batch of 32, and a total
+budget for the whole run at $\delta = 10^{-5}$, per record, with five seeds per cell and 200 runs in all.
+Settings were chosen on made-up tables with the same public shape. Table <a href="#tab-phase2"></a> reports AUC
+(1 is perfect ranking, 0.5 is guessing) on held-out rows at their natural mix, as mean $\pm$ sample standard
+deviation.</p>
+<div class="table keep" id="tab-phase2">
+<p class="caption">AUC by total budget, Phase 2. Source: <code>docs/GATE_PHASE2.md</code>.</p>
+<table>
+  <thead><tr><th>Table, model</th><th class="r">none</th><th class="r">0.5</th><th class="r">1</th><th class="r">2</th><th class="r">4</th><th class="r">8</th></tr></thead>
+  <tbody>
+    <tr><td>loan, network</td><td class="r">0.976 $\pm$ 0.007</td><td class="r">0.958 $\pm$ 0.007</td><td class="r">0.960 $\pm$ 0.006</td><td class="r">0.961 $\pm$ 0.006</td><td class="r">0.966 $\pm$ 0.007</td><td class="r">0.967 $\pm$ 0.007</td></tr>
+    <tr><td>loan, logistic</td><td class="r">0.964 $\pm$ 0.006</td><td class="r">0.960 $\pm$ 0.008</td><td class="r">0.962 $\pm$ 0.007</td><td class="r">0.962 $\pm$ 0.007</td><td class="r">0.963 $\pm$ 0.007</td><td class="r">0.963 $\pm$ 0.007</td></tr>
+    <tr><td>stroke, network</td><td class="r">0.838 $\pm$ 0.025</td><td class="r">0.644 $\pm$ 0.075</td><td class="r">0.739 $\pm$ 0.047</td><td class="r">0.767 $\pm$ 0.051</td><td class="r">0.792 $\pm$ 0.037</td><td class="r">0.816 $\pm$ 0.025</td></tr>
+    <tr><td>stroke, logistic</td><td class="r">0.849 $\pm$ 0.019</td><td class="r">0.742 $\pm$ 0.043</td><td class="r">0.780 $\pm$ 0.036</td><td class="r">0.799 $\pm$ 0.030</td><td class="r">0.813 $\pm$ 0.024</td><td class="r">0.819 $\pm$ 0.020</td></tr>
+  </tbody>
+</table>
+</div>
+<p>On the loan table privacy is nearly free. On the stroke table it costs about 0.07 to 0.10 AUC at a budget of 1,
+because some participants have fewer than 100 training rows and need large multipliers. All 160 protected runs
+stayed within budget (largest spend at a budget of 1: 0.99999), and every stored report recomputes. Hiding
+updates with the secure sum changed AUC by at most 0.002. The earlier research claim that stroke recall rose as
+the budget got stricter was reversed: it came from the oversampling recipe and a fixed 0.5 cut-off on a
+balanced 84-row test set.</p>
+<p class="src"><code>docs/GATE_PHASE2.md</code></p>
+
+<h3 id="s9-2">Sharing the noise</h3>
+<p>The Phase 3 runs (11 November 2026) followed Phase 2, with ten seeds for stroke and five for loan, shared
+noise with one assumed colluder ($t = 1$), and settings (rounds, batch size, learning rate, clipping) chosen on
+made-up tables; 960 runs in all. A difference counts only if the 95% interval of seed-by-seed differences
+excludes zero. Table <a href="#tab-phase3"></a> and Figure <a href="#fig-phase3"></a> give the stroke results.</p>
+<div class="table keep" id="tab-phase3">
+<p class="caption">Stroke table, AUC by total budget, Phase 3, mean of ten seeds. Unprotected: 0.821 (network) and
+0.832 (logistic). Standard deviations and the full set of arms are in <code>docs/PHASE3_RESULTS.md</code>.</p>
+<table>
+  <thead><tr><th>Model, plan</th><th class="r">0.5</th><th class="r">1</th><th class="r">2</th><th class="r">4</th><th class="r">8</th></tr></thead>
+  <tbody>
+    <tr><td>network, local noise (Phase 2 protocol)</td><td class="r">0.609</td><td class="r">0.689</td><td class="r">0.722</td><td class="r">0.769</td><td class="r">0.788</td></tr>
+    <tr><td>network, shared ordinary noise</td><td class="r">0.656</td><td class="r">0.753</td><td class="r">0.785</td><td class="r">0.820</td><td class="r">0.828</td></tr>
+    <tr><td>network, shared whole-number noise</td><td class="r">0.676</td><td class="r">0.742</td><td class="r">0.746</td><td class="r">0.821</td><td class="r">0.827</td></tr>
+    <tr><td>network, trusted server (upper limit)</td><td class="r">0.686</td><td class="r">0.770</td><td class="r">0.797</td><td class="r">0.827</td><td class="r">0.831</td></tr>
+    <tr class="midrule"><td>logistic, local noise (Phase 2 protocol)</td><td class="r">0.729</td><td class="r">0.774</td><td class="r">0.792</td><td class="r">0.804</td><td class="r">0.808</td></tr>
+    <tr><td>logistic, shared ordinary noise</td><td class="r">0.755</td><td class="r">0.800</td><td class="r">0.816</td><td class="r">0.830</td><td class="r">0.832</td></tr>
+    <tr><td>logistic, shared whole-number noise</td><td class="r">0.763</td><td class="r">0.806</td><td class="r">0.817</td><td class="r">0.821</td><td class="r">0.821</td></tr>
+    <tr><td>logistic, trusted server (upper limit)</td><td class="r">0.756</td><td class="r">0.794</td><td class="r">0.811</td><td class="r">0.825</td><td class="r">0.829</td></tr>
+  </tbody>
+</table>
+</div>
+<figure id="fig-phase3">
+  <img src="plot:plot-phase3-auc.svg" style="width: 100%" alt="Two line plots of AUC against total budget for four plans on the stroke table." />
+  <figcaption>The data of Table <a href="#tab-phase3"></a>: AUC on the stroke table against the total budget for
+  (a) the network and (b) logistic regression; means over ten seeds. The dotted line is the unprotected model.
+  Data: <code>benchmarks/results/phase3/summary.json</code>.</figcaption>
+</figure>
+<p>On the stroke table sharing the noise is better than the better local arm by 0.01 to 0.03 AUC for logistic
+regression from a budget of 1, and by 0.04 to 0.05 for the network from a budget of 2 (ordinary) or 4 (whole
+numbers). On the loan table every arm that protects single rows lies between 0.958 and 0.967. Whole-participant
+protection with five participants gave 0.47 to 0.54 AUC at a budget of 1, no better than guessing. The shared
+plans need 60 to 600 rounds and upload more in total.</p>
+<p class="src"><code>docs/PHASE3_RESULTS.md</code>, <code>docs/adr/0005-default-plan.md</code></p>
+
+<h3 id="s9-3">Attack measurements</h3>
+<p>The Phase 4 runs (steps S15 and S16, 11 and 12 November 2026) used the default plan as in Phase 2 and the
+attacker the plan is written for, which sees every participant's update in every round and knows every other
+row. Each cell has 30 runs with new seeds (100 to 129), test records chosen by coin flip, and guesses for the
+surest 5%. Advantage is TPR minus FPR, the mean of 30 runs with a 95% interval (Table <a href="#tab-attack"></a>
+and Figure <a href="#fig-attack"></a>).</p>
+<div class="table keep" id="tab-attack">
+<p class="caption">The 5% target at a total budget of 1, default plan. Rare-class rows: 30 further runs (seeds 300
+to 329) with every rare row a test record; the common class in the same runs measured 0.2% and 0.4%. A negative
+value means no better than a coin. The interval of the 9.0% cell reaches above the ceiling while its mean stays
+below it; the audit flags a cell only when even the lower end of the interval is above the ceiling.</p>
+<table>
+  <thead><tr><th>Table, model</th><th class="r">Measured advantage</th><th class="r">Upper end of 95% interval</th><th class="r">Ceiling for this noise</th><th class="r">Ceiling, any method</th></tr></thead>
+  <tbody>
+    <tr><td>stroke, network (all rows)</td><td class="r">$-1.1\%$</td><td class="r">$-0.1\%$</td><td class="r">10.7%</td><td class="r">46.2%</td></tr>
+    <tr><td>stroke, logistic (all rows)</td><td class="r">0.5%</td><td class="r">1.4%</td><td class="r">10.7%</td><td class="r">46.2%</td></tr>
+    <tr><td>stroke, network, rare-class rows only</td><td class="r">5.4%</td><td class="r">8.6%</td><td class="r">10.7%</td><td class="r">46.2%</td></tr>
+    <tr><td>stroke, logistic, rare-class rows only</td><td class="r">9.0%</td><td class="r">12.9%</td><td class="r">10.7%</td><td class="r">46.2%</td></tr>
+    <tr><td>loan, network</td><td class="r">4.3%</td><td class="r">5.6%</td><td class="r">10.6%</td><td class="r">46.2%</td></tr>
+    <tr><td>loan, logistic</td><td class="r">5.3%</td><td class="r">6.3%</td><td class="r">10.6%</td><td class="r">46.2%</td></tr>
+  </tbody>
+</table>
+</div>
+<figure id="fig-attack">
+  <img src="plot:plot-phase4-attack.svg" style="width: 100%" alt="Left: proven ceilings on the advantage against the budget. Right: measured advantage with intervals for four table and model cells." />
+  <figcaption>(a) The ceilings <a href="#eq-ceiling"></a> and $\delta_{\text{PLD}}(0)$ of Section
+  <a href="#s7-4"></a> against the budget. (b) Measured advantage of the plan's attacker over all rows, mean of 30
+  runs with a 95% interval from resampling whole runs, in percent; the dotted line is the 5% target. Data:
+  <code>benchmarks/results/phase4/summary.json</code>.</figcaption>
+</figure>
+<p>The 5% target, read as an upper end of the interval of at most 5% at a budget of 1, is not met as worded: not
+on the loan table, and not for the rare class of the stroke table. What the measurements support is that the
+strongest attacker reached 0% to 9% at a total budget of 1, depending on the table and the kind of row, against a
+proven worst case of 10.7%.</p>
+<p>No protected run exceeded its report. In all 28 protected cells the lower limit on the budget stayed below the
+stated budget and the measured advantage below the ceiling for the noise used. At a budget of 8 the rare stroke
+rows reached 22.8% and 29.9%, against a ceiling of 59.5%. An outsider with only the final model learned nothing
+measurable, also with 32 shadow-model runs per cell (the likelihood-ratio attack of Carlini et al.
+<cite>carlini2022</cite>): at most 1.0% in any protected cell. A planted defect is caught: with the noise switched
+off while the report still states a budget of 1, all four cells were flagged, by a lower limit above 1 or by a
+measured advantage above the ceiling for the stated noise. A record that stands alone in an unprotected update
+can be read back exactly <cite>phong2018, geiping2020</cite>; behind the default plan's noise, or among 31 other
+records, what is read back is no closer to the record than the table's average row. The reach of the test is
+short: with tables of this size it could show at most about 0.5 of a budget of 1 even against a perfect attacker,
+so a small lower limit is not evidence of safety.</p>
+<p class="src"><code>docs/PHASE4_ATTACK_TESTS.md</code>, <code>docs/PHASE4_MORE_ATTACKS.md</code>, <code>docs/KPI_MAPPING.md</code></p>
+
+<h3 id="s9-4">Limitations</h3>
+<p>There has been no independent review of the code or of the arguments it relies on. One step is argued: the
+rounding of shared Gaussian noise (Claim <a href="#claim-rounding"></a>) is argued and checked in one dimension,
+not proven for all dimensions; the whole-number path avoids it but uses a Poisson sampler that is not certified
+exact. Floating-point Gaussian noise has known weaknesses against an attacker who inspects the low-order bits of
+released values (G16), and this is open for every plan except whole-number noise.</p>
+<p>The protocol rests on assumptions: public keys are not authenticated; a missing participant stalls a round;
+and a deviating server, poisoned updates, and timing and size leaks are out of scope. The evidence base is small:
+two tables, five participants, small models and one assumed colluder, with about 31 positive test rows per seed
+on the stroke table. Larger models memorize more, and the shadow-model attack is known to find much more there.
+In simulation the noise came from the run's seed so that runs can be repeated; a deployment must draw noise and
+row choices from the operating system (<code>secure_noise=True</code>). Several chosen settings were the largest
+tried (600 rounds, batch 640, learning rate 3), and the comparison could change with more. Finally, whole
+participants were not attacked with whole-run audits, since five participants are far too few; the single-step
+check covers that plan.</p>
+<p class="src"><code>docs/THREAT_MODEL.md</code>, <code>docs/PHASE3_RESULTS.md</code>, <code>docs/PHASE4_ATTACK_TESTS.md</code> (limits)</p>
+
+<!-- ================================================================== 10 -->
+<h2 id="s10">Where the documents and the code differ</h2>
+<p>Writing this report meant checking every formula against the code. Four differences were found, and none of
+them changes a reported budget.</p>
+<p>First, decision record 0002 (item 6) says that the RDP figure "must fall inside an expected band above" PLD.
+The code stops a run only on the ordering and grid rules of Table <a href="#tab-crosscheck"></a> and merely warns
+when RDP is far above PLD (Remark <a href="#rem-band"></a>).</p>
+<p>Second, one ceiling appears with two roundings. At $\varepsilon = 8$ in the loan setting the ceiling for the
+noise used is 56.3% in the Phase 0 table and 56.4% in the Phase 4 reports (Table
+<a href="#tab-mech-ceiling"></a>).</p>
+<p>Third, the docstring of <code>TabularMLP</code> gives 3,137 and 929 parameters (the research encodings), whereas
+the benchmark encodings give 3,457 and 993 (Section <a href="#s8-2"></a>).</p>
+<p>Fourth, the 73% on the website is an accuracy (or posterior) bound, $e/(1+e)$; the matching bound on TPR minus
+FPR is 46.2% (Corollary <a href="#cor-acc"></a>). Both are correct; they are on different scales.</p>
+
+<!-- ================================================================== refs -->
+<h2 class="nonum" id="refs">References</h2>
+<ol class="refs">
+  <li id="ref-mcmahan2017">H. B. McMahan, E. Moore, D. Ramage, S. Hampson and B. Agüera y Arcas. Communication-efficient learning of deep networks from decentralized data. In <i>Proceedings of the 20th International Conference on Artificial Intelligence and Statistics (AISTATS)</i>, PMLR 54, 2017. arXiv:1602.05629.</li>
+  <li id="ref-dwork2014">C. Dwork and A. Roth. The algorithmic foundations of differential privacy. <i>Foundations and Trends in Theoretical Computer Science</i>, 9(3&ndash;4):211&ndash;407, 2014. DOI: 10.1561/0400000042.</li>
+  <li id="ref-bonawitz2017">K. Bonawitz, V. Ivanov, B. Kreuter, A. Marcedone, H. B. McMahan, S. Patel, D. Ramage, A. Segal and K. Seth. Practical secure aggregation for privacy-preserving machine learning. In <i>Proceedings of the ACM SIGSAC Conference on Computer and Communications Security (CCS)</i>, 2017. DOI: 10.1145/3133956.3133982.</li>
+  <li id="ref-tertulino2026">R. Tertulino. A robust pipeline for differentially private federated learning on imbalanced clinical data using SMOTETomek and FedProx. <i>Journal of the Brazilian Computer Society</i>, 32:1, 2026. DOI: 10.5753/jbcs.2026.6361. arXiv:2508.10017.</li>
+  <li id="ref-scirep2025">Privacy-preserving federated learning for credit-risk assessment (title as recorded in the repository; authors not recorded). <i>Scientific Reports</i>, 15, 2025. DOI: 10.1038/s41598-025-34536-9.</li>
+  <li id="ref-jin2023">W. Jin, Y. Yao, S. Han, J. Gu, C. Joe-Wong, S. Ravi, S. Avestimehr and C. He. FedML-HE: an efficient homomorphic-encryption-based privacy-preserving federated learning system. Preprint, 2023. arXiv:2303.10837.</li>
+  <li id="ref-abadi2016">M. Abadi, A. Chu, I. Goodfellow, H. B. McMahan, I. Mironov, K. Talwar and L. Zhang. Deep learning with differential privacy. In <i>Proceedings of the ACM SIGSAC Conference on Computer and Communications Security (CCS)</i>, pages 308&ndash;318, 2016. DOI: 10.1145/2976749.2978318.</li>
+  <li id="ref-li2020">T. Li, A. K. Sahu, M. Zaheer, M. Sanjabi, A. Talwalkar and V. Smith. Federated optimization in heterogeneous networks. In <i>Proceedings of Machine Learning and Systems (MLSys)</i>, 2020. arXiv:1812.06127.</li>
+  <li id="ref-balle2018">B. Balle and Y.-X. Wang. Improving the Gaussian mechanism for differential privacy: analytical calibration and optimal denoising. In <i>Proceedings of the 35th International Conference on Machine Learning (ICML)</i>, 2018. arXiv:1805.06530.</li>
+  <li id="ref-dpaccounting">Google. <i>dp-accounting</i>: privacy accounting library for Python, version 0.6.0. https://github.com/google/differential-privacy.</li>
+  <li id="ref-doroshenko2022">V. Doroshenko, B. Ghazi, P. Kamath, R. Kumar and P. Manurangsi. Connect the dots: tighter discrete approximations of privacy loss distributions. <i>Proceedings on Privacy Enhancing Technologies</i>, 2022(4), 2022. arXiv:2207.04380.</li>
+  <li id="ref-mironov2017">I. Mironov. Rényi differential privacy. In <i>Proceedings of the 30th IEEE Computer Security Foundations Symposium (CSF)</i>, pages 263&ndash;275, 2017. DOI: 10.1109/CSF.2017.11.</li>
+  <li id="ref-canonne2020">C. L. Canonne, G. Kamath and T. Steinke. The discrete Gaussian for differential privacy. In <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2020. arXiv:2004.00010.</li>
+  <li id="ref-kairouz2021">P. Kairouz, Z. Liu and T. Steinke. The distributed discrete Gaussian mechanism for federated learning with secure aggregation. In <i>Proceedings of the 38th International Conference on Machine Learning (ICML)</i>, 2021. arXiv:2102.06387.</li>
+  <li id="ref-agarwal2021">N. Agarwal, P. Kairouz and Z. Liu. The Skellam mechanism for differentially private federated learning. In <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2021. arXiv:2110.04995.</li>
+  <li id="ref-bernstein2006">D. J. Bernstein. Curve25519: new Diffie-Hellman speed records. In <i>Public Key Cryptography, PKC 2006</i>, 2006. DOI: 10.1007/11745853_14.</li>
+  <li id="ref-rfc5869">H. Krawczyk and P. Eronen. HMAC-based extract-and-expand key derivation function (HKDF). RFC 5869, 2010. DOI: 10.17487/RFC5869.</li>
+  <li id="ref-rfc8439">Y. Nir and A. Langley. ChaCha20 and Poly1305 for IETF protocols. RFC 8439, 2018. DOI: 10.17487/RFC8439.</li>
+  <li id="ref-cheon2017">J. H. Cheon, A. Kim, M. Kim and Y. Song. Homomorphic encryption for arithmetic of approximate numbers. In <i>Advances in Cryptology, ASIACRYPT 2017</i>, 2017. DOI: 10.1007/978-3-319-70694-8_15.</li>
+  <li id="ref-li2021">B. Li and D. Micciancio. On the security of homomorphic encryption on approximate numbers. In <i>Advances in Cryptology, EUROCRYPT 2021</i>, 2021. DOI: 10.1007/978-3-030-77870-5_23.</li>
+  <li id="ref-kairouz2015">P. Kairouz, S. Oh and P. Viswanath. The composition theorem for differential privacy. In <i>Proceedings of the 32nd International Conference on Machine Learning (ICML)</i>, 2015. arXiv:1311.0776.</li>
+  <li id="ref-dwork2006">C. Dwork, F. McSherry, K. Nissim and A. Smith. Calibrating noise to sensitivity in private data analysis. In <i>Theory of Cryptography Conference (TCC)</i>, 2006. DOI: 10.1007/11681878_14.</li>
+  <li id="ref-steinke2023">T. Steinke, M. Nasr and M. Jagielski. Privacy auditing with one (1) training run. In <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2023. arXiv:2305.08846.</li>
+  <li id="ref-hedges1985">L. V. Hedges and I. Olkin. <i>Statistical Methods for Meta-Analysis</i>. Academic Press, 1985. DOI: 10.1016/C2009-0-03396-0.</li>
+  <li id="ref-cdc2024">Centers for Disease Control and Prevention. Prevalence of stroke among US adults (2.9% report a stroke), 2024. Public figure used as the class prior; cited as "CDC 2024" in <code>docs/GATE_PHASE2.md</code>.</li>
+  <li id="ref-rosenblatt2024">L. Rosenblatt, Y. Lut, E. Turok, M. Avella-Medina and R. Cummings. Differential privacy under class imbalance: methods and empirical insights. Preprint, 2024. arXiv:2411.05733.</li>
+  <li id="ref-ganev2025">G. Ganev, R. Nazari, R. Davison, A. Dizche, X. Wu, R. Abbey, J. Silva and E. De Cristofaro. SMOTE and mirrors: exposing privacy leakage from synthetic minority oversampling. Preprint, 2025. arXiv:2510.15083.</li>
+  <li id="ref-carlini2022">N. Carlini, S. Chien, M. Nasr, S. Song, A. Terzis and F. Tramèr. Membership inference attacks from first principles. In <i>Proceedings of the IEEE Symposium on Security and Privacy (S&amp;P)</i>, 2022. arXiv:2112.03570.</li>
+  <li id="ref-phong2018">L. T. Phong, Y. Aono, T. Hayashi, L. Wang and S. Moriai. Privacy-preserving deep learning via additively homomorphic encryption. <i>IEEE Transactions on Information Forensics and Security</i>, 13(5):1333&ndash;1345, 2018. DOI: 10.1109/TIFS.2017.2787987.</li>
+  <li id="ref-geiping2020">J. Geiping, H. Bauermeister, H. Dröge and M. Moeller. Inverting gradients: how easy is it to break privacy in federated learning? In <i>Advances in Neural Information Processing Systems (NeurIPS)</i>, 2020. arXiv:2003.14053.</li>
+</ol>
