@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+# SPDX-FileCopyrightText: 2026 Obscura DP contributors
 # SPDX-License-Identifier: Apache-2.0
 """Run the Phase 3 comparison and store one record per run.
 

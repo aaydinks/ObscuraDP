@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Fails if site copy contains an em dash (U+2014) or a banned marketing word.
 // Scans src/ (excluding data and node code that never renders) and, when

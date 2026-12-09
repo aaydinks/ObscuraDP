@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 export const pct = (x: number, digits = 2) => `${(x * 100).toFixed(digits)}%`;
 export const fixed = (x: number, digits = 2) => x.toFixed(digits);

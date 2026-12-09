@@ -19,5 +19,5 @@ If someone's behaviour here makes this project unwelcoming, report it through th
 reply to the person who made it, and may warn, temporarily exclude, or permanently exclude the person
 responsible, following the enforcement guidelines of the Contributor Covenant.
 
-<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

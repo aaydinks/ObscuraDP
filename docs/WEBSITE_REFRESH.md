@@ -55,5 +55,5 @@ affected.
 
 Build, copy rules, color contrast, data files, 66 registered numbers, 76 browser checks.
 
-<!-- SPDX-FileCopyrightText: 2026 The Obscura DP contributors -->
+<!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

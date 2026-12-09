@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Header behaviour: scrolled shadow, current-section marking with
 // IntersectionObserver, hash updates, and the mobile menu with a focus trap.
