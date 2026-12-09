@@ -1,0 +1,245 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+import Section from '../components/Section.astro';
+import Rail from '../components/Rail.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../lib/site';
+
+const blob = `${SITE.github}/blob/main`;
+const partnerNote = 'Counted only from what partners report. The software sends nothing back.';
+// Targets are goals. Where a measured value is recorded in the repository it
+// is shown beside the target, with a link to the document that holds it.
+// Attacker figures are all in the advantage form (true-positive rate minus
+// false-positive rate, 0 = a coin flip); the one accuracy figure (52.5%) is named as such.
+type State = 'done' | 'progress' | 'planned';
+const targets: {
+  value: string;
+  text: string;
+  state: { key: State; label: string };
+  explain?: string;
+  note?: string;
+  measured?: { value: string; text: string; source: string };
+}[] = [
+  {
+    value: '1M',
+    text: 'records protected under mathematical privacy guarantees.',
+    state: { key: 'planned', label: 'Not counted yet' },
+    note: partnerNote,
+  },
+  {
+    value: '≤ 5%',
+    text: 'attacker advantage over a coin flip at ε = 1, per record.',
+    state: { key: 'progress', label: 'Not yet met' },
+    measured: {
+      value: '0–9%',
+      text: 'for our strongest attack. No table meets it as a whole yet.',
+      source: 'docs/KPI_MAPPING.md',
+    },
+    explain:
+      'The target covers the whole training run. The measured advantage depends on the table and on the kind of row. Advantage is the true-positive rate minus the false-positive rate; 0 is a coin flip. An advantage of 5% means the attacker is right 52.5% of the time. Proven limits at ε = 1, also as advantage: 46.2% for any method, 10.6% to 10.7% for the noise we add.',
+  },
+  {
+    value: '25–50',
+    text: 'organizations or institutions onboarded and running the framework.',
+    state: { key: 'planned', label: 'Not counted yet' },
+    note: partnerNote,
+  },
+  {
+    value: '≥ 50%',
+    text: 'smaller uploads per participant per round than plain 32-bit numbers.',
+    state: { key: 'done', label: 'Met for the default' },
+    measured: {
+      value: '52–53%',
+      text: 'smaller with the default secure sum (five participants).',
+      source: 'docs/GATE_PHASE2.md',
+    },
+    explain: 'The research-only encryption option makes uploads larger, not smaller.',
+  },
+];
+// One accent per target card, in order.
+const accents = ['clay', 'blue', 'teal', 'green'];
+---
+
+<Section id="impact" tone="ink" accent="clay" labelledBy="impact-title">
+  <p class="kicker">The targets</p>
+  <h2 id="impact-title">Measure impact. Then make it the baseline.</h2>
+  <p class="label targets-label">Our targets, with measured results where we have them.</p>
+
+  <Rail label="Targets" itemWidth="16rem" wideItemWidth="13.25rem" class="targets">
+    {
+      targets.map((t, i) => (
+        <li class:list={['target', `accent-${accents[i % accents.length]}`]}>
+          <p class="stat target-value">{t.value}</p>
+          <span class:list={['status-pill', `is-${t.state.key}`]}>
+            <Icon name={`status-${t.state.key}`} size={16} />
+            {t.state.label}
+          </span>
+          <p class="target-text">{t.text}</p>
+          {t.measured && (
+            <div class="target-measured">
+              <p class="measured-head">
+                <span class="measured-tag">Measured</span>
+                <span class="measured-value">{t.measured.value}</span>
+              </p>
+              <p class="measured-text">
+                {t.measured.text}{' '}
+                <a
+                  href={`${blob}/${t.measured.source}`}
+                  rel="noopener"
+                  aria-label={`Source: ${t.measured.source.replace('docs/', '')}`}
+                >
+                  Source
+                </a>
+              </p>
+            </div>
+          )}
+          {t.explain && (
+            <details class="more target-explain">
+              <summary>Conditions</summary>
+              <p>{t.explain}</p>
+            </details>
+          )}
+          {t.note && <p class="caption">{t.note}</p>}
+        </li>
+      ))
+    }
+  </Rail>
+
+  <div class="lower">
+    <div>
+      <h3>Expected outcomes</h3>
+      <ul class="rows outcomes">
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="chart" /></span>
+          <span>
+            <span class="icon-item-title">A reproducible benchmark</span>
+            <span class="icon-item-text">The first for the full stack under non-IID conditions.</span>
+          </span>
+        </li>
+        <li class="icon-item">
+          <span class="icon-tile"><Icon name="code" /></span>
+          <span>
+            <span class="icon-item-title">A working library</span>
+            <span class="icon-item-text">Free for any developer to install, across borders.</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+    <div>
+      <h3>UN Sustainable Development Goals</h3>
+      <div class="sdg-link">
+        <p>Five goals, their UN targets, who benefits and how we'll check.</p>
+        <a href="#community" class="arrow-link">See the goals and targets</a>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  h2 {
+    max-width: 20ch;
+    margin-top: var(--s-1);
+  }
+  .targets-label {
+    margin-top: var(--s-2);
+  }
+  :global(#impact .targets) {
+    margin-top: var(--s-4);
+  }
+  /* One card per target, on the dark section: a faint panel with the accent on its top edge. */
+  .target {
+    display: grid;
+    gap: var(--s-1);
+    align-content: start;
+    padding: var(--s-3);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 4px solid var(--accent-on-dark);
+    border-radius: var(--r-panel);
+  }
+  .target-value {
+    color: var(--accent-on-dark);
+    font-size: clamp(2.5rem, 4vw, 3.25rem);
+    margin-bottom: var(--s-1);
+    white-space: nowrap;
+  }
+  .target-text {
+    color: #fff;
+    font-weight: 500;
+  }
+  .target > .status-pill {
+    justify-self: start;
+    margin-bottom: var(--s-1);
+  }
+  .target-explain {
+    font-size: var(--fs-small);
+  }
+  .target .caption {
+    font-size: var(--fs-small);
+  }
+  .outcomes .icon-item-text {
+    font-size: var(--fs-body);
+  }
+  .target-measured {
+    margin-block: var(--s-1);
+    padding: var(--s-2);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--r-panel);
+    display: grid;
+    gap: 0.25rem;
+  }
+  .measured-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1);
+  }
+  .measured-tag {
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--status-done-tint);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--status-done);
+  }
+  .measured-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .measured-text {
+    font-size: var(--fs-small);
+  }
+  .lower {
+    margin-top: var(--s-6);
+    display: grid;
+    gap: var(--s-5);
+  }
+  .lower h3 {
+    margin-bottom: var(--s-3);
+  }
+  .lower .rows li {
+    font-size: var(--fs-body);
+  }
+  .sdg-link {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: var(--s-3);
+    display: grid;
+    gap: var(--s-2);
+    justify-items: start;
+  }
+  .sdg-link p {
+    font-size: var(--fs-body);
+  }
+  @media (min-width: 768px) {
+    .lower {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--s-8);
+    }
+  }
+</style>

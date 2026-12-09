@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0
+# The documentation site. Build it with:  mkdocs build --strict
+# (needs the optional extra:  pip install -e ".[docs]")
+site_name: Obscura DP
+site_description: Federated training under one total privacy budget, with a privacy report anyone can recompute.
+site_url: https://obscuradp.org/docs/
+repo_url: https://github.com/aaydinks/ObscuraDP
+repo_name: aaydinks/ObscuraDP
+docs_dir: docs
+site_dir: site
+# The site is the user guide and the results. The project's working documents (roadmap,
+# status, audit, decision records) stay in the repository and are linked from there.
+exclude_docs: |
+  ROADMAP.md
+  ROADMAP_V1.md
+  ROADMAP_STATUS.md
+  NEXT_STEPS_PROMPT.md
+  AUDIT.md
+  RISK_REGISTER.md
+  WEBSITE_MISMATCHES.md
+  WEBSITE_REFRESH.md
+  KPI_MAPPING.md
+  adr/
+  partner/
+theme:
+  name: material
+  # No fonts from another server: the site promises no trackers and loads nothing from elsewhere.
+  font: false
+  features:
+    - navigation.sections
+    - content.code.copy
+plugins:
+  # The built-in search runs in the reader's browser and asks no server.
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: false
+            show_root_heading: true
+            heading_level: 3
+            members_order: source
+            docstring_style: google
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+nav:
+  - Start here: guide/index.md
+  - Quickstart: QUICKSTART.md
+  - Guide:
+      - Choosing your privacy budget: guide/choosing-a-budget.md
+      - What this does not protect against: guide/not-protected.md
+      - "Recipe: a few sites with small tables": guide/recipe-small-sites.md
+      - "Recipe: many devices": guide/recipe-many-devices.md
+      - Slow connections: guide/slow-connections.md
+      - Across real machines: guide/across-machines.md
+      - Partner kit: guide/partner-kit.md
+      - Glossary: guide/glossary.md
+  - Reference:
+      - By purpose: API.md
+      - From the code: reference.md
+  - Results:
+      - At a glance: RESULTS_OVERVIEW.md
+      - The benchmark: PHASE5_BENCHMARK.md
+      - Attack tests: PHASE4_ATTACK_TESTS.md
+      - Further attacks: PHASE4_MORE_ATTACKS.md
+      - Ways to add the noise, compared: PHASE3_RESULTS.md
+      - Corrected re-runs: GATE_PHASE2.md
+  - Background:
+      - Threat model: THREAT_MODEL.md
+      - Shared noise: SHARED_NOISE.md
+      - Datasets: DATASETS.md

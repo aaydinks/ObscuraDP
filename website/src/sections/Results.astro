@@ -1,0 +1,201 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+// Results that have been measured and recorded in the repository. Every
+// number here must appear, with the same conditions, in the source document
+// it links to. Targets that are not yet met live in Impact.astro.
+import Section from '../components/Section.astro';
+import Rail from '../components/Rail.astro';
+import GitHubMark from '../components/GitHubMark.astro';
+import { SITE } from '../lib/site';
+import benchmark from '../data/benchmark.json';
+
+const blob = `${SITE.github}/blob/main`;
+
+// The benchmark's numbers are read from the data file that `npm run sync-data` copies from
+// benchmarks/results/site/benchmark.json, so none of them is typed in here.
+const percent = (share: number) => `${(100 * share).toFixed(1)}%`;
+const whole = (share: number) => `${Math.round(100 * share)}%`;
+const [writers, roles] = benchmark.whole_participants;
+const writersAt8 = writers.protected.find((point) => point.budget === 8)?.mean ?? NaN;
+const rolesAt8 = roles.protected.find((point) => point.budget === 8)?.mean ?? NaN;
+const confirmed = Object.values(benchmark.expectations).filter((found) => found.confirmed).length;
+const expected = Object.keys(benchmark.expectations).length;
+
+const results: {
+  value: string;
+  unit?: string;
+  spoken: string;
+  meaning: string;
+  conditions: string;
+  more?: string;
+  source: string;
+}[] = [
+  {
+    value: '52–53%',
+    spoken: '52 to 53 percent',
+    meaning: 'smaller uploads per round than plain 32-bit numbers.',
+    conditions: 'Default secure sum, five participants.',
+    more: 'With 12-bit values, counted from the real messages on two public tables. The research-only encryption option makes uploads larger, not smaller.',
+    source: 'docs/GATE_PHASE2.md',
+  },
+  {
+    value: '28',
+    unit: 'of 28',
+    spoken: '28 of 28',
+    meaning: 'protected setups leaked no more than their privacy report states.',
+    conditions: 'These tests catch a broken pipeline; they cannot prove a budget.',
+    more: 'Attack tests on two public tables, five participants, budgets 0.5 to 8, 30 runs per setup. A planted fault (noise switched off, report unchanged) was caught in 4 of 4 setups.',
+    source: 'docs/PHASE4_ATTACK_TESTS.md',
+  },
+  {
+    value: '930',
+    unit: 'of 930',
+    spoken: '930 of 930',
+    meaning: 'protected training runs stayed within their privacy budget for the whole run.',
+    conditions: 'Rechecked by a script. No outside audit yet.',
+    more: 'Phase 3 benchmark, two public tables, five participants. Each privacy report was recomputed by a script from what the run recorded.',
+    source: 'docs/PHASE3_RESULTS.md',
+  },
+  {
+    value: whole(writersAt8),
+    spoken: `${Math.round(100 * writersAt8)} percent`,
+    meaning: `of test images classified right with every writer protected as a whole, against ${whole(writers.unprotected.mean)} without protection.`,
+    conditions: 'Handwriting by 3,400 writers, a total budget of 8, five repeated runs.',
+    more: `Exactly ${percent(writersAt8)} against ${percent(writers.unprotected.mean)}. From a benchmark of ${benchmark.reported_runs} runs that was planned in writing before any of them was made; ${confirmed} of its ${expected} written expectations were confirmed. The same protection fails with few participants: among 644 speaking roles it reaches ${percent(rolesAt8)}, against ${percent(roles.unprotected.mean)} without protection.`,
+    source: 'docs/PHASE5_BENCHMARK.md',
+  },
+];
+// One accent color per card, in the order the cards are listed.
+const accents = ['blue', 'teal', 'clay', 'green'];
+---
+
+<Section id="results" tone="bg" labelledBy="results-title" class="results">
+  <div class="results-head">
+    <p class="label"><span class="badge">Measured</span> Recorded in the repository</p>
+    <h2 id="results-title">What we have measured so far.</h2>
+    <p class="results-lede">
+      The GitHub mark under each number opens its source. Targets not yet reached are under{' '}
+      <a href="#impact">Impact</a>.
+    </p>
+  </div>
+
+  <Rail label="Measured results" itemWidth="16rem" wideItemWidth="13.25rem" class="results-rail">
+    {
+      results.map((r, i) => (
+        <li class:list={['result', 'is-lift', `accent-${accents[i % accents.length]}`]} data-reveal style={`--reveal-delay: ${i * 90}ms`}>
+          <p class="stat result-value">
+            <span aria-hidden="true">
+              <span data-countup>{r.value}</span>
+              {r.unit && <span class="result-unit">{r.unit}</span>}
+            </span>
+            <span class="visually-hidden">{r.spoken}</span>
+          </p>
+          <p class="result-meaning">{r.meaning}</p>
+          <p class="result-conditions">{r.conditions}</p>
+          {r.more && (
+            <details class="more">
+              <summary>Conditions</summary>
+              <p>{r.more}</p>
+            </details>
+          )}
+          <a
+            class="result-source"
+            href={`${blob}/${r.source}`}
+            rel="noopener"
+            aria-label={`Source on GitHub: ${r.source.replace('docs/', '')}`}
+            title={`Source on GitHub: ${r.source.replace('docs/', '')}`}
+          >
+            <GitHubMark size={22} />
+          </a>
+        </li>
+      ))
+    }
+  </Rail>
+</Section>
+
+<style>
+  .results-head {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .results-head .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1);
+  }
+  .badge {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background: var(--status-done-tint);
+    color: var(--status-done);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  h2 {
+    max-width: 20ch;
+  }
+  .results-lede {
+    max-width: 60ch;
+  }
+  :global(#results .results-rail) {
+    margin-top: var(--s-4);
+  }
+  /* A card per number: its accent color fills the top edge, the number and the tint behind it. */
+  .result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding: var(--s-3);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--r-panel);
+    background: linear-gradient(180deg, var(--accent-tint), var(--bg) 46%);
+  }
+  .result-value {
+    font-size: clamp(2.75rem, 4.4vw, 3.5rem);
+    white-space: nowrap;
+    margin-bottom: var(--s-1);
+    color: var(--accent);
+  }
+  .result-unit {
+    font-family: var(--font-sans);
+    font-size: 0.4em;
+    font-weight: 500;
+    letter-spacing: 0;
+    margin-left: 0.3em;
+  }
+  .result-meaning {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .result-conditions {
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  /* The source of each number: the GitHub mark, linked to the document that records it. */
+  .result-source {
+    margin-top: auto;
+    align-self: flex-start;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--ink);
+    transition:
+      border-color var(--t-hover) var(--ease),
+      background-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
+  }
+  .result-source:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+</style>
