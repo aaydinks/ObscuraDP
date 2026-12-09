@@ -1,0 +1,133 @@
+---
+// SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+// Global Goals Week: the project took part in the week, and the week's three creators are
+// named by their logos. The logo files live in src/assets/partners/. The week's own logo
+// is optional: save it as src/assets/partners/global-goals-week.png (or .svg, .webp) and it
+// replaces the text name below with no code change.
+import { Image } from 'astro:assets';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/partners/*.{png,svg,webp,jpg}', {
+  eager: true,
+});
+const logo = (name: string) => Object.entries(files).find(([p]) => p.includes(`/${name}.`))?.[1]?.default;
+
+const week = { name: 'Global Goals Week', href: 'https://globalgoalsweek.org/', src: logo('global-goals-week') };
+// Display height in px. The sources are small, so none is shown above its own size.
+const creators = [
+  { name: 'Project Everyone', href: 'https://www.project-everyone.org/', src: logo('project-everyone'), height: 44 },
+  { name: 'United Nations Foundation', href: 'https://unfoundation.org/', src: logo('un-foundation'), height: 40 },
+  { name: 'United Nations Development Programme (UNDP)', href: 'https://www.undp.org/', src: logo('undp'), height: 84 },
+].filter((c): c is typeof c & { src: ImageMetadata } => Boolean(c.src));
+---
+
+<aside class="goals-week" aria-labelledby="goals-week-title">
+  <div class="gw-copy">
+    <p class="kicker">Took part in</p>
+    <p class="gw-name" id="goals-week-title">
+      <a href={week.href} rel="noopener">
+        {
+          week.src ? (
+            <Image src={week.src} alt={week.name} height={56} width={Math.round((56 * week.src.width) / week.src.height)} class="gw-week-logo" />
+          ) : (
+            week.name
+          )
+        }
+      </a>
+    </p>
+    <p class="gw-text">The yearly week of action for the UN Global Goals, held each September.</p>
+  </div>
+  <div class="gw-creators">
+    <p class="gw-by">The week is created by</p>
+    <ul class="gw-logos">
+      {
+        creators.map((c) => (
+          <li>
+            <a href={c.href} rel="noopener">
+              <Image
+                src={c.src}
+                alt={c.name}
+                height={c.height}
+                width={Math.round((c.height * c.src.width) / c.src.height)}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <p class="gw-note">
+    Logos belong to their owners and name the week's creators. They do not endorse this project.
+  </p>
+</aside>
+
+<style>
+  /* A white card with a gold top edge. The logos need the white behind them. */
+  .goals-week {
+    margin-top: var(--s-5);
+    padding: var(--s-3);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--gold);
+    border-radius: var(--r-panel);
+    box-shadow: var(--shadow-card);
+    display: grid;
+    gap: var(--s-2);
+  }
+  .gw-copy {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+  }
+  .gw-copy p + p {
+    margin-top: 0;
+  }
+  .gw-name {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .gw-name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .gw-name a:hover {
+    color: var(--blue);
+  }
+  .gw-text,
+  .gw-by,
+  .gw-note {
+    font-size: var(--fs-small);
+  }
+  .gw-by {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .gw-logos {
+    list-style: none;
+    margin-top: var(--s-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+  }
+  .gw-logos a {
+    display: block;
+    border-radius: 4px;
+  }
+  /* No width override: the width and height attributes hold each logo's place before it loads. */
+  .gw-logos :global(img) {
+    display: block;
+    max-width: 100%;
+  }
+  .gw-note {
+    color: var(--muted);
+    max-width: none;
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-2);
+  }
+</style>

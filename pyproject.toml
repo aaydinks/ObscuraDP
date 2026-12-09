@@ -1,0 +1,205 @@
+# SPDX-FileCopyrightText: 2026 The Obscura DP contributors
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "obscuradp"
+version = "0.1.0a1"
+description = "Federated learning with a total privacy budget, secure sums and a checkable privacy report."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Obscura DP contributors" }]
+keywords = [
+  "differential privacy",
+  "federated learning",
+  "secure aggregation",
+  "privacy accounting",
+  "homomorphic encryption",
+]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Healthcare Industry",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Security :: Cryptography",
+  "Typing :: Typed",
+]
+# Core dependencies stay small. Everything else is an optional extra.
+dependencies = [
+  "numpy>=2.0",
+  "torch>=2.3",
+  # Privacy accountants (PLD and RDP). Pure Python apart from its small dm-tree dependency.
+  # Version 0.7.0 requires typing-extensions 4.9.x, which forces torch back to 2.5. Lift the
+  # upper limit once a release drops that requirement.
+  "dp-accounting>=0.6,<0.7",
+  # Exact confidence limits for the attack-based checks. Already required by dp-accounting.
+  "scipy>=1.13",
+  # Key agreement and keystream for the default secure sum (pairwise masking).
+  "cryptography>=42",
+]
+
+[project.optional-dependencies]
+# CKKS encryption backend (obscuradp.crypto.ckks), research only.
+he = ["tenseal>=0.3.16"]
+# Later optional backend. Its wheel is not portable yet, so it is never required.
+openfhe = ["openfhe>=1.6; python_version >= '3.12'"]
+# Adapter for runs across real machines (obscuradp.flower). Tested with these versions.
+flower = ["flwr>=1.45,<1.46"]
+# Attack tests.
+audit = ["scikit-learn>=1.5", "scipy>=1.13"]
+# The benchmark scripts in the repository: dataset readers and figures.
+bench = ["torchvision>=0.18", "matplotlib>=3.9", "h5py>=3.10"]
+# What the old research code needs. Used only by the comparison tests.
+legacy = [
+  "opacus>=1.6,<2",
+  "tenseal>=0.3.16",
+  "imbalanced-learn>=0.14",
+  "scikit-learn>=1.5",
+  "pandas>=2.2",
+  "scipy>=1.13",
+]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.26"]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=5.0",
+  "pytest-socket>=0.7",
+  "hypothesis>=6.112",
+  "ruff>=0.7",
+  "mypy>=1.13",
+  "pre-commit>=4.0",
+  "build>=1.2",
+  "twine>=6.0",
+  # Reads the benchmark's public archives; only the test of that reader needs it.
+  "h5py>=3.10",
+]
+
+[project.scripts]
+obscuradp = "obscuradp.cli:main"
+
+[project.urls]
+Homepage = "https://obscuradp.org"
+Documentation = "https://github.com/aaydinks/ObscuraDP/blob/main/docs/QUICKSTART.md"
+Repository = "https://github.com/aaydinks/ObscuraDP"
+Issues = "https://github.com/aaydinks/ObscuraDP/issues"
+Changelog = "https://github.com/aaydinks/ObscuraDP/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/obscuradp"]
+
+[tool.hatch.build.targets.sdist]
+# Ship the library, its tests and its examples only. Datasets, experiments, results and the
+# website never go into a release.
+include = [
+  "/src",
+  "/tests",
+  "/examples",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/CITATION.cff",
+  "/LICENSE",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--strict-config",
+  # The library promises to send nothing anywhere. Any test that opens a network connection fails.
+  "--disable-socket",
+  "--allow-unix-socket",
+]
+markers = [
+  "slow: takes more than a few seconds; runs in the nightly job",
+  "integration: needs optional extras or the old research code",
+]
+filterwarnings = [
+  "error",
+  # torch prints this once on virtual Macs (hosted CI machines) the first time it looks for a
+  # graphics chip. It says nothing about this library.
+  "ignore:Skipping device Apple Paravirtual device:UserWarning",
+]
+xfail_strict = true
+
+[tool.coverage.run]
+source = ["obscuradp"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+# The formatter wraps code at 88 columns. Comments, docstrings and long messages may still run
+# to 100 (see max-line-length below).
+line-length = 88
+target-version = "py311"
+src = ["src", "tests", "tools"]
+# The research folders are frozen references. They are never linted or reformatted.
+extend-exclude = ["Experiment 1", "Experiment 2", "Experiment 3", "Trial 07", "website"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT", "PTH", "TID", "S"]
+ignore = [
+  "S101", # assert is the point of a test, and guards internal invariants elsewhere
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S603", "S607"]
+"tools/**" = ["S603", "S607"]
+
+[tool.ruff.lint.pycodestyle]
+# Text the formatter does not wrap (comments, docstrings, messages) is checked against this.
+max-line-length = 100
+
+[tool.ruff.format]
+# Single quotes for ordinary strings. Docstrings and triple-quoted text keep double quotes.
+quote-style = "single"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+# The package must stand alone. The old research code is only a reference for comparison tests.
+"obscura".msg = "The library must not import the Trial 07/27 research package."
+"stroke_fl".msg = "The library must not import the Experiment 1 research package."
+"credit_fl".msg = "The library must not import the Experiment 2 research package."
+"fedml_he".msg = "The library must not import the Experiment 3 research package."
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["obscuradp"]
+mypy_path = "src"
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# Optional libraries without type information. They are imported lazily, only by the
+# comparison code in obscuradp.legacy and by optional backends. scipy ships no type information.
+module = [
+  "pandas.*",
+  "sklearn.*",
+  "imblearn.*",
+  "tenseal.*",
+  "opacus.*",
+  "dp_accounting.*",
+  "scipy.*",
+  # Only obscuradp.flower loads Flower, and only where the optional extra is installed.
+  "flwr.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Where Flower is not installed its classes are unknown to the type checker.
+module = ["obscuradp.flower.*"]
+disallow_subclassing_any = false
