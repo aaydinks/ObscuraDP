@@ -51,11 +51,13 @@ The header links (`NAV` in `src/lib/site.ts`) follow the project's story in time
 
 ## Design system
 
-Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared classes are in `src/styles/base.css`. Add a token before adding a new raw value. `scripts/check-contrast.mjs` reads its colors from those two files, so add a line there for any new pair of text and background.
+Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared classes are in `src/styles/base.css`. Add a token before adding a new raw value. `scripts/check-contrast.mjs` reads its colors from those two files and checks every pair in each tone, so add a line there for any new pair of text and background.
 
-**The look.** A black page, one monospaced typeface (IBM Plex Mono; IBM Plex Sans only inside charts and for the long read on `/research`), uppercase headings, thin gray rules, square corners and one accent, orange (`--brand`). Green, yellow and pink are status marks only (done, in progress, planned). The five UN goal colors are `--sdg-3` to `--sdg-17`.
+**The look.** A white page, one monospaced typeface (IBM Plex Mono; IBM Plex Sans only inside charts and for the long read on `/research`), uppercase headings, thin rules and square corners. Blue is the accent (`--brand`) and green stands beside it (`--green`, for what has been measured or done). One long stretch in the middle of the page is black with a red-orange accent. Yellow and pink are status marks only (in progress, planned). The five UN goal colors are `--sdg-3` to `--sdg-17`.
 
-**Sections.** `Section.astro` draws a small label line on top (`label="The problem"`, and an optional `meta` on the right) and takes a `tone`: `bg` (black, the default), `paper` (very dark gray) or `light` (the one off-white band). Inside `light`, and inside an orange block (`.is-accent`), the tokens are flipped, so the same classes keep working there. Use one orange block per section at most. Headings are set in capitals by the stylesheet; add `keep-case` to a symbol or unit that must keep its case.
+**Sections.** `Section.astro` draws a small label line on top (`label="The problem"`, and an optional `meta` on the right) and takes a `tone`: `bg` (white, the default), `sky` (a pale blue band), `mint` (a pale green band) or `dark` (the black stretch: mission, framework and research, kept next to each other so they read as one). A tone resets the color tokens for everything inside the section, so the same classes, charts and bubbles work in each; the values are in `base.css` (`.tone-dark`, `.tone-sky`, `.tone-mint`). A colored plate (`.is-accent`) takes the accent of the tone it sits in, blue on the white page and red-orange in the dark stretch; add `is-green` for a green one. Use one colored plate per section at most. Headings are set in capitals by the stylesheet; add `keep-case` to a symbol or unit that must keep its case.
+
+**The privacy-law map.** `visuals/WorldMap.astro` draws the map in "The problem" at build time from `src/data/privacy-laws.json`: UN Trade and Development's Global Cyberlaw Tracker, topic "Privacy and Data Protection", one status per country. The headline share, the key's counts and the lists of names are all worked out from that file. To update it, download the tracker's data file (the link is in the file's `source` block), rewrite `countries` from its "Privacy and Data Protection" column, and set `updated`, `retrieved`, `counts` and `total`; the build stops if the counts do not match the list. The two other lines that quote the share (in `Roadmap.astro` and `Community.astro`) are typed by hand.
 
 **Shared classes.** `.label` and `.micro` (small labels), `.mega` (very large numbers), `.plate` (a ruled card), `.frame` with `.frame-bar` (a framed figure with a caption bar), `dl.spec` (ruled rows of name and value), `.btn` with `.btn-primary` or `.btn-outline`, `.arrow-link`, `.status-pill`.
 
@@ -88,7 +90,7 @@ python3 scripts/extract-brand.py path/to/deck.pdf          # writes src/assets/b
 npm run og
 ```
 
-The script needs `pdfimages` (poppler-utils) and Pillow. The header and footer show the mark (`mark.png`, drawn in gray) beside the name typed in the site's own typeface, with DP in orange; see `Logo.astro`. The full logo file `logo.png` has dark lettering that does not read on a black page, so the pages no longer show it. It is still used by the social preview image.
+The script needs `pdfimages` (poppler-utils) and Pillow. The header and footer show the mark (`mark.png`, in its own blue) beside the name typed in the site's own typeface, with DP in the accent color; see `Logo.astro`. The full logo file `logo.png` is not shown on the pages. It is still used by the social preview image.
 
 ### Founder photo
 

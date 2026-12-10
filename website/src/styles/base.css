@@ -341,7 +341,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
 }
 
 /* A plate is one card in a sideways row: a column with its label on top and its links at the
-   bottom. `is-accent` is the one orange plate a row may have; everything on it turns dark. */
+   bottom. `is-accent` is the one colored plate a row may have; everything on it takes the plate's own text color. */
 .plate {
   display: flex;
   flex-direction: column;
@@ -1157,7 +1157,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   }
 }
 
-/* Tooltip for charts: light on the dark page. */
+/* Tooltip for charts. */
 .chart-tip {
   position: fixed;
   z-index: 50;
