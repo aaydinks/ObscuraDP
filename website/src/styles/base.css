@@ -775,22 +775,26 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Two pale bands that break up the white: a blue one and a green one. Cards on them are
-   white. */
+/* Two bands that break up the white: a blue one and a green one. Cards on them are white.
+   In the green band green is the accent too, so its buttons, links and marks are green. */
 .tone-sky {
-  --bg: #eff5fe;
-  --surface: #e6eefb;
+  --bg: #e6effd;
+  --surface: #dbe7fb;
   --paper: #ffffff;
-  --paper-raised: #f5f9ff;
-  --line: #d3deee;
+  --paper-raised: #f3f7fe;
+  --line: #c5d4ea;
 }
 
 .tone-mint {
-  --bg: #edf8f2;
-  --surface: #e1f2e9;
+  --bg: #def3e7;
+  --surface: #d2ecdd;
   --paper: #ffffff;
-  --paper-raised: #f4fbf7;
-  --line: #cde3d7;
+  --paper-raised: #f1faf5;
+  --line: #bcdccb;
+  --brand: #087443;
+  --brand-deep: #065c35;
+  --brand-soft: #1f8f63;
+  --brand-tint: #e4f5ec;
 }
 
 /* Chart primitives, shared by every SVG figure. Chart labels stay in the sans: it is narrower
@@ -1092,6 +1096,30 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
     opacity: 1 !important;
   }
 
+  /* Filled buttons, chips and marks keep their fill, whatever the browser's setting for
+     background graphics, so the light type on them stays readable. */
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* A colored plate becomes an outlined box with dark type, to spare the ink. */
+  .is-accent,
+  .is-accent.is-green {
+    --bg: #ffffff;
+    --ink: #000000;
+    --text: #1a1a1a;
+    --muted: #444444;
+    --line: #bbbbbb;
+    --line-strong: #666666;
+    --accent: #000000;
+    --paper: #ffffff;
+    --on-brand: #000000;
+    background: none;
+    border: 1px solid #666666;
+    color: #000000;
+  }
+
   :root,
   .tone-dark,
   .tone-sky,
@@ -1108,16 +1136,16 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
     --line-strong: #666666;
     --brand: #0b3fd6;
     --brand-deep: #0b3fd6;
-    --brand-soft: #3f84e6;
+    --brand-soft: #3a7de0;
     --brand-tint: #eaf1ff;
     --on-brand: #ffffff;
     --green: #087443;
     --green-deep: #065c35;
-    --green-soft: #24966a;
+    --green-soft: #1f8f63;
     --green-tint: #e4f5ec;
     --on-green: #ffffff;
     --error: #b42318;
-    --chart-gray: #7a8799;
+    --chart-gray: #73808f;
     --status-done-accent: #17b26a;
     --status-progress-accent: #fdb022;
     --status-planned-accent: #f49ac1;

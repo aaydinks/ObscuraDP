@@ -163,8 +163,13 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
     text-transform: none;
     letter-spacing: 0;
   }
+  /* The dimmed page behind belongs to the sheet on phones. A bubble beside its button leaves
+     the page as it is. */
   .bubble::backdrop {
-    background: rgba(0, 0, 0, 0.45);
+    background: transparent;
+  }
+  .bubble.is-sheet::backdrop {
+    background: rgba(12, 26, 46, 0.4);
   }
   /* Placed beside its button by the page script. */
   .bubble.is-anchored {

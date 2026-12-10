@@ -9,7 +9,7 @@ import { scrub } from './scrub';
 // Stand-in glyphs for the heading effect. All of them are letters or digits as far as line
 // breaking goes, and the typeface is monospaced, so a heading keeps its exact shape while
 // it settles.
-const GLYPHS = '0123456789×·#&';
+const GLYPHS = 'ABCDEFHKLMNPRSTVXZ';
 
 function decode(el: HTMLElement): void {
   if (el.dataset.decoding) return;

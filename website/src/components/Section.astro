@@ -56,6 +56,9 @@ const { id, tone = 'bg', accent, class: cls, labelledBy, flush, label, meta, wra
 <style>
   .section {
     position: relative;
+    /* Its own block: the label line's margin must not slip out through the top of a section
+       that has no padding there, or the page shows through between two bands of one tone. */
+    display: flow-root;
     padding-block: var(--section-y);
     background: var(--bg);
     color: var(--text);

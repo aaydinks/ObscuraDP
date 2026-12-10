@@ -78,9 +78,12 @@ for (const [prefix, name] of [
   }
 }
 
-for (const prefix of ['', 'dark.']) {
+for (const [prefix, where] of [
+  ['', 'on the page'],
+  ['mint.', 'in the green band'],
+  ['dark.', 'in the dark stretch'],
+]) {
   const t = (k) => prefix + k;
-  const where = prefix ? 'in the dark stretch' : 'on the page';
   add(t('brand'), t('bg'), 3, `focus ring ${where} (non-text)`);
   add(t('ink'), t('brand-tint'), 4.5, `text on the accent tint ${where}`);
   add(t('brand'), t('brand-tint'), 4.5, `accent text on its tint ${where}`);

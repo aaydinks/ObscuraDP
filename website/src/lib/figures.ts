@@ -48,6 +48,11 @@ export function initFigures(): void {
     const text = target.getAttribute('data-tip');
     if (!text) return;
     tipEl.textContent = text;
+    // The label lives on the page, outside every section. It borrows the two colors of the
+    // section its chart is in, so it stands out on the dark stretch as well as on white.
+    const tone = getComputedStyle(target);
+    tipEl.style.setProperty('--ink', tone.getPropertyValue('--ink'));
+    tipEl.style.setProperty('--bg', tone.getPropertyValue('--bg'));
     tipEl.classList.add('is-visible');
     let px = x;
     let py = y;

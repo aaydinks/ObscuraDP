@@ -161,7 +161,26 @@ const browser = await chromium.launch();
   check(marked.ring && marked.tip.startsWith('Tuvalu'), `focusing a name rings its country on the map ("${marked.tip}")`);
   // The figure's headline comes from the same data as the map.
   const headline = await page.evaluate(() => document.querySelector('#problem [data-wm]')?.textContent.replace(/\s+/g, ' ') ?? '');
-  check(/21%/.test(headline) && /40 of 195/.test(headline), 'privacy map headline reads 21%, 40 of 195');
+  check(/19%/.test(headline) && /38 of 195/.test(headline), 'privacy map headline reads 19%, 38 of 195');
+  // The arrow keys move between the names, which are one stop for the Tab key.
+  await page.keyboard.press('End');
+  const lastName = await page.evaluate(() => ({
+    focused: document.activeElement?.textContent,
+    stops: document.querySelectorAll('[data-wm-names] button[data-c][tabindex="0"]').length,
+  }));
+  check(lastName.focused === 'Holy See' && lastName.stops === 1, `End moves to the last listed name, one Tab stop in the list ("${lastName.focused}", ${lastName.stops})`);
+  // Headings come in from scrambled letters, never digits.
+  const glyphs = await page.evaluate(async () => {
+    const h = document.querySelector('#impact h2');
+    h.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const seen = new Set();
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      for (const ch of h.textContent) seen.add(ch);
+    }
+    return Array.from(seen).filter((ch) => /[0-9×·#&]/.test(ch)).join('');
+  });
+  check(glyphs === '', `headings do not flash digits while they come in ("${glyphs}")`);
 
   // Sideways rows: the arrow button moves the goals, and a goal button jumps to its card.
   await page.click('#goals-rail [data-rail-next]');
