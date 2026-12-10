@@ -3,8 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // One band of the page. `tone` picks the background: black (`bg`), `paper` (one step above
 // black, with a trace of grain) or `light` (the one off-white band, where every color flips).
-// `index` and `label` draw the numbered line on top, "003 / THE PROBLEM", and feed the
-// reading on the left edge of wide screens.
+// `label` draws the line on top, "THE PROBLEM", and names the section for the nav marking.
 interface Props {
   id?: string;
   // Black (the default), very dark gray, or the one off-white band.
@@ -15,38 +14,27 @@ interface Props {
   labelledBy?: string;
   // Drops the padding on one edge, for a section that continues the one beside it.
   flush?: 'top' | 'bottom';
-  // Three digits, for example "003".
-  index?: string;
   label?: string;
-  // A few words at the right end of the numbered line.
+  // A few words at the right end of the line on top.
   meta?: string;
   // `false` leaves out the centered column, for a section whose rows run the full width of
   // the screen. Its content then brings its own `.wrap` where it needs one.
   wrap?: boolean;
 }
-const { id, tone = 'bg', accent, class: cls, labelledBy, flush, index, label, meta, wrap = true } = Astro.props;
+const { id, tone = 'bg', accent, class: cls, labelledBy, flush, label, meta, wrap = true } = Astro.props;
 ---
 
 <section
   id={id}
   class:list={['section', `tone-${tone}`, accent && `accent-${accent}`, flush && `flush-${flush}`, cls]}
   aria-labelledby={labelledBy}
-  data-chapter={index}
   data-chapter-name={label}
 >
   {
     label && (
       <div class="wrap">
         <div class="chapter-bar">
-          <p class="chapter-id">
-            {index && (
-              <>
-                <span class="chapter-no">{index}</span>
-                <span class="chapter-sep" aria-hidden="true">/</span>
-              </>
-            )}
-            <span>{label}</span>
-          </p>
+          <p class="chapter-id">{label}</p>
           {meta && <p class="chapter-meta">{meta}</p>}
         </div>
       </div>
@@ -81,7 +69,7 @@ const { id, tone = 'bg', accent, class: cls, labelledBy, flush, index, label, me
   .tone-paper {
     background: var(--surface) var(--grain);
   }
-  /* The numbered line. It sits in the section's top padding, on the rule. */
+  /* The line on top. It sits in the section's top padding, on the rule. */
   .chapter-bar {
     display: flex;
     align-items: baseline;
@@ -99,15 +87,7 @@ const { id, tone = 'bg', accent, class: cls, labelledBy, flush, index, label, me
     max-width: none;
   }
   .chapter-id {
-    display: flex;
-    gap: 0.625rem;
     color: var(--ink);
-  }
-  .chapter-no {
-    color: var(--brand);
-  }
-  .chapter-sep {
-    color: var(--line-strong);
   }
   .chapter-meta {
     text-align: right;

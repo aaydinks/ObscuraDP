@@ -91,7 +91,6 @@ const workstreams: { name: string; what: string; more?: string[]; status: Status
 ];
 
 const statusKey = (s: Status) => (s === 'Done' ? 'done' : s === 'In progress' ? 'progress' : 'planned');
-const two = (n: number) => String(n).padStart(2, '0');
 
 // How many lines and workstreams carry each status, shown on the filter buttons.
 const all = [...phases.flatMap((p) => p.items.map((it) => it.status ?? p.status)), ...workstreams.map((w) => w.status)];
@@ -100,7 +99,7 @@ const countOf = (st: Status) => all.filter((x) => x === st).length;
 const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
 ---
 
-<Section id="roadmap" index="008" label="Roadmap" meta="2025 to 2028+" labelledBy="roadmap-title" wrap={false}>
+<Section id="roadmap" label="Roadmap" meta="2025 to 2028+" labelledBy="roadmap-title" wrap={false}>
   <Rail label="Roadmap" itemWidth="21rem" class="roadmap-rail" pin>
     <div slot="head" class="rm-head">
       <h2 id="roadmap-title">From a reproducible base to global reach.</h2>
@@ -131,7 +130,7 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
       phases.map((p, i) => (
         <li class:list={['plate', 'phase', size(p.items.length)]} data-group="phase">
           <p class="plate-bar">
-            <span>Phase {two(i + 1)}</span>
+            <span>Phase {i + 1}</span>
             <span class:list={['status-pill', `is-${statusKey(p.status)}`]}>
               <Icon name={`status-${statusKey(p.status)}`} size={14} />
               {p.status}
@@ -166,9 +165,7 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
       workstreams.map((w, i) => (
         <li class="plate ws" data-state={statusKey(w.status)} data-ws>
           <p class="plate-bar">
-            <span>
-              Workstream <span aria-hidden="true">/</span> W.{two(i + 1)}
-            </span>
+            <span>Workstream</span>
             <span class:list={['status-pill', `is-${statusKey(w.status)}`]}>
               <Icon name={`status-${statusKey(w.status)}`} size={14} />
               {w.status}
@@ -176,18 +173,15 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
           </p>
           <h4>{w.name}</h4>
           <p class="ws-what">{w.what}</p>
-          <div class="plate-end ws-end">
-            {w.more && (
+          {w.more && (
+            <div class="plate-end">
               <Bubble id={`roadmap-ws-${i + 1}`} label="More detail" title={w.name}>
                 {w.more.map((m) => (
                   <p>{m}</p>
                 ))}
               </Bubble>
-            )}
-            <span class="stat ws-big" aria-hidden="true">
-              {two(i + 1)}
-            </span>
-          </div>
+            </div>
+          )}
         </li>
       ))
     }
@@ -396,19 +390,6 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
     .ws {
       padding-inline: var(--s-2);
     }
-  }
-  /* The number of each workstream, set large at the foot of its plate. */
-  .ws-end {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--s-2);
-  }
-  .ws-big {
-    margin-left: auto;
-    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
-    line-height: 0.85;
-    color: var(--dim);
   }
   .ws h4 {
     font-size: var(--fs-h3);

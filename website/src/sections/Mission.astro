@@ -12,10 +12,9 @@ const principles = [
   { title: 'Portable', text: 'Works in any training pipeline, in any country.' },
   { title: 'Verifiable', text: 'A proven limit you can recheck, not a promise.' },
 ];
-const two = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
-<Section id="mission" tone="light" labelledBy="mission-title" index="005" label="Mission" meta="Why we build it">
+<Section id="mission" tone="light" labelledBy="mission-title" label="Mission" meta="Why we build it">
   <p class="micro mission-tag">Mission</p>
   <h2 id="mission-title" class="mission-line" data-lit data-no-decode>Verifiable privacy for every innovator, not just big tech.</h2>
 
@@ -46,7 +45,6 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
     {
       principles.map((p, i) => (
         <li class="principle" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
-          <span class="principle-no" aria-hidden="true">{two(i)}</span>
           <span class="principle-title">{p.title}</span>
           <span class="principle-text">{p.text}</span>
         </li>
@@ -124,7 +122,7 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
     color: var(--text);
   }
 
-  /* The three principles in one ruled row: number, name, one line. */
+  /* The three principles in one ruled row: name, one line. */
   .principles {
     list-style: none;
     display: grid;
@@ -133,17 +131,10 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
   }
   .principle {
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
     align-content: start;
     row-gap: 0.25rem;
     padding: var(--s-2) 0;
     border-bottom: 1px solid var(--line);
-  }
-  .principle-no {
-    font-size: var(--fs-micro);
-    line-height: 1.9;
-    letter-spacing: var(--track-label);
-    color: var(--brand);
   }
   .principle-title {
     font-size: var(--fs-small);
@@ -153,7 +144,6 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
     color: var(--ink);
   }
   .principle-text {
-    grid-column: 2;
     max-width: 36ch;
     font-size: var(--fs-small);
     line-height: 1.5;

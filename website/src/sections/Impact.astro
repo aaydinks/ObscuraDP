@@ -68,10 +68,9 @@ const outcomes = [
   { title: 'A reproducible benchmark', text: 'The first for the full stack under non-IID conditions.' },
   { title: 'A working library', text: 'Free for any developer to install, across borders.' },
 ];
-const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Section id="impact" index="009" label="Impact" meta="Targets and outcomes" labelledBy="impact-title">
+<Section id="impact" label="Impact" meta="Targets and outcomes" labelledBy="impact-title">
   <div class="impact-head">
     <h2 id="impact-title">Measure impact. Then make it the baseline.</h2>
     <p class="impact-note">Our targets, with measured results where we have them.</p>
@@ -82,7 +81,6 @@ const two = (n: number) => String(n).padStart(2, '0');
       targets.map((t, i) => (
         <li class="target">
           <p class="plate-bar">
-            <span>T.{two(i + 1)}</span>
             <span class:list={['status-pill', `is-${t.state.key}`]}>
               <Icon name={`status-${t.state.key}`} size={14} />
               {t.state.label}
@@ -104,7 +102,7 @@ const two = (n: number) => String(n).padStart(2, '0');
           )}
           <div class="target-end">
             {t.measured && t.explain && (
-              <Bubble id={`impact-more-${i + 1}`} label="Conditions" title={`Conditions, T.${two(i + 1)}`}>
+              <Bubble id={`impact-more-${i + 1}`} label="Conditions" title={`Conditions, the ${t.value} target`}>
                 <p>{t.explain}</p>
                 <p>
                   Source:{' '}
@@ -115,7 +113,7 @@ const two = (n: number) => String(n).padStart(2, '0');
               </Bubble>
             )}
             {t.note && (
-              <Bubble id={`impact-more-${i + 1}`} label="How it is counted" title={`How it is counted, T.${two(i + 1)}`}>
+              <Bubble id={`impact-more-${i + 1}`} label="How it is counted" title={`How it is counted, the ${t.value} target`}>
                 <p>{t.note}</p>
               </Bubble>
             )}
@@ -129,11 +127,8 @@ const two = (n: number) => String(n).padStart(2, '0');
     <h3>Expected outcomes</h3>
     <ol class="outcome-list">
       {
-        outcomes.map((o, i) => (
+        outcomes.map((o) => (
           <li>
-            <span class="outcome-no" aria-hidden="true">
-              O.{two(i + 1)}
-            </span>
             <span class="outcome-title">{o.title}</span>
             <span class="outcome-text">{o.text}</span>
           </li>
@@ -198,7 +193,6 @@ const two = (n: number) => String(n).padStart(2, '0');
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 0.5rem var(--s-2);
     max-width: none;
     min-height: 2rem;
@@ -270,17 +264,9 @@ const two = (n: number) => String(n).padStart(2, '0');
   }
   .outcome-list li {
     display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
     gap: 0.25rem var(--s-2);
     padding-block: var(--s-2);
     border-bottom: 1px solid var(--line);
-  }
-  .outcome-no {
-    grid-row: span 2;
-    font-size: var(--fs-micro);
-    line-height: 1.9;
-    letter-spacing: var(--track-label);
-    color: var(--muted);
   }
   .outcome-title {
     font-weight: 500;
@@ -296,10 +282,7 @@ const two = (n: number) => String(n).padStart(2, '0');
       gap: var(--s-6);
     }
     .outcome-list li {
-      grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1.4fr);
-    }
-    .outcome-no {
-      grid-row: auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     }
   }
 </style>

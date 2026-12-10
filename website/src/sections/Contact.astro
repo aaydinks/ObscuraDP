@@ -14,10 +14,9 @@ const ways = [
     text: 'Pilot it with a clinic, school or local AI startup, especially where no data-privacy law applies.',
   },
 ];
-const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Section id="contact" index="013" label="Get involved" meta="Contact" labelledBy="contact-title">
+<Section id="contact" label="Get involved" meta="Contact" labelledBy="contact-title">
   <div class="split">
     <div class="ways-col">
       <h2 id="contact-title">Join the cause.</h2>
@@ -25,7 +24,6 @@ const two = (n: number) => String(n).padStart(2, '0');
         {
           ways.map((w, i) => (
             <li data-reveal style={`--reveal-delay: ${i * 100}ms`}>
-              <span class="row-no" aria-hidden="true">{two(i + 1)}</span>
               <h3 class="row-title">{w.title}</h3>
               <p class="row-text">{w.text}</p>
             </li>
@@ -36,7 +34,7 @@ const two = (n: number) => String(n).padStart(2, '0');
 
     <div class="frame form-frame">
       <p class="frame-bar">
-        <span>13.1 / Write to us</span>
+        <span>Write to us</span>
         <span class="keep-case">POST /api/contact</span>
       </p>
       <ContactForm />
@@ -71,17 +69,9 @@ const two = (n: number) => String(n).padStart(2, '0');
   }
   .ways > li {
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
     row-gap: 0.375rem;
     padding: var(--s-2) 0 var(--s-3);
     border-bottom: 1px solid var(--line);
-  }
-  .row-no {
-    grid-row: span 2;
-    font-size: var(--fs-micro);
-    line-height: 1.9;
-    letter-spacing: var(--track-label);
-    color: var(--brand);
   }
   .row-title {
     font-size: var(--fs-small);
@@ -89,7 +79,6 @@ const two = (n: number) => String(n).padStart(2, '0');
     letter-spacing: 0.02em;
   }
   .row-text {
-    grid-column: 2;
     font-size: var(--fs-small);
     line-height: 1.55;
     color: var(--muted);

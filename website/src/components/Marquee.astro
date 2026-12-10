@@ -21,11 +21,8 @@ const copies = [0, 1, 2, 3];
       {
         copies.map((copy) => (
           <ul class="marquee-list" aria-label={copy === 0 ? label : undefined} aria-hidden={copy === 0 ? undefined : 'true'}>
-            {items.map((text, i) => (
-              <li>
-                <span class="marquee-dot" aria-hidden={copy === 0 ? 'true' : undefined}>{String(i + 1).padStart(2, '0')}</span>
-                {text}
-              </li>
+            {items.map((text) => (
+              <li>{text}</li>
             ))}
           </ul>
         ))
@@ -69,19 +66,12 @@ const copies = [0, 1, 2, 3];
     display: none;
   }
   .marquee-list li {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.625rem;
     padding: 0.1875rem 0.625rem;
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     white-space: nowrap;
-  }
-  /* The small number in front of each phrase. */
-  .marquee-dot {
-    font-weight: 400;
   }
   .marquee-toggle {
     flex: none;

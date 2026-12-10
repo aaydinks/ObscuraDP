@@ -3,11 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Three blockers run into one box, and an arrow leads from it to Obscura DP. Drawn as a
 // framed figure: ruled tags for the blockers, square boxes, the arrow in the accent.
-interface Props {
-  // The words on the left of the frame bar, for example "Fig. 03.2".
-  figure?: string;
-}
-const { figure = 'Fig. 03.2' } = Astro.props;
 
 const W = 560;
 const H = 292;
@@ -43,14 +38,10 @@ const cBoxX = (CW - cBoxW) / 2;
 const cEndY = 212;
 const cEndW = 168;
 const cEndH = 40;
-const two = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
 <figure class="frame blockers" aria-labelledby="blockers-caption">
-  <div class="frame-bar" aria-hidden="true">
-    <span>{figure}</span>
-    <span>Three blockers, one outcome</span>
-  </div>
+  <div class="frame-bar" aria-hidden="true">Three blockers, one outcome</div>
   <div class="blockers-plot chart-swap swap-520">
     <svg class="chart-wide" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={svgLabel}>
       <defs>
@@ -59,11 +50,11 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
         </marker>
       </defs>
       {
-        sources.map((s, i) => (
+        sources.map((s) => (
           <g>
             <rect x={s.x - tagW / 2} y="8" width={tagW} height={tagH} class="tag" />
             <text x={s.x} y={8 + tagH / 2} dy="0.35em" text-anchor="middle" class="src-label">
-              <tspan class="src-no">{two(i)}</tspan> {s.label}
+              {s.label}
             </text>
             <path d={`M${s.x},${8 + tagH} V64 C${s.x},100 ${W / 2},98 ${W / 2},${boxY}`} class="rule-line" fill="none" />
           </g>
@@ -82,15 +73,12 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
         </marker>
       </defs>
       {
-        cSources.map((s, i) => (
+        cSources.map((s) => (
           <g>
-            <text x={s.x} y="12" dy="0.35em" text-anchor="middle" class="src-label">
-              <tspan class="src-no">{two(i)}</tspan>
-            </text>
-            <text x={s.x} y="34" dy="0.35em" text-anchor="middle" class="src-label">
+            <text x={s.x} y="24" dy="0.35em" text-anchor="middle" class="src-label">
               {s.label}
             </text>
-            <path d={`M${s.x},48 V60 C${s.x},90 ${CW / 2},88 ${CW / 2},${cBoxY}`} class="rule-line" fill="none" />
+            <path d={`M${s.x},40 V60 C${s.x},90 ${CW / 2},88 ${CW / 2},${cBoxY}`} class="rule-line" fill="none" />
           </g>
         ))
       }
@@ -127,9 +115,6 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
     letter-spacing: 0.06em;
     text-transform: uppercase;
     fill: var(--ink);
-  }
-  .src-no {
-    fill: var(--muted);
   }
   .tag {
     fill: var(--bg);

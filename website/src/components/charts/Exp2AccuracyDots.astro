@@ -10,11 +10,6 @@ import { frame, scaleLinear, scalePoint, r2, markPath, SHAPE_FOR, dataTable } fr
 import data from '../../data/exp2-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
 
-interface Props {
-  fig?: string;
-}
-const { fig } = Astro.props;
-
 type Agg = { accuracy: { mean: number; std: number } };
 const agg = data.aggregate as unknown as Record<string, Agg>;
 const configs: { key: string; label: string; short: string; kind: 'base' | 'dp' | 'he' }[] = [
@@ -55,7 +50,6 @@ const table = dataTable({
 
 <Figure
   id="fig-exp2-accuracy"
-  fig={fig}
   tag="Experiment 2"
   title="Test accuracy by configuration (mean ± std over 5 seeds)"
   caption="Axis starts at 80%. Error bars: one standard deviation over seeds 42 to 46."

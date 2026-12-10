@@ -9,11 +9,6 @@ import { frame, scaleLog, scaleLinear, r2, linePath, bandPath, markPath, SHAPE_F
 import data from '../../data/exp1-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
 
-interface Props {
-  fig?: string;
-}
-const { fig } = Astro.props;
-
 type Stat = { mean: number; std: number };
 type Cell = Record<'recall' | 'precision' | 'f1' | 'auc', Stat>;
 const sweep = data.sweep as unknown as Record<'FedProx' | 'FedAvg', Record<string, Cell>>;
@@ -62,7 +57,6 @@ const table = dataTable({
 
 <Figure
   id="fig-exp1-metrics"
-  fig={fig}
   tag="Experiment 1"
   title="Recall, precision, F1 and AUC against the privacy budget"
   caption="Recall falls as ε rises while precision stays roughly flat: a more conservative model, not a worse ranking (AUC moves little)."

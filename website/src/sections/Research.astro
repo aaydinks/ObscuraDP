@@ -13,27 +13,18 @@ import Exp1RecallCurve from '../components/charts/Exp1RecallCurve.astro';
 import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 ---
 
-<Section id="research" index="007" label="Research" meta="Three studies replicated" labelledBy="research-title">
+<Section id="research" label="Research" meta="Three studies replicated" labelledBy="research-title">
   <div class="research-head">
     <h2 id="research-title">Reproducible from day one.</h2>
     <div class="head-side">
-      <ol class="intro">
+      <ul class="intro">
+        <li>Three published studies replicated end to end before building anything new.</li>
+        <li>Code, data, five-seed results and replication guides for each.</li>
         <li>
-          <span class="intro-no" aria-hidden="true">01</span>
-          <span>Three published studies replicated end to end before building anything new.</span>
+          The plan for the benchmark was written before it ran.{' '}
+          {!SITE.preregistrationUrl && <span class="muted">(Not public yet.)</span>}
         </li>
-        <li>
-          <span class="intro-no" aria-hidden="true">02</span>
-          <span>Code, data, five-seed results and replication guides for each.</span>
-        </li>
-        <li>
-          <span class="intro-no" aria-hidden="true">03</span>
-          <span>
-            The plan for the benchmark was written before it ran.{' '}
-            {!SITE.preregistrationUrl && <span class="muted">(Not public yet.)</span>}
-          </span>
-        </li>
-      </ol>
+      </ul>
       <p class="head-links">
         {SITE.preregistrationUrl && <a href={SITE.preregistrationUrl} class="arrow-link" rel="noopener">Read the research plan</a>}
         <a href="/research" class="arrow-link">Full results and methods</a>
@@ -52,7 +43,7 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
       ]}
     >
       <div slot="tab-0" class="panel">
-        <div class="panel-chart"><Exp2AccuracyDots fig="Fig. 07.1" /></div>
+        <div class="panel-chart"><Exp2AccuracyDots /></div>
         <div class="panel-copy">
           <ul class="findings">
             <li><strong>Encryption costs no accuracy:</strong> identical to standard training at every seed.</li>
@@ -75,7 +66,7 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
       </div>
 
       <div slot="tab-1" class="panel">
-        <div class="panel-chart"><Exp3OverheadScaling measure="time" id="fig-exp3-scaling-home" fig="Fig. 07.2" /></div>
+        <div class="panel-chart"><Exp3OverheadScaling measure="time" id="fig-exp3-scaling-home" /></div>
         <div class="panel-copy">
           <ul class="findings">
             <li>
@@ -104,7 +95,7 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
       </div>
 
       <div slot="tab-2" class="panel">
-        <div class="panel-chart"><Exp1RecallCurve fig="Fig. 07.3" /></div>
+        <div class="panel-chart"><Exp1RecallCurve /></div>
         <div class="panel-copy">
           <ul class="findings">
             <li>
@@ -154,7 +145,7 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 </Section>
 
 <style>
-  /* The heading on the left, three numbered facts and two links on the right. */
+  /* The heading on the left, three facts in ruled rows and two links on the right. */
   .research-head {
     display: grid;
     gap: var(--s-4);
@@ -172,17 +163,9 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
     border-top: 1px solid var(--line);
   }
   .intro li {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
     padding: 0.75rem 0;
     border-bottom: 1px solid var(--line);
     color: var(--text);
-  }
-  .intro-no {
-    font-size: var(--fs-micro);
-    line-height: 2;
-    letter-spacing: var(--track-label);
-    color: var(--brand);
   }
   .muted {
     color: var(--muted);
@@ -215,26 +198,11 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
   .findings {
     list-style: none;
     border-top: 1px solid var(--line);
-    counter-reset: finding;
   }
   .findings li {
-    position: relative;
-    padding: var(--s-2) 0 var(--s-2) 2.5rem;
+    padding: var(--s-2) 0;
     border-bottom: 1px solid var(--line);
     color: var(--text);
-    counter-increment: finding;
-  }
-  .findings li::before {
-    content: 'F.' counter(finding, decimal-leading-zero);
-    /* The number is for the eye only; screen readers skip it. */
-    content: 'F.' counter(finding, decimal-leading-zero) / '';
-    position: absolute;
-    left: 0;
-    top: var(--s-2);
-    font-size: var(--fs-micro);
-    line-height: 2.1;
-    letter-spacing: var(--track-label);
-    color: var(--muted);
   }
   .findings strong {
     font-weight: 500;

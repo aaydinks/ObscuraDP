@@ -250,7 +250,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   column-gap: var(--gutter);
 }
 
-/* The small uppercase line: section numbers, figure captions, meta. */
+/* The small uppercase line: section labels, figure captions, meta. */
 .label,
 .micro {
   font-family: var(--font-mono);
@@ -1076,62 +1076,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   }
 }
 
-/* The reading on the left edge of wide screens: the number and name of the section on screen,
-   and how far down the page it is. */
-.hud {
-  position: fixed;
-  left: 0;
-  top: 50%;
-  z-index: 30;
-  display: none;
-  align-items: center;
-  gap: 0.75rem;
-  width: max-content;
-  padding: 0 0.875rem;
-  transform: translate(calc(-50% + 1.125rem), -50%) rotate(-90deg);
-  font-size: 0.625rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--muted);
-  pointer-events: none;
-  mix-blend-mode: difference;
-  transition: opacity 200ms var(--ease);
-}
-
-/* It steps aside while a full-width row has cards passing under it. */
-html:has(.rail[data-held]) .hud {
-  opacity: 0;
-}
-
-.hud b {
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.hud-line {
-  position: relative;
-  width: 5rem;
-  height: 1px;
-  background: var(--line-strong);
-}
-
-/* The reading is drawn in difference mode so it stays legible over the light band; a white
-   fill reads white on black and black on white, where orange would turn blue. */
-.hud-line i {
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-
-@media (min-width: 1100px) and (min-height: 560px) {
-  .js .hud {
-    display: flex;
-  }
-}
-
 /* In print the page goes back to dark type on white, blocks that have not been scrolled to
    yet show anyway, and so does every tab panel. */
 @media print {
@@ -1185,10 +1129,6 @@ html:has(.rail[data-held]) .hud {
     --status-planned-tint: #ffffff;
     --grain: none;
     color-scheme: light;
-  }
-
-  .hud {
-    display: none !important;
   }
 
   [data-reveal] {

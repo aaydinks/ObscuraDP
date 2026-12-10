@@ -13,7 +13,7 @@ const { id, url, title } = SITE.introVideo;
 const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
 ---
 
-<Section id="video" labelledBy="video-title" index="002" label="Video" meta="Project introduction" flush="bottom">
+<Section id="video" labelledBy="video-title" label="Video" meta="Project introduction" flush="bottom">
   <div class="video-head">
     <h2 id="video-title">See the project explained.</h2>
     <dl class="spec video-spec" data-reveal="fade">
@@ -36,7 +36,7 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
   <div class="video-stage" data-scrub>
     <figure class="frame video-fig">
       <figcaption class="frame-bar">
-        <span>Fig. 02 / Project introduction</span>
+        <span>Project introduction</span>
         <span class="video-bar-end">Plays from YouTube</span>
       </figcaption>
       <div class="video-frame" data-video data-embed={embed} data-title={title}>

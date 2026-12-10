@@ -54,12 +54,11 @@ const steps = [
   { label: 'The pipeline' },
   { label: 'How it compares' },
 ];
-const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Section id="framework" labelledBy="framework-title" index="006" label="The framework">
+<Section id="framework" labelledBy="framework-title" label="The framework">
   <div class="fw-tabs">
-    <Tabs id="framework-tabs" variant="steps" stepper pin figure="Fig. 06" label="The framework in five steps" tabs={steps}>
+    <Tabs id="framework-tabs" variant="steps" stepper pin label="The framework in five steps" tabs={steps}>
       <div slot="head">
         <h2 id="framework-title">Three protections, one pipeline.</h2>
         <p class="lede fw-lede">Five short steps, one idea each.</p>
@@ -147,9 +146,6 @@ const two = (n: number) => String(n).padStart(2, '0');
           {
             protections.map((pr, i) => (
               <li>
-                <p class="fw-prot-num" aria-hidden="true">
-                  P.{two(i + 1)}
-                </p>
                 <h4>{pr.title}</h4>
                 <p class="fw-prot-text">{pr.text}</p>
                 <Bubble id={`fw-prot-${i + 1}`} label="More" title={pr.title}>
@@ -330,17 +326,12 @@ const two = (n: number) => String(n).padStart(2, '0');
   }
   .fw-prot > li {
     display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
     gap: 0.5rem;
     align-content: start;
     justify-items: start;
     padding: var(--s-2) 0;
     border-bottom: 1px solid var(--line);
-  }
-  .fw-prot-num {
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
   }
   .fw-prot h4 {
     font-size: var(--fs-body);

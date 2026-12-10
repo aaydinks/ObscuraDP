@@ -318,7 +318,6 @@ const prefix = home ? '' : '/';
     list-style: none;
     border-top: 1px solid var(--line);
     margin-bottom: var(--s-3);
-    counter-reset: menu;
   }
   .mobile-menu li {
     border-bottom: 1px solid var(--line);
@@ -333,13 +332,6 @@ const prefix = home ? '' : '/';
     font-weight: 500;
     letter-spacing: -0.01em;
     text-transform: uppercase;
-  }
-  .mobile-menu li a[data-nav]::before {
-    counter-increment: menu;
-    content: '0' counter(menu);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--brand);
   }
   .featured-tag {
     padding: 0.0625rem 0.5rem;

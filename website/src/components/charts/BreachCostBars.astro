@@ -6,11 +6,6 @@
 import Figure from '../Figure.astro';
 import { frame, scaleLinear, r2, dataTable } from '../../lib/chart';
 
-interface Props {
-  fig?: string;
-}
-const { fig } = Astro.props;
-
 const rows = [
   { label: 'Global average', value: 4.44 },
   { label: 'Healthcare', value: 7.42 },
@@ -40,7 +35,6 @@ const table = dataTable({
 
 <Figure
   id="fig-breach-cost"
-  fig={fig}
   tag="Data breaches"
   title="Average cost of a data breach, 2025 (USD millions)"
   source={`Source: IBM, <em>Cost of a Data Breach Report 2025</em>, as cited in Accountable, "Healthcare Data Breach Statistics 2025".`}

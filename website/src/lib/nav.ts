@@ -62,7 +62,7 @@ export function initNav(): void {
     });
   }
 
-  // Current section marking (home page only, where sections exist). Every numbered section is
+  // Current section marking (home page only, where sections exist). Every labelled section is
   // watched, so the mark clears while a section without a link of its own is on screen.
   const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('.primary-nav a[data-nav]'));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('main section[id][data-chapter-name]'));

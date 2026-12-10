@@ -9,11 +9,6 @@ import { frame, scaleLinear, r2, linePath, markPath, SHAPE_FOR, dataTable } from
 import data from '../../data/exp3-accuracy.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
 
-interface Props {
-  fig?: string;
-}
-const { fig } = Astro.props;
-
 const curves = data.curves as Record<string, number[]>;
 const series = [
   { key: 'plaintext', label: 'Plaintext', cls: 'ink', dash: '' },
@@ -51,7 +46,6 @@ const table = dataTable({
 
 <Figure
   id="fig-exp3-accuracy"
-  fig={fig}
   tag="Experiment 3"
   title="Accuracy is unchanged by encryption (ResNet-18, CIFAR-10, 6 rounds)"
   caption={`The three curves end within 1.4 points; the encrypted aggregate matches plaintext to within ${agreement.toExponential(1)}.`}

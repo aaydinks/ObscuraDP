@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Accessible tabs. Panels are passed through named slots tab-0, tab-1, ... (up to six).
 // `variant="lines"` is the ruled list used for the experiments. `variant="pills"` is a row of
-// rounded buttons that scrolls sideways on narrow screens. `variant="steps"` is a numbered
-// list beside a framed panel, for content that reads in order; the `head` slot puts a heading
-// above that list. `stepper` adds Back and Next buttons under the panel.
+// rounded buttons that scrolls sideways on narrow screens. `variant="steps"` is a list beside
+// a framed panel, for content that reads in order; the `head` slot puts a heading above that
+// list. `stepper` adds Back and Next buttons under the panel, and tells screen readers which
+// step is open.
 //
 // With `pin`, the tabs hold still on the screen while the page is scrolled and the scroll
 // walks through them: each stretch of scrolling opens the next tab, and after the last one
@@ -19,11 +20,8 @@ interface Props {
   variant?: 'lines' | 'pills' | 'steps';
   stepper?: boolean;
   pin?: boolean;
-  // Steps only: the words on the left of the panel's top bar, for example "Fig. 06".
-  figure?: string;
 }
-const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false, pin = false, figure } = Astro.props;
-const two = (n: number) => String(n).padStart(2, '0');
+const { id, tabs, label = 'Experiments', variant = 'lines', stepper = false, pin = false } = Astro.props;
 ---
 
 <div class="tabs-outer" data-tabs-pin={pin ? 'true' : undefined}>
@@ -42,7 +40,6 @@ const two = (n: number) => String(n).padStart(2, '0');
               tabindex={i === 0 ? 0 : -1}
               class="tab"
             >
-              <span class="tab-index">{variant === 'pills' ? i + 1 : two(i + 1)}</span>
               <span class="tab-label">{t.label}</span>
               {t.meta && <span class="tab-meta">{t.meta}</span>}
               {variant === 'steps' && <span class="tab-meter" aria-hidden="true"><i /></span>}
@@ -52,16 +49,6 @@ const two = (n: number) => String(n).padStart(2, '0');
       </div>
     </div>
     <div class="tabs-main">
-      {
-        variant === 'steps' && (
-          <div class="tabs-bar" aria-hidden="true">
-            <span>{figure ?? label}</span>
-            <span class="tabs-bar-count">
-              <b data-tabs-now>01</b> / {two(tabs.length)}
-            </span>
-          </div>
-        )
-      }
       {
         tabs.map((_, i) => (
           <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} class="tabpanel" hidden={i !== 0} tabindex="0">
@@ -80,7 +67,7 @@ const two = (n: number) => String(n).padStart(2, '0');
             <button type="button" class="btn btn-outline step-btn" data-tabs-prev hidden>
               <span aria-hidden="true">←</span> Back
             </button>
-            <p class="steps-count" aria-live="polite">
+            <p class="steps-count visually-hidden" aria-live="polite">
               Step <span data-tabs-count>1</span> of {tabs.length}
             </p>
             <button type="button" class="btn btn-primary step-btn" data-tabs-next>
@@ -127,26 +114,17 @@ const two = (n: number) => String(n).padStart(2, '0');
   }
   .is-lines .tab {
     display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: var(--s-2);
-    align-items: baseline;
     border-bottom: 1px solid var(--line);
     padding: var(--s-2) 0 var(--s-2) var(--s-2);
   }
   .is-lines .tab:last-child {
     border-bottom: 0;
   }
-  .is-lines .tab-index {
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
   .is-lines .tab-label {
     text-transform: uppercase;
     letter-spacing: -0.01em;
   }
   .is-lines .tab-meta {
-    grid-column: 2;
     font-size: var(--fs-small);
     color: var(--muted);
   }
@@ -163,9 +141,6 @@ const two = (n: number) => String(n).padStart(2, '0');
   }
   .is-lines .tab[aria-selected='true']::after {
     opacity: 1;
-  }
-  .is-lines .tab[aria-selected='true'] .tab-index {
-    color: var(--accent, var(--brand));
   }
   .is-lines .tab:hover .tab-label {
     color: var(--accent, var(--brand));
@@ -212,23 +187,13 @@ const two = (n: number) => String(n).padStart(2, '0');
     align-items: center;
     gap: 0.625rem;
     min-height: 44px;
-    padding: 0 1.125rem 0 0.875rem;
+    padding: 0 1.125rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-pill);
     white-space: nowrap;
     transition:
       background-color var(--t-hover) var(--ease),
       border-color var(--t-hover) var(--ease);
-  }
-  .is-pills .tab-index {
-    font-size: var(--fs-micro);
-    font-weight: 500;
-    letter-spacing: var(--track-label);
-    line-height: 1;
-    color: var(--accent, var(--brand));
-  }
-  .is-pills .tab-index::before {
-    content: '0';
   }
   .is-pills .tab-label {
     font-size: var(--fs-micro);
@@ -248,15 +213,12 @@ const two = (n: number) => String(n).padStart(2, '0');
   .is-pills .tab[aria-selected='true'] .tab-label {
     color: var(--bg);
   }
-  .is-pills .tab[aria-selected='true'] .tab-index {
-    color: var(--bg);
-  }
   .is-pills .tab:focus-visible {
     outline-offset: 2px;
   }
 
-  /* Steps: a numbered list and a framed panel. Stacked on narrow screens, where the list is a
-     row of numbers that scrolls sideways; side by side from 960 px. */
+  /* Steps: a list and a framed panel. Stacked on narrow screens, where the list is a row of
+     buttons that scrolls sideways; side by side from 960 px. */
   .is-steps .tabs-side {
     display: grid;
     gap: var(--s-3);
@@ -280,15 +242,10 @@ const two = (n: number) => String(n).padStart(2, '0');
     align-items: center;
     gap: 0.625rem;
     min-height: 44px;
-    padding: 0 1rem 0 0.75rem;
+    padding: 0 1rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-pill);
     white-space: nowrap;
-  }
-  .is-steps .tab-index {
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--brand);
   }
   .is-steps .tab-label {
     font-size: var(--fs-micro);
@@ -303,31 +260,13 @@ const two = (n: number) => String(n).padStart(2, '0');
     background: var(--ink);
     border-color: var(--ink);
   }
-  .is-steps .tab[aria-selected='true'] .tab-label,
-  .is-steps .tab[aria-selected='true'] .tab-index {
+  .is-steps .tab[aria-selected='true'] .tab-label {
     color: var(--bg);
   }
   .is-steps .tabs-main {
     border: 1px solid var(--line);
     background: var(--bg);
     min-width: 0;
-  }
-  .tabs-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    min-height: 2rem;
-    padding: 0.375rem 0.875rem;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .tabs-bar b {
-    font-weight: 500;
-    color: var(--ink);
   }
   .is-steps .tabpanel {
     padding: var(--s-3);
@@ -359,8 +298,6 @@ const two = (n: number) => String(n).padStart(2, '0');
     }
     .is-steps .tab {
       display: grid;
-      grid-template-columns: 2rem minmax(0, 1fr);
-      align-items: baseline;
       row-gap: 0.25rem;
       min-height: 0;
       padding: 0.75rem 0 0.8125rem;
@@ -368,9 +305,6 @@ const two = (n: number) => String(n).padStart(2, '0');
       border-bottom: 1px solid var(--line);
       border-radius: 0;
       white-space: normal;
-    }
-    .is-steps .tab-index {
-      color: var(--muted);
     }
     .is-steps .tab-label {
       color: var(--muted);
@@ -383,15 +317,11 @@ const two = (n: number) => String(n).padStart(2, '0');
       background: none;
       border-color: var(--line);
     }
-    .is-steps .tab[aria-selected='true'] .tab-index {
-      color: var(--brand);
-    }
     .is-steps .tab[aria-selected='true'] .tab-label {
       color: var(--ink);
     }
     .is-steps .tab[aria-selected='true'] .tab-meta {
       display: block;
-      grid-column: 2;
       font-size: var(--fs-small);
       line-height: 1.5;
       color: var(--text);
@@ -423,27 +353,14 @@ const two = (n: number) => String(n).padStart(2, '0');
     margin-top: var(--s-4);
     padding-top: var(--s-3);
     border-top: 1px solid var(--line);
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--s-2);
-  }
-  .steps-count {
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--muted);
-    white-space: nowrap;
   }
   .step-btn[hidden] {
     display: inline-flex;
     visibility: hidden;
-  }
-  .step-btn[data-tabs-prev] {
-    justify-self: start;
-  }
-  .step-btn[data-tabs-next] {
-    justify-self: end;
   }
   .step-next-label {
     display: none;
@@ -478,8 +395,7 @@ const two = (n: number) => String(n).padStart(2, '0');
   /* In print every panel shows (see base.css), so the buttons have nothing to do. */
   @media print {
     .tabs .tablist,
-    .tabs .steps,
-    .tabs .tabs-bar {
+    .tabs .steps {
       display: none;
     }
     .tabs.is-steps {
@@ -507,7 +423,6 @@ const two = (n: number) => String(n).padStart(2, '0');
     const next = own<HTMLButtonElement>('[data-tabs-next]')[0];
     const count = own<HTMLElement>('[data-tabs-count]')[0];
     const nextLabel = own<HTMLElement>('[data-tabs-next-label]')[0];
-    const nowEl = own<HTMLElement>('[data-tabs-now]')[0];
     const outer = root.parentElement?.hasAttribute('data-tabs-pin') ? root.parentElement : null;
     const smooth = (): ScrollBehavior => (reduced.matches ? 'auto' : 'smooth');
     let current = 0;
@@ -539,7 +454,6 @@ const two = (n: number) => String(n).padStart(2, '0');
       if (next?.hidden && had === next) prev?.focus({ preventScroll: pinned });
       if (prev?.hidden && had === prev) next?.focus({ preventScroll: pinned });
       if (count) count.textContent = String(i + 1);
-      if (nowEl) nowEl.textContent = String(i + 1).padStart(2, '0');
       if (nextLabel) nextLabel.textContent = tabs[i + 1]?.querySelector('.tab-label')?.textContent ?? '';
     };
 

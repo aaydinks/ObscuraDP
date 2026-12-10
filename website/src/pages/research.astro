@@ -77,14 +77,13 @@ const pm = (s: Stat, d = 3) => ({ mean: s.mean.toFixed(d), sd: `± ${s.std.toFix
 const confirmed = Object.values(benchmark.expectations).filter((found) => found.confirmed).length;
 const expected = Object.keys(benchmark.expectations).length;
 
-// The parts of the page, in order. `no` is the number in each part's bar.
+// The parts of the page, in order.
 const toc = [
-  { id: 'experiment-2', no: '01', label: 'What privacy costs in accuracy', meta: 'Experiment 2' },
-  { id: 'experiment-3', no: '02', label: 'What encryption costs', meta: 'Experiment 3' },
-  { id: 'experiment-1', no: '03', label: 'Catching rare cases in clinical data', meta: 'Experiment 1' },
-  { id: 'next', no: '04', label: 'The benchmark, now run', meta: 'Benchmark' },
+  { id: 'experiment-2', label: 'What privacy costs in accuracy', meta: 'Experiment 2' },
+  { id: 'experiment-3', label: 'What encryption costs', meta: 'Experiment 3' },
+  { id: 'experiment-1', label: 'Catching rare cases in clinical data', meta: 'Experiment 1' },
+  { id: 'next', label: 'The benchmark, now run', meta: 'Benchmark' },
 ];
-const part = Object.fromEntries(toc.map((t) => [t.id, t]));
 const blob = `${SITE.github}/blob/main`;
 ---
 
@@ -97,7 +96,7 @@ const blob = `${SITE.github}/blob/main`;
     <header class="wrap research-head">
       <div class="head-frame">
         <div class="head-bar">
-          <p class="head-id"><span class="head-no">R</span><span class="head-sep" aria-hidden="true">/</span><span>Research</span></p>
+          <p class="head-id">Research</p>
           <p class="head-meta">Experiments 1 to 3 · Benchmark</p>
         </div>
         <div class="head-main">
@@ -141,11 +140,8 @@ const blob = `${SITE.github}/blob/main`;
             toc.map((t) => (
               <li>
                 <a href={`#${t.id}`}>
-                  <span class="toc-no">{t.no}</span>
-                  <span class="toc-text">
-                    <span class="toc-meta">{t.meta}</span>
-                    <span class="toc-label">{t.label}</span>
-                  </span>
+                  <span class="toc-meta">{t.meta}</span>
+                  <span class="toc-label">{t.label}</span>
                 </a>
               </li>
             ))
@@ -155,8 +151,8 @@ const blob = `${SITE.github}/blob/main`;
 
       <div class="content">
         <!-- ============================ Experiment 2 ============================ -->
-        <article id="experiment-2" class="exp" data-chapter={`R.${part['experiment-2'].no}`} data-chapter-name="Experiment 2">
-          <p class="exp-bar"><span class="exp-no">{part['experiment-2'].no}</span><span class="exp-sep" aria-hidden="true">/</span><span>Experiment 2</span></p>
+        <article id="experiment-2" class="exp">
+          <p class="exp-bar">Experiment 2</p>
           <h2>What does privacy cost in accuracy, and what does encryption cost?</h2>
           <p class="paper">
             Replication of <a href={PAPERS.exp2.href} rel="noopener">Privacy-preserving federated learning for credit-risk assessment, {PAPERS.exp2.label}</a>.
@@ -189,7 +185,7 @@ const blob = `${SITE.github}/blob/main`;
           </details>
 
           <h3>Results</h3>
-          <Exp2AccuracyDots fig="Fig. 2.1" />
+          <Exp2AccuracyDots />
           <div class="table-scroll" data-table-scroll>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Experiment 2 results, mean over five seeds">
               <table>
@@ -257,7 +253,7 @@ const blob = `${SITE.github}/blob/main`;
             Encrypted and standard accuracy are identical at every seed. Differential privacy is not monotone in ε at
             every seed, only in the means: seed 44 drops to 76.46% at ε = 5.74.
           </p>
-          <Exp2OverheadBars fig="Fig. 2.2" />
+          <Exp2OverheadBars />
 
           <h3>Deviations from the paper</h3>
           <ul class="dev">
@@ -281,8 +277,8 @@ python plot_results.py</code></pre>
         </article>
 
         <!-- ============================ Experiment 3 ============================ -->
-        <article id="experiment-3" class="exp" data-chapter={`R.${part['experiment-3'].no}`} data-chapter-name="Experiment 3">
-          <p class="exp-bar"><span class="exp-no">{part['experiment-3'].no}</span><span class="exp-sep" aria-hidden="true">/</span><span>Experiment 3</span></p>
+        <article id="experiment-3" class="exp">
+          <p class="exp-bar">Experiment 3</p>
           <h2>How does encryption cost scale with model size, and can it be cut?</h2>
           <p class="paper">
             Replication of <a href={PAPERS.exp3.href} rel="noopener">FedML-HE: An Efficient Homomorphic-Encryption-Based Privacy-Preserving Federated Learning System, arXiv:2303.10837</a>.
@@ -313,8 +309,8 @@ python plot_results.py</code></pre>
           </details>
 
           <h3>Results</h3>
-          <Exp3OverheadScaling measure="time" fig="Fig. 3.1" />
-          <Exp3OverheadScaling measure="bytes" fig="Fig. 3.2" />
+          <Exp3OverheadScaling measure="time" />
+          <Exp3OverheadScaling measure="bytes" />
           <div class="table-scroll" data-table-scroll>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Overhead by model">
               <table>
@@ -358,7 +354,7 @@ python plot_results.py</code></pre>
             Encryption time alone (before aggregation): 0.55–0.60 µs per parameter for all six models. Time ratios fall
             with size only because plaintext averaging of large tensors is itself slow.
           </p>
-          <Exp3Spe fig="Fig. 3.3" />
+          <Exp3Spe />
           <div class="table-scroll" data-table-scroll>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Selective encryption, ResNet-18">
               <table>
@@ -398,7 +394,7 @@ python plot_results.py</code></pre>
             This sweep is a separate run, so its 100% ResNet-18 row ({(s3['ResNet-18'].sweep[4].he_ms / 1000).toFixed(2)} s)
             differs slightly from the table above ({(o3[2].he_ms / 1000).toFixed(2)} s).
           </p>
-          <Exp3AccuracyCurves fig="Fig. 3.4" />
+          <Exp3AccuracyCurves />
           <div class="table-scroll" data-table-scroll>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Agreement between encrypted and plaintext aggregation">
               <table class="names-wrap">
@@ -444,8 +440,8 @@ python plot_results.py</code></pre>
         </article>
 
         <!-- ============================ Experiment 1 ============================ -->
-        <article id="experiment-1" class="exp" data-chapter={`R.${part['experiment-1'].no}`} data-chapter-name="Experiment 1">
-          <p class="exp-bar"><span class="exp-no">{part['experiment-1'].no}</span><span class="exp-sep" aria-hidden="true">/</span><span>Experiment 1</span></p>
+        <article id="experiment-1" class="exp">
+          <p class="exp-bar">Experiment 1</p>
           <h2>Can a private model still catch rare cases in uneven clinical data?</h2>
           <p class="paper">
             Replication of <a href={PAPERS.exp1.href} rel="noopener">SMOTETomek + FedProx for privacy-preserving federated learning on imbalanced clinical data, {PAPERS.exp1.label}</a>.
@@ -479,8 +475,8 @@ python plot_results.py</code></pre>
           </details>
 
           <h3>Results</h3>
-          <Exp1RecallCurve fig="Fig. 1.1" />
-          <Exp1MetricsPanel fig="Fig. 1.2" />
+          <Exp1RecallCurve />
+          <Exp1MetricsPanel />
           <div class="table-scroll" data-table-scroll>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Experiment 1 results, mean ± std over five seeds">
               <table class="names-wrap">
@@ -568,9 +564,9 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
         </article>
 
         <!-- ============================ Next ============================ -->
-        <article id="next" class="exp" data-chapter={`R.${part.next.no}`} data-chapter-name="Benchmark">
+        <article id="next" class="exp">
           <p class="exp-bar">
-            <span class="exp-no">{part.next.no}</span><span class="exp-sep" aria-hidden="true">/</span><span>Benchmark</span>
+            <span>Benchmark</span>
             <span class="status-pill is-done exp-status">Measured</span>
           </p>
           <h2>The benchmark has been run</h2>
@@ -605,7 +601,7 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
 </Base>
 
 <style>
-  /* The page head: one ruled frame with a numbered bar, the title, and in ruled rows the facts
+  /* The page head: one ruled frame with a bar on top, the title, and in ruled rows the facts
      that hold for the whole page. */
   .research-head {
     padding-block: var(--s-3) var(--s-8);
@@ -631,13 +627,6 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
   }
   .head-id {
     color: var(--ink);
-  }
-  .head-no {
-    color: var(--brand);
-  }
-  .head-sep {
-    margin-inline: 0.625rem;
-    color: var(--line-strong);
   }
   .head-main {
     display: grid;
@@ -671,7 +660,7 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     gap: var(--s-8);
     padding-bottom: var(--s-16);
   }
-  /* Contents: numbered ruled rows. On wide screens it stays beside the text. */
+  /* Contents: ruled rows. On wide screens it stays beside the text. */
   .toc ol {
     list-style: none;
     margin-top: var(--s-1);
@@ -682,23 +671,13 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
   }
   .toc a {
     display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0.125rem;
     min-height: 44px;
     padding: 0.75rem 0;
     color: var(--ink);
   }
   .toc a:hover {
     text-decoration: none;
-  }
-  .toc-no {
-    font-size: var(--fs-micro);
-    line-height: 1.9;
-    letter-spacing: var(--track-label);
-    color: var(--brand);
-  }
-  .toc-text {
-    display: grid;
-    gap: 0.125rem;
   }
   .toc-meta {
     font-size: var(--fs-micro);
@@ -721,7 +700,7 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     gap: var(--s-14);
     min-width: 0;
   }
-  /* One part of the page: a numbered bar on a rule, a heading, then the long read. */
+  /* One part of the page: a bar on a rule, a heading, then the long read. */
   .exp {
     display: grid;
     gap: var(--s-3);
@@ -749,12 +728,6 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--ink);
-  }
-  .exp-no {
-    color: var(--brand);
-  }
-  .exp-sep {
-    color: var(--line-strong);
   }
   .exp-status {
     margin-left: auto;

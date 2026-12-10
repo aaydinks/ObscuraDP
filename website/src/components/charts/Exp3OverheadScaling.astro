@@ -14,9 +14,8 @@ import { compactNumber } from '../../lib/format';
 interface Props {
   measure?: 'time' | 'bytes';
   id?: string;
-  fig?: string;
 }
-const { measure = 'time', id = `fig-exp3-scaling-${measure}`, fig } = Astro.props;
+const { measure = 'time', id = `fig-exp3-scaling-${measure}` } = Astro.props;
 
 const rows = data.rows;
 const f = frame(600, 340, { top: 20, right: 90, bottom: 48, left: 60 });
@@ -88,7 +87,6 @@ const letterAbove = { dx: 0, dy: -13, anchor: 'middle' as const };
 
 <Figure
   id={id}
-  fig={fig}
   tag="Experiment 3"
   title={isTime ? 'Encryption time per round grows linearly with model size' : 'Encrypted messages are about 14.4× larger at every size'}
   caption={isTime
