@@ -35,7 +35,7 @@ const band = [
   <div class="wrap">
     <div class="hero-frame">
       <div class="hero-bar">
-        <p class="hero-id"><span class="hero-no">000</span><span class="hero-sep" aria-hidden="true">/</span> Open-source privacy framework for AI</p>
+        <p class="hero-id">Open-source privacy framework for AI</p>
         <p class="hero-since"><strong>Since 2025</strong></p>
       </div>
       <div class="hero-grid">
@@ -57,19 +57,15 @@ const band = [
           </div>
         </div>
         <figure class="hero-visual">
-          <figcaption class="frame-bar">
-            <span>Fig. 00</span>
-            <span>One person, in or out</span>
-          </figcaption>
+          <figcaption class="frame-bar">One person, in or out</figcaption>
           <HeroDemo />
         </figure>
       </div>
       <Marquee items={band} label="Obscura DP in short" />
       <ul class="points" aria-label="Why Obscura DP">
         {
-          points.map((p, i) => (
+          points.map((p) => (
             <li class="point">
-              <span class="point-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <span class="point-title">{p.title}</span>
               <span class="point-text">{p.text}</span>
             </li>
@@ -88,7 +84,7 @@ const band = [
 </section>
 
 <style>
-  /* The opening screen: one ruled frame holding the headline, the demo, the orange band and
+  /* The opening screen: one ruled frame holding the headline, the demo, the accent-colored band and
      four short facts. On wide screens it stays put while the next section slides over it
      (`is-curtain`, set by the script below), sinking back and darkening as it is covered. */
   .hero {
@@ -121,13 +117,6 @@ const band = [
   }
   .hero-id {
     color: var(--ink);
-  }
-  .hero-no {
-    color: var(--brand);
-  }
-  .hero-sep {
-    margin-inline: 0.625rem;
-    color: var(--line-strong);
   }
   .hero-since {
     white-space: nowrap;
@@ -215,17 +204,10 @@ const band = [
   }
   .point {
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
     align-content: start;
     row-gap: 0.25rem;
     padding: var(--s-2);
     border-bottom: 1px solid var(--line);
-  }
-  .point-no {
-    font-size: var(--fs-micro);
-    line-height: 1.9;
-    letter-spacing: var(--track-label);
-    color: var(--brand);
   }
   .point-title {
     font-size: var(--fs-small);
@@ -235,7 +217,6 @@ const band = [
     color: var(--ink);
   }
   .point-text {
-    grid-column: 2;
     font-size: var(--fs-small);
     line-height: 1.5;
     color: var(--muted);
@@ -328,8 +309,8 @@ const band = [
       content: '';
       position: absolute;
       inset: 0;
-      background: #000;
-      opacity: calc(var(--p, 0) * 0.82);
+      background: var(--ink);
+      opacity: calc(var(--p, 0) * 0.45);
       pointer-events: none;
     }
     /* Everything after the opening screen rides over it. */

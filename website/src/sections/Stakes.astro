@@ -21,10 +21,9 @@ const blockers = [
   { title: 'Economic', text: 'More data can mean better accuracy, so privacy gets treated as a cost.' },
   { title: 'Social', text: 'Consent fatigue makes clicking "agree" an unreliable safeguard.' },
 ];
-const two = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
-<Section id="stakes" labelledBy="stakes-title" index="003" label="Why it matters" meta="Cost and blockers" flush="top">
+<Section id="stakes" tone="sky" labelledBy="stakes-title" label="Why it matters" meta="Cost and blockers" flush="top">
   <div class="stakes">
     <h2 id="stakes-title" class="stakes-title">Why it matters.</h2>
 
@@ -32,10 +31,7 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
       <div slot="tab-0" class="cost">
         <h3 class="visually-hidden">The real cost</h3>
         <div class="frame cost-chart">
-          <div class="frame-bar" aria-hidden="true">
-            <span>Fig. 03.1</span>
-            <span>Breach cost, 2025</span>
-          </div>
+          <div class="frame-bar" aria-hidden="true">Breach cost, 2025</div>
           <div class="cost-chart-body">
             <BreachCostBars />
           </div>
@@ -44,13 +40,10 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
         <div class="cost-side" data-reveal>
           <ol class="ruled">
             {
-              harms.map((h, i) => (
+              harms.map((h) => (
                 <li class="ruled-row">
-                  <span class="ruled-no" aria-hidden="true">{two(i)}</span>
-                  <span class="ruled-body">
-                    <strong class="ruled-title">{h.title}</strong>
-                    <span class="ruled-text">{h.text}</span>
-                  </span>
+                  <strong class="ruled-title">{h.title}</strong>
+                  <span class="ruled-text">{h.text}</span>
                 </li>
               ))
             }
@@ -77,19 +70,16 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
           <h3 class="blockers-title">Three blockers keep the gap open.</h3>
           <ol class="ruled is-large">
             {
-              blockers.map((b, i) => (
+              blockers.map((b) => (
                 <li class="ruled-row">
-                  <span class="ruled-no" aria-hidden="true">{two(i)}</span>
-                  <span class="ruled-body">
-                    <strong class="ruled-title">{b.title}</strong>
-                    <span class="ruled-text">{b.text}</span>
-                  </span>
+                  <strong class="ruled-title">{b.title}</strong>
+                  <span class="ruled-text">{b.text}</span>
                 </li>
               ))
             }
           </ol>
         </div>
-        <BlockersDiagram figure="Fig. 03.2" />
+        <BlockersDiagram />
       </div>
     </Tabs>
   </div>
@@ -121,27 +111,16 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
     align-content: start;
   }
 
-  /* A ruled list: a number on the left, a short title and one line on the right. */
+  /* A ruled list: a short title and one line under it. */
   .ruled {
     list-style: none;
     border-top: 1px solid var(--line);
   }
   .ruled-row {
     display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    column-gap: var(--s-2);
+    gap: 0.25rem;
     padding: var(--s-2) 0;
     border-bottom: 1px solid var(--line);
-  }
-  .ruled-no {
-    font-size: var(--fs-micro);
-    line-height: 1.9;
-    letter-spacing: var(--track-label);
-    color: var(--brand);
-  }
-  .ruled-body {
-    display: grid;
-    gap: 0.25rem;
   }
   .ruled-title {
     font-size: var(--fs-small);
@@ -156,27 +135,17 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
     line-height: 1.55;
     color: var(--text);
   }
-  /* The blockers: the number set large. */
+  /* The blockers: a larger title. */
   .ruled.is-large .ruled-row {
-    grid-template-columns: clamp(3.75rem, 9vw, 5.5rem) minmax(0, 1fr);
+    gap: 0.375rem;
     padding: var(--s-3) 0;
-  }
-  .ruled.is-large .ruled-no {
-    font-size: clamp(2.5rem, 4vw, 3.5rem);
-    font-weight: 500;
-    line-height: 0.9;
-    letter-spacing: -0.06em;
-    color: var(--ink);
-  }
-  .ruled.is-large .ruled-row:first-child .ruled-no {
-    color: var(--brand);
   }
   .ruled.is-large .ruled-title {
     font-size: var(--fs-h3);
     letter-spacing: -0.01em;
   }
 
-  /* The case that went unnoticed, on its own plate. The chart carries the orange. */
+  /* The case that went unnoticed, on its own plate. The chart carries the accent color. */
   .callout {
     gap: var(--s-2);
   }

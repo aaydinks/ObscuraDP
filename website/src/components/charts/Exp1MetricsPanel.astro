@@ -2,17 +2,12 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 1: recall, precision, F1 and AUC against ε, FedProx vs FedAvg,
-// ±1 std bands, as four small multiples. FedProx is orange with round marks, FedAvg ink with
+// ±1 std bands, as four small multiples. FedProx is the accent color with round marks, FedAvg ink with
 // square marks.
 import Figure from '../Figure.astro';
 import { frame, scaleLog, scaleLinear, r2, linePath, bandPath, markPath, SHAPE_FOR, dataTable } from '../../lib/chart';
 import data from '../../data/exp1-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
-
-interface Props {
-  fig?: string;
-}
-const { fig } = Astro.props;
 
 type Stat = { mean: number; std: number };
 type Cell = Record<'recall' | 'precision' | 'f1' | 'auc', Stat>;
@@ -62,7 +57,6 @@ const table = dataTable({
 
 <Figure
   id="fig-exp1-metrics"
-  fig={fig}
   tag="Experiment 1"
   title="Recall, precision, F1 and AUC against the privacy budget"
   caption="Recall falls as ε rises while precision stays roughly flat: a more conservative model, not a worse ranking (AUC moves little)."

@@ -134,6 +134,54 @@ const browser = await chromium.launch();
   await page.click('#stakes-tabs-tab-1');
   check((await page.isVisible('#stakes-tabs-panel-1')) && (await page.isHidden('#stakes-tabs-panel-0')), 'stakes buttons switch to the blockers');
 
+  // Privacy map: it starts with the three groups that have no law in force listed, and the
+  // key's toggles add or remove a group from the map and the list.
+  const mapNames = () =>
+    page.evaluate(() => Array.from(document.querySelectorAll('[data-wm-names] button[data-c]')).filter((b) => b.offsetParent).length);
+  check((await mapNames()) === 40, `privacy map lists the 40 countries with no law in force (${await mapNames()})`);
+  await page.click('[data-wm] button.wm-k[data-g="law"]');
+  check((await page.getAttribute('[data-wm] button.wm-k[data-g="law"]', 'aria-pressed')) === 'true', 'privacy map key entry is a pressed toggle');
+  check((await mapNames()) === 195, `pressing "Law in force" adds its countries to the list (${await mapNames()})`);
+  await page.click('[data-wm] button.wm-k[data-g="law"]');
+  check((await mapNames()) === 40, 'pressing it again takes them away');
+  // Pointing at a country on the map names it in the label by the pointer.
+  await page.locator('[data-wm-box]').scrollIntoViewIfNeeded();
+  await settle(page);
+  const sudan = await page.locator('[data-wm-svg] [data-c="729"]').boundingBox();
+  await page.mouse.move(sudan.x + sudan.width / 2, sudan.y + sudan.height / 2);
+  const hoverTip = await page.textContent('[data-wm-tip]');
+  check(/Sudan/.test(hoverTip ?? '') && /No law/.test(hoverTip ?? ''), `privacy map label names the country under the pointer: "${hoverTip?.replace(/\s+/g, ' ').trim()}"`);
+  // Focusing a name by keyboard marks a small island on the map with a ring.
+  await page.mouse.move(5, 5);
+  await page.focus('[data-wm-names] button[data-c="798"]');
+  const marked = await page.evaluate(() => ({
+    ring: document.querySelector('[data-wm-ring]').classList.contains('is-on'),
+    tip: document.querySelector('[data-wm-tip]').textContent.replace(/\s+/g, ' ').trim(),
+  }));
+  check(marked.ring && marked.tip.startsWith('Tuvalu'), `focusing a name rings its country on the map ("${marked.tip}")`);
+  // The figure's headline comes from the same data as the map.
+  const headline = await page.evaluate(() => document.querySelector('#problem [data-wm]')?.textContent.replace(/\s+/g, ' ') ?? '');
+  check(/19%/.test(headline) && /38 of 195/.test(headline), 'privacy map headline reads 19%, 38 of 195');
+  // The arrow keys move between the names, which are one stop for the Tab key.
+  await page.keyboard.press('End');
+  const lastName = await page.evaluate(() => ({
+    focused: document.activeElement?.textContent,
+    stops: document.querySelectorAll('[data-wm-names] button[data-c][tabindex="0"]').length,
+  }));
+  check(lastName.focused === 'Holy See' && lastName.stops === 1, `End moves to the last listed name, one Tab stop in the list ("${lastName.focused}", ${lastName.stops})`);
+  // Headings come in from scrambled letters, never digits.
+  const glyphs = await page.evaluate(async () => {
+    const h = document.querySelector('#impact h2');
+    h.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const seen = new Set();
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      for (const ch of h.textContent) seen.add(ch);
+    }
+    return Array.from(seen).filter((ch) => /[0-9×·#&]/.test(ch)).join('');
+  });
+  check(glyphs === '', `headings do not flash digits while they come in ("${glyphs}")`);
+
   // Sideways rows: the arrow button moves the goals, and a goal button jumps to its card.
   await page.click('#goals-rail [data-rail-next]');
   await page.waitForTimeout(700);
@@ -207,6 +255,29 @@ const browser = await chromium.launch();
   const running = await bandState();
   check(running === 'running', `moving band is running again (${running})`);
   check((await page.getAttribute('[data-marquee-toggle]', 'aria-label')) === 'Pause the moving band', 'moving band button keeps one name');
+
+  // Colors: mission, framework and research form the one dark stretch; every other section,
+  // the opening screen and the header are light.
+  const tones = await page.evaluate(() => {
+    const lum = (el) => {
+      const [r, g, b] = getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number);
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    };
+    const dark = [];
+    const light = [];
+    for (const s of document.querySelectorAll('main section[id][data-chapter-name]')) (lum(s) < 0.2 ? dark : light).push(s.id);
+    return { dark, light: light.length, body: lum(document.body) };
+  });
+  check(
+    tones.dark.join(',') === 'mission,framework,research' && tones.light === 10 && tones.body > 0.9,
+    `one dark stretch (${tones.dark.join(', ')}) on a white page with ${tones.light} light sections`,
+  );
+  // The left-edge reading and the section numbers are gone.
+  const numbering = await page.evaluate(() => ({
+    hud: document.querySelectorAll('[data-hud], .hud').length,
+    bars: Array.from(document.querySelectorAll('.chapter-bar')).filter((b) => /\d{3}\s*\//.test(b.textContent)).length,
+  }));
+  check(numbering.hud === 0 && numbering.bars === 0, `no reading on the left edge and no section numbers (${numbering.hud}, ${numbering.bars})`);
 
   // Reading progress line fills as the page scrolls.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
@@ -580,6 +651,19 @@ const browser = await chromium.launch();
     `switching on reduced motion keeps the framework step (#${calmed.section}, ${calmed.step})`,
   );
   await keep.close();
+}
+
+// ---------- Without scripts ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(base + '/', { waitUntil: 'load' });
+  const plain = await page.evaluate(() => ({
+    names: Array.from(document.querySelectorAll('[data-wm-names] li[data-c]')).filter((li) => li.offsetParent).length,
+    buttons: document.querySelectorAll('[data-wm] .wm-keys button, [data-wm-names] button').length,
+  }));
+  check(plain.names === 40 && plain.buttons === 0, `without scripts the privacy map key is plain and its 40 names are text (${plain.names} names, ${plain.buttons} buttons)`);
+  await ctx.close();
 }
 
 // ---------- Mobile ----------

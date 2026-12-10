@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // A row of cards that moves sideways. Pass the cards as <li> children. A swipe, a trackpad,
 // the two arrow buttons and the arrow keys (while the row has focus) all move it. A thin line
-// under the row shows how far along it is and a counter names the leading card. When every
-// card fits, the controls hide themselves and the row stops being a tab stop.
+// under the row shows how far along it is, and a counter that only screen readers get names
+// the leading card. When every card fits, the controls hide themselves and the row stops being a tab stop.
 //
 // With `pin`, the row holds still on the screen while the page is scrolled and the cards
 // travel sideways instead: scrolling down moves them left, and once the last card is in, the
@@ -44,8 +44,8 @@ const hasHead = Astro.slots.has('head');
       <slot />
     </ul>
     <div class:list={['rail-controls', pin && 'wrap']} data-rail-controls>
-      <p class="rail-count" aria-hidden="true">
-        <b data-rail-now>01</b><span>/</span><span data-rail-total>01</span>
+      <p class="visually-hidden">
+        Card <span data-rail-now>1</span> of <span data-rail-total>1</span>
       </p>
       <div class="rail-progress" aria-hidden="true"><span data-rail-bar></span></div>
       {
@@ -145,18 +145,6 @@ const hasHead = Astro.slots.has('head');
   }
   .rail-controls[hidden] {
     display: none;
-  }
-  .rail-count {
-    display: flex;
-    gap: 0.375rem;
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-  }
-  .rail-count b {
-    font-weight: 500;
-    color: var(--ink);
   }
   .rail-progress {
     flex: 1;
@@ -279,7 +267,6 @@ const hasHead = Astro.slots.has('head');
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const smooth = (): ScrollBehavior => (reduced.matches ? 'auto' : 'smooth');
-  const two = (n: number) => String(n).padStart(2, '0');
 
   document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
     const stage = root.querySelector<HTMLElement>('[data-rail-stage]');
@@ -349,11 +336,7 @@ const hasHead = Astro.slots.has('head');
     // the ends of the row.
     const off = (b: HTMLButtonElement) => b.getAttribute('aria-disabled') === 'true';
 
-    // While cards run off the left edge of a row that crosses the middle of the screen, the
-    // reading on that edge of the screen steps aside.
-    let midway = false;
     const update = () => {
-      root.toggleAttribute('data-held', midway && track.scrollLeft > 4);
       const max = maxLeft();
       const fits = max <= 4;
       controls.hidden = fits;
@@ -377,8 +360,8 @@ const hasHead = Astro.slots.has('head');
       ).i;
       if (nowEl && totalEl) {
         const count = !fits && atEnd ? all.length : lead + 1;
-        nowEl.textContent = two(count);
-        totalEl.textContent = two(all.length);
+        nowEl.textContent = String(count);
+        totalEl.textContent = String(all.length);
       }
       if (jumps.length) {
         const at = marked ?? (!fits && atEnd ? all.length - 1 : lead);
@@ -486,15 +469,6 @@ const hasHead = Astro.slots.has('head');
       update();
     };
     if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(track);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(
-        ([entry]) => {
-          midway = entry.isIntersecting;
-          update();
-        },
-        { rootMargin: '-35% 0px -35% 0px' },
-      ).observe(track);
-    }
     // A window that changes size changes how far the row travels, and with it the height of
     // the page. The reader is put back on the card they were looking at.
     sizer({

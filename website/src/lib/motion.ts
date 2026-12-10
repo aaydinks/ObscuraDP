@@ -2,15 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Page-wide motion: blocks that come into place once, numbers that count up once, headings
 // that settle out of a run of digits, a statement that lights up word by word, moves that
-// follow the scroll, the reading-progress line in the header and the reading on the left
-// edge. All of it is skipped when the visitor asks for reduced motion, and none of it hides
+// follow the scroll and the reading-progress line in the header. All of it is skipped when the visitor asks for reduced motion, and none of it hides
 // anything if this script does not run (see Base.astro).
 import { scrub } from './scrub';
 
 // Stand-in glyphs for the heading effect. All of them are letters or digits as far as line
 // breaking goes, and the typeface is monospaced, so a heading keeps its exact shape while
 // it settles.
-const GLYPHS = '0123456789×·#&';
+const GLYPHS = 'ABCDEFHKLMNPRSTVXZ';
 
 function decode(el: HTMLElement): void {
   if (el.dataset.decoding) return;
@@ -193,21 +192,15 @@ export function initMotion(): void {
     document.querySelectorAll<HTMLElement>('[data-scrub]').forEach((el) => scrub(el, 'view'));
   }
 
-  // Reading progress: a line under the header that fills from left to right, and the same
-  // number on the left edge of wide screens.
+  // Reading progress: a line under the header that fills from left to right.
   const bar = document.querySelector<HTMLElement>('[data-scroll-progress]');
-  const hud = document.querySelector<HTMLElement>('[data-hud]');
-  const hudBar = hud?.querySelector<HTMLElement>('[data-hud-bar]');
-  const hudPct = hud?.querySelector<HTMLElement>('[data-hud-pct]');
-  if (bar || hud) {
+  if (bar) {
     let queued = false;
     const draw = () => {
       queued = false;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      if (bar) bar.style.transform = `scaleX(${p})`;
-      if (hudBar) hudBar.style.transform = `scaleX(${p})`;
-      if (hudPct) hudPct.textContent = String(Math.round(p * 100)).padStart(2, '0');
+      bar.style.transform = `scaleX(${p})`;
     };
     const onScroll = () => {
       if (queued) return;
@@ -217,27 +210,5 @@ export function initMotion(): void {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     draw();
-  }
-
-  // The left-edge reading names the section that crosses a line two fifths of the way down.
-  const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter-name]'));
-  const hudNo = hud?.querySelector<HTMLElement>('[data-hud-no]');
-  const hudName = hud?.querySelector<HTMLElement>('[data-hud-name]');
-  if (hud && hudNo && hudName && chapters.length && canObserve) {
-    const first = { no: hudNo.textContent ?? '', name: hudName.textContent ?? '' };
-    const on = new Set<HTMLElement>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) on.add(e.target as HTMLElement);
-          else on.delete(e.target as HTMLElement);
-        }
-        const cur = chapters.filter((c) => on.has(c)).pop();
-        hudNo.textContent = cur?.dataset.chapter ?? first.no;
-        hudName.textContent = cur?.dataset.chapterName ?? first.name;
-      },
-      { rootMargin: '-40% 0px -60% 0px' },
-    );
-    chapters.forEach((c) => io.observe(c));
   }
 }

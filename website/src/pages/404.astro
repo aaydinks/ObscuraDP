@@ -8,9 +8,7 @@ import Base from '../layouts/Base.astro';
   <section class="nf">
     <div class="wrap">
       <div class="frame nf-frame">
-        <p class="frame-bar">
-          <span class="nf-id"><span class="nf-no">404</span><span class="nf-sep" aria-hidden="true">/</span>Page not found</span>
-        </p>
+        <p class="frame-bar nf-id">Page not found</p>
         <div class="nf-body">
           <p class="mega nf-code" aria-hidden="true">404</p>
           <div class="nf-copy">
@@ -35,15 +33,7 @@ import Base from '../layouts/Base.astro';
     max-width: none;
   }
   .nf-id {
-    display: flex;
-    gap: 0.625rem;
     color: var(--ink);
-  }
-  .nf-no {
-    color: var(--brand);
-  }
-  .nf-sep {
-    color: var(--line-strong);
   }
   .nf-body {
     display: grid;

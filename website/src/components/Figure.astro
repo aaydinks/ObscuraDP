@@ -1,8 +1,8 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Wraps an SVG chart in a ruled frame. The bar on top carries the figure's number and a short
-// name ("FIG. 07.1 / EXPERIMENT 2") and the "View data" switch; the data table opens inside the
+// Wraps an SVG chart in a ruled frame. The bar on top carries a short name ("EXPERIMENT 2")
+// and the "View data" switch; the data table opens inside the
 // frame, under the chart. The caption sits below the frame, and the method notes and the source
 // wait behind two small buttons that open them as bubbles.
 //
@@ -18,33 +18,20 @@ interface Props {
   source?: string; // may contain inline HTML (links)
   table: string; // HTML table string from dataTable()
   class?: string;
-  // The number in the bar, such as "Fig. 07.1". Left out where the page gives figures no numbers.
-  fig?: string;
-  // A few words after the number, such as "Experiment 2".
+  // A few words in the bar, such as "Experiment 2".
   tag?: string;
   // Box width in px below which the narrow drawing in the "compact" slot replaces the wide one.
   swap?: 480 | 520 | 560;
 }
-const { id, title, caption, notes, source, table, class: cls, fig, tag = 'Chart', swap = 480 } = Astro.props;
+const { id, title, caption, notes, source, table, class: cls, tag = 'Chart', swap = 480 } = Astro.props;
 // A chart may pass a second, narrow drawing for phones (see "Phone drawings" in base.css).
 const hasCompact = Astro.slots.has('compact');
-const name = fig ? `${fig} / ${tag}` : tag;
 ---
 
 <figure class:list={['figure', cls]} id={id}>
   <div class="figure-frame">
     <div class="figure-bar">
-      <p class="figure-id">
-        {
-          fig && (
-            <>
-              <span class="figure-no">{fig}</span>
-              <span class="figure-sep" aria-hidden="true">/</span>
-            </>
-          )
-        }
-        <span>{tag}</span>
-      </p>
+      <p class="figure-id">{tag}</p>
       <button class="view-data" type="button" aria-expanded="false" aria-controls={`${id}-table`}>View data</button>
     </div>
     {title && <p class="figure-title">{title}</p>}
@@ -62,12 +49,12 @@ const name = fig ? `${fig} / ${tag}` : tag;
         {(notes || source) && (
           <div class="figure-more">
             {notes && (
-              <Bubble id={`${id}-notes`} label="Chart notes" title={`${name}: notes`}>
+              <Bubble id={`${id}-notes`} label="Chart notes" title={`${tag}: notes`}>
                 <p>{notes}</p>
               </Bubble>
             )}
             {source && (
-              <Bubble id={`${id}-source`} label="Source" title={`${name}: source`}>
+              <Bubble id={`${id}-source`} label="Source" title={`${tag}: source`}>
                 <p set:html={source} />
               </Bubble>
             )}
@@ -87,8 +74,7 @@ const name = fig ? `${fig} / ${tag}` : tag;
     border: 1px solid var(--line);
     background: var(--chart-bg, var(--bg));
   }
-  /* The bar: the number in gray like every other frame bar, a slash, the short name, and the
-     data switch at the end. */
+  /* The bar: the short name, and the data switch at the end. */
   .figure-bar {
     display: flex;
     align-items: center;
@@ -103,19 +89,9 @@ const name = fig ? `${fig} / ${tag}` : tag;
     color: var(--muted);
   }
   .figure-id {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.625rem;
     max-width: none;
     min-width: 0;
     color: var(--ink);
-  }
-  .figure-no {
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .figure-sep {
-    color: var(--line-strong);
   }
   /* "View data": quiet, gray words with a small table mark, in the corner of the bar. */
   .view-data {

@@ -3,16 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 1: recall against the privacy budget, FedProx vs FedAvg with
 // rebalancing, ±1 std bands over five seeds, and the no-rebalancing baseline. FedProx is the
-// orange line with round marks, FedAvg the ink line with square marks.
+// accent-colored line with round marks, FedAvg the ink line with square marks.
 import Figure from '../Figure.astro';
 import { frame, scaleLog, scaleLinear, r2, linePath, bandPath, markPath, SHAPE_FOR, dataTable } from '../../lib/chart';
 import data from '../../data/exp1-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
-
-interface Props {
-  fig?: string;
-}
-const { fig } = Astro.props;
 
 type Stat = { mean: number; std: number };
 type Cell = { recall: Stat; precision: Stat; f1: Stat; auc: Stat };
@@ -55,7 +50,6 @@ const table = dataTable({
 
 <Figure
   id="fig-exp1-recall"
-  fig={fig}
   tag="Experiment 1"
   title="Share of true stroke cases caught, by privacy budget"
   caption="Recall at a 0.5 threshold; mean ± 1 std, five seeds. Per-round ε (20 rounds), log scale."

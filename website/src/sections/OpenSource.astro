@@ -95,18 +95,17 @@ const docs: { title: string; href: string; meta: string; text: string; download?
   },
 ];
 
-const two = (n: number) => String(n).padStart(2, '0');
 // The documents stay the last tab: the browser checks open it as `:last-child`.
 const tabs = [
   { label: 'What is open', meta: 'Library, research code, website' },
   { label: 'Install', meta: 'From source' },
-  ...(screens.length ? [{ label: 'What a run prints', meta: `${two(screens.length)} screenshots` }] : []),
-  { label: 'Documents', meta: `${two(docs.length)} documents` },
+  ...(screens.length ? [{ label: 'What a run prints', meta: `${screens.length} screenshots` }] : []),
+  { label: 'Documents', meta: `${docs.length} documents` },
 ];
 const docsSlot = `tab-${tabs.length - 1}`;
 ---
 
-<Section id="open-source" tone="bg" index="012" label="Open source" meta="The code" labelledBy="open-source-title" class="open-source">
+<Section id="open-source" label="Open source" meta="The code" labelledBy="open-source-title" class="open-source">
   <div class="os-head">
     <div class="os-intro">
       <h2 id="open-source-title">Open source. Check it yourself.</h2>
@@ -155,14 +154,12 @@ const docsSlot = `tab-${tabs.length - 1}`;
           <h3>What is open</h3>
           <ol class="open-rows">
             <li>
-              <span class="row-no" aria-hidden="true">01</span>
               <strong class="row-title">The library, <code class="keep-case">obscuradp</code></strong>
               <span class="row-text">
                 Private training under one total budget, three ways to add noise, a secure sum and a recomputable report.
               </span>
             </li>
             <li>
-              <span class="row-no" aria-hidden="true">02</span>
               <strong class="row-title">The research code</strong>
               <span class="row-text">
                 The three paper replications and their pipeline, kept unchanged as the reference the library is checked
@@ -170,7 +167,6 @@ const docsSlot = `tab-${tabs.length - 1}`;
               </span>
             </li>
             <li>
-              <span class="row-no" aria-hidden="true">03</span>
               <strong class="row-title">This website</strong>
               <span class="row-text">Astro source, with every chart drawn from the stored experiment results.</span>
             </li>
@@ -232,13 +228,9 @@ const docsSlot = `tab-${tabs.length - 1}`;
               Real output of the README's first example, on made-up data. Select an image to enlarge it.
             </p>
             <Rail label="Terminal screenshots" itemWidth="34rem" class="shots-rail">
-              {screens.map((s, i) => (
+              {screens.map((s) => (
                 <li>
                   <figure class="frame shot">
-                    <p class="frame-bar" aria-hidden="true">
-                      <span>Fig. 12.{i + 1}</span>
-                      <span>Terminal</span>
-                    </p>
                     <a href={s.full} class="shot-link" aria-label={`Open full size: ${s.caption}`}>
                       <Picture src={s.src} alt={s.alt} widths={[560, 760, 1120, 1520]} sizes="(min-width: 700px) 544px, 84vw" formats={['avif', 'webp']} loading="lazy" decoding="async" class="shot-img" />
                     </a>
@@ -255,14 +247,11 @@ const docsSlot = `tab-${tabs.length - 1}`;
         <h3>Technical documents</h3>
         <Rail label="Technical documents" itemWidth="17rem" class="docs-rail">
           {
-            docs.map((d, i) => (
+            docs.map((d) => (
               <li class="doc plate is-lift">
                 <p class="doc-bar">
-                  <span>D.{two(i + 1)}</span>
-                  <span class="doc-meta">
-                    {!d.download && <GitHubMark size={14} />}
-                    <span>{d.meta}</span>
-                  </span>
+                  {!d.download && <GitHubMark size={14} />}
+                  <span>{d.meta}</span>
                 </p>
                 <a href={d.href} class="doc-title" download={d.download} rel={d.download ? undefined : 'noopener'}>
                   {d.title}
@@ -350,24 +339,16 @@ const docsSlot = `tab-${tabs.length - 1}`;
   .docs h3 {
     margin-bottom: var(--s-1);
   }
-  /* What is open: numbered rows. */
+  /* What is open: ruled rows. */
   .open-rows {
     list-style: none;
     border-top: 1px solid var(--line);
   }
   .open-rows > li {
     display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr);
     row-gap: 0.375rem;
     padding: var(--s-2) 0 var(--s-3);
     border-bottom: 1px solid var(--line);
-  }
-  .row-no {
-    grid-row: span 2;
-    font-size: var(--fs-micro);
-    line-height: 1.9;
-    letter-spacing: var(--track-label);
-    color: var(--brand);
   }
   .row-title {
     font-size: var(--fs-small);
@@ -377,7 +358,6 @@ const docsSlot = `tab-${tabs.length - 1}`;
     text-transform: uppercase;
   }
   .row-text {
-    grid-column: 2;
     font-size: var(--fs-small);
     line-height: 1.55;
     color: var(--muted);
@@ -419,14 +399,11 @@ const docsSlot = `tab-${tabs.length - 1}`;
   :global(#open-source .docs-rail) {
     margin-top: var(--s-3);
   }
-  /* Terminal screenshots: square frames with a figure bar, the caption under the image. */
+  /* Terminal screenshots: square frames, the caption under the image. */
   .shot {
     margin: 0;
     min-width: 0;
     height: 100%;
-  }
-  .shot .frame-bar {
-    max-width: none;
   }
   .shot-link {
     display: block;
@@ -440,15 +417,14 @@ const docsSlot = `tab-${tabs.length - 1}`;
   .shot figcaption {
     padding: var(--s-2);
   }
-  /* One square card per document: number and kind on a ruled bar, the title, one line. */
+  /* One square card per document: its kind on a ruled bar, the title, one line. */
   .doc {
     gap: 0.75rem;
   }
   .doc-bar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: var(--s-2);
+    gap: 0.375rem;
     max-width: none;
     padding-bottom: 0.625rem;
     border-bottom: 1px solid var(--line);
@@ -456,12 +432,6 @@ const docsSlot = `tab-${tabs.length - 1}`;
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--muted);
-  }
-  .doc-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    text-align: right;
   }
   .doc-title {
     font-size: var(--fs-small);

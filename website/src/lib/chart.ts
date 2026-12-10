@@ -3,7 +3,7 @@
 // Build-time SVG chart helpers. Every chart on the site is assembled from these
 // so the style stays identical: 1px gridlines, small sans ticks, direct labels. Colors
 // come from the chart classes in base.css, never from the markup, so a chart reads the same on
-// the black page, on a panel and in print.
+// the page, on a panel and in print.
 import { scaleLinear, scaleLog, scaleBand, scalePoint } from 'd3-scale';
 import { line as d3line, area as d3area, curveMonotoneX, curveLinear } from 'd3-shape';
 

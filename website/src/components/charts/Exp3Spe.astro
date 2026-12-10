@@ -2,17 +2,12 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 3: selective parameter encryption. Cost against the encrypted share. ResNet-18 is
-// the orange line with round marks, ResNet-50 ink with square marks, and LSTM a dashed gray line
+// the accent-colored line with round marks, ResNet-50 ink with square marks, and LSTM a dashed gray line
 // with diamonds.
 import Figure from '../Figure.astro';
 import { frame, scaleLinear, r2, linePath, markPath, SHAPE_FOR, dataTable } from '../../lib/chart';
 import data from '../../data/exp3-spe.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
-
-interface Props {
-  fig?: string;
-}
-const { fig } = Astro.props;
 
 type Sweep = { p: number; he_ms: number; payload_bytes: number };
 type Model = { n_params: number; sweep: Sweep[] };
@@ -67,7 +62,6 @@ const keyX = [4, 88, 208];
 
 <Figure
   id="fig-exp3-spe"
-  fig={fig}
   tag="Experiment 3"
   title="Encrypting only the most sensitive share of parameters"
   caption={`Both fall with the encrypted share. ResNet-18 at 25%: ${(r18[4].he_ms / 1000).toFixed(2)} s to ${(r18[1].he_ms / 1000).toFixed(2)} s, ${(r18[4].payload_bytes / 1e6).toFixed(0)} MB to ${(r18[1].payload_bytes / 1e6).toFixed(0)} MB.`}

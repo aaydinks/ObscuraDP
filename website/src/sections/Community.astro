@@ -7,6 +7,7 @@ import Bubble from '../components/Bubble.astro';
 import Icon from '../components/Icon.astro';
 import GoalsWeek from '../components/GoalsWeek.astro';
 import { SITE } from '../lib/site';
+import { withoutLawShare } from '../lib/privacy-laws';
 
 // Goal names and target wording are from the United Nations (https://sdgs.un.org/goals).
 // Quotes are word for word; "..." marks where a long target was shortened.
@@ -75,7 +76,7 @@ const goals: Goal[] = [
       },
     ],
     how: 'Privacy is one of those freedoms. Where no law protects it, a proven limit is designed to give people a floor anyway.',
-    who: 'People in the 29% of countries with no data-privacy law in force.',
+    who: `People in the ${withoutLawShare}% of countries with no data-privacy law in force.`,
     sofar: 'Every run prints a privacy report anyone can recompute. In our attack tests, no protected run leaked more than its report states.',
     plan: 'An outside review of the code, published in full. None has been done yet.',
   },
@@ -98,11 +99,10 @@ const goals: Goal[] = [
     plan: 'Count organizations running it together, only from what they tell us. The software sends nothing back.',
   },
 ];
-const two = (n: string) => n.padStart(2, '0');
 const slug = (id: string) => id.replace('.', '-');
 ---
 
-<Section id="community" index="010" label="Who it's for" meta="UN Global Goals" labelledBy="community-title" wrap={false}>
+<Section id="community" label="Who it's for" meta="UN Global Goals" labelledBy="community-title" wrap={false}>
   <div class="wrap">
     <div class="community-head">
       <div class="community-copy">
@@ -123,27 +123,24 @@ const slug = (id: string) => id.replace('.', '-');
         goals.map((g, i) => (
           <button type="button" class="goal-chip" data-rail-go={i} data-rail-target="goals-rail" style={`--goal: var(--sdg-${g.num})`}>
             <span class="goal-swatch" aria-hidden="true" />
-            <span class="goal-chip-num">{two(g.num)}</span>
+            <span class="goal-chip-num">{g.num}</span>
             <span class="goal-chip-name">{g.name}</span>
           </button>
         ))
       }
     </div>
     {
-      goals.map((g, i) => (
+      goals.map((g) => (
         <li class="plate goal" style={`--goal: var(--sdg-${g.num})`}>
           <p class="plate-bar">
             <span class="goal-tag">
               <span class="goal-swatch" aria-hidden="true" />
-              Goal {two(g.num)}
-            </span>
-            <span aria-hidden="true">
-              {String(i + 1).padStart(2, '0')} / {String(goals.length).padStart(2, '0')}
+              Goal {g.num}
             </span>
           </p>
           <div class="goal-title">
             <span class="stat goal-num" aria-hidden="true">
-              {two(g.num)}
+              {g.num}
             </span>
             <h3>
               <span class="visually-hidden">Goal {g.num}: </span>
@@ -303,7 +300,7 @@ const slug = (id: string) => id.replace('.', '-');
     min-width: 0;
     color: inherit;
   }
-  /* Narrow screens show only the number. The name stays for screen readers. */
+  /* Narrow screens show only the goal number. The name stays for screen readers. */
   @media (max-width: 899px) {
     .goal-chip {
       justify-content: center;

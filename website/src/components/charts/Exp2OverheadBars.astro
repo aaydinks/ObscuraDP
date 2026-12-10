@@ -2,18 +2,13 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // Experiment 2: what encryption costs in time and bytes. Two paired bars each,
-// on a log axis because the ratios are 345x and 90x. Plaintext is ink, encrypted is orange, and
+// on a log axis because the ratios are 345x and 90x. Plaintext is ink, encrypted is the accent color, and
 // every bar is named, so color is never the only cue. Each value sits on a plate in the
 // chart's background color, so the gridlines it crosses stop at its edge.
 import Figure from '../Figure.astro';
 import { frame, scaleLog, r2, dataTable, labelBack } from '../../lib/chart';
 import data from '../../data/exp2-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
-
-interface Props {
-  fig?: string;
-}
-const { fig } = Astro.props;
 
 type Agg = { agg_ms_per_round: { mean: number }; ciphertext_mb?: { mean: number } };
 const agg = data.aggregate as unknown as Record<string, Agg>;
@@ -72,7 +67,6 @@ const table = dataTable({
 
 <Figure
   id="fig-exp2-overhead"
-  fig={fig}
   tag="Experiment 2"
   title="What encryption costs: time and bytes (log scale)"
   caption="Accuracy is unchanged, so encryption's whole cost is overhead. Log axes: read the labels, not the bar lengths."

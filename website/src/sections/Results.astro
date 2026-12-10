@@ -67,10 +67,9 @@ const results: {
     source: 'docs/PHASE5_BENCHMARK.md',
   },
 ];
-const two = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Section id="results" labelledBy="results-title" class="results" index="001" label="Measured results" meta="Recorded in the repository" wrap={false}>
+<Section id="results" labelledBy="results-title" class="results" label="Measured results" meta="Recorded in the repository" wrap={false}>
   <Rail label="Measured results" itemWidth="34rem" class="results-rail" pin>
     <div slot="head" class="results-head">
       <h2 id="results-title">What we have measured so far.</h2>
@@ -78,9 +77,8 @@ const two = (n: number) => String(n).padStart(2, '0');
     </div>
     {
       results.map((r, i) => (
-        <li class:list={['plate', 'result', i === 0 && 'is-accent']}>
-          <p class="plate-bar">
-            <span>R.{two(i + 1)}</span>
+        <li class:list={['plate', 'result', i === 0 && 'is-accent is-green']}>
+          <p class="plate-bar is-end">
             <span>{r.source.replace('docs/', '')}</span>
           </p>
           <p class="mega result-value">
@@ -94,7 +92,7 @@ const two = (n: number) => String(n).padStart(2, '0');
           <p class="result-conditions">{r.conditions}</p>
           <div class="plate-end result-end">
             {r.more && (
-              <Bubble id={`result-more-${i + 1}`} label="Conditions" title={`Conditions, R.${two(i + 1)}`}>
+              <Bubble id={`result-more-${i + 1}`} label="Conditions" title={`Conditions, the ${r.unit ? `${r.value} ${r.unit}` : r.value}`}>
                 <p>{r.more}</p>
               </Bubble>
             )}
@@ -156,6 +154,10 @@ const two = (n: number) => String(n).padStart(2, '0');
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--muted);
+  }
+  /* A bar that carries only the source document's name, at its right end. */
+  .plate-bar.is-end {
+    justify-content: flex-end;
   }
   .result-value {
     font-size: clamp(3.75rem, 8.6vw, 7.5rem);
