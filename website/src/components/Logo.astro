@@ -2,8 +2,8 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // The logo: the project's mark beside its name set in the site's own type. The mark comes
-// from src/assets/brand/mark.png and is shown in gray tones, to sit with the black page and
-// its single accent. Without that file a drawn stand-in is used.
+// from src/assets/brand/mark.png and is shown in its own blue, the page's accent. Without
+// that file a drawn stand-in is used.
 import { Image } from 'astro:assets';
 const marks = import.meta.glob<{ default: ImageMetadata }>('../assets/brand/mark.{png,webp}', { eager: true });
 const mark = Object.values(marks)[0]?.default;
@@ -52,7 +52,6 @@ const full = variant === 'full';
   .logo-img {
     width: auto;
     flex: none;
-    filter: grayscale(1) brightness(1.45) contrast(1.05);
   }
   .logo-word {
     font-family: var(--font-mono);

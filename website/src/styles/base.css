@@ -185,7 +185,7 @@ tbody th {
 }
 
 tbody tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 td.num,
@@ -353,20 +353,27 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   margin-top: auto;
 }
 
-/* `--bg` turns orange too, so anything that inverts itself (dark fill, page-colored words)
-   stays readable on the plate. */
+/* The colored plate: blue on the white page, red-orange in the dark stretch, green with
+   `is-green`. `--bg` takes the plate's color too, so anything that inverts itself (dark fill,
+   page-colored words) stays readable on it. */
 .is-accent {
   --bg: var(--brand);
   --ink: var(--on-brand);
   --text: var(--on-brand);
   --muted: var(--on-brand);
-  --line: rgba(10, 10, 11, 0.28);
+  --line: color-mix(in srgb, var(--on-brand) 34%, transparent);
   --line-strong: var(--on-brand);
   --accent: var(--on-brand);
   --paper: var(--brand);
   background: var(--brand);
   border-color: var(--brand);
   color: var(--on-brand);
+}
+
+.is-accent.is-green {
+  --brand: var(--green);
+  --brand-deep: var(--green-deep);
+  --on-brand: var(--on-green);
 }
 
 .is-accent :focus-visible {
@@ -378,16 +385,10 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--brand);
 }
 
-/* A bubble opened from an orange plate goes back to the page's own colors. */
+/* A bubble opened from a colored plate goes back to the page's own colors (the palette
+   blocks name `.is-accent .bubble` beside themselves) and to the page's accent. */
 .is-accent .bubble {
-  --bg: #000000;
-  --ink: #f5f5f7;
-  --text: #d2d2d7;
-  --muted: #a1a1a6;
-  --line: #38383a;
-  --line-strong: #787880;
   --accent: var(--brand);
-  --paper: #151517;
 }
 
 /* A framed figure: a thin rule around it and a caption bar such as "FIG. 02 / THE PIPELINE". */
@@ -731,37 +732,65 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   text-decoration: none;
 }
 
-/* A light band. Inside it the color tokens flip, so everything built from them (cards, pills,
-   charts, bubbles) follows without rules of its own. */
-.tone-light {
-  --bg: #f5f5f7;
-  --surface: #ececef;
+/* Section tones. A tone is a set of colors for one section and everything in it.
+
+   `tone-dark` is the one long dark stretch in the middle of the page (mission, framework,
+   research): black, off-white type and a red-orange accent. The second selector hands a bubble
+   opened from a colored plate in there the stretch's own colors back. */
+.tone-dark,
+.tone-dark .is-accent .bubble {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0b0b0c;
+  --paper: #151517;
+  --paper-raised: #1d1d20;
+  --ink: #f5f5f7;
+  --text: #d2d2d7;
+  --muted: #a1a1a6;
+  --dim: #86868b;
+  --line: #38383a;
+  --line-strong: #787880;
+  --brand: #ff2f00;
+  --brand-deep: #ff6a45;
+  --brand-soft: #ffa58c;
+  --brand-tint: #2a0d06;
+  --on-brand: #0a0a0b;
+  --green: #4ade80;
+  --green-deep: #86efac;
+  --green-soft: #30d158;
+  --green-tint: #0c2416;
+  --on-green: #0a0a0b;
+  --error: #ff6b61;
+  --chart-gray: #6e6e73;
+  --status-done: #4ade80;
+  --status-done-tint: #0c2416;
+  --status-done-accent: #30d158;
+  --status-progress: #ffd60a;
+  --status-progress-tint: #2a2300;
+  --status-progress-accent: #ffd60a;
+  --status-planned: #ff9ec7;
+  --status-planned-tint: #2e1320;
+  --status-planned-accent: #ff6fae;
+  --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Two pale bands that break up the white: a blue one and a green one. Cards on them are
+   white. */
+.tone-sky {
+  --bg: #eff5fe;
+  --surface: #e6eefb;
   --paper: #ffffff;
-  --paper-raised: #ffffff;
-  --ink: #0a0a0b;
-  --text: #1d1d1f;
-  --muted: #515154;
-  --dim: #636366;
-  --line: #c7c7cc;
-  --line-strong: #6e6e73;
-  --brand: #c92500;
-  --brand-deep: #a01d00;
-  --brand-soft: #e0704f;
-  --brand-tint: #fbe4dd;
-  --on-brand: #ffffff;
-  --error: #b42318;
-  --chart-gray: #8e8e93;
-  --status-done: #067647;
-  --status-done-tint: #dcfae6;
-  --status-done-accent: #17b26a;
-  --status-progress: #93370d;
-  --status-progress-tint: #fef0c7;
-  --status-progress-accent: #fdb022;
-  --status-planned: #a11043;
-  --status-planned-tint: #fde7ef;
-  --status-planned-accent: #f49ac1;
-  --grain: none;
-  color-scheme: light;
+  --paper-raised: #f5f9ff;
+  --line: #d3deee;
+}
+
+.tone-mint {
+  --bg: #edf8f2;
+  --surface: #e1f2e9;
+  --paper: #ffffff;
+  --paper-raised: #f4fbf7;
+  --line: #cde3d7;
 }
 
 /* Chart primitives, shared by every SVG figure. Chart labels stay in the sans: it is narrower
@@ -1119,7 +1148,10 @@ html:has(.rail[data-held]) .hud {
     opacity: 1 !important;
   }
 
-  :root {
+  :root,
+  .tone-dark,
+  .tone-sky,
+  .tone-mint {
     --bg: #ffffff;
     --surface: #ffffff;
     --paper: #ffffff;
@@ -1130,11 +1162,21 @@ html:has(.rail[data-held]) .hud {
     --dim: #000000;
     --line: #bbbbbb;
     --line-strong: #666666;
-    --brand: #b32100;
-    --brand-deep: #b32100;
-    --brand-soft: #d9795f;
-    --brand-tint: #fbe4dd;
+    --brand: #0b3fd6;
+    --brand-deep: #0b3fd6;
+    --brand-soft: #3f84e6;
+    --brand-tint: #eaf1ff;
     --on-brand: #ffffff;
+    --green: #087443;
+    --green-deep: #065c35;
+    --green-soft: #24966a;
+    --green-tint: #e4f5ec;
+    --on-green: #ffffff;
+    --error: #b42318;
+    --chart-gray: #7a8799;
+    --status-done-accent: #17b26a;
+    --status-progress-accent: #fdb022;
+    --status-planned-accent: #f49ac1;
     --status-done: #067647;
     --status-done-tint: #ffffff;
     --status-progress: #93370d;

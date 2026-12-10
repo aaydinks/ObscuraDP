@@ -1,64 +1,80 @@
 /* SPDX-FileCopyrightText: 2026 Obscura DP contributors */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Design tokens. Every color, type size and spacing step on the site comes from here.
-   The look: a black page, off-white type set in one monospaced family, thin gray rules,
-   and a single red-orange accent. */
-:root {
-  color-scheme: dark;
+   The look: a white page with blue as its accent and green beside it, set in one monospaced
+   family with thin rules and square frames. One long stretch in the middle of the page is
+   black with a red-orange accent (`.tone-dark` in base.css). */
 
-  /* Color */
-  --bg: #000000;
-  /* One step above black, for bands that sit between black sections. */
-  --surface: #0b0b0c;
+/* The page palette. The second selector hands a bubble opened from a colored plate the
+   page's own colors back. */
+:root,
+.is-accent .bubble {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  /* A pale step off white, for bands and quiet fills. */
+  --surface: #f4f7fb;
   /* Panels, cards and bubbles. */
-  --paper: #151517;
-  --paper-raised: #1d1d20;
+  --paper: #f4f7fb;
+  --paper-raised: #e9eef6;
   /* Headings and anything that has to stand out. */
-  --ink: #f5f5f7;
+  --ink: #0c1a2e;
   /* Running text. */
-  --text: #d2d2d7;
+  --text: #344054;
   /* Labels, captions and meta lines. */
-  --muted: #a1a1a6;
-  /* Words that have not been lit yet in a scroll-lit statement. Still passes AA on black. */
-  --dim: #86868b;
+  --muted: #475467;
+  /* Words that have not been lit yet in a scroll-lit statement. Still passes AA. */
+  --dim: #5d6b80;
   /* Thin rules between things. */
-  --line: #38383a;
+  --line: #dde3ec;
   /* Borders of controls, and rules that need to be seen from further away. */
-  --line-strong: #787880;
-  /* The one accent. Dark text goes on it, never white. */
-  --brand: #ff2f00;
-  /* Hover on accent-colored words. */
-  --brand-deep: #ff6a45;
-  /* A lighter orange for the second series in a chart and for underlines. */
-  --brand-soft: #ffa58c;
-  /* A very dark orange for fills behind accent-colored words and icons. */
-  --brand-tint: #2a0d06;
-  --on-brand: #0a0a0b;
-  --error: #ff6b61;
+  --line-strong: #6f7b8f;
+  /* The accent. White text goes on it. */
+  --brand: #1a5cf4;
+  /* Hover on accent-colored words and fills. */
+  --brand-deep: #0b3fd6;
+  /* A lighter blue for the second series in a chart and for underlines, never for words. */
+  --brand-soft: #3f84e6;
+  /* A very pale blue for fills behind accent-colored words and icons. */
+  --brand-tint: #eaf1ff;
+  --on-brand: #ffffff;
+  /* The second accent, for what has been measured or done. */
+  --green: #087443;
+  --green-deep: #065c35;
+  /* For marks and fills only, never for words. */
+  --green-soft: #24966a;
+  --green-tint: #e4f5ec;
+  --on-green: #ffffff;
+  --error: #b42318;
   /* Gray for non-text chart marks only (lines, dots), never for words. */
-  --chart-gray: #6e6e73;
+  --chart-gray: #7a8799;
 
+  /* Status: green for done, yellow for in progress, pink for planned. They are used for
+     small marks and pills. The plain token is the text and icon color, `-tint` is the pill
+     background, `-accent` is for borders and fills only, never for words. Each status also
+     has its own mark (check, half circle, open circle), so color is never the only cue. */
+  --status-done: #067647;
+  --status-done-tint: #dcfae6;
+  --status-done-accent: #17b26a;
+  --status-progress: #93370d;
+  --status-progress-tint: #fef0c7;
+  --status-progress-accent: #fdb022;
+  --status-planned: #a11043;
+  --status-planned-tint: #fde7ef;
+  --status-planned-accent: #f49ac1;
+
+  --shadow-pop: 0 24px 64px rgba(12, 26, 46, 0.2), 0 0 0 1px rgba(12, 26, 46, 0.06);
+  /* Fine film grain for dark panels. None on the white page. */
+  --grain: none;
+}
+
+:root {
   /* UN goal colors, darkened where needed so white text passes AA on each. */
   --sdg-3: #3a7f2a;
   --sdg-4: #c5192d;
   --sdg-9: #c2470a;
   --sdg-16: #00689d;
   --sdg-17: #19486a;
-
-  /* Status: green for done, yellow for in progress, pink for planned. These are the only
-     other hues on the site and they are used for small marks and pills, nothing else.
-     The plain token is the text and icon color, `-tint` is the pill background,
-     `-accent` is for borders and fills only, never for words. Each status also
-     has its own mark (check, half circle, open circle), so color is never the only cue. */
-  --status-done: #4ade80;
-  --status-done-tint: #0c2416;
-  --status-done-accent: #30d158;
-  --status-progress: #ffd60a;
-  --status-progress-tint: #2a2300;
-  --status-progress-accent: #ffd60a;
-  --status-planned: #ff9ec7;
-  --status-planned-tint: #2e1320;
-  --status-planned-accent: #ff6fae;
 
   /* Type. One monospaced family carries headings, labels, controls and running text.
      The sans is kept for the small print inside charts and for long reading pages. */
@@ -112,9 +128,6 @@
   --header-h: 56px;
   --shadow-card: none;
   --shadow-lift: none;
-  --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  /* Fine film grain for paper panels. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @media (min-width: 768px) {

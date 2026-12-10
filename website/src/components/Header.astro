@@ -97,9 +97,9 @@ const prefix = home ? '' : '/';
     position: sticky;
     top: 0;
     z-index: 40;
-    /* Nearly solid: a see-through bar smeared the orange blocks and turned gray over the light
-       band as they passed under it. */
-    background: rgba(0, 0, 0, 0.94);
+    /* Nearly solid: a see-through bar smears the colored blocks and the dark stretch as they
+       pass under it. */
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
