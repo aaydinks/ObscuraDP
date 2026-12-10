@@ -7,6 +7,7 @@ import Bubble from '../components/Bubble.astro';
 import Icon from '../components/Icon.astro';
 import GoalsWeek from '../components/GoalsWeek.astro';
 import { SITE } from '../lib/site';
+import { withoutLawShare } from '../lib/privacy-laws';
 
 // Goal names and target wording are from the United Nations (https://sdgs.un.org/goals).
 // Quotes are word for word; "..." marks where a long target was shortened.
@@ -75,7 +76,7 @@ const goals: Goal[] = [
       },
     ],
     how: 'Privacy is one of those freedoms. Where no law protects it, a proven limit is designed to give people a floor anyway.',
-    who: 'People in the 21% of countries with no data-privacy law in force.',
+    who: `People in the ${withoutLawShare}% of countries with no data-privacy law in force.`,
     sofar: 'Every run prints a privacy report anyone can recompute. In our attack tests, no protected run leaked more than its report states.',
     plan: 'An outside review of the code, published in full. None has been done yet.',
   },

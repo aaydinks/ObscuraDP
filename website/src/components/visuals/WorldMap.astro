@@ -23,12 +23,12 @@ import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import world110 from 'world-atlas/countries-110m.json';
 import world50 from 'world-atlas/countries-50m.json';
-import laws from '../../data/privacy-laws.json';
+import { countries, count, source, total, withoutLaw, withoutLawShare as share, type Status } from '../../lib/privacy-laws';
 
-type Status = 'none' | 'draft' | 'nodata' | 'law';
 type Countries = Topology<{ countries: GeometryCollection<{ name: string }> }>;
 
-// The groups in the order of the key and the list. The first three have no law in force.
+// The groups in the order of the key and the list. The first three are brought forward when
+// the page loads: no law, only a draft, and the two the source has no data for.
 const GROUPS: { key: Status; label: string }[] = [
   { key: 'none', label: 'No law' },
   { key: 'draft', label: 'Draft only' },
@@ -37,18 +37,7 @@ const GROUPS: { key: Status; label: string }[] = [
 ];
 const NO_LAW: Status[] = ['none', 'draft', 'nodata'];
 
-const countries = laws.countries as { id: string; name: string; status: Status }[];
 const byId = new Map(countries.map((c) => [c.id, c]));
-const count = (s: Status) => countries.filter((c) => c.status === s).length;
-// The counts are worked out here from the list itself; the totals the file carries are only a
-// check that nothing was lost on the way.
-for (const g of GROUPS) {
-  if (count(g.key) !== laws.counts[g.key]) throw new Error(`privacy-laws.json: ${g.key} count does not match`);
-}
-if (countries.length !== laws.total) throw new Error('privacy-laws.json: total does not match');
-const without = NO_LAW.reduce((n, s) => n + count(s), 0);
-const share = Math.round((without / countries.length) * 100);
-const { source } = laws;
 
 // Drawing. 960 units wide, the whole globe, one decimal.
 const W = 960;
@@ -193,8 +182,8 @@ const dots = countries
 
 const sphere = pathOf({ type: 'Sphere' });
 const mapLabel =
-  `World map of data-privacy law. ${without} of ${countries.length} countries have no data-privacy law in force: ` +
-  `${count('none')} with no law, ${count('draft')} with only a draft, ${count('nodata')} with no data. ` +
+  `World map of data-privacy law. ${withoutLaw} of ${total} countries have no data-privacy law in force: ` +
+  `${count('none')} with no law, ${count('draft')} with only a draft. For ${count('nodata')} more there is no data. ` +
   'The countries are listed by name after the key.';
 
 // Shapes first, dots over them, quiet groups at the back.
@@ -218,10 +207,10 @@ const PATTERNS: [string, number][] = [
     </p>
     <p class="wm-lead">of countries have no data-privacy law in force.</p>
     <p class="wm-count">
-      {without} of {countries.length}: {count('none')} with no law, {count('draft')} with only a draft, {count('nodata')} with
+      {withoutLaw} of {total}: {count('none')} with no law, {count('draft')} with only a draft. For {count('nodata')} more there is
       no data.
     </p>
-    <p class="wm-explain">There, no law limits how personal data trains AI.</p>
+    <p class="wm-explain">There, no general data-protection law covers how personal data is used to train AI.</p>
     <Bubble id="problem-source-law" label="Source" title={`Source, the ${share}%`}>
       <p>{source.name}, {source.topic}. Updated {source.updated}.</p>
       <p><a href={source.page} rel="noopener">The tracker's page</a>, and <a href={source.file} rel="noopener">its data file (CSV)</a>.</p>
@@ -467,6 +456,15 @@ const PATTERNS: [string, number][] = [
   }
   .wm rect[data-s='law'] {
     stroke: var(--line-strong);
+  }
+  /* The key's swatches follow the map: gray once the countries with a law are brought
+     forward, and a dashed outline for what the source does not list. */
+  .wm[data-on~='law'] rect[data-s='law'] {
+    fill: var(--chart-gray);
+    stroke: var(--chart-gray);
+  }
+  .wm rect[data-s='unlisted'] {
+    stroke-dasharray: 2 2;
   }
   .wm-dots[data-s='law'] circle {
     stroke: var(--line-strong);
@@ -864,6 +862,19 @@ const PATTERNS: [string, number][] = [
     svg.querySelectorAll<SVGGraphicsElement>('[data-c]').forEach((el) => shape.set(el.dataset.c ?? '', el));
     const dots = Array.from(svg.querySelectorAll<SVGCircleElement>('.wm-dots circle'));
 
+    // The list of names is one stop for the Tab key, and the arrow keys move between the names,
+    // so nobody has to step through every country to get past the list.
+    const listed = () =>
+      Array.from(names.querySelectorAll<HTMLButtonElement>('button[data-c]')).filter((b) => !b.closest('[hidden]'));
+    let stop: HTMLButtonElement | undefined;
+    const setStop = (b?: HTMLButtonElement) => {
+      const all = listed();
+      stop = b && all.includes(b) ? b : all[0];
+      country.forEach((c) => (c.button.tabIndex = c.button === stop ? 0 : -1));
+    };
+    names.setAttribute('role', 'group');
+    names.setAttribute('aria-label', 'Countries by status. The arrow keys move between the names.');
+
     // Pressing a key entry brings its status forward and lists its countries.
     const on = new Set((root.dataset.on ?? '').split(' ').filter(Boolean));
     const update = (say: boolean) => {
@@ -871,6 +882,7 @@ const PATTERNS: [string, number][] = [
       keys.forEach((b) => b.setAttribute('aria-pressed', String(on.has(b.dataset.g ?? ''))));
       groups.forEach((g) => (g.hidden = !on.has(g.dataset.g ?? '')));
       if (empty) empty.hidden = on.size > 0;
+      setStop(stop);
       if (!say || !live) return;
       let n = 0;
       country.forEach((c) => (n += on.has(c.status) ? 1 : 0));
@@ -1006,6 +1018,27 @@ const PATTERNS: [string, number][] = [
     names.addEventListener('focusin', (e) => {
       const el = shapeOf(e.target);
       if (el) mark(el);
+      const b = e.target instanceof Element ? e.target.closest<HTMLButtonElement>('button[data-c]') : null;
+      if (b) setStop(b);
+    });
+    names.addEventListener('keydown', (e) => {
+      const from = e.target instanceof Element ? e.target.closest<HTMLButtonElement>('button[data-c]') : null;
+      if (!from) return;
+      const all = listed();
+      const i = all.indexOf(from);
+      const to =
+        e.key === 'ArrowRight' || e.key === 'ArrowDown'
+          ? all[i + 1]
+          : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+            ? all[i - 1]
+            : e.key === 'Home'
+              ? all[0]
+              : e.key === 'End'
+                ? all[all.length - 1]
+                : undefined;
+      if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      to?.focus();
     });
     names.addEventListener('focusout', () => rest());
     names.addEventListener('click', (e) => {

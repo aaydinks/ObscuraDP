@@ -17,12 +17,12 @@ const affected: { title: string; text: string }[] = [
 <Section id="problem" labelledBy="problem-title" label="The problem" meta="Law and reach">
   <h2 id="problem-title">Privacy law is regional. AI models are global.</h2>
 
-  <div class="frame stat" data-reveal>
+  <div class="frame law" data-reveal>
     <div class="frame-bar" aria-hidden="true">
       <span>Data-privacy law by country</span>
       <span>World, Equal Earth projection</span>
     </div>
-    <div class="stat-body">
+    <div class="law-body">
       <WorldMap />
     </div>
   </div>
@@ -52,14 +52,14 @@ const affected: { title: string; text: string }[] = [
   /* The share of countries with no law in force, beside the map of where they are. The
      figure lays itself out; the frame gives it room, and on phones lets the map run to its
      edges. */
-  .stat {
+  .law {
     margin-top: var(--s-6);
   }
-  .stat-body {
+  .law-body {
     padding: var(--s-4) var(--s-3);
   }
   @media (max-width: 767px) {
-    .stat-body {
+    .law-body {
       --wm-bleed: var(--s-2);
       padding: var(--s-3) var(--s-2);
     }

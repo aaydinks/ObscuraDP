@@ -5,6 +5,7 @@ import Section from '../components/Section.astro';
 import Rail from '../components/Rail.astro';
 import Bubble from '../components/Bubble.astro';
 import Icon from '../components/Icon.astro';
+import { withoutLawShare } from '../lib/privacy-laws';
 
 // Status of each line follows docs/ROADMAP_STATUS.md (S1 and S3 to S21 done; S22, the release, is
 // prepared and waits at its gate). A line without a status of its own takes its phase's status,
@@ -52,7 +53,7 @@ const phases: { when: string; name: string; status: Status; items: Item[] }[] = 
     name: 'Access and scale',
     status: 'Planned',
     items: [
-      { text: 'Focus on the 21% of countries without a data-privacy law in force.' },
+      { text: `Focus on the ${withoutLawShare}% of countries without a data-privacy law in force.` },
       { text: 'Documentation and low-bandwidth deployment for those countries.' },
       { text: 'Adoption as the default baseline where no law exists.' },
       { text: 'Hardware acceleration for large-scale use.' },
