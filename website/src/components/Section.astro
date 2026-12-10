@@ -1,13 +1,15 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// One band of the page. `tone` picks the background: black (`bg`), `paper` (one step above
-// black, with a trace of grain) or `light` (the one off-white band, where every color flips).
+// One band of the page. `tone` picks its colors: white (`bg`), a pale blue band (`sky`), a pale
+// green band (`mint`), or `dark`, the black stretch with the red-orange accent that runs through
+// the middle of the page. A tone changes the color tokens for everything inside the section;
+// the values are in src/styles/base.css.
 // `label` draws the line on top, "THE PROBLEM", and names the section for the nav marking.
 interface Props {
   id?: string;
-  // Black (the default), very dark gray, or the one off-white band.
-  tone?: 'bg' | 'paper' | 'light';
+  // White (the default), pale blue, pale green, or the dark stretch.
+  tone?: 'bg' | 'sky' | 'mint' | 'dark';
   // `green` turns the section's marks and icons to the "done" green.
   accent?: 'brand' | 'green';
   class?: string;
@@ -65,9 +67,6 @@ const { id, tone = 'bg', accent, class: cls, labelledBy, flush, label, meta, wra
   }
   .flush-bottom {
     padding-bottom: var(--s-6);
-  }
-  .tone-paper {
-    background: var(--surface) var(--grain);
   }
   /* The line on top. It sits in the section's top padding, on the rule. */
   .chapter-bar {

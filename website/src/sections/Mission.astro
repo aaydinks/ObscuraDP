@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Why we build it: the mission in one line that lights up as it crosses the screen, the
 // vision under it, and the three principles in one ruled row. The full statements, quoted
-// word for word, and the market notes open in bubbles. This is the page's one light band.
+// word for word, and the market notes open in bubbles. It opens the dark stretch in the middle of the page.
 import Section from '../components/Section.astro';
 import Bubble from '../components/Bubble.astro';
 
@@ -14,7 +14,7 @@ const principles = [
 ];
 ---
 
-<Section id="mission" tone="light" labelledBy="mission-title" label="Mission" meta="Why we build it">
+<Section id="mission" tone="dark" labelledBy="mission-title" label="Mission" meta="Why we build it">
   <p class="micro mission-tag">Mission</p>
   <h2 id="mission-title" class="mission-line" data-lit data-no-decode>Verifiable privacy for every innovator, not just big tech.</h2>
 
