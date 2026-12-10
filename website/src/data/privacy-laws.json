@@ -1,0 +1,1001 @@
+{
+ "source": {
+  "name": "UN Trade and Development (UNCTAD), Global Cyberlaw Tracker",
+  "topic": "Privacy and Data Protection",
+  "page": "https://unctad.org/page/data-protection-and-privacy-legislation-worldwide",
+  "file": "https://storage.unctad.org/2026-cyberlaw_tracker/assets/data/data.csv",
+  "updated": "9 September 2026",
+  "retrieved": "2026-12-10",
+  "ids": "ISO 3166-1 numeric codes, as in the source file"
+ },
+ "statuses": {
+  "law": "Legislation",
+  "draft": "Draft Legislation",
+  "none": "No Legislation",
+  "nodata": "No Data"
+ },
+ "counts": {
+  "law": 155,
+  "draft": 5,
+  "none": 33,
+  "nodata": 2
+ },
+ "total": 195,
+ "countries": [
+  {
+   "id": "004",
+   "name": "Afghanistan",
+   "status": "none"
+  },
+  {
+   "id": "008",
+   "name": "Albania",
+   "status": "law"
+  },
+  {
+   "id": "012",
+   "name": "Algeria",
+   "status": "law"
+  },
+  {
+   "id": "020",
+   "name": "Andorra",
+   "status": "law"
+  },
+  {
+   "id": "024",
+   "name": "Angola",
+   "status": "law"
+  },
+  {
+   "id": "028",
+   "name": "Antigua and Barbuda",
+   "status": "law"
+  },
+  {
+   "id": "032",
+   "name": "Argentina",
+   "status": "law"
+  },
+  {
+   "id": "051",
+   "name": "Armenia",
+   "status": "law"
+  },
+  {
+   "id": "036",
+   "name": "Australia",
+   "status": "law"
+  },
+  {
+   "id": "040",
+   "name": "Austria",
+   "status": "law"
+  },
+  {
+   "id": "031",
+   "name": "Azerbaijan",
+   "status": "law"
+  },
+  {
+   "id": "044",
+   "name": "Bahamas",
+   "status": "law"
+  },
+  {
+   "id": "048",
+   "name": "Bahrain",
+   "status": "law"
+  },
+  {
+   "id": "050",
+   "name": "Bangladesh",
+   "status": "draft"
+  },
+  {
+   "id": "052",
+   "name": "Barbados",
+   "status": "law"
+  },
+  {
+   "id": "112",
+   "name": "Belarus",
+   "status": "law"
+  },
+  {
+   "id": "056",
+   "name": "Belgium",
+   "status": "law"
+  },
+  {
+   "id": "084",
+   "name": "Belize",
+   "status": "law"
+  },
+  {
+   "id": "204",
+   "name": "Benin",
+   "status": "law"
+  },
+  {
+   "id": "064",
+   "name": "Bhutan",
+   "status": "law"
+  },
+  {
+   "id": "068",
+   "name": "Bolivia (Plurinational State of)",
+   "status": "law"
+  },
+  {
+   "id": "070",
+   "name": "Bosnia and Herzegovina",
+   "status": "law"
+  },
+  {
+   "id": "072",
+   "name": "Botswana",
+   "status": "law"
+  },
+  {
+   "id": "076",
+   "name": "Brazil",
+   "status": "law"
+  },
+  {
+   "id": "096",
+   "name": "Brunei Darussalam",
+   "status": "none"
+  },
+  {
+   "id": "100",
+   "name": "Bulgaria",
+   "status": "law"
+  },
+  {
+   "id": "854",
+   "name": "Burkina Faso",
+   "status": "law"
+  },
+  {
+   "id": "108",
+   "name": "Burundi",
+   "status": "none"
+  },
+  {
+   "id": "132",
+   "name": "Cabo Verde",
+   "status": "law"
+  },
+  {
+   "id": "116",
+   "name": "Cambodia",
+   "status": "law"
+  },
+  {
+   "id": "120",
+   "name": "Cameroon",
+   "status": "law"
+  },
+  {
+   "id": "124",
+   "name": "Canada",
+   "status": "law"
+  },
+  {
+   "id": "140",
+   "name": "Central African Republic",
+   "status": "none"
+  },
+  {
+   "id": "148",
+   "name": "Chad",
+   "status": "law"
+  },
+  {
+   "id": "152",
+   "name": "Chile",
+   "status": "law"
+  },
+  {
+   "id": "156",
+   "name": "China",
+   "status": "law"
+  },
+  {
+   "id": "170",
+   "name": "Colombia",
+   "status": "law"
+  },
+  {
+   "id": "174",
+   "name": "Comoros",
+   "status": "none"
+  },
+  {
+   "id": "178",
+   "name": "Congo",
+   "status": "law"
+  },
+  {
+   "id": "188",
+   "name": "Costa Rica",
+   "status": "law"
+  },
+  {
+   "id": "191",
+   "name": "Croatia",
+   "status": "law"
+  },
+  {
+   "id": "192",
+   "name": "Cuba",
+   "status": "law"
+  },
+  {
+   "id": "196",
+   "name": "Cyprus",
+   "status": "law"
+  },
+  {
+   "id": "203",
+   "name": "Czechia",
+   "status": "law"
+  },
+  {
+   "id": "384",
+   "name": "Côte d'Ivoire",
+   "status": "law"
+  },
+  {
+   "id": "408",
+   "name": "Democratic People's Republic of Korea",
+   "status": "nodata"
+  },
+  {
+   "id": "180",
+   "name": "Democratic Republic of the Congo",
+   "status": "law"
+  },
+  {
+   "id": "208",
+   "name": "Denmark",
+   "status": "law"
+  },
+  {
+   "id": "262",
+   "name": "Djibouti",
+   "status": "none"
+  },
+  {
+   "id": "212",
+   "name": "Dominica",
+   "status": "none"
+  },
+  {
+   "id": "214",
+   "name": "Dominican Republic",
+   "status": "law"
+  },
+  {
+   "id": "218",
+   "name": "Ecuador",
+   "status": "law"
+  },
+  {
+   "id": "818",
+   "name": "Egypt",
+   "status": "law"
+  },
+  {
+   "id": "222",
+   "name": "El Salvador",
+   "status": "draft"
+  },
+  {
+   "id": "226",
+   "name": "Equatorial Guinea",
+   "status": "law"
+  },
+  {
+   "id": "232",
+   "name": "Eritrea",
+   "status": "none"
+  },
+  {
+   "id": "233",
+   "name": "Estonia",
+   "status": "law"
+  },
+  {
+   "id": "748",
+   "name": "Eswatini",
+   "status": "law"
+  },
+  {
+   "id": "231",
+   "name": "Ethiopia",
+   "status": "law"
+  },
+  {
+   "id": "242",
+   "name": "Fiji",
+   "status": "none"
+  },
+  {
+   "id": "246",
+   "name": "Finland",
+   "status": "law"
+  },
+  {
+   "id": "250",
+   "name": "France",
+   "status": "law"
+  },
+  {
+   "id": "266",
+   "name": "Gabon",
+   "status": "law"
+  },
+  {
+   "id": "270",
+   "name": "Gambia",
+   "status": "law"
+  },
+  {
+   "id": "268",
+   "name": "Georgia",
+   "status": "law"
+  },
+  {
+   "id": "276",
+   "name": "Germany",
+   "status": "law"
+  },
+  {
+   "id": "288",
+   "name": "Ghana",
+   "status": "law"
+  },
+  {
+   "id": "300",
+   "name": "Greece",
+   "status": "law"
+  },
+  {
+   "id": "308",
+   "name": "Grenada",
+   "status": "law"
+  },
+  {
+   "id": "320",
+   "name": "Guatemala",
+   "status": "law"
+  },
+  {
+   "id": "324",
+   "name": "Guinea",
+   "status": "law"
+  },
+  {
+   "id": "624",
+   "name": "Guinea-Bissau",
+   "status": "none"
+  },
+  {
+   "id": "328",
+   "name": "Guyana",
+   "status": "law"
+  },
+  {
+   "id": "332",
+   "name": "Haiti",
+   "status": "none"
+  },
+  {
+   "id": "336",
+   "name": "Holy See",
+   "status": "nodata"
+  },
+  {
+   "id": "340",
+   "name": "Honduras",
+   "status": "law"
+  },
+  {
+   "id": "348",
+   "name": "Hungary",
+   "status": "law"
+  },
+  {
+   "id": "352",
+   "name": "Iceland",
+   "status": "law"
+  },
+  {
+   "id": "356",
+   "name": "India",
+   "status": "law"
+  },
+  {
+   "id": "360",
+   "name": "Indonesia",
+   "status": "law"
+  },
+  {
+   "id": "364",
+   "name": "Iran (Islamic Republic of)",
+   "status": "law"
+  },
+  {
+   "id": "368",
+   "name": "Iraq",
+   "status": "none"
+  },
+  {
+   "id": "372",
+   "name": "Ireland",
+   "status": "law"
+  },
+  {
+   "id": "376",
+   "name": "Israel",
+   "status": "law"
+  },
+  {
+   "id": "380",
+   "name": "Italy",
+   "status": "law"
+  },
+  {
+   "id": "388",
+   "name": "Jamaica",
+   "status": "law"
+  },
+  {
+   "id": "392",
+   "name": "Japan",
+   "status": "law"
+  },
+  {
+   "id": "400",
+   "name": "Jordan",
+   "status": "law"
+  },
+  {
+   "id": "398",
+   "name": "Kazakhstan",
+   "status": "law"
+  },
+  {
+   "id": "404",
+   "name": "Kenya",
+   "status": "law"
+  },
+  {
+   "id": "528",
+   "name": "Kingdom Of the Netherlands",
+   "status": "law"
+  },
+  {
+   "id": "296",
+   "name": "Kiribati",
+   "status": "none"
+  },
+  {
+   "id": "414",
+   "name": "Kuwait",
+   "status": "law"
+  },
+  {
+   "id": "417",
+   "name": "Kyrgyzstan",
+   "status": "law"
+  },
+  {
+   "id": "418",
+   "name": "Lao People's Democratic Republic",
+   "status": "law"
+  },
+  {
+   "id": "428",
+   "name": "Latvia",
+   "status": "law"
+  },
+  {
+   "id": "422",
+   "name": "Lebanon",
+   "status": "law"
+  },
+  {
+   "id": "426",
+   "name": "Lesotho",
+   "status": "law"
+  },
+  {
+   "id": "430",
+   "name": "Liberia",
+   "status": "none"
+  },
+  {
+   "id": "434",
+   "name": "Libya",
+   "status": "none"
+  },
+  {
+   "id": "438",
+   "name": "Liechtenstein",
+   "status": "law"
+  },
+  {
+   "id": "440",
+   "name": "Lithuania",
+   "status": "law"
+  },
+  {
+   "id": "442",
+   "name": "Luxembourg",
+   "status": "law"
+  },
+  {
+   "id": "450",
+   "name": "Madagascar",
+   "status": "law"
+  },
+  {
+   "id": "454",
+   "name": "Malawi",
+   "status": "law"
+  },
+  {
+   "id": "458",
+   "name": "Malaysia",
+   "status": "law"
+  },
+  {
+   "id": "462",
+   "name": "Maldives",
+   "status": "draft"
+  },
+  {
+   "id": "466",
+   "name": "Mali",
+   "status": "law"
+  },
+  {
+   "id": "470",
+   "name": "Malta",
+   "status": "law"
+  },
+  {
+   "id": "584",
+   "name": "Marshall Islands",
+   "status": "none"
+  },
+  {
+   "id": "478",
+   "name": "Mauritania",
+   "status": "law"
+  },
+  {
+   "id": "480",
+   "name": "Mauritius",
+   "status": "law"
+  },
+  {
+   "id": "484",
+   "name": "Mexico",
+   "status": "law"
+  },
+  {
+   "id": "583",
+   "name": "Micronesia (Federated States of)",
+   "status": "none"
+  },
+  {
+   "id": "492",
+   "name": "Monaco",
+   "status": "law"
+  },
+  {
+   "id": "496",
+   "name": "Mongolia",
+   "status": "law"
+  },
+  {
+   "id": "499",
+   "name": "Montenegro",
+   "status": "law"
+  },
+  {
+   "id": "504",
+   "name": "Morocco",
+   "status": "law"
+  },
+  {
+   "id": "508",
+   "name": "Mozambique",
+   "status": "none"
+  },
+  {
+   "id": "104",
+   "name": "Myanmar",
+   "status": "none"
+  },
+  {
+   "id": "516",
+   "name": "Namibia",
+   "status": "draft"
+  },
+  {
+   "id": "520",
+   "name": "Nauru",
+   "status": "none"
+  },
+  {
+   "id": "524",
+   "name": "Nepal",
+   "status": "law"
+  },
+  {
+   "id": "554",
+   "name": "New Zealand",
+   "status": "law"
+  },
+  {
+   "id": "558",
+   "name": "Nicaragua",
+   "status": "law"
+  },
+  {
+   "id": "562",
+   "name": "Niger",
+   "status": "law"
+  },
+  {
+   "id": "566",
+   "name": "Nigeria",
+   "status": "law"
+  },
+  {
+   "id": "807",
+   "name": "North Macedonia",
+   "status": "law"
+  },
+  {
+   "id": "578",
+   "name": "Norway",
+   "status": "law"
+  },
+  {
+   "id": "512",
+   "name": "Oman",
+   "status": "law"
+  },
+  {
+   "id": "586",
+   "name": "Pakistan",
+   "status": "draft"
+  },
+  {
+   "id": "585",
+   "name": "Palau",
+   "status": "none"
+  },
+  {
+   "id": "591",
+   "name": "Panama",
+   "status": "law"
+  },
+  {
+   "id": "598",
+   "name": "Papua New Guinea",
+   "status": "none"
+  },
+  {
+   "id": "600",
+   "name": "Paraguay",
+   "status": "law"
+  },
+  {
+   "id": "604",
+   "name": "Peru",
+   "status": "law"
+  },
+  {
+   "id": "608",
+   "name": "Philippines",
+   "status": "law"
+  },
+  {
+   "id": "616",
+   "name": "Poland",
+   "status": "law"
+  },
+  {
+   "id": "620",
+   "name": "Portugal",
+   "status": "law"
+  },
+  {
+   "id": "634",
+   "name": "Qatar",
+   "status": "law"
+  },
+  {
+   "id": "410",
+   "name": "Republic of Korea",
+   "status": "law"
+  },
+  {
+   "id": "498",
+   "name": "Republic of Moldova",
+   "status": "law"
+  },
+  {
+   "id": "642",
+   "name": "Romania",
+   "status": "law"
+  },
+  {
+   "id": "643",
+   "name": "Russian Federation",
+   "status": "law"
+  },
+  {
+   "id": "646",
+   "name": "Rwanda",
+   "status": "law"
+  },
+  {
+   "id": "659",
+   "name": "Saint Kitts and Nevis",
+   "status": "law"
+  },
+  {
+   "id": "662",
+   "name": "Saint Lucia",
+   "status": "law"
+  },
+  {
+   "id": "670",
+   "name": "Saint Vincent and the Grenadines",
+   "status": "law"
+  },
+  {
+   "id": "882",
+   "name": "Samoa",
+   "status": "none"
+  },
+  {
+   "id": "674",
+   "name": "San Marino",
+   "status": "law"
+  },
+  {
+   "id": "678",
+   "name": "Sao Tome and Principe",
+   "status": "law"
+  },
+  {
+   "id": "682",
+   "name": "Saudi Arabia",
+   "status": "law"
+  },
+  {
+   "id": "686",
+   "name": "Senegal",
+   "status": "law"
+  },
+  {
+   "id": "688",
+   "name": "Serbia",
+   "status": "law"
+  },
+  {
+   "id": "690",
+   "name": "Seychelles",
+   "status": "law"
+  },
+  {
+   "id": "694",
+   "name": "Sierra Leone",
+   "status": "none"
+  },
+  {
+   "id": "702",
+   "name": "Singapore",
+   "status": "law"
+  },
+  {
+   "id": "703",
+   "name": "Slovakia",
+   "status": "law"
+  },
+  {
+   "id": "705",
+   "name": "Slovenia",
+   "status": "law"
+  },
+  {
+   "id": "090",
+   "name": "Solomon Islands",
+   "status": "none"
+  },
+  {
+   "id": "706",
+   "name": "Somalia",
+   "status": "law"
+  },
+  {
+   "id": "710",
+   "name": "South Africa",
+   "status": "law"
+  },
+  {
+   "id": "728",
+   "name": "South Sudan",
+   "status": "none"
+  },
+  {
+   "id": "724",
+   "name": "Spain",
+   "status": "law"
+  },
+  {
+   "id": "144",
+   "name": "Sri Lanka",
+   "status": "law"
+  },
+  {
+   "id": "275",
+   "name": "State of Palestine",
+   "status": "none"
+  },
+  {
+   "id": "729",
+   "name": "Sudan",
+   "status": "none"
+  },
+  {
+   "id": "740",
+   "name": "Suriname",
+   "status": "law"
+  },
+  {
+   "id": "752",
+   "name": "Sweden",
+   "status": "law"
+  },
+  {
+   "id": "756",
+   "name": "Switzerland",
+   "status": "law"
+  },
+  {
+   "id": "760",
+   "name": "Syrian Arab Republic",
+   "status": "law"
+  },
+  {
+   "id": "762",
+   "name": "Tajikistan",
+   "status": "law"
+  },
+  {
+   "id": "764",
+   "name": "Thailand",
+   "status": "law"
+  },
+  {
+   "id": "626",
+   "name": "Timor-Leste",
+   "status": "none"
+  },
+  {
+   "id": "768",
+   "name": "Togo",
+   "status": "law"
+  },
+  {
+   "id": "776",
+   "name": "Tonga",
+   "status": "none"
+  },
+  {
+   "id": "780",
+   "name": "Trinidad and Tobago",
+   "status": "law"
+  },
+  {
+   "id": "788",
+   "name": "Tunisia",
+   "status": "law"
+  },
+  {
+   "id": "795",
+   "name": "Turkmenistan",
+   "status": "law"
+  },
+  {
+   "id": "798",
+   "name": "Tuvalu",
+   "status": "none"
+  },
+  {
+   "id": "792",
+   "name": "Türkiye",
+   "status": "law"
+  },
+  {
+   "id": "800",
+   "name": "Uganda",
+   "status": "law"
+  },
+  {
+   "id": "804",
+   "name": "Ukraine",
+   "status": "law"
+  },
+  {
+   "id": "784",
+   "name": "United Arab Emirates",
+   "status": "law"
+  },
+  {
+   "id": "826",
+   "name": "United Kingdom of Great Britain and Northern Ireland",
+   "status": "law"
+  },
+  {
+   "id": "834",
+   "name": "United Republic of Tanzania",
+   "status": "law"
+  },
+  {
+   "id": "840",
+   "name": "United States of America",
+   "status": "law"
+  },
+  {
+   "id": "858",
+   "name": "Uruguay",
+   "status": "law"
+  },
+  {
+   "id": "860",
+   "name": "Uzbekistan",
+   "status": "law"
+  },
+  {
+   "id": "548",
+   "name": "Vanuatu",
+   "status": "none"
+  },
+  {
+   "id": "862",
+   "name": "Venezuela (Bolivarian Republic of)",
+   "status": "none"
+  },
+  {
+   "id": "704",
+   "name": "Viet Nam",
+   "status": "law"
+  },
+  {
+   "id": "887",
+   "name": "Yemen",
+   "status": "law"
+  },
+  {
+   "id": "894",
+   "name": "Zambia",
+   "status": "law"
+  },
+  {
+   "id": "716",
+   "name": "Zimbabwe",
+   "status": "law"
+  }
+ ]
+}

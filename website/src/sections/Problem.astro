@@ -5,7 +5,6 @@
 // own heading: on tall enough screens each one holds under the header while the next slides up
 // over it, until their top bars, which carry the groups' names, sit in an even stack.
 import Section from '../components/Section.astro';
-import Bubble from '../components/Bubble.astro';
 import WorldMap from '../components/visuals/WorldMap.astro';
 
 const affected: { title: string; text: string }[] = [
@@ -19,20 +18,12 @@ const affected: { title: string; text: string }[] = [
   <h2 id="problem-title">Privacy law is regional. AI models are global.</h2>
 
   <div class="frame stat" data-reveal>
-    <div class="frame-bar" aria-hidden="true">World, Equal Earth projection</div>
+    <div class="frame-bar" aria-hidden="true">
+      <span>Data-privacy law by country</span>
+      <span>World, Equal Earth projection</span>
+    </div>
     <div class="stat-body">
-      <div class="stat-map" aria-hidden="true"><WorldMap /></div>
-      <div class="stat-copy">
-        <p class="mega stat-value">
-          <span aria-hidden="true" data-countup>29%</span>
-          <span class="visually-hidden">29 percent</span>
-        </p>
-        <p class="stat-text">of countries have no data-privacy law in force.</p>
-        <p class="stat-explain">There, no law limits how personal data trains AI.</p>
-        <Bubble id="problem-source-law" label="Source" title="Source, the 29%">
-          <p>UNCTAD, <em>Data Protection and Privacy Legislation Worldwide</em> (June 2024).</p>
-        </Bubble>
-      </div>
+      <WorldMap />
     </div>
   </div>
 
@@ -58,65 +49,19 @@ const affected: { title: string; text: string }[] = [
     max-width: 18ch;
   }
 
-  /* The number over the map. The 29% is the section's one orange mark. */
+  /* The share of countries with no law in force, beside the map of where they are. The
+     figure lays itself out; the frame gives it room, and on phones lets the map run to its
+     edges. */
   .stat {
     margin-top: var(--s-6);
   }
   .stat-body {
-    position: relative;
-    display: grid;
-    align-items: end;
-    min-height: 300px;
     padding: var(--s-4) var(--s-3);
-    overflow: hidden;
   }
-  .stat-map {
-    position: absolute;
-    inset: var(--s-3) var(--s-3) var(--s-3) auto;
-    width: min(100%, 760px);
-    display: flex;
-    align-items: center;
-    pointer-events: none;
-  }
-  .stat-copy {
-    position: relative;
-    display: grid;
-    gap: var(--s-2);
-    justify-items: start;
-    max-width: 30rem;
-  }
-  .stat-value {
-    color: var(--brand);
-    white-space: nowrap;
-  }
-  .stat-text {
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-  .stat-explain {
-    font-size: var(--fs-small);
-    color: var(--text);
-  }
-  /* On narrow screens the map sits above the number instead of behind it. */
   @media (max-width: 767px) {
-    .stat-map {
-      position: static;
-      width: 100%;
-      margin-bottom: var(--s-3);
-    }
     .stat-body {
-      min-height: 0;
+      --wm-bleed: var(--s-2);
       padding: var(--s-3) var(--s-2);
-    }
-  }
-  @media (min-width: 768px) {
-    .stat-copy {
-      padding: var(--s-2) var(--s-2) 0 0;
-      background: var(--bg);
     }
   }
 

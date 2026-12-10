@@ -1,63 +1,1041 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Decorative world map, drawn at build time from Natural Earth data (world-atlas, public
-// domain) on an Equal Earth projection, with a 10-degree grid behind it. No countries are
-// highlighted: the page has no country-by-country list to draw from.
-import { geoEqualEarth, geoGraticule10, geoPath } from 'd3-geo';
+// Which countries have a data-privacy law in force, on a world map drawn at build time from
+// Natural Earth data (world-atlas, public domain) on an Equal Earth projection. The statuses
+// come from src/data/privacy-laws.json, a copy of UNCTAD's Global Cyberlaw Tracker.
+//
+// The figure has four parts: the map, a key whose entries switch each status forward or back,
+// the countries of the statuses shown, listed by name, and a small label that names whatever
+// the pointer rests on. Countries too small for the 110m shapes get a dot at their middle,
+// taken from the 50m shapes; only the dots reach the page, not those shapes.
+//
+// Without the page script, and in print, the map shows the starting state (the three groups
+// with no law in force forward), the key is a plain key and the 40 names are plain text. The
+// script turns the key entries and the names into buttons.
+//
+// The headline number and its source sit beside the map, on wide screens to its left. Every
+// count shown is worked out from the data file.
+import Bubble from '../Bubble.astro';
+import { geoCentroid, geoEqualEarth, geoPath } from 'd3-geo';
+import type { GeoPermissibleObjects } from 'd3-geo';
 import { feature } from 'topojson-client';
-import land110 from 'world-atlas/land-110m.json';
-import type { Topology, GeometryCollection } from 'topojson-specification';
+import type { GeometryCollection, Topology } from 'topojson-specification';
+import world110 from 'world-atlas/countries-110m.json';
+import world50 from 'world-atlas/countries-50m.json';
+import laws from '../../data/privacy-laws.json';
 
-interface Props {
-  class?: string;
+type Status = 'none' | 'draft' | 'nodata' | 'law';
+type Countries = Topology<{ countries: GeometryCollection<{ name: string }> }>;
+
+// The groups in the order of the key and the list. The first three have no law in force.
+const GROUPS: { key: Status; label: string }[] = [
+  { key: 'none', label: 'No law' },
+  { key: 'draft', label: 'Draft only' },
+  { key: 'nodata', label: 'No data' },
+  { key: 'law', label: 'Law in force' },
+];
+const NO_LAW: Status[] = ['none', 'draft', 'nodata'];
+
+const countries = laws.countries as { id: string; name: string; status: Status }[];
+const byId = new Map(countries.map((c) => [c.id, c]));
+const count = (s: Status) => countries.filter((c) => c.status === s).length;
+// The counts are worked out here from the list itself; the totals the file carries are only a
+// check that nothing was lost on the way.
+for (const g of GROUPS) {
+  if (count(g.key) !== laws.counts[g.key]) throw new Error(`privacy-laws.json: ${g.key} count does not match`);
 }
-const { class: cls } = Astro.props;
+if (countries.length !== laws.total) throw new Error('privacy-laws.json: total does not match');
+const without = NO_LAW.reduce((n, s) => n + count(s), 0);
+const share = Math.round((without / countries.length) * 100);
+const { source } = laws;
 
-const topo = land110 as unknown as Topology<{ land: GeometryCollection }>;
-const land = feature(topo, topo.objects.land);
-
+// Drawing. 960 units wide, the whole globe, one decimal.
 const W = 960;
-const H = 470;
-const projection = geoEqualEarth().fitSize([W, H], land as never);
-const path = geoPath(projection).digits(1);
-const landPath = path(land as never) ?? '';
-const gridPath = path(geoGraticule10()) ?? '';
-const outlinePath = path({ type: 'Sphere' }) ?? '';
+const projection = geoEqualEarth().fitWidth(W, { type: 'Sphere' });
+const H = Math.ceil(geoPath(projection).bounds({ type: 'Sphere' })[1][1]);
+
+// The 110m borders carry more points than a 960-wide drawing can show. Each border is thinned
+// once, before the shapes are cut from it, so neighbors keep sharing the same line: points
+// that lie less than 0.4 units off the line are dropped. Small islands keep their outline.
+const TOLERANCE = 0.4;
+const topo = world110 as unknown as Countries;
+function thin(arc: [number, number][]): [number, number][] {
+  const p = arc.map((pt) => projection(pt) ?? [0, 0]);
+  const keep = new Uint8Array(arc.length);
+  keep[0] = keep[arc.length - 1] = 1;
+  const stack: [number, number][] = [[0, arc.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!;
+    const [ax, ay] = p[a];
+    const [bx, by] = p[b];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = Math.hypot(dx, dy);
+    let far = -1;
+    let at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const [x, y] = p[i];
+      const d = len === 0 ? Math.hypot(x - ax, y - ay) : Math.abs(dy * x - dx * y + bx * ay - by * ax) / len;
+      if (d > far) {
+        far = d;
+        at = i;
+      }
+    }
+    if (far > TOLERANCE) {
+      keep[at] = 1;
+      stack.push([a, at], [at, b]);
+    }
+  }
+  const out = arc.filter((_, i) => keep[i]);
+  const closed = arc.length > 1 && arc[0][0] === arc[arc.length - 1][0] && arc[0][1] === arc[arc.length - 1][1];
+  return closed && out.length < 5 ? arc : out;
+}
+const [kx, ky] = topo.transform!.scale;
+const [tx, ty] = topo.transform!.translate;
+const arcs = topo.arcs.map((arc) => {
+  let x = 0;
+  let y = 0;
+  return thin(
+    arc.map(([dx, dy]) => {
+      x += dx;
+      y += dy;
+      return [x * kx + tx, y * ky + ty] as [number, number];
+    }),
+  );
+});
+const thinned = { type: 'Topology', objects: topo.objects, arcs } as unknown as Countries;
+
+// Path data in tenths of a unit with relative moves: about half the size of the absolute form,
+// at the same precision. A point that rounds onto the one before it is left out.
+function writer() {
+  let d = '';
+  let last = '';
+  let x0 = 0;
+  let y0 = 0;
+  let px = 0;
+  let py = 0;
+  const num = (v: number) => (v / 10).toString().replace(/^(-?)0\./, '$1.');
+  // Two numbers need a space between them unless the second starts with a minus sign, or
+  // with a point while the first already has one.
+  const put = (v: number) => {
+    const s = num(v);
+    if (last && s[0] !== '-' && !(s[0] === '.' && last.includes('.'))) d += ' ';
+    d += s;
+    last = s;
+  };
+  return {
+    context: {
+      beginPath() {},
+      moveTo(x: number, y: number) {
+        d += 'm';
+        last = '';
+        const X = Math.round(x * 10);
+        const Y = Math.round(y * 10);
+        put(X - px);
+        put(Y - py);
+        px = x0 = X;
+        py = y0 = Y;
+      },
+      lineTo(x: number, y: number) {
+        const X = Math.round(x * 10);
+        const Y = Math.round(y * 10);
+        if (X === px && Y === py) return;
+        put(X - px);
+        put(Y - py);
+        px = X;
+        py = Y;
+      },
+      closePath() {
+        d += 'z';
+        last = '';
+        px = x0;
+        py = y0;
+      },
+      arc() {},
+    },
+    take() {
+      const out = d;
+      d = last = '';
+      px = py = x0 = y0 = 0;
+      return out;
+    },
+  };
+}
+const w = writer();
+const draw = geoPath(projection, w.context);
+const pathOf = (g: GeoPermissibleObjects) => {
+  draw(g);
+  return w.take();
+};
+
+const shapes = feature(thinned, thinned.objects.countries).features.map((f) => ({
+  id: String(f.id ?? ''),
+  status: byId.get(String(f.id))?.status,
+  d: pathOf(f),
+}));
+const drawn = new Set(shapes.map((s) => s.id));
+
+// A dot for each country with no shape at 110m, at the middle of its 50m shape. Tuvalu is in
+// neither file, so its place is given here.
+const PLACES: Record<string, [number, number]> = { '798': [179.2, -8.5] };
+const fine = feature(world50 as unknown as Countries, (world50 as unknown as Countries).objects.countries).features;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const dots = countries
+  .filter((c) => !drawn.has(c.id))
+  .map((c) => {
+    const shape = fine.find((f) => String(f.id) === c.id);
+    const place = shape ? geoCentroid(shape) : PLACES[c.id];
+    if (!place) throw new Error(`No shape or place for ${c.name}`);
+    const [x, y] = projection(place) ?? [0, 0];
+    return { id: c.id, status: c.status, x: r1(x), y: r1(y) };
+  });
+
+const sphere = pathOf({ type: 'Sphere' });
+const mapLabel =
+  `World map of data-privacy law. ${without} of ${countries.length} countries have no data-privacy law in force: ` +
+  `${count('none')} with no law, ${count('draft')} with only a draft, ${count('nodata')} with no data. ` +
+  'The countries are listed by name after the key.';
+
+// Shapes first, dots over them, quiet groups at the back.
+const LAYERS: (Status | 'unlisted')[] = ['unlisted', 'law', 'nodata', 'draft', 'none'];
+
+// Stripes for a draft, dots for no data, as patterns. The map gets three sizes, so the pattern
+// stays visible on a phone (see the container queries below); the key's swatches get their own.
+const PATTERNS: [string, number][] = [
+  ['k', 4],
+  ['1', 5],
+  ['2', 7.5],
+  ['3', 11],
+];
 ---
 
-<svg class:list={['world-map', cls]} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
-  <path d={outlinePath} class="map-sphere"></path>
-  <path d={gridPath} class="map-grid"></path>
-  <path d={landPath} class="map-land"></path>
-</svg>
+<div class="wm" data-wm data-on={NO_LAW.join(' ')}>
+  <div class="wm-copy">
+    <p class="mega wm-value">
+      <span aria-hidden="true" data-countup>{share}%</span>
+      <span class="visually-hidden">{share} percent</span>
+    </p>
+    <p class="wm-lead">of countries have no data-privacy law in force.</p>
+    <p class="wm-count">
+      {without} of {countries.length}: {count('none')} with no law, {count('draft')} with only a draft, {count('nodata')} with
+      no data.
+    </p>
+    <p class="wm-explain">There, no law limits how personal data trains AI.</p>
+    <Bubble id="problem-source-law" label="Source" title={`Source, the ${share}%`}>
+      <p>{source.name}, {source.topic}. Updated {source.updated}.</p>
+      <p><a href={source.page} rel="noopener">The tracker's page</a>, and <a href={source.file} rel="noopener">its data file (CSV)</a>.</p>
+      <p>Map boundaries are approximate, for illustration only, and imply no position on the status of any territory.</p>
+    </Bubble>
+  </div>
 
-<style>
-  .world-map {
+  <div class="wm-map" data-wm-box>
+    <svg class="wm-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={mapLabel} data-wm-svg>
+      <defs>
+        {
+          PATTERNS.map(([n, z]) => (
+            <>
+              <pattern id={`wm-hatch-${n}`} width={z} height={z} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect class="wm-pat-tint" width={z} height={z} />
+                <rect class="wm-pat-ink" width={r1(z * 0.45)} height={z} />
+              </pattern>
+              <pattern id={`wm-dots-${n}`} width={z} height={z} patternUnits="userSpaceOnUse">
+                <rect class="wm-pat-paper" width={z} height={z} />
+                <circle class="wm-pat-dot" cx={z / 2} cy={z / 2} r={r1(z * 0.26)} />
+              </pattern>
+            </>
+          ))
+        }
+      </defs>
+      <path class="wm-sphere" d={sphere}></path>
+      {
+        LAYERS.map((s) => (
+          <g data-s={s}>
+            {shapes
+              .filter((x) => (s === 'unlisted' ? !x.status : x.status === s))
+              .map((x) => (
+                <path data-c={x.status ? x.id : '-'} d={x.d} />
+              ))}
+          </g>
+        ))
+      }
+      {
+        LAYERS.filter((s) => s !== 'unlisted').map((s) => (
+          <g class="wm-dots" data-s={s}>
+            {dots
+              .filter((x) => x.status === s)
+              .map((x) => (
+                <circle data-c={x.id} cx={x.x} cy={x.y} r={s === 'law' ? 3 : 4.5} />
+              ))}
+          </g>
+        ))
+      }
+      <path class="wm-hot" d="M0 0" data-wm-hot></path>
+      <circle class="wm-ring" r="0" data-wm-ring></circle>
+    </svg>
+    <div class="wm-tip" aria-hidden="true" data-wm-tip>
+      <span class="wm-tip-name" data-wm-tip-name></span>
+      <span class="wm-tip-status" data-wm-tip-status></span>
+    </div>
+  </div>
+
+  <div class="wm-key">
+    <ul class="wm-keys" aria-label="Key" data-wm-keys>
+      {
+        GROUPS.map((g) => (
+          <li>
+            <span class="wm-k" data-g={g.key} data-wm-k>
+              <svg class="wm-sw" viewBox="0 0 14 14" aria-hidden="true">
+                <rect x="0.5" y="0.5" width="13" height="13" data-s={g.key} />
+              </svg>
+              <span class="wm-kl" data-wm-kl>
+                {g.label}
+              </span>
+              <span class="wm-kc">{count(g.key)}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="wm-note">
+      <svg class="wm-sw" viewBox="0 0 14 14" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="13" height="13" data-s="unlisted" />
+      </svg>
+      <span>Not listed by the source. Countries too small to draw are shown as dots.</span>
+    </p>
+  </div>
+
+  <div class="wm-names" data-wm-names>
+    <p class="wm-empty" data-wm-empty hidden>Press an entry in the key to list its countries.</p>
+    {
+      GROUPS.map((g) => (
+        <div class="wm-group" data-g={g.key} hidden={!NO_LAW.includes(g.key)}>
+          <h3 class="wm-gh">
+            <svg class="wm-sw" viewBox="0 0 14 14" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="13" height="13" data-s={g.key} />
+            </svg>
+            <span>{g.label}</span>
+            <span class="wm-gc">
+              {count(g.key)}
+              <span class="visually-hidden">countries</span>
+            </span>
+          </h3>
+          <ul class="wm-ul">
+            {countries
+              .filter((c) => c.status === g.key)
+              .map((c) => (
+                <li data-c={c.id}>{c.name}</li>
+              ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-wm-live></p>
+</div>
+
+<style is:global>
+  /* Layout. On wide screens: the copy on the left, the map and its key on the right, the
+     names across the full width below. */
+  .wm {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .wm [hidden] {
+    display: none !important;
+  }
+  @media (min-width: 1024px) {
+    .wm {
+      grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+      grid-template-areas:
+        'copy map'
+        'copy key'
+        'names names';
+      column-gap: var(--s-5);
+      row-gap: var(--s-3);
+    }
+    .wm-copy {
+      grid-area: copy;
+    }
+    .wm-map {
+      grid-area: map;
+    }
+    .wm-key {
+      grid-area: key;
+    }
+    .wm-names {
+      grid-area: names;
+    }
+  }
+
+  /* The number. The share is the figure's one accent-colored word. */
+  .wm-copy {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    justify-items: start;
+    max-width: 30rem;
+  }
+  .wm-value {
+    color: var(--brand);
+    white-space: nowrap;
+  }
+  .wm-lead {
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .wm-count {
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .wm-explain {
+    justify-self: stretch;
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+    color: var(--text);
+  }
+
+  /* The map. On phones it runs to the frame's edges (the frame sets --wm-bleed). */
+  .wm-map {
+    position: relative;
+    container-type: inline-size;
+    margin-inline: calc(-1 * var(--wm-bleed, 0px));
+  }
+  .wm-svg {
+    --k: 1;
+    display: block;
     width: 100%;
     height: auto;
-    pointer-events: none;
-    user-select: none;
     overflow: visible;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  .map-sphere {
+  .wm-sphere {
     fill: none;
     stroke: var(--line);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
-  .map-grid {
-    fill: none;
-    stroke: var(--line);
-    stroke-width: 0.75;
-    stroke-dasharray: 2 4;
-    vector-effect: non-scaling-stroke;
-  }
-  .map-land {
-    fill: var(--paper-raised);
-    stroke: var(--line-strong);
-    stroke-width: 0.75;
+  .wm-svg g path,
+  .wm-svg g circle {
+    stroke-width: 0.6;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
   }
+
+  /* Fills, shared by the map and the key's swatches. No law: solid accent. Draft only: accent
+     stripes. No data: gray dots. Law in force: a quiet fill one step off the page. Not listed:
+     an outline only. */
+  .wm [data-s='none'] {
+    fill: var(--brand);
+    stroke: var(--bg);
+  }
+  .wm [data-s='draft'] {
+    fill: url(#wm-hatch-1);
+    stroke: var(--brand);
+  }
+  .wm [data-s='nodata'] {
+    fill: url(#wm-dots-1);
+    stroke: var(--muted);
+  }
+  /* Borders in the rule color, so the land keeps its shape where the quiet fill comes close
+     to the page (in print, and on a light page). */
+  .wm [data-s='law'] {
+    fill: var(--paper-raised);
+    stroke: var(--line);
+  }
+  .wm [data-s='unlisted'] {
+    fill: none;
+    stroke: var(--line-strong);
+  }
+  .wm-svg g[data-s='unlisted'] path {
+    stroke-dasharray: 2 2;
+    /* Unfilled, but the pointer still finds it. */
+    pointer-events: all;
+  }
+  .wm rect[data-s='draft'] {
+    fill: url(#wm-hatch-k);
+  }
+  .wm rect[data-s='nodata'] {
+    fill: url(#wm-dots-k);
+  }
+  .wm rect[data-s='law'] {
+    stroke: var(--line-strong);
+  }
+  .wm-dots[data-s='law'] circle {
+    stroke: var(--line-strong);
+  }
+  .wm-pat-tint {
+    fill: var(--brand-tint);
+  }
+  .wm-pat-ink {
+    fill: var(--brand);
+  }
+  .wm-pat-paper {
+    fill: var(--paper);
+  }
+  .wm-pat-dot {
+    fill: var(--muted);
+  }
+
+  /* Dots keep about the same size on screen whatever the width of the map. */
+  .wm-dots circle {
+    r: calc(4.5px * var(--k));
+    stroke-width: 1;
+  }
+  .wm-dots[data-s='none'] circle {
+    stroke: var(--bg);
+  }
+  .wm-dots[data-s='draft'] circle {
+    stroke-width: 1.5;
+  }
+  .wm-dots[data-s='law'] circle {
+    r: calc(3px * var(--k));
+  }
+  @container (max-width: 759px) {
+    .wm-svg {
+      --k: 1.6;
+    }
+    .wm-svg [data-s='draft'] {
+      fill: url(#wm-hatch-2);
+    }
+    .wm-svg [data-s='nodata'] {
+      fill: url(#wm-dots-2);
+    }
+  }
+  @container (max-width: 499px) {
+    .wm-svg {
+      --k: 2.4;
+    }
+    .wm-svg [data-s='draft'] {
+      fill: url(#wm-hatch-3);
+    }
+    .wm-svg [data-s='nodata'] {
+      fill: url(#wm-dots-3);
+    }
+  }
+
+  /* Groups set back by the key fade; law in force, brought forward, turns a lighter gray. */
+  .wm-svg g {
+    transition:
+      opacity var(--t-hover) var(--ease),
+      fill var(--t-hover) var(--ease);
+  }
+  .wm:not([data-on~='none']) .wm-svg g[data-s='none'],
+  .wm:not([data-on~='draft']) .wm-svg g[data-s='draft'],
+  .wm:not([data-on~='nodata']) .wm-svg g[data-s='nodata'] {
+    opacity: 0.2;
+  }
+  .wm[data-on~='law'] .wm-svg g[data-s='law'] {
+    fill: var(--chart-gray);
+  }
+
+  /* The country under the pointer: its outline, and a ring around it when it is small. */
+  .wm-hot,
+  .wm-ring {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .wm-hot.is-on,
+  .wm-ring.is-on {
+    visibility: visible;
+  }
+  .wm-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wm-ring.is-on {
+      animation: wm-ring 360ms var(--ease-out);
+    }
+    @keyframes wm-ring {
+      from {
+        transform: scale(2.2);
+        opacity: 0;
+      }
+    }
+  }
+
+  /* The label by the pointer. */
+  .wm-tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: grid;
+    gap: 0.125rem;
+    max-width: 16rem;
+    padding: 0.375rem 0.5rem;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: var(--fs-small);
+    line-height: 1.35;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .wm-tip.is-on {
+    visibility: visible;
+  }
+  .wm-tip-name {
+    font-weight: 600;
+  }
+  .wm-tip-status {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+
+  /* The key: one entry per status, each a toggle once the script runs. */
+  .wm-key {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--s-2);
+  }
+  .wm-keys {
+    list-style: none;
+    display: grid;
+    gap: 0.375rem;
+  }
+  @container (min-width: 520px) {
+    .wm-keys {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 760px) {
+    .wm-keys {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .wm-k {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--r-control);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    line-height: 1.25;
+    text-align: left;
+  }
+  .wm-kc,
+  .wm-gc {
+    margin-left: auto;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  button.wm-k {
+    border-color: var(--line-strong);
+    cursor: pointer;
+    transition:
+      background-color var(--t-hover) var(--ease),
+      border-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
+  }
+  button.wm-k[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--paper-raised);
+  }
+  button.wm-k[aria-pressed='false'] {
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  button.wm-k[aria-pressed='false'] .wm-sw {
+    opacity: 0.35;
+  }
+  button.wm-k:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .wm-sw {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+  .wm-sw rect {
+    stroke-width: 1;
+  }
+  .wm-note {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+    max-width: none;
+    padding-left: 0.75rem;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+  .wm-note .wm-sw {
+    transform: translateY(2px);
+  }
+
+  /* The names, under small headings, one group per status shown. */
+  .wm-names {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 768px) {
+    .wm-names {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--s-4);
+    }
+    .wm-group[data-g='none'],
+    .wm-group[data-g='law'],
+    .wm-empty {
+      grid-column: 1 / -1;
+    }
+  }
+  .wm-group {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+  .wm-gh {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--track-label);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .wm-ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .wm-ul li {
+    display: flex;
+    font-size: var(--fs-small);
+    line-height: 1.3;
+    color: var(--text);
+  }
+  html:not(.js) .wm-ul li {
+    padding: 0.25rem 0.75rem 0.25rem 0;
+  }
+  .wm-ul button {
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color var(--t-hover) var(--ease),
+      border-color var(--t-hover) var(--ease),
+      color var(--t-hover) var(--ease);
+  }
+  .wm-ul button:hover,
+  .wm-ul button.is-hot {
+    border-color: var(--ink);
+    background: var(--paper-raised);
+    color: var(--ink);
+  }
+  /* 155 names would flood the page: they scroll inside a box of their own. */
+  .wm-group[data-g='law'] .wm-ul {
+    max-height: 15.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.375rem;
+    border: 1px solid var(--line);
+  }
+  .wm-empty {
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+
+  /* Print: the starting state, whatever was pressed on screen. */
+  @media print {
+    .wm-svg g {
+      opacity: 1 !important;
+    }
+    .wm .wm-svg g[data-s='law'] {
+      fill: var(--paper-raised) !important;
+    }
+    .wm-tip,
+    .wm-hot,
+    .wm-ring,
+    .wm-empty {
+      display: none !important;
+    }
+    .wm .wm-group[hidden] {
+      display: grid !important;
+    }
+    .wm .wm-group[data-g='law'] {
+      display: none !important;
+    }
+    button.wm-k,
+    button.wm-k[aria-pressed] {
+      border-color: transparent;
+      background: none;
+      color: var(--ink);
+    }
+    button.wm-k .wm-sw {
+      opacity: 1 !important;
+    }
+    .wm-ul button {
+      min-height: 0;
+      padding: 0.125rem 0.5rem 0.125rem 0;
+      border: 0;
+    }
+  }
 </style>
+
+<script>
+  // The key switches statuses forward and back, the names mark their country on the map, and
+  // the map names what the pointer rests on. One listener of each kind on the map, none on
+  // the shapes, which are not tab stops: the key and the names give the same by keyboard.
+  const root = document.querySelector<HTMLElement>('[data-wm]');
+  const svg = root?.querySelector<SVGSVGElement>('[data-wm-svg]');
+  const box = root?.querySelector<HTMLElement>('[data-wm-box]');
+  const tip = root?.querySelector<HTMLElement>('[data-wm-tip]');
+  const hot = root?.querySelector<SVGPathElement>('[data-wm-hot]');
+  const ring = root?.querySelector<SVGCircleElement>('[data-wm-ring]');
+  const names = root?.querySelector<HTMLElement>('[data-wm-names]');
+
+  if (root && svg && box && tip && hot && ring && names) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const live = root.querySelector<HTMLElement>('[data-wm-live]');
+    const empty = root.querySelector<HTMLElement>('[data-wm-empty]');
+    const tipName = tip.querySelector<HTMLElement>('[data-wm-tip-name]')!;
+    const tipStatus = tip.querySelector<HTMLElement>('[data-wm-tip-status]')!;
+    const groups = Array.from(names.querySelectorAll<HTMLElement>('.wm-group'));
+    const width = svg.viewBox.baseVal.width;
+
+    // What each status is called, read from the key.
+    const label: Record<string, string> = {};
+    root.querySelectorAll<HTMLElement>('[data-wm-k]').forEach((k) => {
+      label[k.dataset.g ?? ''] = k.querySelector('[data-wm-kl]')?.textContent?.trim() ?? '';
+    });
+
+    // The key entries become toggles.
+    const keys = Array.from(root.querySelectorAll<HTMLElement>('[data-wm-k]')).map((k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = k.className;
+      b.dataset.g = k.dataset.g;
+      b.append(...Array.from(k.childNodes));
+      k.replaceWith(b);
+      return b;
+    });
+    root.querySelector('[data-wm-keys]')?.setAttribute('aria-label', 'Show on the map and in the list');
+
+    // The names become buttons; each country is found by its code.
+    type Country = { name: string; status: string; button: HTMLButtonElement };
+    const country = new Map<string, Country>();
+    names.querySelectorAll<HTMLLIElement>('li[data-c]').forEach((li) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.c = li.dataset.c;
+      b.textContent = li.textContent;
+      li.replaceChildren(b);
+      country.set(li.dataset.c ?? '', {
+        name: b.textContent ?? '',
+        status: li.closest<HTMLElement>('[data-g]')?.dataset.g ?? '',
+        button: b,
+      });
+    });
+    const shape = new Map<string, SVGGraphicsElement>();
+    svg.querySelectorAll<SVGGraphicsElement>('[data-c]').forEach((el) => shape.set(el.dataset.c ?? '', el));
+    const dots = Array.from(svg.querySelectorAll<SVGCircleElement>('.wm-dots circle'));
+
+    // Pressing a key entry brings its status forward and lists its countries.
+    const on = new Set((root.dataset.on ?? '').split(' ').filter(Boolean));
+    const update = (say: boolean) => {
+      root.dataset.on = Array.from(on).join(' ');
+      keys.forEach((b) => b.setAttribute('aria-pressed', String(on.has(b.dataset.g ?? ''))));
+      groups.forEach((g) => (g.hidden = !on.has(g.dataset.g ?? '')));
+      if (empty) empty.hidden = on.size > 0;
+      if (!say || !live) return;
+      let n = 0;
+      country.forEach((c) => (n += on.has(c.status) ? 1 : 0));
+      live.textContent = on.size ? `Listing ${n} ${n === 1 ? 'country' : 'countries'}` : 'No status shown';
+    };
+    keys.forEach((b) =>
+      b.addEventListener('click', () => {
+        const g = b.dataset.g ?? '';
+        if (on.has(g)) on.delete(g);
+        else on.add(g);
+        update(true);
+      }),
+    );
+    update(false);
+
+    // Marking a country: its outline, a ring when it is small, its name in the label, and its
+    // name in the list. `at` is the pointer, in page pixels; without it the label goes by the
+    // country.
+    let current: SVGGraphicsElement | undefined;
+    let marked: HTMLButtonElement | undefined;
+    const mark = (el: SVGGraphicsElement, at?: { x: number; y: number }) => {
+      const k = width / svg.getBoundingClientRect().width;
+      const b = el.getBBox();
+      const cx = b.x + b.width / 2;
+      const cy = b.y + b.height / 2;
+      const half = Math.hypot(b.width, b.height) / 2 / k;
+      if (el !== current) {
+        current = el;
+        const c = country.get(el.dataset.c ?? '');
+        tipName.textContent = c?.name ?? '';
+        tipName.hidden = !c;
+        tipStatus.textContent = c ? label[c.status] : 'Not listed by the source';
+        if (el instanceof SVGPathElement) {
+          hot.setAttribute('d', el.getAttribute('d') ?? '');
+          hot.classList.add('is-on');
+        } else hot.classList.remove('is-on');
+        // A ring around anything under about 32 pixels across, so a small island can be found.
+        ring.classList.remove('is-on');
+        if (half < 16) {
+          ring.setAttribute('cx', String(cx));
+          ring.setAttribute('cy', String(cy));
+          ring.setAttribute('r', String((half + 7) * k));
+          // Lets the ring's entrance play again for the next country.
+          void ring.getBoundingClientRect();
+          ring.classList.add('is-on');
+        }
+        marked?.classList.remove('is-hot');
+        marked = c?.button;
+        marked?.classList.add('is-hot');
+      }
+
+      // The label sits above and to the right of its point, and stays inside the map.
+      const area = box.getBoundingClientRect();
+      const svgBox = svg.getBoundingClientRect();
+      const px = at ? at.x - area.left : svgBox.left - area.left + cx / k;
+      const py = at ? at.y - area.top : svgBox.top - area.top + cy / k;
+      tip.classList.add('is-on');
+      const tw = tip.offsetWidth;
+      const th = tip.offsetHeight;
+      const gap = at ? 14 : Math.max(10, half + 10);
+      let x = px + gap;
+      if (x + tw > area.width) x = px - gap - tw;
+      x = Math.max(0, Math.min(x, area.width - tw));
+      let y = py - gap - th;
+      if (y < 0) y = py + gap;
+      tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    };
+    const clear = () => {
+      current = undefined;
+      tip.classList.remove('is-on');
+      hot.classList.remove('is-on');
+      ring.classList.remove('is-on');
+      marked?.classList.remove('is-hot');
+      marked = undefined;
+    };
+
+    // A pinned country stays marked after a tap or a click, until the next one lands elsewhere.
+    let pinned: SVGGraphicsElement | undefined;
+    const rest = () => (pinned ? mark(pinned) : clear());
+
+    // What the pointer is on. A dot within reach wins over the shape under it: a finger is
+    // wider than a small island. Over open sea the reach is longer than over a country.
+    let kind = 'mouse';
+    const hit = (e: MouseEvent): SVGGraphicsElement | undefined => {
+      const r = svg.getBoundingClientRect();
+      const k = width / r.width;
+      const x = (e.clientX - r.left) * k;
+      const y = (e.clientY - r.top) * k;
+      const under = (e.target as Element).closest<SVGGraphicsElement>('[data-c]') ?? undefined;
+      const sea = !under || under.dataset.c === '-';
+      let best: SVGGraphicsElement | undefined;
+      let reach = (kind === 'mouse' ? 8 : sea ? 18 : 10) * k;
+      for (const d of dots) {
+        const dist = Math.hypot(d.cx.baseVal.value - x, d.cy.baseVal.value - y);
+        if (dist < reach) {
+          reach = dist;
+          best = d;
+        }
+      }
+      return best ?? under;
+    };
+    svg.addEventListener('pointerdown', (e) => (kind = e.pointerType));
+    svg.addEventListener('pointermove', (e) => {
+      kind = e.pointerType;
+      if (kind !== 'mouse') return;
+      const el = hit(e);
+      if (el) mark(el, { x: e.clientX, y: e.clientY });
+      else rest();
+    });
+    svg.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') rest();
+    });
+    svg.addEventListener('click', (e) => {
+      const el = hit(e);
+      pinned = el;
+      if (el) mark(el, { x: e.clientX, y: e.clientY });
+      else clear();
+    });
+
+    // The names: pointing at or focusing one marks its country; pressing one keeps it marked
+    // and brings the map into view when it is off screen.
+    const shapeOf = (t: EventTarget | null) => {
+      const b = t instanceof Element ? t.closest<HTMLButtonElement>('button[data-c]') : null;
+      return b ? shape.get(b.dataset.c ?? '') : undefined;
+    };
+    names.addEventListener('pointerover', (e) => {
+      const el = shapeOf(e.target);
+      if (el && e.pointerType === 'mouse') mark(el);
+    });
+    names.addEventListener('pointerout', (e) => {
+      if (e.pointerType === 'mouse' && shapeOf(e.target)) rest();
+    });
+    names.addEventListener('focusin', (e) => {
+      const el = shapeOf(e.target);
+      if (el) mark(el);
+    });
+    names.addEventListener('focusout', () => rest());
+    names.addEventListener('click', (e) => {
+      const el = shapeOf(e.target);
+      if (!el) return;
+      pinned = el;
+      const r = el.getBoundingClientRect();
+      const header = document.getElementById('site-header')?.getBoundingClientRect().bottom ?? 0;
+      if (r.top < header || r.bottom > window.innerHeight) {
+        box.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+      }
+      mark(el);
+    });
+
+    // A tap or click anywhere else, or Escape, lets go of the pinned country.
+    document.addEventListener('click', (e) => {
+      const t = e.target as Node;
+      if (svg.contains(t) || names.contains(t)) return;
+      pinned = undefined;
+      clear();
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      pinned = undefined;
+      clear();
+    });
+    window.addEventListener('resize', () => {
+      current = undefined;
+      if (pinned) mark(pinned);
+      else clear();
+    });
+  }
+</script>
