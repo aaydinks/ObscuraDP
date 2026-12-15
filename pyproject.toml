@@ -56,7 +56,7 @@ he = ["tenseal>=0.3.16"]
 # Later optional backend. Its wheel is not portable yet, so it is never required.
 openfhe = ["openfhe>=1.6; python_version >= '3.12'"]
 # Adapter for runs across real machines (obscuradp.flower). Tested with these versions.
-flower = ["flwr>=1.45,<1.46"]
+flower = ["flwr>=1.45,<1.47"]
 # Attack tests.
 audit = ["scikit-learn>=1.5", "scipy>=1.13"]
 # The benchmark scripts in the repository: dataset readers and figures.
