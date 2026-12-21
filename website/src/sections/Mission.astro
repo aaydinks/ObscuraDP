@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Why we build it: the mission in one line that lights up as it crosses the screen, the
 // vision under it, and the three principles in one ruled row. The full statements, quoted
-// word for word, and the market notes open in bubbles. It opens the dark stretch in the middle of the page.
+// word for word, and the market notes open in bubbles.
 import Section from '../components/Section.astro';
 import Bubble from '../components/Bubble.astro';
 
@@ -14,8 +14,8 @@ const principles = [
 ];
 ---
 
-<Section id="mission" tone="dark" labelledBy="mission-title" label="Mission" meta="Why we build it">
-  <h2 id="mission-title" class="mission-line" data-lit data-no-decode>Verifiable privacy for every innovator, not just big tech.</h2>
+<Section id="mission" labelledBy="mission-title" label="Mission" meta="Why we build it">
+  <h2 id="mission-title" class="mission-line" data-lit>Verifiable privacy for every innovator, not just big tech.</h2>
 
   <div class="vision">
     <div class="vision-copy">
@@ -73,7 +73,7 @@ const principles = [
   /* The statement: the largest line in the section, lit word by word as it scrolls past. */
   .mission-line {
     max-width: 20ch;
-    font-size: clamp(2.125rem, 6.2vw, 5.5rem);
+    font-size: clamp(2.25rem, 5vw, 4rem);
   }
 
   .vision {
@@ -88,11 +88,11 @@ const principles = [
     gap: var(--s-1);
   }
   .vision-line {
+    font-family: var(--font-serif);
     font-size: clamp(1.25rem, 2.2vw, 1.75rem);
     font-weight: 500;
     line-height: 1.2;
-    letter-spacing: -0.03em;
-    text-transform: uppercase;
+    letter-spacing: -0.02em;
     color: var(--ink);
   }
   .vision-more {
@@ -135,8 +135,6 @@ const principles = [
   .principle-title {
     font-size: var(--fs-small);
     font-weight: 500;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
     color: var(--ink);
   }
   .principle-text {

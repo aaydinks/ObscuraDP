@@ -23,7 +23,7 @@ const blockers = [
 ];
 ---
 
-<Section id="stakes" tone="sky" labelledBy="stakes-title" label="Why it matters" meta="Cost and blockers" flush="top">
+<Section id="stakes" labelledBy="stakes-title" label="Why it matters" meta="Cost and blockers" flush="top">
   <div class="stakes">
     <h2 id="stakes-title" class="stakes-title">Why it matters.</h2>
 
@@ -125,8 +125,6 @@ const blockers = [
   .ruled-title {
     font-size: var(--fs-small);
     font-weight: 500;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
     color: var(--ink);
   }
   .ruled-text {
@@ -158,7 +156,6 @@ const blockers = [
     border-bottom: 1px solid var(--line);
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
   }
   .callout-value {
     font-size: clamp(3rem, 6vw, 5rem);
@@ -181,7 +178,7 @@ const blockers = [
     margin-bottom: var(--s-3);
     font-size: clamp(1.25rem, 2vw, 1.625rem);
     line-height: 1.15;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
   @media (min-width: 960px) {

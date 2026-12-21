@@ -76,7 +76,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
 ];
 ---
 
-<Section id="about" tone="sky" label="About" meta="The next generation" labelledBy="about-title">
+<Section id="about" label="About" meta="The next generation" labelledBy="about-title">
   <div class="ab-head">
     <h2 id="about-title">Today's users. Tomorrow's builders.</h2>
     <ol class="ab-why">
@@ -232,11 +232,10 @@ const skills: { label: string; icon: SkillIconName }[] = [
   }
   .row-title,
   .hl-title {
+    font-family: var(--font-sans);
     font-size: var(--fs-small);
     font-weight: 500;
     line-height: 1.5;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
     color: var(--ink);
   }
   .row-text,
@@ -253,12 +252,12 @@ const skills: { label: string; icon: SkillIconName }[] = [
     gap: var(--s-2);
   }
   .ab-standard-line {
+    font-family: var(--font-serif);
     max-width: 22ch;
     font-size: clamp(1.75rem, 4.4vw, 3.5rem);
     font-weight: 500;
     line-height: 1.05;
-    letter-spacing: var(--track-heading);
-    text-transform: uppercase;
+    letter-spacing: -0.02em;
     color: var(--ink);
   }
   .ab-standard-under {
@@ -303,17 +302,17 @@ const skills: { label: string; icon: SkillIconName }[] = [
     background: var(--paper);
   }
   .monogram span {
+    font-family: var(--font-serif);
     font-size: clamp(4rem, 8vw, 6rem);
     font-weight: 500;
     line-height: 1;
-    letter-spacing: var(--track-heading);
+    letter-spacing: -0.02em;
     color: var(--muted);
   }
   .portrait-cap {
     margin-top: 0.625rem;
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--muted);
   }
   .founder-main {

@@ -618,7 +618,6 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     border-bottom: 1px solid var(--line);
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--muted);
   }
   .head-bar p {
@@ -682,7 +681,6 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
   .toc-meta {
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--muted);
   }
   .toc-label {
@@ -726,7 +724,6 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     max-width: none;
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--ink);
   }
   .exp-status {
@@ -742,13 +739,13 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     margin-top: var(--s-4);
     padding-top: 0.75rem;
     border-top: 1px solid var(--line);
+    font-family: var(--font-sans);
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
     color: var(--muted);
   }
-  /* The long read is set in the site's one monospaced face, at a comfortable line length
-     (62 characters). */
+  /* The long read keeps a comfortable line length, about 65 characters. */
   .exp > p:not(.exp-bar, .exp-links),
   .dev li {
     max-width: var(--measure);
@@ -814,7 +811,7 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     color: var(--muted);
   }
   /* In the results tables the row names are model and setting names, so they keep their case.
-     The setup tables keep the small uppercase labels. */
+     The setup tables keep the small gray labels. */
   .table-wrap table:not(.setup) tbody th {
     font-size: var(--fs-small);
     letter-spacing: 0;

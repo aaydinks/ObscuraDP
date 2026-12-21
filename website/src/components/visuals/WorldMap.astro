@@ -370,11 +370,11 @@ const PATTERNS: [string, number][] = [
     white-space: nowrap;
   }
   .wm-lead {
+    font-family: var(--font-serif);
     font-size: clamp(1.125rem, 2vw, 1.5rem);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
-    text-transform: uppercase;
     color: var(--ink);
   }
   .wm-count {
@@ -590,7 +590,6 @@ const PATTERNS: [string, number][] = [
   .wm-tip-status {
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
   }
 
   /* The key: one entry per status, each a toggle once the script runs. */
@@ -625,11 +624,10 @@ const PATTERNS: [string, number][] = [
     border-radius: var(--r-control);
     background: transparent;
     color: var(--ink);
-    font-family: var(--font-mono);
+    font-family: inherit;
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     line-height: 1.25;
     text-align: left;
   }
@@ -712,6 +710,7 @@ const PATTERNS: [string, number][] = [
     gap: 0.625rem;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--line);
+    font-family: var(--font-sans);
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);

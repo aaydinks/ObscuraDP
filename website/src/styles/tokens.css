@@ -1,9 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Obscura DP contributors */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Design tokens. Every color, type size and spacing step on the site comes from here.
-   The look: a white page with blue as its accent and green beside it, set in one monospaced
-   family with thin rules and square frames. One long stretch in the middle of the page is
-   black with a red-orange accent (`.tone-dark` in base.css). */
+   The look: one warm off-white page with off-black type and blue as its only accent. Headings
+   are set in a serif, everything else in a sans, and code in a monospace. */
 
 /* The page palette. The second selector hands a bubble opened from a colored plate the
    page's own colors back. */
@@ -11,61 +10,53 @@
 .is-accent .bubble {
   color-scheme: light;
 
-  --bg: #ffffff;
-  /* A pale step off white, for bands and quiet fills. */
-  --surface: #f4f7fb;
+  /* A warm off-white, never pure white. */
+  --bg: #f9f8f6;
+  /* One step darker, for quiet fills. */
+  --surface: #f3f1ec;
   /* Panels, cards and bubbles. */
-  --paper: #f4f7fb;
-  --paper-raised: #e9eef6;
-  /* Headings and anything that has to stand out. */
-  --ink: #0c1a2e;
+  --paper: #f3f1ec;
+  --paper-raised: #eae7e0;
+  /* Headings and anything that has to stand out. An off-black, never pure black. */
+  --ink: #141413;
   /* Running text. */
-  --text: #344054;
+  --text: #3d3d3a;
   /* Labels, captions and meta lines. */
-  --muted: #475467;
+  --muted: #5e5d59;
   /* Words that have not been lit yet in a scroll-lit statement. Still passes AA. */
-  --dim: #586579;
+  --dim: #65645f;
   /* Thin rules between things. */
-  --line: #dde3ec;
+  --line: #e2dfd8;
   /* Borders of controls, and rules that need to be seen from further away. */
-  --line-strong: #6f7b8f;
-  /* The accent. White text goes on it. */
+  --line-strong: #807d76;
+  /* The accent. Off-white text goes on it. */
   --brand: #1554e8;
   /* Hover on accent-colored words and fills. */
   --brand-deep: #0b3fd6;
   /* A lighter blue for the second series in a chart and for underlines, never for words. */
   --brand-soft: #3a7de0;
   /* A very pale blue for fills behind accent-colored words and icons. */
-  --brand-tint: #eaf1ff;
-  --on-brand: #ffffff;
-  /* The second accent, for what has been measured or done. */
-  --green: #087443;
-  --green-deep: #065c35;
-  /* For marks and fills only, never for words. */
-  --green-soft: #1f8f63;
-  --green-tint: #e4f5ec;
-  --on-green: #ffffff;
+  --brand-tint: #e7edfb;
+  --on-brand: #f9f8f6;
   --error: #b42318;
   /* Gray for non-text chart marks only (lines, dots), never for words. */
-  --chart-gray: #73808f;
+  --chart-gray: #7c7a74;
 
-  /* Status: green for done, yellow for in progress, pink for planned. They are used for
-     small marks and pills. The plain token is the text and icon color, `-tint` is the pill
-     background, `-accent` is for borders and fills only, never for words. Each status also
-     has its own mark (check, half circle, open circle), so color is never the only cue. */
-  --status-done: #067647;
-  --status-done-tint: #dcfae6;
-  --status-done-accent: #17b26a;
-  --status-progress: #93370d;
-  --status-progress-tint: #fef0c7;
-  --status-progress-accent: #fdb022;
-  --status-planned: #a11043;
-  --status-planned-tint: #fde7ef;
-  --status-planned-accent: #f49ac1;
+  /* Status. Each one has its own mark (check, half circle, open circle) and its own word, so
+     it needs no color of its own: done takes the accent, in progress the ink, planned the
+     gray. The plain token is the text and icon color, `-tint` is the pill background,
+     `-accent` is for borders and fills only, never for words. */
+  --status-done: #1554e8;
+  --status-done-tint: #e7edfb;
+  --status-done-accent: #1554e8;
+  --status-progress: #141413;
+  --status-progress-tint: #eae7e0;
+  --status-progress-accent: #141413;
+  --status-planned: #5e5d59;
+  --status-planned-tint: #f3f1ec;
+  --status-planned-accent: #807d76;
 
-  --shadow-pop: 0 24px 64px rgba(12, 26, 46, 0.2), 0 0 0 1px rgba(12, 26, 46, 0.06);
-  /* Fine film grain for dark panels. None on the white page. */
-  --grain: none;
+  --shadow-pop: 0 24px 64px rgba(20, 20, 19, 0.18), 0 0 0 1px rgba(20, 20, 19, 0.06);
 }
 
 :root {
@@ -79,26 +70,29 @@
   --sdg-16: #00689d;
   --sdg-17: #19486a;
 
-  /* Type. One monospaced family carries headings, labels, controls and running text.
-     The sans is kept for the small print inside charts and for long reading pages. */
+  /* Type. Headings are set in the serif. Running text, labels, controls and chart labels are
+     set in the sans. The monospace is for code, commands and file names only. */
+  --font-serif: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Public Sans Variable', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-  --fs-body: 0.875rem; /* 14px */
-  --fs-small: 0.8125rem; /* 13px */
-  /* Uppercase labels: section numbers, figure captions, control text. */
-  --fs-micro: 0.6875rem; /* 11px */
+  --fs-body: 1rem; /* 16px */
+  --fs-small: 0.875rem; /* 14px */
+  /* Small labels: figure captions, table heads, meta lines. */
+  --fs-micro: 0.8125rem; /* 13px */
   --fs-caption: var(--fs-small);
   --fs-label: var(--fs-small);
-  --fs-h3: 1.0625rem;
-  --fs-h2: clamp(1.75rem, 4.4vw, 3.75rem);
-  --fs-h1: clamp(2.125rem, 6.4vw, 5.75rem);
-  /* Giant numerals and the closing line. */
-  --fs-mega: clamp(3.5rem, 11vw, 10rem);
+  --fs-h3: 1.3125rem;
+  --fs-h2: clamp(1.875rem, 3.5vw, 3rem);
+  --fs-h1: clamp(2.375rem, 5vw, 4rem);
+  /* A number set large. */
+  --fs-mega: clamp(3.25rem, 7.5vw, 6.5rem);
   --lh-body: 1.6;
-  --lh-heading: 1.02;
-  --track-heading: -0.05em;
-  --track-label: 0.08em;
-  --measure: 62ch;
+  --lh-heading: 1.08;
+  /* Large headings are pulled a little tighter. Small labels keep the font's own spacing. */
+  --track-heading: -0.025em;
+  --track-label: 0;
+  /* About 65 characters of running text. */
+  --measure: 34em;
 
   /* Spacing, 8px scale */
   --s-1: 0.5rem;
@@ -135,7 +129,8 @@
 
 @media (min-width: 768px) {
   :root {
-    --fs-body: 0.9375rem; /* 15px */
+    --fs-body: 1.0625rem; /* 17px */
+    --fs-small: 0.9375rem; /* 15px */
     --side: clamp(2rem, 3.15vw, 4rem);
     --section-y: var(--s-10);
     --block-gap: var(--s-8);

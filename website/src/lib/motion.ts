@@ -1,62 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Page-wide motion: blocks that come into place once, numbers that count up once, headings
-// that settle out of a run of digits, a statement that lights up word by word, moves that
-// follow the scroll and the reading-progress line in the header. All of it is skipped when the visitor asks for reduced motion, and none of it hides
+// Page-wide motion: blocks that come into place once, numbers that count up once, a statement
+// that lights up word by word, moves that follow the scroll and the reading-progress line in
+// the header. All of it is skipped when the visitor asks for reduced motion, and none of it hides
 // anything if this script does not run (see Base.astro).
 import { scrub } from './scrub';
-
-// Stand-in glyphs for the heading effect. All of them are letters or digits as far as line
-// breaking goes, and the typeface is monospaced, so a heading keeps its exact shape while
-// it settles.
-const GLYPHS = 'ABCDEFHKLMNPRSTVXZ';
-
-function decode(el: HTMLElement): void {
-  if (el.dataset.decoding) return;
-  const original = el.innerHTML;
-  const text = el.textContent ?? '';
-  if (!text.trim()) return;
-  el.dataset.decoding = 'true';
-  // Screen readers get the finished words. The moving copy is hidden from them.
-  const spoken = document.createElement('span');
-  spoken.className = 'visually-hidden';
-  spoken.textContent = text;
-  const live = document.createElement('span');
-  live.setAttribute('aria-hidden', 'true');
-  live.innerHTML = original;
-  el.replaceChildren(spoken, live);
-
-  const nodes: { node: Text; text: string; from: number }[] = [];
-  const walker = document.createTreeWalker(live, NodeFilter.SHOW_TEXT);
-  let count = 0;
-  while (walker.nextNode()) {
-    const node = walker.currentNode as Text;
-    nodes.push({ node, text: node.data, from: count });
-    count += node.data.length;
-  }
-  const dur = Math.min(900, 380 + count * 14);
-  const start = performance.now();
-  const frame = (now: number) => {
-    const t = Math.min(1, (now - start) / dur);
-    if (t === 1) {
-      el.innerHTML = original;
-      delete el.dataset.decoding;
-      return;
-    }
-    // Letters settle from left to right. The ones still to come flicker through the stand-ins.
-    const settled = t * count * 1.15 - 2;
-    for (const n of nodes) {
-      let out = '';
-      for (let i = 0; i < n.text.length; i++) {
-        const ch = n.text[i];
-        out += n.from + i < settled || /\s/.test(ch) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      }
-      n.node.data = out;
-    }
-    window.setTimeout(() => requestAnimationFrame(frame), 34);
-  };
-  requestAnimationFrame(frame);
-}
 
 export function initMotion(): void {
   (window as unknown as { __motion?: boolean }).__motion = true;
@@ -116,28 +64,6 @@ export function initMotion(): void {
       { threshold: 0.6 },
     );
     counters.forEach((el) => io.observe(el));
-  }
-
-  // Headings settle out of a run of digits, once, when they first come on screen. Every
-  // section heading does it. Mark one `data-no-decode` to leave it alone, or mark any other
-  // short line `data-decode` to give it the same entrance.
-  if (!reduce && canObserve) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          io.unobserve(e.target);
-          decode(e.target as HTMLElement);
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.5 },
-    );
-    document
-      .querySelectorAll<HTMLElement>('main h1, main h2, [data-decode]')
-      .forEach((el) => {
-        if (el.hasAttribute('data-no-decode') || el.classList.contains('visually-hidden')) return;
-        io.observe(el);
-      });
   }
 
   // A statement that lights up word by word while it crosses the screen.

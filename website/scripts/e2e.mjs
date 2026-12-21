@@ -169,18 +169,19 @@ const browser = await chromium.launch();
     stops: document.querySelectorAll('[data-wm-names] button[data-c][tabindex="0"]').length,
   }));
   check(lastName.focused === 'Holy See' && lastName.stops === 1, `End moves to the last listed name, one Tab stop in the list ("${lastName.focused}", ${lastName.stops})`);
-  // Headings come in from scrambled letters, never digits.
-  const glyphs = await page.evaluate(async () => {
+  // A heading shows its own words from the first frame: nothing stands in for its letters.
+  const steady = await page.evaluate(async () => {
     const h = document.querySelector('#impact h2');
+    const words = h.textContent;
     h.scrollIntoView({ block: 'center', behavior: 'instant' });
-    const seen = new Set();
+    let changes = 0;
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => requestAnimationFrame(r));
-      for (const ch of h.textContent) seen.add(ch);
+      if (h.textContent !== words) changes++;
     }
-    return Array.from(seen).filter((ch) => /[0-9×·#&]/.test(ch)).join('');
+    return changes;
   });
-  check(glyphs === '', `headings do not flash digits while they come in ("${glyphs}")`);
+  check(steady === 0, `a heading keeps its words while it comes in (${steady} changed frames)`);
 
   // Sideways rows: the arrow button moves the goals, and a goal button jumps to its card.
   await page.click('#goals-rail [data-rail-next]');
@@ -256,21 +257,27 @@ const browser = await chromium.launch();
   check(running === 'running', `moving band is running again (${running})`);
   check((await page.getAttribute('[data-marquee-toggle]', 'aria-label')) === 'Pause the moving band', 'moving band button keeps one name');
 
-  // Colors: mission, framework and research form the one dark stretch; every other section,
-  // the opening screen and the header are light.
-  const tones = await page.evaluate(() => {
-    const lum = (el) => {
-      const [r, g, b] = getComputedStyle(el).backgroundColor.match(/[\d.]+/g).map(Number);
-      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    };
-    const dark = [];
-    const light = [];
-    for (const s of document.querySelectorAll('main section[id][data-chapter-name]')) (lum(s) < 0.2 ? dark : light).push(s.id);
-    return { dark, light: light.length, body: lum(document.body) };
+  // Colors: one page color. Every section has the body's own background, which is an
+  // off-white and not pure white.
+  const grounds = await page.evaluate(() => {
+    const bg = (el) => getComputedStyle(el).backgroundColor;
+    const sections = Array.from(document.querySelectorAll('main section[id][data-chapter-name]'));
+    return { body: bg(document.body), other: sections.filter((s) => bg(s) !== bg(document.body)).map((s) => s.id), count: sections.length };
   });
   check(
-    tones.dark.join(',') === 'mission,framework,research' && tones.light === 10 && tones.body > 0.9,
-    `one dark stretch (${tones.dark.join(', ')}) on a white page with ${tones.light} light sections`,
+    grounds.other.length === 0 && grounds.count === 13 && grounds.body === 'rgb(249, 248, 246)',
+    `all ${grounds.count} sections share the page's off-white (${grounds.body}; others: ${grounds.other.join(', ') || 'none'})`,
+  );
+  // Type: headings in the serif, running text in the sans, code in the monospace, and no
+  // text forced into capitals.
+  const type = await page.evaluate(() => {
+    const family = (sel) => getComputedStyle(document.querySelector(sel)).fontFamily.split(',')[0].replace(/["']/g, '');
+    const forced = Array.from(document.querySelectorAll('body *')).filter((el) => getComputedStyle(el).textTransform === 'uppercase').length;
+    return { h1: family('h1'), h2: family('main h2'), body: family('body'), code: family('main code'), forced };
+  });
+  check(
+    type.h1 === 'Newsreader Variable' && type.h2 === 'Newsreader Variable' && type.body === 'Public Sans Variable' && type.code === 'IBM Plex Mono' && type.forced === 0,
+    `serif headings, sans text, monospaced code, no forced capitals (${type.h1}; ${type.body}; ${type.code}; ${type.forced})`,
   );
   // The left-edge reading and the section numbers are gone.
   const numbering = await page.evaluate(() => ({

@@ -22,7 +22,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   font-feature-settings: 'kern' 1;
@@ -30,17 +30,16 @@ body {
   overflow-x: clip;
 }
 
-/* Headings are uppercase. Mark a heading (or a span inside it) `keep-case` when it holds a
-   symbol that must not change, such as a Greek letter or a unit. */
+/* Headings are set in the serif, in sentence case as written, at a medium weight. The smallest
+   heading is a label and stays in the sans. */
 h1,
 h2,
 h3,
 h4 {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-serif);
   font-weight: 500;
-  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -56,6 +55,7 @@ h1 {
 
 h2 {
   font-size: var(--fs-h2);
+  letter-spacing: -0.02em;
 }
 
 h3 {
@@ -65,13 +65,9 @@ h3 {
 }
 
 h4 {
+  font-family: var(--font-sans);
   font-size: var(--fs-small);
   line-height: 1.3;
-  letter-spacing: 0.02em;
-}
-
-.keep-case {
-  text-transform: none;
 }
 
 p {
@@ -124,19 +120,24 @@ textarea {
 
 code,
 kbd,
-pre,
-.mono {
+pre {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Running text is monospaced too, so a code word gets a faint box to set it apart. */
+/* A number that changes in place: its digits keep one width, so nothing jumps. */
+.mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A code word sits in a faint box and is set a little smaller, because the monospace runs
+   larger than the sans around it. */
 code {
   padding: 0.05em 0.35em;
   border: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
-  font-size: 0.95em;
+  font-size: 0.875em;
 }
 
 pre {
@@ -177,7 +178,6 @@ th {
   font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
 }
 
 tbody th {
@@ -250,15 +250,13 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   column-gap: var(--gutter);
 }
 
-/* The small uppercase line: section labels, figure captions, meta. */
+/* The small line: section labels, figure captions, meta. */
 .label,
 .micro {
-  font-family: var(--font-mono);
   font-size: var(--fs-micro);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -280,50 +278,35 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
 }
 
 .lede {
-  font-size: calc(var(--fs-body) * 1.14);
+  font-size: calc(var(--fs-body) * 1.18);
+  line-height: 1.5;
   color: var(--text);
 }
 
 /* A number set large. */
 .stat {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--ink);
 }
 
 /* The largest type on the site: one number or a few words across a card or a band. */
 .mega {
-  font-family: var(--font-mono);
+  font-family: var(--font-serif);
   font-size: var(--fs-mega);
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.9;
-  letter-spacing: -0.065em;
-  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
-/* Accent: there is one accent color. `accent-green` switches a block's marks and icons to
-   the "done" green. */
-.accent-brand {
-  --accent: var(--brand);
-  --accent-tint: var(--brand-tint);
-  --accent-on-dark: var(--brand);
-}
-
-.accent-green {
-  --accent: var(--status-done);
-  --accent-tint: var(--status-done-tint);
-  --accent-on-dark: var(--status-done);
-}
-
-/* A panel: one shade above the page, a thin rule around it, a trace of grain. `.is-lift`
-   answers the pointer. */
+/* A panel: one shade off the page with a thin rule around it. `.is-lift` answers the pointer. */
 .plate {
-  background: var(--paper) var(--grain);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
   padding: var(--s-3);
@@ -353,9 +336,8 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   margin-top: auto;
 }
 
-/* The colored plate: blue on the white page, red-orange in the dark stretch, green with
-   `is-green`. `--bg` takes the plate's color too, so anything that inverts itself (dark fill,
-   page-colored words) stays readable on it. */
+/* The colored plate, in the accent. `--bg` takes the plate's color too, so anything that
+   inverts itself (dark fill, page-colored words) stays readable on it. */
 .is-accent {
   --bg: var(--brand);
   --ink: var(--on-brand);
@@ -368,12 +350,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   background: var(--brand);
   border-color: var(--brand);
   color: var(--on-brand);
-}
-
-.is-accent.is-green {
-  --brand: var(--green);
-  --brand-deep: var(--green-deep);
-  --on-brand: var(--on-green);
 }
 
 .is-accent :focus-visible {
@@ -408,7 +384,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   border-bottom: 1px solid var(--line);
   font-size: var(--fs-micro);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
   max-width: none;
 }
@@ -436,7 +411,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-micro);
   line-height: 1.9;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -456,11 +430,9 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   padding: 0 1.25rem;
   border-radius: var(--r-pill);
   border: 1px solid transparent;
-  font-family: var(--font-mono);
   font-weight: 500;
-  font-size: var(--fs-micro);
+  font-size: var(--fs-small);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
@@ -511,7 +483,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--accent, var(--brand));
 }
 
@@ -624,7 +595,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--accent, var(--brand));
 }
 
@@ -655,7 +625,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-small);
 }
 
-/* Status pill: text plus its own mark, on a dark tint of the status color. */
+/* Status pill: a word plus its own mark, on the tint of its status. */
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -663,11 +633,8 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
   border: 1px solid;
   border-radius: var(--r-pill);
-  font-family: var(--font-mono);
   font-size: var(--fs-micro);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -723,7 +690,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--on-brand);
   font-size: var(--fs-micro);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
 }
 
 .skip-link:focus {
@@ -732,73 +698,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   text-decoration: none;
 }
 
-/* Section tones. A tone is a set of colors for one section and everything in it.
-
-   `tone-dark` is the one long dark stretch in the middle of the page (mission, framework,
-   research): black, off-white type and a red-orange accent. The second selector hands a bubble
-   opened from a colored plate in there the stretch's own colors back. */
-.tone-dark,
-.tone-dark .is-accent .bubble {
-  color-scheme: dark;
-  --bg: #000000;
-  --surface: #0b0b0c;
-  --paper: #151517;
-  --paper-raised: #1d1d20;
-  --ink: #f5f5f7;
-  --text: #d2d2d7;
-  --muted: #a1a1a6;
-  --dim: #86868b;
-  --line: #38383a;
-  --line-strong: #787880;
-  --brand: #ff2f00;
-  --brand-deep: #ff6a45;
-  --brand-soft: #ffa58c;
-  --brand-tint: #2a0d06;
-  --on-brand: #0a0a0b;
-  --green: #4ade80;
-  --green-deep: #86efac;
-  --green-soft: #30d158;
-  --green-tint: #0c2416;
-  --on-green: #0a0a0b;
-  --error: #ff6b61;
-  --chart-gray: #6e6e73;
-  --status-done: #4ade80;
-  --status-done-tint: #0c2416;
-  --status-done-accent: #30d158;
-  --status-progress: #ffd60a;
-  --status-progress-tint: #2a2300;
-  --status-progress-accent: #ffd60a;
-  --status-planned: #ff9ec7;
-  --status-planned-tint: #2e1320;
-  --status-planned-accent: #ff6fae;
-  --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Two bands that break up the white: a blue one and a green one. Cards on them are white.
-   In the green band green is the accent too, so its buttons, links and marks are green. */
-.tone-sky {
-  --bg: #e6effd;
-  --surface: #dbe7fb;
-  --paper: #ffffff;
-  --paper-raised: #f3f7fe;
-  --line: #c5d4ea;
-}
-
-.tone-mint {
-  --bg: #def3e7;
-  --surface: #d2ecdd;
-  --paper: #ffffff;
-  --paper-raised: #f1faf5;
-  --line: #bcdccb;
-  --brand: #087443;
-  --brand-deep: #065c35;
-  --brand-soft: #1f8f63;
-  --brand-tint: #e4f5ec;
-}
-
-/* Chart primitives, shared by every SVG figure. Chart labels stay in the sans: it is narrower
-   than the monospace, and the label sizes below were tuned for it. */
+/* Chart primitives, shared by every SVG figure. */
 .chart {
   width: 100%;
   height: auto;
@@ -1104,8 +1004,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   }
 
   /* A colored plate becomes an outlined box with dark type, to spare the ink. */
-  .is-accent,
-  .is-accent.is-green {
+  .is-accent {
     --bg: #ffffff;
     --ink: #000000;
     --text: #1a1a1a;
@@ -1120,10 +1019,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
     color: #000000;
   }
 
-  :root,
-  .tone-dark,
-  .tone-sky,
-  .tone-mint {
+  :root {
     --bg: #ffffff;
     --surface: #ffffff;
     --paper: #ffffff;
@@ -1136,27 +1032,13 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
     --line-strong: #666666;
     --brand: #0b3fd6;
     --brand-deep: #0b3fd6;
-    --brand-soft: #3a7de0;
-    --brand-tint: #eaf1ff;
     --on-brand: #ffffff;
-    --green: #087443;
-    --green-deep: #065c35;
-    --green-soft: #1f8f63;
-    --green-tint: #e4f5ec;
-    --on-green: #ffffff;
-    --error: #b42318;
-    --chart-gray: #73808f;
-    --status-done-accent: #17b26a;
-    --status-progress-accent: #fdb022;
-    --status-planned-accent: #f49ac1;
-    --status-done: #067647;
+    --status-done: #0b3fd6;
     --status-done-tint: #ffffff;
-    --status-progress: #93370d;
+    --status-progress: #000000;
     --status-progress-tint: #ffffff;
-    --status-planned: #a11043;
+    --status-planned: #444444;
     --status-planned-tint: #ffffff;
-    --grain: none;
-    color-scheme: light;
   }
 
   [data-reveal] {

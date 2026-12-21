@@ -9,7 +9,7 @@ import { withoutLawShare } from '../lib/privacy-laws';
 
 // Status of each line follows docs/ROADMAP_STATUS.md (S1 and S3 to S21 done; S22, the release, is
 // prepared and waits at its gate). A line without a status of its own takes its phase's status,
-// so the 2025 lines show the green done mark and the 2028+ lines the pink planned mark.
+// so the 2025 lines show the done mark and the 2028+ lines the planned mark.
 type Status = 'Done' | 'In progress' | 'Planned';
 type Item = { text: string; status?: Status };
 
@@ -230,7 +230,6 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
@@ -266,8 +265,7 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
     stroke: var(--bg);
   }
 
-  /* The status marks: green check for done, yellow half circle for in progress, pink dot for
-     planned. These are the only places the status colors appear in this section. */
+  /* The status marks: a check for done, a half circle for in progress, a dot for planned. */
   .mark {
     display: inline-flex;
     flex: none;
@@ -300,7 +298,6 @@ const size = (n: number) => (n > 6 ? 'is-wide' : n > 4 ? 'is-mid' : '');
     border-bottom: 1px solid var(--line);
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--muted);
   }
   .plate-bar .status-pill :global(.icon) {

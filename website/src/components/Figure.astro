@@ -85,7 +85,6 @@ const hasCompact = Astro.slots.has('compact');
     border-bottom: 1px solid var(--line);
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--muted);
   }
   .figure-id {
@@ -106,11 +105,10 @@ const hasCompact = Astro.slots.has('compact');
     border-left: 1px solid var(--line);
     background: none;
     color: var(--muted);
-    font-family: var(--font-mono);
+    font-family: inherit;
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     cursor: pointer;
     transition:
       background-color var(--t-hover) var(--ease),

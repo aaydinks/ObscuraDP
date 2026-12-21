@@ -20,6 +20,23 @@ others.
 | Make the gray map show which countries have minimal privacy law | The map in "The problem" shows each country's status: law in force, no law, draft only, no data. A key filters it, the countries are listed by name, and small islands are dots. It works by keyboard, without scripts and in print. |
 | More white, the white, blue and green palette, one long black and red section | White page, blue accent, green beside it, with a pale blue and a pale green band. Mission, framework and research form the one black stretch with the red-orange accent, a quarter of the page. |
 
+## 6: fourth pass, type and color (draft)
+
+The first of six steps that take the site away from the one-typeface, all-capitals look. This
+step changes type and color only. The words and the layout are the same.
+
+- **Type.** Headings in Newsreader, text in Public Sans, IBM Plex Mono for code only. Nothing is
+  forced into capitals. Text is 16 to 17 px (14 to 15 before) and the largest heading is 64 px
+  (92 before).
+- **Color.** One off-white page with off-black type and blue as the only accent. The black and
+  red stretch, the pale blue and green bands, and the green, yellow and pink status colors are
+  gone. A status keeps its mark and its word.
+- **Motion.** Headings no longer come in from scrambled letters: that effect needed a typeface
+  in which every letter has the same width.
+
+Still to come: removing the label lines, frames and the moving band; a shorter home page; the
+other pages.
+
 ## Findings
 
 - **The 29% is now 19%.** The page cited the June 2024 edition of UN Trade and Development's

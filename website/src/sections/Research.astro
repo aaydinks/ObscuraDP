@@ -13,7 +13,7 @@ import Exp1RecallCurve from '../components/charts/Exp1RecallCurve.astro';
 import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 ---
 
-<Section id="research" tone="dark" label="Research" meta="Three studies replicated" labelledBy="research-title">
+<Section id="research" label="Research" meta="Three studies replicated" labelledBy="research-title">
   <div class="research-head">
     <h2 id="research-title">Reproducible from day one.</h2>
     <div class="head-side">
@@ -227,19 +227,18 @@ import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
   }
   .next-grid {
     display: grid;
     gap: var(--s-3);
   }
   .next-lead {
+    font-family: var(--font-serif);
     max-width: 30ch;
     font-size: clamp(1.125rem, 2.1vw, 1.75rem);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
-    text-transform: uppercase;
     color: var(--ink);
   }
   .next-side {

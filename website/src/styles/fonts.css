@@ -1,7 +1,33 @@
 /* SPDX-FileCopyrightText: 2026 Obscura DP contributors */
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Self-hosted fonts, Latin subset only. Files come from Fontsource via Vite.
-   IBM Plex Mono sets the whole site. IBM Plex Sans is for chart labels and long reading pages. */
+   Newsreader sets the headings, Public Sans the running text, labels, controls and charts.
+   IBM Plex Mono is for code, commands and file names only.
+
+   Newsreader's file carries two axes, weight and optical size. The browser picks the optical
+   size from the type size, so a large heading gets the finer display cut and a small one the
+   sturdier text cut. */
+@font-face {
+  font-family: 'Newsreader Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Public Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Public Sans Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/public-sans/files/public-sans-latin-wght-italic.woff2') format('woff2-variations');
+}
 @font-face {
   font-family: 'IBM Plex Mono';
   font-style: normal;
@@ -15,32 +41,4 @@
   font-display: swap;
   font-weight: 500;
   src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Sans';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url('@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
 }

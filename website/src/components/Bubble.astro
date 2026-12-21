@@ -68,11 +68,10 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
     border-radius: 999px;
     background: transparent;
     color: var(--ink);
-    font-family: var(--font-mono);
+    font-family: inherit;
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     line-height: 1.2;
     text-align: left;
     cursor: pointer;
@@ -169,7 +168,7 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
     background: transparent;
   }
   .bubble.is-sheet::backdrop {
-    background: rgba(12, 26, 46, 0.4);
+    background: rgba(20, 20, 19, 0.4);
   }
   /* Placed beside its button by the page script. */
   .bubble.is-anchored {
@@ -220,11 +219,9 @@ const { id, label, title, class: cls, variant = 'chip', width } = Astro.props;
     background: var(--paper);
   }
   .bubble-title {
-    font-family: var(--font-mono);
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--brand);
   }
   .bubble-close {

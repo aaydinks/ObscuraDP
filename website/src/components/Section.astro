@@ -1,17 +1,10 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// One band of the page. `tone` picks its colors: white (`bg`), a pale blue band (`sky`), a pale
-// green band (`mint`), or `dark`, the black stretch with the red-orange accent that runs through
-// the middle of the page. A tone changes the color tokens for everything inside the section;
-// the values are in src/styles/base.css.
-// `label` draws the line on top, "THE PROBLEM", and names the section for the nav marking.
+// One section of the page, with a thin rule above it.
+// `label` draws the line on top, "The problem", and names the section for the nav marking.
 interface Props {
   id?: string;
-  // White (the default), pale blue, pale green, or the dark stretch.
-  tone?: 'bg' | 'sky' | 'mint' | 'dark';
-  // `green` turns the section's marks and icons to the "done" green.
-  accent?: 'brand' | 'green';
   class?: string;
   labelledBy?: string;
   // Drops the padding on one edge, for a section that continues the one beside it.
@@ -23,12 +16,12 @@ interface Props {
   // the screen. Its content then brings its own `.wrap` where it needs one.
   wrap?: boolean;
 }
-const { id, tone = 'bg', accent, class: cls, labelledBy, flush, label, meta, wrap = true } = Astro.props;
+const { id, class: cls, labelledBy, flush, label, meta, wrap = true } = Astro.props;
 ---
 
 <section
   id={id}
-  class:list={['section', `tone-${tone}`, accent && `accent-${accent}`, flush && `flush-${flush}`, cls]}
+  class:list={['section', flush && `flush-${flush}`, cls]}
   aria-labelledby={labelledBy}
   data-chapter-name={label}
 >
@@ -57,7 +50,7 @@ const { id, tone = 'bg', accent, class: cls, labelledBy, flush, label, meta, wra
   .section {
     position: relative;
     /* Its own block: the label line's margin must not slip out through the top of a section
-       that has no padding there, or the page shows through between two bands of one tone. */
+       that has no padding there. */
     display: flow-root;
     padding-block: var(--section-y);
     background: var(--bg);
@@ -82,7 +75,6 @@ const { id, tone = 'bg', accent, class: cls, labelledBy, flush, label, meta, wra
     font-size: var(--fs-micro);
     line-height: 1.0625rem;
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--muted);
   }
   .chapter-bar p {
