@@ -12,14 +12,12 @@ import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-ops
 interface Props {
   title?: string;
   description?: string;
-  home?: boolean;
   noindex?: boolean;
   path?: string;
 }
 const {
   title = SITE.title,
   description = SITE.description,
-  home = false,
   noindex = false,
   path = Astro.url.pathname,
 } = Astro.props;
@@ -107,7 +105,7 @@ const jsonLd = {
   <body>
     <a href="#main" class="skip-link">Skip to content</a>
     <div id="top"></div>
-    <Header home={home} current={path.startsWith('/research') ? 'research' : undefined} />
+    <Header path={path} />
     <main id="main">
       <slot />
     </main>

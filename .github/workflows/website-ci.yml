@@ -50,5 +50,8 @@ jobs:
       - name: Color contrast (WCAG AA)
         run: npm run check:contrast
 
+      - name: Pages stay short, and nothing is forced into capitals
+        run: npm run check:pages
+
       - name: Cloudflare deploy dry run
         run: npx wrangler deploy --dry-run

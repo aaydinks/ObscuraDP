@@ -3,19 +3,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import Logo from './Logo.astro';
 import GitHubMark from './GitHubMark.astro';
-import { NAV, SITE } from '../lib/site';
+import { MORE, NAV, SITE } from '../lib/site';
 
 interface Props {
-  home?: boolean; // on the home page links are #id, elsewhere /#id
-  current?: string; // away from the home page: the nav item this page belongs to
+  // The path of the page being shown, such as "/research". Its link is marked as current.
+  path?: string;
 }
-const { home = true, current } = Astro.props;
-const prefix = home ? '' : '/';
+const { path = '/' } = Astro.props;
+const slug = (href: string) => href.replace(/^\//, '');
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="site-header" id="site-header">
   <div class="wrap header-inner">
-    <a href={home ? '#top' : '/'} class="brand" aria-label="Obscura DP home">
+    <a href="/" class="brand" aria-label="Obscura DP home">
       <Logo height={26} />
     </a>
 
@@ -24,13 +25,7 @@ const prefix = home ? '' : '/';
         {
           NAV.map((item) => (
             <li>
-              <a
-                href={`${prefix}#${item.id}`}
-                data-nav={item.id}
-                class:list={{ 'is-featured': item.featured }}
-                aria-current={!home && item.id === current ? 'true' : undefined}
-              >
-                {item.featured && <span class="featured-dot" aria-hidden="true" />}
+              <a href={item.href} data-nav={slug(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>
@@ -47,14 +42,7 @@ const prefix = home ? '' : '/';
       <a href={SITE.github} class="gh-icon" rel="noopener" aria-label="Obscura DP on GitHub">
         <GitHubMark size={20} />
       </a>
-      <a href={`${prefix}#contact`} class="btn btn-primary header-cta">Get involved</a>
-      <button
-        class="menu-btn"
-        type="button"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        aria-label="Open menu"
-      >
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
         <span class="menu-icon" aria-hidden="true"></span>
       </button>
     </div>
@@ -66,16 +54,10 @@ const prefix = home ? '' : '/';
     <nav aria-label="Mobile">
       <ul>
         {
-          NAV.map((item) => (
+          [...NAV, ...MORE].map((item) => (
             <li>
-              <a
-                href={`${prefix}#${item.id}`}
-                data-nav={item.id}
-                class:list={{ 'is-featured': item.featured }}
-                aria-current={!home && item.id === current ? 'true' : undefined}
-              >
+              <a href={item.href} data-nav={slug(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
-                {item.featured && <span class="featured-tag">Measured</span>}
               </a>
             </li>
           ))
@@ -87,7 +69,6 @@ const prefix = home ? '' : '/';
           </a>
         </li>
       </ul>
-      <a href={`${prefix}#contact`} class="btn btn-primary">Get involved</a>
     </nav>
   </div>
 </header>
@@ -145,15 +126,14 @@ const prefix = home ? '' : '/';
   }
   .primary-nav ul {
     display: flex;
-    gap: var(--s-3);
+    gap: var(--s-4);
     list-style: none;
   }
   .primary-nav a {
     white-space: nowrap;
     color: var(--muted);
-    font-size: var(--fs-micro);
+    font-size: var(--fs-small);
     font-weight: 500;
-    letter-spacing: var(--track-label);
     padding: 0.5rem 0;
     position: relative;
   }
@@ -173,42 +153,11 @@ const prefix = home ? '' : '/';
     transform-origin: left;
     transition: transform var(--t-hover) var(--ease);
   }
-  .primary-nav a[aria-current='true'] {
+  .primary-nav a[aria-current='page'] {
     color: var(--ink);
   }
-  .primary-nav a[aria-current='true']::after {
+  .primary-nav a[aria-current='page']::after {
     transform: scaleX(1);
-  }
-  /* The featured link (Results) is a ruled pill with a "measured" dot in the accent, so it stands
-     out from the plain links around it. It fills when it is the current section. */
-  .primary-nav a.is-featured {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.75rem;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-pill);
-    color: var(--ink);
-    text-decoration: none;
-    transition:
-      background-color var(--t-hover) var(--ease),
-      border-color var(--t-hover) var(--ease),
-      color var(--t-hover) var(--ease);
-  }
-  .primary-nav a.is-featured:hover,
-  .primary-nav a.is-featured[aria-current='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--bg);
-  }
-  .primary-nav a.is-featured::after {
-    display: none;
-  }
-  .featured-dot {
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 50%;
-    background: var(--status-done-accent);
   }
   .header-actions {
     margin-left: auto;
@@ -240,9 +189,6 @@ const prefix = home ? '' : '/';
   .gh-icon:hover {
     background: var(--ink);
     color: var(--bg);
-  }
-  .header-cta {
-    display: none;
   }
   .menu-btn {
     width: 44px;
@@ -310,7 +256,7 @@ const prefix = home ? '' : '/';
   .site-header:has(.mobile-menu:not([hidden])) .header-inner {
     touch-action: none;
   }
-  .mobile-menu li a[aria-current='true'] {
+  .mobile-menu li a[aria-current='page'] {
     color: var(--brand);
   }
   .mobile-menu ul {
@@ -331,25 +277,8 @@ const prefix = home ? '' : '/';
     font-weight: 500;
     letter-spacing: -0.01em;
   }
-  .featured-tag {
-    padding: 0.0625rem 0.5rem;
-    border: 1px solid var(--status-done-accent);
-    border-radius: var(--r-pill);
-    background: var(--status-done-tint);
-    color: var(--status-done);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-  }
-  .mobile-menu .btn {
-    width: 100%;
-  }
-
-  @media (min-width: 1280px) and (max-width: 1439px) {
-    .primary-nav ul {
-      gap: var(--s-2);
-    }
-  }
-  @media (min-width: 1280px) {
+  /* Four links fit beside the name from 860 px. Below that they are in the menu. */
+  @media (min-width: 860px) {
     .primary-nav {
       display: block;
     }
@@ -361,9 +290,6 @@ const prefix = home ? '' : '/';
     }
     .gh-icon {
       display: none;
-    }
-    .header-cta {
-      display: inline-flex;
     }
     .menu-btn,
     .mobile-menu {

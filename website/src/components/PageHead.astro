@@ -1,0 +1,42 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+// The head of a page other than the home page: its title, and one or two sentences that say
+// what the page holds. Put the sentences in the slot.
+interface Props {
+  title: string;
+  id?: string;
+}
+const { title, id = 'page-title' } = Astro.props;
+---
+
+<header class="page-head">
+  <div class="wrap">
+    <h1 id={id}>{title}</h1>
+    {
+      Astro.slots.has('default') && (
+        <p class="lede">
+          <slot />
+        </p>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .page-head {
+    padding-block: var(--s-8) var(--s-6);
+  }
+  h1 {
+    max-width: 18ch;
+  }
+  .lede {
+    margin-top: var(--s-3);
+    max-width: 34em;
+  }
+  @media (min-width: 960px) {
+    .page-head {
+      padding-block: var(--s-10) var(--s-8);
+    }
+  }
+</style>
