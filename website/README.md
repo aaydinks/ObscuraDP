@@ -22,10 +22,11 @@ The public website for Obscura DP. Built with Astro (static HTML, TypeScript isl
 | `npm run og` | Re-render `public/og.png` (1200×630) from `scripts/og/template.html` with Playwright. |
 | `npm run lint:copy` | Fail on em dashes and banned marketing words in site copy and built HTML. |
 | `npm run check:contrast` | Check every text/background pair for WCAG AA. |
+| `npm run check:pages` | Fail if a built page shows more words on arrival than its limit, or if any source file forces text into capitals. Run `npm run build` first. Runs in CI. |
 | `npm run screens` | Run the README's first example with the library from `../src` and render its privacy report and `obscuradp report verify` output as terminal images in `src/assets/screens/` (Python from `$OBSCURADP_PYTHON` or `../.venv`). `-- --tests` also captures the fast test suite. |
 | `npm run pdf` | Build `public/downloads/obscuradp-technical-overview.pdf` from `scripts/pdf/template.html` with Playwright, and record its page count and size in `src/data/technical-overview.json`. Run `npm run screens` first. |
-| `npm run screenshots` | Playwright screenshots of every section at 1440×900 and 390×844 (needs a running preview). |
-| `npm run test:e2e` | Behaviour checks: navigation, mobile menu, keyboard, slider, tabs, form states (needs a running preview). |
+| `npm run screenshots` | Playwright screenshots of every page at 1440×900 and 390×844 (needs a running preview). |
+| `npm run test:e2e` | Behaviour checks on every page: navigation, the phone menu, keyboard, held rows, the walkthrough, tabs, pop-up boxes, the typeface rule, form states (needs a running preview). |
 
 The Playwright scripts use the globally installed Playwright when the package has none (`createRequire` + `NODE_PATH`).
 
@@ -35,25 +36,41 @@ The Playwright scripts use the globally installed Playwright when the package ha
 src/
   data/            JSON copied from the experiments (committed)
   assets/brand/    logo.png, mark.png, founder.jpg (add these; fallbacks render until then)
+  assets/sdg/      the UN's icons for the five goals on the impact page (never alter them; see CREDITS.md)
   assets/partners/ logos of the Global Goals Week creators (see CREDITS.md before replacing or adding one)
   styles/          tokens.css (design tokens), base.css, fonts.css
-  lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), motion.ts (scroll reveals, count-up, reading progress), scrub.ts (scroll position of a block, used by the held rows), rng.ts, laplace.ts
+  lib/             site.ts (constants, header links and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), motion.ts (reveals, count-up, heading entrance, reading progress), scrub.ts (scroll position of a block, used by the held rows), rng.ts, laplace.ts
   layouts/         Base.astro (head, header, footer, JSON-LD, Open Graph)
-  components/      Header, Footer, Section, Figure, Tabs, Rail, Bubble, Marquee, Math, Logo, ContactForm, visuals/, charts/
-  sections/        One file per home-page section
-  pages/           index, research, credits, 404, api/contact.ts
-scripts/           sync-data, og/, extract-brand.py, make-icons, lint-copy, check-contrast, screenshots, e2e
+  components/      Header, Footer, PageHead, Section, Figure, Tabs, Rail, Bubble, Marquee, Math, Logo, ContactForm, visuals/, charts/, research/
+  sections/        The blocks the pages are built from. sections/home/ holds the ones only the home page uses
+  pages/           index, how-it-works, research, roadmap, impact, about, code, credits, 404, api/contact.ts
+scripts/           sync-data, og/, extract-brand.py, make-icons, lint-copy, check-contrast, check-pages, screenshots, e2e
 ```
 
 Everything that still needs a real value is in `src/lib/site.ts`: `contactEmail`, `preregistrationUrl`, `founderLinks`.
 
-The header links (`NAV` in `src/lib/site.ts`) follow the project's story in time order (problem, framework, research, results, roadmap), not the order of the sections on the page: Results sits right after the hero, and its header link is drawn as a pill (`featured: true`) so it is easy to find.
+## Pages
+
+| Page | What it holds |
+|---|---|
+| `/` | Six short sections for a first-time reader: the opening screen, the problem (the map), what the framework does, what has been measured, where the project stands, who is behind it and how to get in touch. |
+| `/how-it-works` | The five-step walkthrough: the guarantee, the privacy dial, the three protections, the pipeline, how it compares. |
+| `/research` | The three replicated studies and the benchmark, with every table and chart. |
+| `/roadmap` | The phases and workstreams with their status. |
+| `/impact` | The targets with what has been measured, and the UN goals the project is designed to help. |
+| `/about` | The founder, and the mission and vision. |
+| `/code` | What is open, how to install it, what a run prints, and the documents. |
+| `/credits` | Photos, icons, logos, figures, fonts and data. |
+
+The header links four of them (`NAV` in `src/lib/site.ts`), the footer and the phone menu all of them (`NAV` and `MORE`). The link of the page being shown is marked at build time from the page's `path`. A page other than the home page starts with `PageHead` (its `h1` and one or two sentences). The home page sends seven old in-page links, such as `/#impact`, on to their new pages (the script in `pages/index.astro`).
+
+**Keep pages short.** Each page has a limit on the words a reader sees on arriving (`BUDGET` in `scripts/check-pages.mjs`; the home page's is 550). Detail a reader can skip goes into a pop-up box or onto `/research`; a bold title does not need a gray line under it that says the same thing in more words; and a technical name is replaced by what the thing does, unless a reader needs the name to look it up. The check fails the build when a page outgrows its limit, so raise a limit only on purpose.
 
 ## Design system
 
 Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared classes are in `src/styles/base.css`. Add a token before adding a new raw value. `scripts/check-contrast.mjs` reads its colors from `tokens.css` and checks every pair, so add a line there for any new pair of text and background.
 
-**The look.** One warm off-white page (`--bg`, never pure white) with off-black type (`--ink`, never pure black) and blue as the only accent (`--brand`). Headings are set in a serif (Newsreader, weight 500, sentence case, pulled a little tighter at large sizes), running text, labels, controls and chart labels in a sans (Public Sans, with weight 500 for labels and buttons), and code, commands and file names in a monospace (IBM Plex Mono). Nothing is forced into capitals by the stylesheet: write a heading or a label the way it should read. Text set large outside a heading (a statement, a big number) also takes the serif (`font-family: var(--font-serif)`); a heading set small takes the sans. A status needs no color of its own, because each one has its own mark and its own word: done takes the accent, in progress the ink, planned the gray. The five UN goal colors are `--sdg-3` to `--sdg-17`.
+**The look.** One warm off-white page (`--bg`, never pure white) with off-black type (`--ink`, never pure black) and blue as the only accent (`--brand`). There are two typefaces and one rule for choosing between them, by size and not by tag: text set at 21 px or larger (a heading, a card title, a number, a statement) is in the serif (Newsreader, weight 500, sentence case, pulled a little tighter at large sizes), and everything smaller (running text, labels, small titles, controls, chart labels) is in the sans (Public Sans, with weight 500 for labels and buttons), so two titles of the same size never differ. Code, commands and file names are in a monospace (IBM Plex Mono). Nothing is forced into capitals by the stylesheet: write a heading or a label the way it should read. The browser checks fail if any text on any page breaks the rule. A status needs no color of its own, because each one has its own mark and its own word: done takes the accent, in progress the ink, planned the gray. The UN goals are shown with the UN's own icons (`src/assets/sdg/`), which must never be recolored, cropped or otherwise changed.
 
 **Sections.** `Section.astro` draws a thin rule above each section. Every section has the page's own background. Its `label` only names the section for the header menu, which marks the link of the section on screen; it is not drawn, because a section says what it is in its heading. A colored plate (`.is-accent`) takes the accent. Use one colored plate per section at most.
 
@@ -90,7 +107,7 @@ python3 scripts/extract-brand.py path/to/deck.pdf          # writes src/assets/b
 npm run og
 ```
 
-The script needs `pdfimages` (poppler-utils) and Pillow. The header and footer show the mark (`mark.png`, in its own blue) beside the name typed in the site's own typeface, with DP in the accent color; see `Logo.astro`. The full logo file `logo.png` is not shown on the pages. It is still used by the social preview image.
+The script needs `pdfimages` (poppler-utils) and Pillow. The header and footer show the mark (`mark.png`, in its own blue) beside the name typed in the site's own typeface, with DP in the accent color; see `Logo.astro`. The full logo file `logo.png` is not shown anywhere. The social preview image (`npm run og`) is drawn in the site's own fonts and colors and uses `mark.png` with the typed name, like the header.
 
 ### Founder photo
 
@@ -165,13 +182,13 @@ npx wrangler deploy
 
 ## Continuous integration
 
-`.github/workflows/website-ci.yml` runs on every pull request and every push to `main`: install, `npm run build` (type-check and build), copy lint, data and claims checks, contrast check, and `wrangler deploy --dry-run`. It deploys nothing and needs no secrets. This is the check that shows a pull request is safe to merge.
+`.github/workflows/website-ci.yml` runs on every pull request and every push to `main`: install, `npm run build` (type-check and build), copy lint, data and claims checks, contrast check, the page word limits, and `wrangler deploy --dry-run`. It deploys nothing and needs no secrets. This is the check that shows a pull request is safe to merge.
 
 Cloudflare's own preview builds (the "Workers Builds: obscura-dp" check) can fail independently of the code: Workers Builds has open bugs where non-production builds ignore the saved Previews Base settings. If that check stays red while this workflow is green, turn off non-production branch builds in the Worker's Settings → Builds. Production deploys from `main` are not affected.
 
 ## Privacy and analytics
 
-No cookies, no third-party trackers, no analytics. Workers observability is enabled in `wrangler.jsonc`, so Cloudflare keeps short-lived request logs for debugging; they are not used for analytics. The only third-party script is Cloudflare Turnstile on the contact form, and only when a site key is configured. The intro video in the section after the hero is a local poster that links to YouTube; the YouTube player (from the `youtube-nocookie.com` domain) is only loaded after a visitor presses play, so nothing is requested from YouTube before that. The video ID is `SITE.introVideo` in `src/lib/site.ts`. If analytics is ever wanted, use Cloudflare Web Analytics (cookieless), enabled in the dashboard without touching the code.
+No cookies, no third-party trackers, no analytics. Workers observability is enabled in `wrangler.jsonc`, so Cloudflare keeps short-lived request logs for debugging; they are not used for analytics. The only third-party script is Cloudflare Turnstile on the contact form, and only when a site key is configured. The intro video on the home page is a local poster that links to YouTube; the YouTube player (from the `youtube-nocookie.com` domain) is only loaded after a visitor presses play, so nothing is requested from YouTube before that. The video ID is `SITE.introVideo` in `src/lib/site.ts`. If analytics is ever wanted, use Cloudflare Web Analytics (cookieless), enabled in the dashboard without touching the code.
 
 ## Quality checks
 
@@ -179,12 +196,13 @@ No cookies, no third-party trackers, no analytics. Workers observability is enab
 npm run build          # astro check + build, zero errors and warnings
 npm run lint:copy      # no em dashes, no banned words (mission and vision are exempt)
 npm run check:contrast # WCAG AA on every token pair in use
+npm run check:pages    # word limit per page, no forced capitals
 npm run preview        # then, in another terminal:
 npm run test:e2e
 npm run screenshots
 ```
 
-Lighthouse (mobile) targets 95 or higher in Performance, Accessibility, Best Practices and SEO on `/` and `/research`.
+Lighthouse (mobile) targets 95 or higher in Performance, Accessibility, Best Practices and SEO on every page.
 
 <!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

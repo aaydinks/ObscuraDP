@@ -49,7 +49,39 @@ parts back in the new type and color.
 - **New:** headings come in word by word. The old entrance (scrambled letters) needed a
   typeface in which every letter has the same width.
 
-Still to come: a shorter home page; the other pages.
+## 8: a short home page and pages of their own
+
+The home page was fourteen sections. A reader now meets six: the opening screen, the problem,
+what the framework does, what has been measured, where the project stands, and who is behind
+it. Everything else moved to a page of its own, with its animations, held rows, tabs and pop-up
+boxes intact.
+
+| | Before | Now |
+|---|---|---|
+| Words on arriving at the home page | 2,347 | 500 |
+| Home page height on a laptop, reduced motion | about 16,000 px | about 7,700 px |
+| Header links | 9 sections and 2 buttons | 4 pages and GitHub |
+| Pages | home, research, credits | plus how it works, roadmap, impact, about, code |
+
+- **Less writing, less jargon.** A gray line under a bold title went unless it held a fact the
+  title lacked. Technical names were replaced by what the thing does, and kept only where a
+  reader needs the name to look something up (in a pop-up box, a table or on `/research`).
+  The research page went from about 1,550 counted words to about 830.
+- **A limit per page.** `npm run check:pages` counts the words a reader sees on arriving at
+  each page and fails when a page is over its limit. It runs in CI.
+- **One rule for the two typefaces.** Text at 21 px or larger is in the serif and smaller text
+  in the sans, so two titles of the same size never differ. A browser check measures every page.
+- **The UN's own goal icons** replace the drawn squares and names on the impact page. They are
+  shown unaltered, with the link and the sentence the UN's guidelines ask for. Confirm against
+  the current guidelines before relying on this: they could not be opened while this was built.
+- **Cut from the site:** the "Why it matters" tabs with the breach-cost chart and the blockers
+  diagram (two of their facts are in the problem section), the founder's skills grid, the IBM
+  quote, and the four facts under the opening band.
+- **Old links** such as `/#impact` and `/#open-source` are sent on to the new pages.
+- **The social preview image** is redrawn in the new look.
+
+Still open: the founder highlight "98% prediction accuracy" has no source on the site, the Blue
+Shield figure is sourced only by name, and the logo permissions noted above.
 
 ## Findings
 
