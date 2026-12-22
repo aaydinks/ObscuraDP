@@ -520,7 +520,7 @@ const letter = (name: string) => name.replace('Clinic ', '');
       out.value = fmt(eps);
       range.setAttribute('aria-valuenow', eps.toFixed(2));
       range.setAttribute('aria-valuetext', `epsilon ${fmt(eps)}, ${words(eps)}`);
-      const rng = mulberry32(fresh ? seed++ : seed);
+      const rng = mulberry32(fresh ? ++seed : seed);
       trueCounts.forEach((t, i) => {
         const r = releaseCount(t, eps, rng);
         for (const plot of plots) {
