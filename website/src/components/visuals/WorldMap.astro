@@ -291,6 +291,8 @@ const PATTERNS: [string, number][] = [
     </p>
   </div>
 
+  <details class="more wm-list">
+    <summary>Show the countries by name</summary>
   <div class="wm-names" data-wm-names data-not-prose>
     <p class="wm-empty" data-wm-empty hidden>Press an entry in the key to list its countries.</p>
     {
@@ -317,6 +319,7 @@ const PATTERNS: [string, number][] = [
       ))
     }
   </div>
+  </details>
   <p class="visually-hidden" aria-live="polite" data-wm-live></p>
 </div>
 
@@ -349,7 +352,7 @@ const PATTERNS: [string, number][] = [
     .wm-key {
       grid-area: key;
     }
-    .wm-names {
+    .wm-list {
       grid-area: names;
     }
   }
@@ -670,12 +673,24 @@ const PATTERNS: [string, number][] = [
     transform: translateY(2px);
   }
 
-  /* The names, under small headings, one group per status shown. */
+  /* The names wait behind one link, so the map is not followed by forty of them. Opened, they
+     sit under small headings, one group per status shown. */
+  .wm-list {
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
+  }
+  .wm-list > summary {
+    min-height: 44px;
+  }
   .wm-names {
     display: grid;
     gap: var(--s-3);
-    padding-top: var(--s-3);
-    border-top: 1px solid var(--line);
+    padding-top: var(--s-2);
+  }
+  @media print {
+    .wm-list > .wm-names {
+      display: grid !important;
+    }
   }
   @media (min-width: 768px) {
     .wm-names {
