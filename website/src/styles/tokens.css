@@ -63,12 +63,6 @@
   /* Partner logos are dark marks drawn for a white ground. Their chips stay white in every
      tone. */
   --logo-ground: #ffffff;
-  /* UN goal colors, darkened where needed so white text passes AA on each. */
-  --sdg-3: #3a7f2a;
-  --sdg-4: #c5192d;
-  --sdg-9: #c2470a;
-  --sdg-16: #00689d;
-  --sdg-17: #19486a;
 
   /* Type. One rule decides the family, by size and not by tag: text set at 21 px or larger (a
      heading, a card title, a number, a statement) is in the serif, and everything smaller

@@ -22,13 +22,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The most words each page may show. Raise a limit only on purpose: a page that outgrows it
 // is usually two pages.
 const BUDGET = {
-  '/': 800,
-  '/how-it-works': 750,
-  '/research': 1100,
-  '/roadmap': 450,
-  '/impact': 800,
-  '/about': 450,
-  '/code': 500,
+  '/': 550,
+  '/how-it-works': 450,
+  '/research': 950,
+  '/roadmap': 300,
+  '/impact': 500,
+  '/about': 300,
+  '/code': 350,
   '/credits': 450,
 };
 

@@ -59,9 +59,6 @@ add('status-done', 'status-done-tint', 4.5, 'Done pill');
 add('status-progress', 'status-progress-tint', 4.5, 'In progress pill');
 add('status-planned', 'status-planned-tint', 4.5, 'Planned pill');
 
-// Global Goals chips: white numbers on each official color.
-for (const n of [3, 4, 9, 16, 17]) add('white', `sdg-${n}`, 4.5, `white on goal ${n}`);
-
 let failed = 0;
 for (const [fg, bg, min, what] of pairs) {
   if (!tokens[fg] || !tokens[bg]) {
