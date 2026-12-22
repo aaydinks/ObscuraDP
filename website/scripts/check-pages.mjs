@@ -24,7 +24,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BUDGET = {
   '/': 800,
   '/how-it-works': 750,
-  '/research': 1250,
+  '/research': 1100,
   '/roadmap': 450,
   '/impact': 800,
   '/about': 450,
