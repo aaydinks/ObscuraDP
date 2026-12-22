@@ -70,8 +70,11 @@
   --sdg-16: #00689d;
   --sdg-17: #19486a;
 
-  /* Type. Headings are set in the serif. Running text, labels, controls and chart labels are
-     set in the sans. The monospace is for code, commands and file names only. */
+  /* Type. One rule decides the family, by size and not by tag: text set at 21 px or larger (a
+     heading, a card title, a number, a statement) is in the serif, and everything smaller
+     (running text, labels, small titles, controls, chart labels) is in the sans. Two titles of
+     the same size therefore never differ. The monospace is for code, commands and file names
+     only. The browser checks (scripts/e2e.mjs) fail if any text breaks the rule. */
   --font-serif: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-sans: 'Public Sans Variable', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;

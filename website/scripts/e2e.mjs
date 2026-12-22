@@ -292,6 +292,27 @@ const browser = await chromium.launch();
     type.h1 === 'Newsreader Variable' && type.h2 === 'Newsreader Variable' && type.body === 'Public Sans Variable' && type.code === 'IBM Plex Mono' && type.forced === 0,
     `serif headings, sans text, monospaced code, no forced capitals (${type.h1}; ${type.body}; ${type.code}; ${type.forced})`,
   );
+  // One rule for the two families, by size: text at 21 px or larger is in the serif, smaller
+  // text is in the sans. So two titles of the same size never differ. Closed tab panels are
+  // opened first, so their text is measured too.
+  const families = await page.evaluate(() => {
+    const closed = Array.from(document.querySelectorAll('[role="tabpanel"][hidden]'));
+    closed.forEach((el) => el.removeAttribute('hidden'));
+    const wrong = [];
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.closest('svg, .katex, code, pre, kbd, script, style, [popover]')) continue;
+      if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const cs = getComputedStyle(el);
+      const size = parseFloat(cs.fontSize);
+      const serif = cs.fontFamily.includes('Newsreader');
+      if ((size >= 21 && !serif) || (size < 19 && serif)) wrong.push(`${el.tagName.toLowerCase()}.${el.className} ${size}px "${el.textContent.trim().slice(0, 24)}"`);
+    }
+    closed.forEach((el) => el.setAttribute('hidden', ''));
+    return wrong;
+  });
+  check(families.length === 0, `large text is in the serif and small text in the sans, everywhere (${families.length} exceptions${families.length ? ': ' + families.slice(0, 4).join('; ') : ''})`);
   // The left-edge reading and the section numbers are gone.
   const numbering = await page.evaluate(() => ({
     hud: document.querySelectorAll('[data-hud], .hud').length,
