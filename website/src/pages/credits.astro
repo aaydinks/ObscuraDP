@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
 import { CREDITS, FIGURE_CREDITS, ICON_CREDITS, LOGO_CREDITS } from '../lib/credits';
 
 const photos = CREDITS;
-const count = ['no', 'one', 'two', 'three', 'four', 'five'][photos.length] ?? String(photos.length);
 
 // A photo counts as added when its file is in the repository. One without a photographer
 // (the founder's own portrait) needs no further credit line.
@@ -16,27 +16,17 @@ const present = new Set(
   ].map((p) => p.replace('../', 'src/')),
 );
 
-const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures in the PDFs', 'Fonts, data and other icons'];
 ---
 
 <Base title="Credits · Obscura DP" description="Photographers, icon and figure sources, and licenses for the images on obscuradp.org and in its PDFs." path="/credits">
-  <section class="credits">
-    <div class="wrap">
-      <header class="doc-head">
-        <h1>Credits</h1>
-        <p class="lede">{photos.length === 1 ? 'The site uses one photograph, listed here with where it came from.' : `The site uses ${count} photographs. Each is listed here with its photographer and license.`}</p>
-        <ol class="toc" aria-label="On this page">
-          {
-            parts.map((p, i) => (
-              <li>
-                <a href={`#part-${i + 1}`}>{p}</a>
-              </li>
-            ))
-          }
-        </ol>
-      </header>
+  <PageHead title="Credits">
+    Where the photographs, icons, logos, figures, fonts and data on this site and in its PDFs come from, and their
+    licenses.
+  </PageHead>
 
-      <h2 class="sub" id="part-1">{parts[0]}</h2>
+  <div class="wrap">
+    <div class="column">
+      <h2 id="part-1">Photographs</h2>
       <ul class="credit-rows">
         {
           photos.map((c) => (
@@ -58,7 +48,7 @@ const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures 
         }
       </ul>
 
-      <h2 class="sub" id="part-2">{parts[1]}</h2>
+      <h2 id="part-2">Icons</h2>
       <ul class="credit-rows">
         {
           ICON_CREDITS.map((c) => (
@@ -77,7 +67,7 @@ const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures 
         }
       </ul>
 
-      <h2 class="sub" id="part-3">{parts[2]}</h2>
+      <h2 id="part-3">Logos of other organizations</h2>
       <ul class="credit-rows">
         {
           LOGO_CREDITS.map((c) => (
@@ -95,7 +85,7 @@ const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures 
         }
       </ul>
 
-      <h2 class="sub" id="part-4">{parts[3]}</h2>
+      <h2 id="part-4">Figures in the PDFs</h2>
       <ul class="credit-rows">
         {
           FIGURE_CREDITS.map((c) => (
@@ -116,7 +106,7 @@ const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures 
         The other figures in the PDFs are plots of the project's own stored results, each naming its data file.
       </p>
 
-      <h2 class="sub" id="part-5">{parts[4]}</h2>
+      <h2 id="part-5">Fonts, data and other icons</h2>
       <dl class="spec other">
         <div>
           <dt>Other icons</dt>
@@ -135,48 +125,23 @@ const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures 
         </div>
       </dl>
     </div>
-  </section>
+  </div>
 </Base>
 
 <style>
-  .credits {
-    padding-block: var(--s-6) var(--s-16);
+  .column {
+    max-width: 52rem;
+    padding-bottom: var(--s-16);
   }
-  /* The block at the top: the heading, the lede and the parts. */
-  .doc-head {
-    display: grid;
-    gap: var(--s-3);
-    padding-bottom: var(--s-6);
+  /* Each part: a small heading and ruled rows. */
+  h2 {
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-h3);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
-  .toc {
-    list-style: none;
-    display: grid;
-    margin-top: var(--s-3);
-    border-top: 1px solid var(--line);
-  }
-  .toc li a {
-    text-decoration: none;
-  }
-  .toc a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--ink);
-  }
-  .toc a:hover {
-    color: var(--brand-deep);
-    text-decoration: none;
-  }
-  /* Each part: a heading and ruled rows. */
-  .sub {
-    margin-top: var(--s-10);
-    padding-bottom: var(--s-2);
-    font-size: clamp(1.375rem, 2.6vw, 2.25rem);
-    line-height: var(--lh-heading);
-    letter-spacing: var(--track-heading);
+  * + h2 {
+    margin-top: var(--s-8);
   }
   .credit-rows {
     list-style: none;
@@ -184,18 +149,20 @@ const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures 
   }
   .credit-rows > li {
     display: grid;
-    gap: 0.375rem;
-    padding: var(--s-2) 0 var(--s-3);
+    gap: 0.25rem var(--gutter);
+    padding: var(--s-2) 0;
     border-bottom: 1px solid var(--line);
   }
   .credit-rows strong {
     font-size: var(--fs-small);
     font-weight: 500;
-    line-height: 1.5;
+    line-height: 1.55;
   }
   .credit-body {
     display: grid;
     gap: 0.25rem;
+    font-size: var(--fs-small);
+    line-height: 1.55;
   }
   .credit-body p + p {
     margin-top: 0;
@@ -203,23 +170,30 @@ const parts = ['Photographs', 'Icons', 'Logos of other organizations', 'Figures 
   .after {
     margin-top: var(--s-2);
   }
+  /* The last rows take the same two columns as the rows above. */
+  .other > div {
+    gap: 0.25rem var(--gutter);
+    padding: var(--s-2) 0;
+  }
+  .other dt {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--ink);
+  }
   .other dd {
-    max-width: 62ch;
+    max-width: var(--measure);
+    line-height: 1.55;
   }
-  @media (min-width: 768px) {
-    .toc {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--s-4);
-    }
-    .credit-rows > li {
-      grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
-      column-gap: var(--s-4);
-      align-items: baseline;
+  @media (max-width: 699.98px) {
+    .other > div {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
-  @media (min-width: 1100px) {
-    .toc {
-      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  @media (min-width: 700px) {
+    .credit-rows > li,
+    .other > div {
+      grid-template-columns: 14rem minmax(0, 1fr);
     }
   }
 </style>
