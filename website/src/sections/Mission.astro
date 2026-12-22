@@ -7,15 +7,12 @@
 import Section from '../components/Section.astro';
 import Bubble from '../components/Bubble.astro';
 
-const principles = [
-  { title: 'Free', text: 'No license fees, so cost is never a reason to skip privacy.' },
-  { title: 'Portable', text: 'Works in any training pipeline, in any country.' },
-  { title: 'Verifiable', text: 'A proven limit you can recheck, not a promise.' },
-];
+const principles = ['Free, with no license fees', 'Works in any training pipeline, in any country', 'A proven limit you can recheck'];
 ---
 
 <Section id="mission" labelledBy="mission-title" label="Mission">
-  <h2 id="mission-title" class="mission-line" data-lit>Verifiable privacy for every innovator, not just big tech.</h2>
+  <h2 id="mission-title">Mission and vision</h2>
+  <p class="mission-line" data-lit>Verifiable privacy for every innovator, not just big tech.</p>
 
   <div class="vision">
     <div class="vision-copy">
@@ -44,18 +41,16 @@ const principles = [
     {
       principles.map((p, i) => (
         <li class="principle" data-reveal style={`--reveal-delay: ${i * 90}ms`}>
-          <span class="principle-title">{p.title}</span>
-          <span class="principle-text">{p.text}</span>
+          {p}
         </li>
       ))
     }
   </ol>
 
   <div class="context">
-    <p class="micro context-label">Context</p>
     <Bubble id="mission-in-use" label="Already in use" title="Already in use">
       <p>
-        <strong>Already in use</strong> at Google, Apple, Microsoft and the U.S. Census Bureau. Missing: a free,
+        In use at Google, Apple, Microsoft and the U.S. Census Bureau. Missing: a free,
         integrated version for everyone else.
       </p>
     </Bubble>
@@ -70,10 +65,17 @@ const principles = [
 </Section>
 
 <style>
-  /* The statement: the largest line in the section, lit word by word as it scrolls past. */
+  /* The mission in one line, lit word by word as it scrolls past. */
   .mission-line {
-    max-width: 20ch;
-    font-size: clamp(2.25rem, 5vw, 4rem);
+    max-width: 30ch;
+    text-wrap: balance;
+    margin-top: var(--s-4);
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.8vw, 2.375rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
   }
 
   .vision {
@@ -118,7 +120,7 @@ const principles = [
     color: var(--text);
   }
 
-  /* The three principles in one ruled row: name, one line. */
+  /* The three principles in one ruled row. */
   .principles {
     list-style: none;
     display: grid;
@@ -126,22 +128,11 @@ const principles = [
     border-top: 1px solid var(--line-strong);
   }
   .principle {
-    display: grid;
-    align-content: start;
-    row-gap: 0.25rem;
     padding: var(--s-2) 0;
     border-bottom: 1px solid var(--line);
-  }
-  .principle-title {
-    font-size: var(--fs-small);
     font-weight: 500;
+    line-height: 1.4;
     color: var(--ink);
-  }
-  .principle-text {
-    max-width: 36ch;
-    font-size: var(--fs-small);
-    line-height: 1.5;
-    color: var(--muted);
   }
   @media (min-width: 768px) {
     .principles {
@@ -162,9 +153,6 @@ const principles = [
     align-items: center;
     gap: var(--s-1) var(--s-2);
     margin-top: var(--s-3);
-  }
-  .context-label {
-    margin-right: var(--s-1);
   }
   .bubble-source {
     font-size: var(--fs-small);

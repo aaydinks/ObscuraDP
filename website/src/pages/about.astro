@@ -1,0 +1,26 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import About from '../sections/About.astro';
+import Mission from '../sections/Mission.astro';
+---
+
+<Base
+  title="About · Obscura DP"
+  description="Who builds Obscura DP and why: the case for reaching young people first, the founder, and the mission and vision."
+  path="/about"
+>
+  <PageHead title="About Obscura DP">
+    A single-author project by Aayush Dinker, a high school junior.
+  </PageHead>
+  <About />
+  <Mission />
+  <Section label="Where to go next">
+    <p class="lede">
+      Next, see <a href="/roadmap">the roadmap</a>, or <a href="/#contact">get in touch</a>.
+    </p>
+  </Section>
+</Base>

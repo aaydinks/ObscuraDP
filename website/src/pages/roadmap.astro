@@ -1,0 +1,25 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Roadmap from '../sections/Roadmap.astro';
+import { SITE } from '../lib/site';
+---
+
+<Base
+  title="Roadmap · Obscura DP"
+  description="What is done, in progress and planned for Obscura DP, by phase from 2025 to 2028 and later, and by workstream."
+  path="/roadmap"
+>
+  <PageHead title="Roadmap">
+    The open-source release is planned for 2026–27.
+  </PageHead>
+  <Roadmap />
+  <Section label="Where to go next">
+    <p class="lede">
+      Next, see <a href="/impact">the targets</a> or follow the work <a href={SITE.github} rel="noopener">on GitHub</a>.
+    </p>
+  </Section>
+</Base>
