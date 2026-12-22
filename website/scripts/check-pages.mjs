@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Two rules that keep the pages plain, checked on the built site.
+// Two rules that keep the pages short and the type calm, checked on the built site.
 //
-// 1. A page stays short. The words a reader sees in the page's <main> are counted and compared
-//    with the page's limit in BUDGET below. Not counted: tables, drawings (their labels), code
-//    blocks, anything hidden, text that is only there for screen readers, and an element
-//    marked `data-not-prose`. That mark is for data set out as text, such as a list of country
-//    names or the labels of a diagram built from boxes. It is not for sentences.
+// 1. A page stays short. The words a reader sees on arriving at the page are counted in its
+//    <main> and compared with the page's limit in BUDGET below. Not counted: tables, drawings
+//    (their labels), code blocks, text that is only there for screen readers, what waits
+//    behind a button until it is asked for (a closed tab, a pop-up box), and an element marked
+//    `data-not-prose`. That mark is for data set out as text, such as a list of country names
+//    or the labels of a diagram built from boxes. It is not for sentences.
 // 2. The stylesheet forces nothing into capitals: no `text-transform: uppercase` in src/.
 //
 // Usage: node scripts/check-pages.mjs            every page in BUDGET
@@ -37,6 +38,7 @@ const skips = (tag, attrs) =>
   SKIP_TAGS.has(tag) ||
   /\shidden(\s|=|$)/.test(` ${attrs}`) ||
   /\sdata-not-prose(\s|=|$)/.test(` ${attrs}`) ||
+  /\spopover(\s|=|$)/.test(` ${attrs}`) ||
   /class="[^"]*\bvisually-hidden\b/.test(attrs) ||
   /aria-hidden="true"/.test(attrs);
 
