@@ -16,7 +16,6 @@
 //
 // The headline number and its source sit beside the map, on wide screens to its left. Every
 // count shown is worked out from the data file.
-import Bubble from '../Bubble.astro';
 import { geoCentroid, geoEqualEarth, geoPath } from 'd3-geo';
 import type { GeoPermissibleObjects } from 'd3-geo';
 import { feature } from 'topojson-client';
@@ -202,7 +201,7 @@ const PATTERNS: [string, number][] = [
 <div class="wm" data-wm data-on={NO_LAW.join(' ')}>
   <div class="wm-copy">
     <p class="mega wm-value">
-      <span aria-hidden="true" data-countup>{share}%</span>
+      <span aria-hidden="true">{share}%</span>
       <span class="visually-hidden">{share} percent</span>
     </p>
     <p class="wm-lead">of countries have no data-privacy law in force.</p>
@@ -211,11 +210,10 @@ const PATTERNS: [string, number][] = [
       no data.
     </p>
     <p class="wm-explain">There, no general data-protection law covers how personal data is used to train AI.</p>
-    <Bubble id="problem-source-law" label="Source" title={`Source, the ${share}%`}>
-      <p>{source.name}, {source.topic}. Updated {source.updated}.</p>
-      <p><a href={source.page} rel="noopener">The tracker's page</a>, and <a href={source.file} rel="noopener">its data file (CSV)</a>.</p>
-      <p>Map boundaries are approximate, for illustration only, and imply no position on the status of any territory.</p>
-    </Bubble>
+    <p class="note wm-source">
+      Source: <a href={source.page} rel="noopener">{source.name}</a>, {source.topic}, updated {source.updated} (<a href={source.file} rel="noopener">data file, CSV</a>).
+      Map boundaries are approximate, for illustration only, and imply no position on the status of any territory.
+    </p>
   </div>
 
   <div class="wm-map" data-wm-box>
@@ -370,11 +368,11 @@ const PATTERNS: [string, number][] = [
     white-space: nowrap;
   }
   .wm-lead {
+    font-family: var(--font-serif);
     font-size: clamp(1.125rem, 2vw, 1.5rem);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
-    text-transform: uppercase;
     color: var(--ink);
   }
   .wm-count {
@@ -390,7 +388,7 @@ const PATTERNS: [string, number][] = [
     color: var(--text);
   }
 
-  /* The map. On phones it runs to the frame's edges (the frame sets --wm-bleed). */
+  /* The map. On phones a parent may let it run past its column (--wm-bleed). */
   .wm-map {
     position: relative;
     container-type: inline-size;
@@ -590,7 +588,6 @@ const PATTERNS: [string, number][] = [
   .wm-tip-status {
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
   }
 
   /* The key: one entry per status, each a toggle once the script runs. */
@@ -625,11 +622,10 @@ const PATTERNS: [string, number][] = [
     border-radius: var(--r-control);
     background: transparent;
     color: var(--ink);
-    font-family: var(--font-mono);
+    font-family: inherit;
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     line-height: 1.25;
     text-align: left;
   }
@@ -712,6 +708,7 @@ const PATTERNS: [string, number][] = [
     gap: 0.625rem;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--line);
+    font-family: var(--font-sans);
     font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: var(--track-label);

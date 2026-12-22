@@ -4,12 +4,19 @@
 // Results that have been measured and recorded in the repository. Every
 // number here must appear, with the same conditions, in the source document
 // it links to. Targets that are not yet met live in Impact.astro.
+//
+// The home page shows the numbers in one plain row. With `conditions`, the same numbers are
+// listed with their full conditions instead: the research page shows that list, and each
+// number on the home page links to it.
 import Section from '../components/Section.astro';
-import Rail from '../components/Rail.astro';
-import Bubble from '../components/Bubble.astro';
 import GitHubMark from '../components/GitHubMark.astro';
 import { SITE } from '../lib/site';
 import benchmark from '../data/benchmark.json';
+
+interface Props {
+  conditions?: boolean;
+}
+const { conditions = false } = Astro.props;
 
 const blob = `${SITE.github}/blob/main`;
 
@@ -69,155 +76,153 @@ const results: {
 ];
 ---
 
-<Section id="results" labelledBy="results-title" class="results" label="Measured results" meta="Recorded in the repository" wrap={false}>
-  <Rail label="Measured results" itemWidth="34rem" class="results-rail" pin>
-    <div slot="head" class="results-head">
-      <h2 id="results-title">What we have measured so far.</h2>
-      <p class="results-note"><span class="status-pill is-done">Measured</span> Each number links to the document that records it.</p>
-    </div>
-    {
-      results.map((r, i) => (
-        <li class:list={['plate', 'result', i === 0 && 'is-accent is-green']}>
-          <p class="plate-bar is-end">
-            <span>{r.source.replace('docs/', '')}</span>
-          </p>
-          <p class="mega result-value">
-            <span aria-hidden="true">
-              <span data-countup>{r.value}</span>
-              {r.unit && <span class="result-unit">{r.unit}</span>}
-            </span>
-            <span class="visually-hidden">{r.spoken}</span>
-          </p>
-          <p class="result-meaning">{r.meaning}</p>
-          <p class="result-conditions">{r.conditions}</p>
-          <div class="plate-end result-end">
-            {r.more && (
-              <Bubble id={`result-more-${i + 1}`} label="Conditions" title={`Conditions, the ${r.unit ? `${r.value} ${r.unit}` : r.value}`}>
-                <p>{r.more}</p>
-              </Bubble>
-            )}
-            <a class="result-source" href={`${blob}/${r.source}`} rel="noopener" aria-label={`Source on GitHub: ${r.source.replace('docs/', '')}`}>
-              <GitHubMark size={16} />
-              <span>Source</span>
-            </a>
+{
+  conditions ? (
+    <section class="conditions" id="headline-numbers" aria-labelledby="headline-numbers-title">
+      <h2 id="headline-numbers-title">Conditions for the headline numbers</h2>
+      <p class="conditions-lede">The four numbers on the home page, each with the conditions it was measured under.</p>
+      <dl class="conditions-list">
+        {results.map((r) => (
+          <div>
+            <dt>
+              <span aria-hidden="true">
+                {r.value}
+                {r.unit && ` ${r.unit}`}
+              </span>
+              <span class="visually-hidden">{r.spoken}</span>
+            </dt>
+            <dd>
+              <p>
+                {r.meaning.charAt(0).toUpperCase() + r.meaning.slice(1)} {r.conditions}
+              </p>
+              {r.more && <p>{r.more}</p>}
+              <p class="note">
+                Source:{' '}
+                <a href={`${blob}/${r.source}`} rel="noopener">
+                  {r.source.replace('docs/', '')}
+                </a>
+              </p>
+            </dd>
           </div>
-        </li>
-      ))
-    }
-    <li class="plate result-next">
-      <p class="plate-bar">
-        <span>Next</span>
-        <span>Targets</span>
+        ))}
+      </dl>
+    </section>
+  ) : (
+    <Section id="results" labelledBy="results-title" class="results" label="Measured results">
+      <h2 id="results-title">What we have measured so far.</h2>
+      <ul class="numbers cols">
+        {results.map((r) => (
+          <li class="number">
+            <p class="mega number-value">
+              <span aria-hidden="true">
+                {r.value}
+                {r.unit && <span class="number-unit">{r.unit}</span>}
+              </span>
+              <span class="visually-hidden">{r.spoken}</span>
+            </p>
+            <p class="number-meaning">{r.meaning}</p>
+            <p class="note">{r.conditions}</p>
+            <p class="number-links">
+              <a href="/research#headline-numbers">Conditions</a>
+              <a href={`${blob}/${r.source}`} rel="noopener" aria-label={`Source on GitHub: ${r.source.replace('docs/', '')}`}>
+                <GitHubMark size={16} />
+                <span>Source</span>
+              </a>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p class="numbers-next">
+        Targets not yet reached are listed with the ones that are. <a href="#impact">See the targets</a>
       </p>
-      <p class="result-next-line">Targets not yet reached are listed with the ones that are.</p>
-      <div class="plate-end">
-        <a href="#impact" class="arrow-link">See the targets</a>
-      </div>
-    </li>
-  </Rail>
-</Section>
+    </Section>
+  )
+}
 
 <style>
-  /* The heading that stays with the row while it travels. */
-  .results-head {
-    display: grid;
-    gap: var(--s-2);
-    align-items: end;
+  /* One column per number: the number, what it means, the conditions in short, and links to
+     the full conditions and the source document. No boxes. */
+  .numbers {
+    --col-min: 15rem;
+    margin-top: var(--s-5);
   }
-  .results-note {
+  .number {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
     gap: 0.625rem;
-    max-width: 34ch;
-    font-size: var(--fs-small);
-    color: var(--muted);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line-strong);
   }
-  @media (min-width: 1100px) {
-    .results-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .results-note {
-      padding-bottom: 0.5rem;
-    }
-  }
-  /* One plate per number: the number set as large as the plate allows, what it means, the
-     conditions in short, and the full conditions and the source at the bottom. */
-  .plate-bar {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--s-2);
-    max-width: none;
-    padding-bottom: 0.625rem;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  /* A bar that carries only the source document's name, at its right end. */
-  .plate-bar.is-end {
-    justify-content: flex-end;
-  }
-  .result-value {
-    font-size: clamp(3.75rem, 8.6vw, 7.5rem);
+  .number-value {
+    font-size: clamp(3rem, 4.6vw, 4.5rem);
     white-space: nowrap;
   }
-  .result-unit {
+  .number-unit {
     margin-left: 0.2em;
-    font-size: 0.26em;
+    font-size: 0.32em;
     letter-spacing: 0;
   }
-  .result-meaning {
-    max-width: 32ch;
-    font-size: calc(var(--fs-body) * 1.14);
-    line-height: 1.45;
+  .number-meaning {
     color: var(--ink);
+    line-height: 1.45;
   }
-  .result-conditions {
-    max-width: 44ch;
-    font-size: var(--fs-small);
-    color: var(--muted);
-  }
-  .result-end {
+  .number-links {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-1) var(--s-2);
+    gap: 0.25rem var(--s-3);
+    margin-top: auto;
     padding-top: var(--s-1);
+    font-size: var(--fs-small);
+    font-weight: 500;
   }
-  /* The source of each number: the GitHub mark and the word, linked to the document. */
-  .result-source {
+  .number-links a {
     display: inline-flex;
     align-items: center;
+    gap: 0.375rem;
+    min-height: 28px;
+  }
+  .numbers-next {
+    margin-top: var(--s-5);
+    color: var(--muted);
+  }
+  /* The same numbers with their full conditions, for the research page. */
+  .conditions {
+    margin-top: var(--s-8);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line-strong);
+  }
+  .conditions h2 {
+    font-size: clamp(1.5rem, 3.3vw, 2.75rem);
+  }
+  .conditions-lede {
+    margin-top: var(--s-2);
+  }
+  .conditions-list {
+    margin: var(--s-4) 0 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .conditions-list > div {
+    display: grid;
+    gap: 0.5rem var(--gutter);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--line);
+  }
+  .conditions-list dt {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .conditions-list dd {
+    margin: 0;
+    display: grid;
     gap: 0.5rem;
-    min-height: 32px;
-    font-size: var(--fs-micro);
-    font-weight: 500;
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 4px;
   }
-  .result-source:hover {
-    color: var(--ink);
-    text-decoration-color: currentColor;
-  }
-  /* The last plate points on to the targets. */
-  :global(.results-rail .rail-track) > .result-next {
-    flex-basis: min(20rem, 84%);
-    background: none;
-  }
-  .result-next-line {
-    max-width: 18ch;
-    font-size: var(--fs-h3);
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-    color: var(--ink);
+  @media (min-width: 700px) {
+    .conditions-list > div {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
   }
 </style>

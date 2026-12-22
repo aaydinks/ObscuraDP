@@ -6,8 +6,8 @@ import '../styles/base.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../lib/site';
-import monoUrl from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
-import monoMediumUrl from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url';
+import sansUrl from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url';
+import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -46,14 +46,14 @@ const jsonLd = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f9f8f6" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preload" href={monoMediumUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Obscura DP" />
@@ -77,28 +77,13 @@ const jsonLd = {
         if (!window.__motion) document.documentElement.classList.remove('js');
       }, 3000);
     </script>
-    <!-- Without JavaScript every tab panel is shown, one after the other with a rule between
-         them, and the controls that only work with it are taken away. -->
+    <!-- Without JavaScript the controls that only work with it are taken away. -->
     <noscript>
       <style>
-        [role='tabpanel'][hidden] {
-          display: block !important;
-        }
-        [data-tabs] [role='tablist'],
-        [data-tabs] .steps,
-        [data-rail-controls],
-        [data-marquee-toggle],
-        [data-roadmap] .filter,
-        #community .goal-jump,
         [data-privacy-slider] input[type='range'],
         [data-privacy-slider] .dial-ends,
         [data-privacy-slider] [data-redraw] {
           display: none !important;
-        }
-        [role='tabpanel'] + [role='tabpanel'] {
-          margin-top: var(--s-5);
-          padding-top: var(--s-5);
-          border-top: 1px solid var(--line);
         }
       </style>
     </noscript>

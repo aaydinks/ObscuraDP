@@ -7,17 +7,14 @@ import Base from '../layouts/Base.astro';
 <Base title="Page not found · Obscura DP" description="That page does not exist." noindex path="/404">
   <section class="nf">
     <div class="wrap">
-      <div class="frame nf-frame">
-        <p class="frame-bar nf-id">Page not found</p>
-        <div class="nf-body">
-          <p class="mega nf-code" aria-hidden="true">404</p>
-          <div class="nf-copy">
-            <h1>There's nothing at this address.</h1>
-            <p class="lede">The page may have moved, or the link may have a typo.</p>
-            <div class="actions">
-              <a href="/" class="btn btn-primary">Back to the home page</a>
-              <a href="/research" class="arrow-link">Read the research</a>
-            </div>
+      <div class="nf-body">
+        <p class="mega nf-code" aria-hidden="true">404</p>
+        <div class="nf-copy">
+          <h1>There's nothing at this address.</h1>
+          <p class="lede">The page may have moved, or the link may have a typo.</p>
+          <div class="actions">
+            <a href="/" class="btn btn-primary">Back to the home page</a>
+            <a href="/research" class="arrow-link">Read the research</a>
           </div>
         </div>
       </div>
@@ -29,16 +26,10 @@ import Base from '../layouts/Base.astro';
   .nf {
     padding-block: var(--s-6) var(--s-16);
   }
-  .nf-frame > .frame-bar {
-    max-width: none;
-  }
-  .nf-id {
-    color: var(--ink);
-  }
   .nf-body {
     display: grid;
     gap: var(--s-5);
-    padding: var(--s-5) var(--s-2) var(--s-6);
+    padding-block: var(--s-5) var(--s-6);
   }
   .nf-code {
     color: var(--line-strong);
@@ -63,7 +54,7 @@ import Base from '../layouts/Base.astro';
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       column-gap: var(--s-6);
       align-items: end;
-      padding: var(--s-8) var(--s-4);
+      padding-block: var(--s-8);
     }
   }
 </style>

@@ -20,6 +20,46 @@ others.
 | Make the gray map show which countries have minimal privacy law | The map in "The problem" shows each country's status: law in force, no law, draft only, no data. A key filters it, the countries are listed by name, and small islands are dots. It works by keyboard, without scripts and in print. |
 | More white, the white, blue and green palette, one long black and red section | White page, blue accent, green beside it, with a pale blue and a pale green band. Mission, framework and research form the one black stretch with the red-orange accent, a quarter of the page. |
 
+## 6: fourth pass, type and color (draft)
+
+The first of six steps that take the site away from the one-typeface, all-capitals look. This
+step changes type and color only. The words and the layout are the same.
+
+- **Type.** Headings in Newsreader, text in Public Sans, IBM Plex Mono for code only. Nothing is
+  forced into capitals. Text is 16 to 17 px (14 to 15 before) and the largest heading is 64 px
+  (92 before).
+- **Color.** One off-white page with off-black type and blue as the only accent. The black and
+  red stretch, the pale blue and green bands, and the green, yellow and pink status colors are
+  gone. A status keeps its mark and its word.
+- **Motion.** Headings no longer come in from scrambled letters: that effect needed a typeface
+  in which every letter has the same width.
+
+## 7: fourth pass, the scaffolding (draft)
+
+The second of the six steps. It removes what stood between the reader and the content. The
+body text is the same. Labels that only repeated a heading are gone, and the notes that were in
+pop-up boxes are on the page.
+
+- **Gone:** the label line on top of every section, the caption bars on figures, the frame
+  around the opening screen, the moving band, "Scroll to explore", the pill badges and the
+  boxes around single sentences.
+- **No more hidden content.** The 4 sets of tabs, the 5 sideways card rows and the pop-up
+  boxes (43 on the home page, 13 on `/research`) are replaced by plain blocks, one under the
+  other. A source or a condition now sits
+  right under what it belongs to.
+- **Nothing holds the page.** The opening screen, the results, the framework, the roadmap and
+  the goals all used to stay put while the page scrolled. They scroll like everything else.
+- **Motion.** Numbers no longer count up and statements no longer light up word by word. One
+  gentle fade-in is left.
+- **The four measured numbers** are a plain row. Their full conditions are on `/research`, and
+  each number links there.
+
+The home page is 22,300 px tall on a laptop, close to the 23,500 px of scrolling measured in
+the third pass, when several sections held the page. All of it is now visible at once, which makes its
+length plain: the next step cuts it to six sections.
+
+Still to come: a shorter home page; the other pages.
+
 ## Findings
 
 - **The 29% is now 19%.** The page cited the June 2024 edition of UN Trade and Development's

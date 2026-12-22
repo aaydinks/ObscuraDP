@@ -8,8 +8,8 @@
   box-sizing: border-box;
 }
 
-/* `clip`, not `hidden`: a hidden axis can still be scrolled by the browser (when focus moves to
-   something off to the side, for example), and it would stop the pinned sections from sticking. */
+/* `clip`, not `hidden`: a hidden axis can still be scrolled by the browser, when focus moves to
+   something off to the side for example. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 16px);
@@ -22,7 +22,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   font-feature-settings: 'kern' 1;
@@ -30,17 +30,16 @@ body {
   overflow-x: clip;
 }
 
-/* Headings are uppercase. Mark a heading (or a span inside it) `keep-case` when it holds a
-   symbol that must not change, such as a Greek letter or a unit. */
+/* Headings are set in the serif, in sentence case as written, at a medium weight. The smallest
+   heading is a label and stays in the sans. */
 h1,
 h2,
 h3,
 h4 {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-mono);
+  font-family: var(--font-serif);
   font-weight: 500;
-  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -56,6 +55,7 @@ h1 {
 
 h2 {
   font-size: var(--fs-h2);
+  letter-spacing: -0.02em;
 }
 
 h3 {
@@ -65,13 +65,9 @@ h3 {
 }
 
 h4 {
+  font-family: var(--font-sans);
   font-size: var(--fs-small);
   line-height: 1.3;
-  letter-spacing: 0.02em;
-}
-
-.keep-case {
-  text-transform: none;
 }
 
 p {
@@ -124,19 +120,24 @@ textarea {
 
 code,
 kbd,
-pre,
-.mono {
+pre {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Running text is monospaced too, so a code word gets a faint box to set it apart. */
+/* A number that changes in place: its digits keep one width, so nothing jumps. */
+.mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A code word sits in a faint box and is set a little smaller, because the monospace runs
+   larger than the sans around it. */
 code {
   padding: 0.05em 0.35em;
   border: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink);
-  font-size: 0.95em;
+  font-size: 0.875em;
 }
 
 pre {
@@ -177,7 +178,6 @@ th {
   font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
 }
 
 tbody th {
@@ -250,15 +250,13 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   column-gap: var(--gutter);
 }
 
-/* The small uppercase line: section labels, figure captions, meta. */
+/* The small line: section labels, figure captions, meta. */
 .label,
 .micro {
-  font-family: var(--font-mono);
   font-size: var(--fs-micro);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -280,50 +278,35 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
 }
 
 .lede {
-  font-size: calc(var(--fs-body) * 1.14);
+  font-size: calc(var(--fs-body) * 1.18);
+  line-height: 1.5;
   color: var(--text);
 }
 
 /* A number set large. */
 .stat {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
   font-weight: 500;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--ink);
 }
 
 /* The largest type on the site: one number or a few words across a card or a band. */
 .mega {
-  font-family: var(--font-mono);
+  font-family: var(--font-serif);
   font-size: var(--fs-mega);
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.9;
-  letter-spacing: -0.065em;
-  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
-/* Accent: there is one accent color. `accent-green` switches a block's marks and icons to
-   the "done" green. */
-.accent-brand {
-  --accent: var(--brand);
-  --accent-tint: var(--brand-tint);
-  --accent-on-dark: var(--brand);
-}
-
-.accent-green {
-  --accent: var(--status-done);
-  --accent-tint: var(--status-done-tint);
-  --accent-on-dark: var(--status-done);
-}
-
-/* A panel: one shade above the page, a thin rule around it, a trace of grain. `.is-lift`
-   answers the pointer. */
+/* A panel: one shade off the page with a thin rule around it. `.is-lift` answers the pointer. */
 .plate {
-  background: var(--paper) var(--grain);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--r-panel);
   padding: var(--s-3);
@@ -340,8 +323,8 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   border-color: var(--line-strong);
 }
 
-/* A plate is one card in a sideways row: a column with its label on top and its links at the
-   bottom. `is-accent` is the one colored plate a row may have; everything on it takes the plate's own text color. */
+/* A plate is a column: its heading on top and its links at the bottom. `is-accent` is the one
+   colored plate a section may have; everything on it takes the plate's own text color. */
 .plate {
   display: flex;
   flex-direction: column;
@@ -353,9 +336,8 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   margin-top: auto;
 }
 
-/* The colored plate: blue on the white page, red-orange in the dark stretch, green with
-   `is-green`. `--bg` takes the plate's color too, so anything that inverts itself (dark fill,
-   page-colored words) stays readable on it. */
+/* The colored plate, in the accent. `--bg` takes the plate's color too, so anything that
+   inverts itself (dark fill, page-colored words) stays readable on it. */
 .is-accent {
   --bg: var(--brand);
   --ink: var(--on-brand);
@@ -370,12 +352,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--on-brand);
 }
 
-.is-accent.is-green {
-  --brand: var(--green);
-  --brand-deep: var(--green-deep);
-  --on-brand: var(--on-green);
-}
-
 .is-accent :focus-visible {
   outline-color: var(--on-brand);
 }
@@ -385,37 +361,11 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--brand);
 }
 
-/* A bubble opened from a colored plate goes back to the page's own colors (the palette
-   blocks name `.is-accent .bubble` beside themselves) and to the page's accent. */
-.is-accent .bubble {
-  --accent: var(--brand);
-}
-
-/* A framed figure: a thin rule around it and a caption bar such as "FIG. 02 / THE PIPELINE". */
+/* A thin rule around a picture or a diagram that needs an edge. */
 .frame {
   position: relative;
   border: 1px solid var(--line);
   background: var(--bg);
-}
-
-.frame-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  min-height: 2rem;
-  padding: 0.375rem 0.75rem;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--fs-micro);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  color: var(--muted);
-  max-width: none;
-}
-
-.frame-bar.is-foot {
-  border-bottom: 0;
-  border-top: 1px solid var(--line);
 }
 
 /* Short facts in ruled rows: a small gray name on the left, the value on the right. */
@@ -436,7 +386,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-micro);
   line-height: 1.9;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -456,11 +405,9 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   padding: 0 1.25rem;
   border-radius: var(--r-pill);
   border: 1px solid transparent;
-  font-family: var(--font-mono);
   font-weight: 500;
-  font-size: var(--fs-micro);
+  font-size: var(--fs-small);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
@@ -511,7 +458,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--accent, var(--brand));
 }
 
@@ -612,8 +558,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--status-done);
 }
 
-/* "More detail" disclosure that opens in place. For detail that should float over the page
-   instead, use the Bubble component. */
+/* "More detail" disclosure that opens in place. */
 .more > summary {
   display: inline-flex;
   align-items: center;
@@ -624,7 +569,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--accent, var(--brand));
 }
 
@@ -655,39 +599,57 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-small);
 }
 
-/* Status pill: text plus its own mark, on a dark tint of the status color. */
-.status-pill {
+/* A status: its own mark and its own word, in the status color. No box around it. */
+.status-word {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
-  border: 1px solid;
-  border-radius: var(--r-pill);
-  font-family: var(--font-mono);
   font-size: var(--fs-micro);
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   line-height: 1.5;
   white-space: nowrap;
 }
 
-.status-pill.is-done {
+.status-word.is-done {
   color: var(--status-done);
-  background: var(--status-done-tint);
-  border-color: var(--status-done-accent);
 }
 
-.status-pill.is-progress {
+.status-word.is-progress {
   color: var(--status-progress);
-  background: var(--status-progress-tint);
-  border-color: var(--status-progress-accent);
 }
 
-.status-pill.is-planned {
+.status-word.is-planned {
   color: var(--status-planned);
-  background: var(--status-planned-tint);
-  border-color: var(--status-planned-accent);
+}
+
+/* A small note under a figure or a paragraph: a condition, a definition, where a number
+   comes from. It is always shown, never behind a button. */
+.note {
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: var(--measure);
+}
+
+.note strong {
+  font-weight: 500;
+}
+
+/* Equal columns that wrap: as many as fit at `--col-min` each, one on a phone. */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min, 16rem)), 1fr));
+  gap: var(--s-5) var(--gutter);
+  list-style: none;
+}
+
+/* A block inside a section, led by its own small heading. */
+.part {
+  margin-top: var(--block-gap);
+}
+
+.part > h3 {
+  margin-bottom: var(--s-3);
 }
 
 /* Hairline-divided rows instead of cards */
@@ -723,7 +685,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--on-brand);
   font-size: var(--fs-micro);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
 }
 
 .skip-link:focus {
@@ -732,73 +693,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   text-decoration: none;
 }
 
-/* Section tones. A tone is a set of colors for one section and everything in it.
-
-   `tone-dark` is the one long dark stretch in the middle of the page (mission, framework,
-   research): black, off-white type and a red-orange accent. The second selector hands a bubble
-   opened from a colored plate in there the stretch's own colors back. */
-.tone-dark,
-.tone-dark .is-accent .bubble {
-  color-scheme: dark;
-  --bg: #000000;
-  --surface: #0b0b0c;
-  --paper: #151517;
-  --paper-raised: #1d1d20;
-  --ink: #f5f5f7;
-  --text: #d2d2d7;
-  --muted: #a1a1a6;
-  --dim: #86868b;
-  --line: #38383a;
-  --line-strong: #787880;
-  --brand: #ff2f00;
-  --brand-deep: #ff6a45;
-  --brand-soft: #ffa58c;
-  --brand-tint: #2a0d06;
-  --on-brand: #0a0a0b;
-  --green: #4ade80;
-  --green-deep: #86efac;
-  --green-soft: #30d158;
-  --green-tint: #0c2416;
-  --on-green: #0a0a0b;
-  --error: #ff6b61;
-  --chart-gray: #6e6e73;
-  --status-done: #4ade80;
-  --status-done-tint: #0c2416;
-  --status-done-accent: #30d158;
-  --status-progress: #ffd60a;
-  --status-progress-tint: #2a2300;
-  --status-progress-accent: #ffd60a;
-  --status-planned: #ff9ec7;
-  --status-planned-tint: #2e1320;
-  --status-planned-accent: #ff6fae;
-  --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Two bands that break up the white: a blue one and a green one. Cards on them are white.
-   In the green band green is the accent too, so its buttons, links and marks are green. */
-.tone-sky {
-  --bg: #e6effd;
-  --surface: #dbe7fb;
-  --paper: #ffffff;
-  --paper-raised: #f3f7fe;
-  --line: #c5d4ea;
-}
-
-.tone-mint {
-  --bg: #def3e7;
-  --surface: #d2ecdd;
-  --paper: #ffffff;
-  --paper-raised: #f1faf5;
-  --line: #bcdccb;
-  --brand: #087443;
-  --brand-deep: #065c35;
-  --brand-soft: #1f8f63;
-  --brand-tint: #e4f5ec;
-}
-
-/* Chart primitives, shared by every SVG figure. Chart labels stay in the sans: it is narrower
-   than the monospace, and the label sizes below were tuned for it. */
+/* Chart primitives, shared by every SVG figure. */
 .chart {
   width: 100%;
   height: auto;
@@ -934,8 +829,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   stroke: var(--chart-bg, var(--bg));
 }
 
-.plate,
-.bubble {
+.plate {
   --chart-bg: var(--paper);
 }
 
@@ -1024,64 +918,21 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   }
 }
 
-/* Blocks marked data-reveal come into place once, the first time they scroll into view.
-   The plain attribute rises and fades in. `data-reveal="wipe"` is uncovered from left to
-   right, `data-reveal="line"` is a rule that draws itself from the left, and
-   `data-reveal="fade"` only fades. The `js` class is set in the page head, so nothing is
-   hidden without JavaScript. The page script removes the attribute when the move is over,
-   which hands hover effects back. */
+/* Blocks marked data-reveal fade in once, the first time they scroll into view. The `js`
+   class is set in the page head, so nothing is hidden without JavaScript. The page script
+   removes the attribute when the fade is over. */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
-    transition:
-      opacity 700ms var(--ease-out) var(--reveal-delay, 0ms),
-      transform 700ms var(--ease-out) var(--reveal-delay, 0ms),
-      clip-path 900ms var(--ease-out) var(--reveal-delay, 0ms);
+    transition: opacity 500ms var(--ease-out) var(--reveal-delay, 0ms);
   }
 
   .js [data-reveal]:not(.is-in) {
     opacity: 0;
-    transform: translateY(18px);
-  }
-
-  .js [data-reveal='fade']:not(.is-in) {
-    transform: none;
-  }
-
-  .js [data-reveal='wipe'] {
-    clip-path: inset(0 0 0 0);
-  }
-
-  .js [data-reveal='wipe']:not(.is-in) {
-    opacity: 1;
-    transform: none;
-    clip-path: inset(0 100% 0 0);
-  }
-
-  .js [data-reveal='line'] {
-    transform-origin: left center;
-  }
-
-  .js [data-reveal='line']:not(.is-in) {
-    opacity: 1;
-    transform: scaleX(0);
   }
 }
 
-/* A statement whose words light up one after the other as it crosses the screen. The page
-   script splits it into words; without the script, and with reduced motion, it is simply lit. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-lit].is-split .lit-w {
-    color: var(--dim);
-    transition: color 320ms var(--ease);
-  }
-
-  .js [data-lit].is-split .lit-w.is-lit {
-    color: var(--ink);
-  }
-}
-
-/* In print the page goes back to dark type on white, blocks that have not been scrolled to
-   yet show anyway, and so does every tab panel. */
+/* In print the page goes back to dark type on white, and blocks that have not been scrolled
+   to yet show anyway. */
 @media print {
   /* Every chart is drawn in full, also one that was never scrolled to. */
   .chart .draw-bar {
@@ -1104,8 +955,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   }
 
   /* A colored plate becomes an outlined box with dark type, to spare the ink. */
-  .is-accent,
-  .is-accent.is-green {
+  .is-accent {
     --bg: #ffffff;
     --ink: #000000;
     --text: #1a1a1a;
@@ -1120,10 +970,7 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
     color: #000000;
   }
 
-  :root,
-  .tone-dark,
-  .tone-sky,
-  .tone-mint {
+  :root {
     --bg: #ffffff;
     --surface: #ffffff;
     --paper: #ffffff;
@@ -1136,38 +983,18 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
     --line-strong: #666666;
     --brand: #0b3fd6;
     --brand-deep: #0b3fd6;
-    --brand-soft: #3a7de0;
-    --brand-tint: #eaf1ff;
     --on-brand: #ffffff;
-    --green: #087443;
-    --green-deep: #065c35;
-    --green-soft: #1f8f63;
-    --green-tint: #e4f5ec;
-    --on-green: #ffffff;
-    --error: #b42318;
-    --chart-gray: #73808f;
-    --status-done-accent: #17b26a;
-    --status-progress-accent: #fdb022;
-    --status-planned-accent: #f49ac1;
-    --status-done: #067647;
+    --status-done: #0b3fd6;
     --status-done-tint: #ffffff;
-    --status-progress: #93370d;
+    --status-progress: #000000;
     --status-progress-tint: #ffffff;
-    --status-planned: #a11043;
+    --status-planned: #444444;
     --status-planned-tint: #ffffff;
-    --grain: none;
-    color-scheme: light;
   }
 
   [data-reveal] {
     opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
     transition: none !important;
-  }
-
-  [role='tabpanel'][hidden] {
-    display: block !important;
   }
 }
 

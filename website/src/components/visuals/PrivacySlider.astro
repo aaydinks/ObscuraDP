@@ -7,7 +7,6 @@
 // beside the note on worst cases at the bottom. Wide enough (its own width, not the
 // screen's), the text and the dial sit on the left and the chart on the right, with the
 // three readings in one ruled row underneath.
-import Bubble from '../Bubble.astro';
 import { mulberry32 } from '../../lib/rng';
 import { releaseCount, attackerCeiling, advantageCeiling } from '../../lib/laplace';
 
@@ -76,12 +75,10 @@ const letter = (name: string) => name.replace('Clinic ', '');
         </p>
       </div>
       <div class="dial-notes">
-        <Bubble id="dial-worst-case" label="Worst cases" title="What the readings mean">
-          <p>
-            Proven worst cases for any method at this ε. Our target: at most 5% advantage at ε = 1; measured 0 to 9% by
-            table, not yet met everywhere.
-          </p>
-        </Bubble>
+        <p class="note">
+          The readings are proven worst cases for any method at this ε. Our target: at most 5% advantage at ε = 1;
+          measured 0 to 9% by table, not yet met everywhere.
+        </p>
         <slot name="notes" />
       </div>
     </div>
@@ -210,13 +207,12 @@ const letter = (name: string) => name.replace('Clinic ', '');
   .dial-label {
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--muted);
   }
   .dial-value {
     font-size: 1.75rem;
     line-height: 1;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.01em;
     color: var(--ink);
     font-weight: 500;
   }
@@ -278,7 +274,6 @@ const letter = (name: string) => name.replace('Clinic ', '');
     max-width: none;
     margin: 0;
     font-size: var(--fs-micro);
-    letter-spacing: 0.04em;
     line-height: 1.45;
     color: var(--muted);
   }
@@ -287,24 +282,21 @@ const letter = (name: string) => name.replace('Clinic ', '');
     white-space: nowrap;
   }
 
-  /* The chart: a ruled box with a caption bar on top and the key along the bottom. */
+  /* The chart: its caption on top and the key along the bottom. */
   .dial-demo {
     container-type: inline-size;
     margin: 0;
     min-width: 0;
-    border: 1px solid var(--line);
+    max-width: 40rem;
   }
   .demo-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.25rem var(--s-2);
-    padding: 0.375rem 0.75rem;
-    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.375rem;
     font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
     line-height: 1.5;
-    text-transform: uppercase;
     color: var(--muted);
   }
   .demo-title {
@@ -371,7 +363,6 @@ const letter = (name: string) => name.replace('Clinic ', '');
     border-top: 1px solid var(--line);
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
-    text-transform: uppercase;
     color: var(--muted);
   }
   .legend-item {
@@ -423,9 +414,7 @@ const letter = (name: string) => name.replace('Clinic ', '');
   }
   .readouts dt {
     font-size: var(--fs-micro);
-    letter-spacing: 0.04em;
     line-height: 1.45;
-    text-transform: uppercase;
     color: var(--muted);
   }
   .readouts dd {
@@ -438,14 +427,13 @@ const letter = (name: string) => name.replace('Clinic ', '');
   .reading {
     margin-right: 0.25rem;
     font-size: 1.25rem;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.01em;
     color: var(--ink);
     font-weight: 500;
     white-space: nowrap;
   }
   .dial-notes {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 0.5rem;
   }
 

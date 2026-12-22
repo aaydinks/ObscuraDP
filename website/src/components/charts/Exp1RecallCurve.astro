@@ -50,7 +50,6 @@ const table = dataTable({
 
 <Figure
   id="fig-exp1-recall"
-  tag="Experiment 1"
   title="Share of true stroke cases caught, by privacy budget"
   caption="Recall at a 0.5 threshold; mean ± 1 std, five seeds. Per-round ε (20 rounds), log scale."
   notes="Recall is the share of real stroke cases the model catches, at a fixed 0.5 threshold. Bands show ±1 standard deviation over five seeds. ε is the budget for each of the 20 training rounds, not for the whole run. Without rebalancing the model caught no stroke cases at all (recall 0.0 at a per-round ε of 9, all five seeds)."
