@@ -46,6 +46,7 @@ const table = dataTable({
 
 <Figure
   id="fig-exp3-accuracy"
+  tag="Experiment 3"
   title="Accuracy is unchanged by encryption (ResNet-18, CIFAR-10, 6 rounds)"
   caption={`The three curves end within 1.4 points; the encrypted aggregate matches plaintext to within ${agreement.toExponential(1)}.`}
   notes="Axis starts at 15%. The remaining spread comes from floating-point nondeterminism in training, not from encryption. Shortened run: 6 rounds on a 5,000-image training subset."

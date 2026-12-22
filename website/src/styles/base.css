@@ -8,8 +8,8 @@
   box-sizing: border-box;
 }
 
-/* `clip`, not `hidden`: a hidden axis can still be scrolled by the browser, when focus moves to
-   something off to the side for example. */
+/* `clip`, not `hidden`: a hidden axis can still be scrolled by the browser (when focus moves to
+   something off to the side, for example), and it would stop the pinned sections from sticking. */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 16px);
@@ -323,8 +323,8 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   border-color: var(--line-strong);
 }
 
-/* A plate is a column: its heading on top and its links at the bottom. `is-accent` is the one
-   colored plate a section may have; everything on it takes the plate's own text color. */
+/* A plate is one card in a sideways row: a column with its label on top and its links at the
+   bottom. `is-accent` is the one colored plate a row may have; everything on it takes the plate's own text color. */
 .plate {
   display: flex;
   flex-direction: column;
@@ -361,11 +361,36 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--brand);
 }
 
-/* A thin rule around a picture or a diagram that needs an edge. */
+/* A bubble opened from a colored plate goes back to the page's own colors (the palette
+   blocks name `.is-accent .bubble` beside themselves) and to the page's accent. */
+.is-accent .bubble {
+  --accent: var(--brand);
+}
+
+/* A framed figure: a thin rule around it and a caption bar such as "FIG. 02 / THE PIPELINE". */
 .frame {
   position: relative;
   border: 1px solid var(--line);
   background: var(--bg);
+}
+
+.frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 2rem;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-label);
+  color: var(--muted);
+  max-width: none;
+}
+
+.frame-bar.is-foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
 }
 
 /* Short facts in ruled rows: a small gray name on the left, the value on the right. */
@@ -558,7 +583,8 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   color: var(--status-done);
 }
 
-/* "More detail" disclosure that opens in place. */
+/* "More detail" disclosure that opens in place. For detail that should float over the page
+   instead, use the Bubble component. */
 .more > summary {
   display: inline-flex;
   align-items: center;
@@ -599,31 +625,40 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   font-size: var(--fs-small);
 }
 
-/* A status: its own mark and its own word, in the status color. No box around it. */
-.status-word {
+/* Status pill: a word plus its own mark, on the tint of its status. */
+.status-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
+  border: 1px solid;
+  border-radius: var(--r-pill);
   font-size: var(--fs-micro);
   font-weight: 500;
   line-height: 1.5;
   white-space: nowrap;
 }
 
-.status-word.is-done {
+.status-pill.is-done {
   color: var(--status-done);
+  background: var(--status-done-tint);
+  border-color: var(--status-done-accent);
 }
 
-.status-word.is-progress {
+.status-pill.is-progress {
   color: var(--status-progress);
+  background: var(--status-progress-tint);
+  border-color: var(--status-progress-accent);
 }
 
-.status-word.is-planned {
+.status-pill.is-planned {
   color: var(--status-planned);
+  background: var(--status-planned-tint);
+  border-color: var(--status-planned-accent);
 }
 
 /* A small note under a figure or a paragraph: a condition, a definition, where a number
-   comes from. It is always shown, never behind a button. */
+   comes from. */
 .note {
   font-size: var(--fs-small);
   line-height: 1.55;
@@ -641,15 +676,6 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min, 16rem)), 1fr));
   gap: var(--s-5) var(--gutter);
   list-style: none;
-}
-
-/* A block inside a section, led by its own small heading. */
-.part {
-  margin-top: var(--block-gap);
-}
-
-.part > h3 {
-  margin-bottom: var(--s-3);
 }
 
 /* Hairline-divided rows instead of cards */
@@ -829,7 +855,8 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   stroke: var(--chart-bg, var(--bg));
 }
 
-.plate {
+.plate,
+.bubble {
   --chart-bg: var(--paper);
 }
 
@@ -918,21 +945,97 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
   }
 }
 
-/* Blocks marked data-reveal fade in once, the first time they scroll into view. The `js`
-   class is set in the page head, so nothing is hidden without JavaScript. The page script
-   removes the attribute when the fade is over. */
+/* Blocks marked data-reveal come into place once, the first time they scroll into view.
+   The plain attribute rises and fades in. `data-reveal="wipe"` is uncovered from left to
+   right, `data-reveal="line"` is a rule that draws itself from the left, and
+   `data-reveal="fade"` only fades. The `js` class is set in the page head, so nothing is
+   hidden without JavaScript. The page script removes the attribute when the move is over,
+   which hands hover effects back. */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
-    transition: opacity 500ms var(--ease-out) var(--reveal-delay, 0ms);
+    transition:
+      opacity 700ms var(--ease-out) var(--reveal-delay, 0ms),
+      transform 700ms var(--ease-out) var(--reveal-delay, 0ms),
+      clip-path 900ms var(--ease-out) var(--reveal-delay, 0ms);
   }
 
   .js [data-reveal]:not(.is-in) {
     opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .js [data-reveal='fade']:not(.is-in) {
+    transform: none;
+  }
+
+  .js [data-reveal='wipe'] {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .js [data-reveal='wipe']:not(.is-in) {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .js [data-reveal='line'] {
+    transform-origin: left center;
+  }
+
+  .js [data-reveal='line']:not(.is-in) {
+    opacity: 1;
+    transform: scaleX(0);
   }
 }
 
-/* In print the page goes back to dark type on white, and blocks that have not been scrolled
-   to yet show anyway. */
+/* A heading that comes in word by word. The page script wraps the words of a heading below
+   the first screen (`is-words`) and lets them in when it scrolls into view. The opening
+   headline has its words wrapped in the markup (`hw-load`) and plays once on load, without
+   scripts. A word is its own box from the start, so nothing shifts when it arrives. */
+.hw {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .is-words .hw {
+    transition:
+      opacity 560ms var(--ease-out) calc(var(--i, 0) * 50ms),
+      transform 560ms var(--ease-out) calc(var(--i, 0) * 50ms);
+  }
+
+  .js .is-words:not(.is-in) .hw {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+
+  .hw-load .hw {
+    animation: hw-in 620ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 55ms + 80ms);
+  }
+
+  @keyframes hw-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em);
+    }
+  }
+}
+
+/* A statement whose words light up one after the other as it crosses the screen. The page
+   script splits it into words; without the script, and with reduced motion, it is simply lit. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-lit].is-split .lit-w {
+    color: var(--dim);
+    transition: color 320ms var(--ease);
+  }
+
+  .js [data-lit].is-split .lit-w.is-lit {
+    color: var(--ink);
+  }
+}
+
+/* In print the page goes back to dark type on white, blocks that have not been scrolled to
+   yet show anyway, and so does every tab panel. */
 @media print {
   /* Every chart is drawn in full, also one that was never scrolled to. */
   .chart .draw-bar {
@@ -994,7 +1097,19 @@ nav :is(p, li) a:not(.btn, .arrow-link) {
 
   [data-reveal] {
     opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
     transition: none !important;
+  }
+
+  .hw {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  [role='tabpanel'][hidden] {
+    display: block !important;
   }
 }
 

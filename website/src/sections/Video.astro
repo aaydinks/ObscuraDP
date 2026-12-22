@@ -32,25 +32,28 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     </dl>
   </div>
 
-  <figure class="frame video-fig">
-    <div class="video-frame" data-video data-embed={embed} data-title={title}>
-      <a class="video-facade" href={url} rel="noopener" aria-label={`Play video: ${title}`}>
-        <span class="facade-top" aria-hidden="true">
-          <span class="facade-mark"><Logo variant="mark" height={28} /></span>
-          <span>Obscura DP</span>
-        </span>
-        <span class="facade-note" aria-hidden="true">Press to play</span>
-        <span class="facade-title">{title}</span>
-        <span class="play" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
-        </span>
-      </a>
-    </div>
-  </figure>
+  <!-- The frame grows to full size as it comes up the screen (see the styles). -->
+  <div class="video-stage" data-scrub>
+    <figure class="frame video-fig">
+      <div class="video-frame" data-video data-embed={embed} data-title={title}>
+        <a class="video-facade" href={url} rel="noopener" aria-label={`Play video: ${title}`}>
+          <span class="facade-top" aria-hidden="true">
+            <span class="facade-mark"><Logo variant="mark" height={28} /></span>
+            <span>Obscura DP</span>
+          </span>
+          <span class="facade-note" aria-hidden="true">Press to play</span>
+          <span class="facade-title">{title}</span>
+          <span class="play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
+          </span>
+        </a>
+      </div>
+    </figure>
+  </div>
 </Section>
 
 <style>
-  /* Heading on the left, the short spec on the right, the player under both. */
+  /* Heading on the left, the short spec on the right, the framed player under both. */
   .video-head {
     display: grid;
     gap: var(--s-4);
@@ -78,6 +81,9 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     margin: 0 auto;
     max-width: max(20rem, calc((100svh - var(--header-h) - 5rem) * 16 / 9));
   }
+  .video-bar-end {
+    white-space: nowrap;
+  }
   .video-frame {
     position: relative;
     aspect-ratio: 16 / 9;
@@ -92,8 +98,8 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     height: 100%;
     border: 0;
   }
-  /* The poster: a quiet field with the title along the bottom and one play button in the
-     middle. */
+  /* The poster: a quiet field with crop marks in two corners, the title set large along
+     the bottom and one square play button in the middle. */
   .video-facade {
     position: absolute;
     inset: 0;
@@ -105,6 +111,26 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     color: var(--ink);
     text-decoration: none;
     background: var(--paper);
+  }
+  .video-facade::before,
+  .video-facade::after {
+    content: '';
+    position: absolute;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0 solid var(--line-strong);
+  }
+  .video-facade::before {
+    top: var(--s-2);
+    left: var(--s-2);
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .video-facade::after {
+    right: var(--s-2);
+    bottom: var(--s-2);
+    border-right-width: 1px;
+    border-bottom-width: 1px;
   }
   .video-facade:hover {
     color: var(--ink);
@@ -148,7 +174,6 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     width: 5rem;
     height: 5rem;
     margin: -2.5rem 0 0 -2.5rem;
-    border-radius: 50%;
     background: var(--brand);
     color: var(--on-brand);
     transition:
@@ -182,6 +207,20 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
       width: 3.5rem;
       height: 3.5rem;
       margin: -1.75rem 0 0 -1.75rem;
+    }
+    .video-bar-end {
+      display: none;
+    }
+  }
+
+  /* As the player comes up the screen it grows from 88% to full size. It is full size by the
+     time it sits in the middle of the screen. Only with scripts, without reduced motion, and
+     on screen: in print and without the page script it is simply full size. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .video-stage .video-fig {
+      transform: scale(calc(0.88 + 0.12 * min(1, var(--p, 1) * 2)));
+      transform-origin: 50% 0;
+      will-change: transform;
     }
   }
 </style>
