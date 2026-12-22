@@ -27,7 +27,6 @@
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/public-sans": "^5.3.1",
-    "@fontsource-variable/source-serif-4": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@types/d3-geo": "^3.1.1",
     "@types/d3-scale": "^4.0.9",

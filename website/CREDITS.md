@@ -56,7 +56,7 @@ figure in them is a plot of the project's own stored results. Full details are i
 
 ## Fonts
 
-Newsreader (Production Type), Public Sans (U.S. General Services Administration), IBM Plex Mono (IBM) and Source Serif 4 (Adobe), all under the SIL Open Font License 1.1, self-hosted via Fontsource.
+Newsreader (Production Type), Public Sans (U.S. General Services Administration) and IBM Plex Mono (IBM), all under the SIL Open Font License 1.1, self-hosted via Fontsource.
 
 <!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

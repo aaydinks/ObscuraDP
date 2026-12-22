@@ -1,79 +1,75 @@
 <!doctype html>
 <!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The social preview image, 1200 by 630. It uses the site's own fonts and colors
+     (src/styles/tokens.css): the off-white page, the off-black ink, the blue of the name. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Obscura DP</title>
     <style>
       @font-face {
-        font-family: 'Source Serif 4 Variable';
-        font-weight: 200 900;
-        src: url('../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2-variations');
+        font-family: 'Newsreader Variable';
+        font-weight: 200 800;
+        src: url('../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2') format('woff2-variations');
       }
       @font-face {
-        font-family: 'IBM Plex Mono';
-        font-weight: 400;
-        src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+        font-family: 'Public Sans Variable';
+        font-weight: 100 900;
+        src: url('../../node_modules/@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2') format('woff2-variations');
       }
       html,
       body {
         margin: 0;
         width: 1200px;
         height: 630px;
-        background: #ffffff;
+        background: #f9f8f6;
         overflow: hidden;
       }
       .card {
         box-sizing: border-box;
         width: 1200px;
         height: 630px;
-        padding: 72px 80px;
+        padding: 68px 80px 64px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        font-family: 'Source Serif 4 Variable', Georgia, serif;
-        color: #101828;
+        font-family: 'Public Sans Variable', Helvetica, Arial, sans-serif;
+        color: #141413;
       }
       .brand {
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 16px;
         font-weight: 600;
         font-size: 34px;
         letter-spacing: -0.01em;
       }
-      .brand svg {
-        height: 44px;
-        width: auto;
-      }
+      .brand svg,
       .brand img {
-        height: 84px;
+        height: 52px;
         width: auto;
-        margin-left: -8px;
       }
       .brand b {
-        color: #1a5cf4;
+        margin-left: 0.3em;
+        color: #1554e8;
         font-weight: 600;
       }
       h1 {
         margin: 0;
-        font-weight: 600;
-        font-size: 64px;
-        line-height: 1.08;
-        letter-spacing: -0.015em;
-        max-width: 17ch;
-      }
-      .rule {
-        height: 3px;
-        width: 160px;
-        background: #1a5cf4;
-        margin: 0 0 28px;
+        font-family: 'Newsreader Variable', Georgia, serif;
+        font-weight: 500;
+        font-size: 76px;
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        max-width: 21ch;
+        text-wrap: balance;
       }
       .foot {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 20px;
-        color: #667085;
+        padding-top: 22px;
+        border-top: 1px solid #e2dfd8;
+        font-size: 22px;
+        color: #5e5d59;
         display: flex;
         justify-content: space-between;
       }
@@ -81,20 +77,19 @@
   </head>
   <body>
     <div class="card">
-      <div class="brand" id="brand">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="16" cy="16" r="13" fill="none" stroke="#1a5cf4" stroke-width="2.5" />
-          <path d="M16 7.5a8.5 8.5 0 0 1 0 17z" fill="#1a5cf4" />
-        </svg>
+      <div class="brand">
+        <span id="mark">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="13" fill="none" stroke="#1554e8" stroke-width="2.5" />
+            <path d="M16 7.5a8.5 8.5 0 0 1 0 17z" fill="#1554e8" />
+          </svg>
+        </span>
         <span>Obscura<b>DP</b></span>
       </div>
-      <div>
-        <div class="rule"></div>
-        <h1>Mathematically guaranteed privacy, free for every AI pipeline.</h1>
-      </div>
+      <h1>Mathematically guaranteed privacy, free for every AI pipeline</h1>
       <div class="foot">
-        <span>obscuradp.org</span>
         <span>Open-source privacy framework for AI</span>
+        <span>obscuradp.org</span>
       </div>
     </div>
   </body>
