@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Results that have been measured and recorded in the repository. Every
 // number here must appear, with the same conditions, in the source document
-// it links to. Targets that are not yet met live in Impact.astro.
+// it links to. Targets that are not yet met are on the impact page.
 import Section from '../components/Section.astro';
 import Rail from '../components/Rail.astro';
 import Bubble from '../components/Bubble.astro';
+import Exp2AccuracyDots from '../components/charts/Exp2AccuracyDots.astro';
 import GitHubMark from '../components/GitHubMark.astro';
 import { SITE } from '../lib/site';
 import benchmark from '../data/benchmark.json';
@@ -71,16 +72,10 @@ const results: {
 
 <Section id="results" labelledBy="results-title" class="results" label="Measured results" wrap={false}>
   <Rail label="Measured results" itemWidth="34rem" class="results-rail" pin>
-    <div slot="head" class="results-head">
-      <h2 id="results-title">What we have measured so far.</h2>
-      <p class="results-note"><span class="status-pill is-done">Measured</span> Each number links to the document that records it.</p>
-    </div>
+    <h2 slot="head" id="results-title">What we have measured</h2>
     {
       results.map((r, i) => (
         <li class:list={['plate', 'result', i === 0 && 'is-accent']}>
-          <p class="plate-bar is-end">
-            <span>{r.source.replace('docs/', '')}</span>
-          </p>
           <p class="mega result-value">
             <span aria-hidden="true">
               <span data-countup>{r.value}</span>
@@ -105,66 +100,58 @@ const results: {
       ))
     }
     <li class="plate result-next">
-      <p class="plate-bar">
-        <span>Next</span>
-        <span>Targets</span>
-      </p>
-      <p class="result-next-line">Targets not yet reached are listed with the ones that are.</p>
+      <p class="result-next-line">Targets not yet reached</p>
       <div class="plate-end">
-        <a href="#impact" class="arrow-link">See the targets</a>
+        <a href="/impact" class="arrow-link">See the targets</a>
       </div>
     </li>
   </Rail>
+
+  <div class="wrap cost">
+    <div class="cost-copy">
+      <h3>On loan data, privacy took two to five points off accuracy</h3>
+      <p>From our replication of a published study. A smaller ε means stricter privacy.</p>
+      <p><a href="/research" class="arrow-link">All results</a></p>
+    </div>
+    <Exp2AccuracyDots />
+  </div>
 </Section>
 
 <style>
-  /* The heading that stays with the row while it travels. */
-  .results-head {
+  /* Under the row: one chart, and beside it what it shows. */
+  .cost {
     display: grid;
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--block-gap);
+  }
+  .cost-copy {
+    display: grid;
+    align-content: center;
     gap: var(--s-2);
-    align-items: end;
   }
-  .results-note {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.625rem;
-    max-width: 34ch;
-    font-size: var(--fs-small);
-    color: var(--muted);
+  .cost-copy h3 {
+    max-width: 18ch;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
   }
-  @media (min-width: 1100px) {
-    .results-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .results-note {
-      padding-bottom: 0.5rem;
+  .cost-copy p {
+    margin: 0;
+    max-width: 36ch;
+  }
+  @media (min-width: 900px) {
+    .cost {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
     }
   }
   /* One plate per number: the number set as large as the plate allows, what it means, the
      conditions in short, and the full conditions and the source at the bottom. */
-  .plate-bar {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--s-2);
-    max-width: none;
-    padding-bottom: 0.625rem;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  /* A bar that carries only the source document's name, at its right end. */
-  .plate-bar.is-end {
-    justify-content: flex-end;
-  }
   .result-value {
     font-size: clamp(3.5rem, 7.5vw, 6.5rem);
     white-space: nowrap;
   }
   .result-unit {
     margin-left: 0.2em;
-    font-size: 0.26em;
+    /* Never under the size the serif is used at. */
+    font-size: max(var(--fs-h3), 0.26em);
     letter-spacing: 0;
   }
   .result-meaning {

@@ -1,0 +1,112 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+// How far the project is, in two sentences, and the next three steps. The steps are lines of the
+// roadmap (Roadmap.astro) in short, with the status they carry there.
+import Section from '../../components/Section.astro';
+import Bubble from '../../components/Bubble.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../lib/site';
+
+const next = [
+  { when: '2026–27', text: 'Open-source release', status: 'In progress', key: 'progress' },
+  { when: '2026–27', text: 'First partner clinics or schools', status: 'Planned', key: 'planned' },
+  {
+    when: '2028+',
+    text: 'Guides and low-bandwidth setup for countries without a privacy law',
+    status: 'Planned',
+    key: 'planned',
+  },
+] as const;
+---
+
+<Section id="roadmap" labelledBy="roadmap-title" label="Where it stands">
+  <div class="standing">
+    <div class="standing-copy">
+      <h2 id="roadmap-title">The project is at the research stage</h2>
+      <p>You can run the code from GitHub. It has no packaged release yet and no outside audit.</p>
+      <Bubble id="standing-audit" label="Our own audit" title="Our own audit of the first research code">
+        <p>
+          The three folders of research code are for reference only. An{' '}
+          <a href={`${SITE.github}/blob/main/docs/AUDIT.md`} rel="noopener">internal audit</a> found that their privacy numbers
+          do not mean what a reader would assume.
+        </p>
+      </Bubble>
+      <p class="standing-links">
+        <a href="/roadmap" class="arrow-link">Full roadmap</a>
+        <a href="/code" class="arrow-link">Code and documents</a>
+      </p>
+    </div>
+
+    <ol class="steps" aria-label="Next steps">
+      {
+        next.map((n, i) => (
+          <li data-reveal style={`--reveal-delay: ${i * 100}ms`}>
+            <h3>{n.text}</h3>
+            <p class="step-meta">
+              <span>{n.when}</span>
+              <span class={`status-pill is-${n.key}`}>
+                <Icon name={`status-${n.key}`} size={14} />
+                {n.status}
+              </span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Section>
+
+<style>
+  .standing {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .standing-copy {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--s-3);
+  }
+  .standing-copy h2 {
+    max-width: 14ch;
+  }
+  .standing-copy > p {
+    margin: 0;
+    max-width: 38ch;
+  }
+  .standing-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
+  /* Ruled rows: what comes next, then when and how far along it is. */
+  .steps {
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+  .steps li {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .steps h3 {
+    max-width: 30ch;
+  }
+  .step-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  @media (min-width: 960px) {
+    .standing {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-8);
+    }
+  }
+</style>
