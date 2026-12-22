@@ -16,6 +16,7 @@
 //
 // The headline number and its source sit beside the map, on wide screens to its left. Every
 // count shown is worked out from the data file.
+import Bubble from '../Bubble.astro';
 import { geoCentroid, geoEqualEarth, geoPath } from 'd3-geo';
 import type { GeoPermissibleObjects } from 'd3-geo';
 import { feature } from 'topojson-client';
@@ -201,7 +202,7 @@ const PATTERNS: [string, number][] = [
 <div class="wm" data-wm data-on={NO_LAW.join(' ')}>
   <div class="wm-copy">
     <p class="mega wm-value">
-      <span aria-hidden="true">{share}%</span>
+      <span aria-hidden="true" data-countup>{share}%</span>
       <span class="visually-hidden">{share} percent</span>
     </p>
     <p class="wm-lead">of countries have no data-privacy law in force.</p>
@@ -210,10 +211,11 @@ const PATTERNS: [string, number][] = [
       no data.
     </p>
     <p class="wm-explain">There, no general data-protection law covers how personal data is used to train AI.</p>
-    <p class="note wm-source">
-      Source: <a href={source.page} rel="noopener">{source.name}</a>, {source.topic}, updated {source.updated} (<a href={source.file} rel="noopener">data file, CSV</a>).
-      Map boundaries are approximate, for illustration only, and imply no position on the status of any territory.
-    </p>
+    <Bubble id="problem-source-law" label="Source" title={`Source, the ${share}%`}>
+      <p>{source.name}, {source.topic}. Updated {source.updated}.</p>
+      <p><a href={source.page} rel="noopener">The tracker's page</a>, and <a href={source.file} rel="noopener">its data file (CSV)</a>.</p>
+      <p>Map boundaries are approximate, for illustration only, and imply no position on the status of any territory.</p>
+    </Bubble>
   </div>
 
   <div class="wm-map" data-wm-box>
@@ -388,7 +390,7 @@ const PATTERNS: [string, number][] = [
     color: var(--text);
   }
 
-  /* The map. On phones a parent may let it run past its column (--wm-bleed). */
+  /* The map. On phones it runs to the frame's edges (the frame sets --wm-bleed). */
   .wm-map {
     position: relative;
     container-type: inline-size;

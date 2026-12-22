@@ -4,15 +4,17 @@
    The look: one warm off-white page with off-black type and blue as its only accent. Headings
    are set in a serif, everything else in a sans, and code in a monospace. */
 
-/* The page palette. */
-:root {
+/* The page palette. The second selector hands a bubble opened from a colored plate the
+   page's own colors back. */
+:root,
+.is-accent .bubble {
   color-scheme: light;
 
   /* A warm off-white, never pure white. */
   --bg: #f9f8f6;
   /* One step darker, for quiet fills. */
   --surface: #f3f1ec;
-  /* Panels and cards. */
+  /* Panels, cards and bubbles. */
   --paper: #f3f1ec;
   --paper-raised: #eae7e0;
   /* Headings and anything that has to stand out. An off-black, never pure black. */
@@ -21,7 +23,7 @@
   --text: #3d3d3a;
   /* Labels, captions and meta lines. */
   --muted: #5e5d59;
-  /* The faintest text that still passes AA. */
+  /* Words that have not been lit yet in a scroll-lit statement. Still passes AA. */
   --dim: #65645f;
   /* Thin rules between things. */
   --line: #e2dfd8;
@@ -116,6 +118,7 @@
   --r-panel: 0px;
   --r-control: 0px;
   --r-pill: 999px;
+  --r-bubble: 10px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --t-hover: 160ms;

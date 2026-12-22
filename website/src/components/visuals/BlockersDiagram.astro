@@ -40,7 +40,7 @@ const cEndW = 168;
 const cEndH = 40;
 ---
 
-<figure class="blockers" aria-labelledby="blockers-caption">
+<figure class="frame blockers" aria-labelledby="blockers-caption">
   <div class="blockers-plot chart-swap swap-520">
     <svg class="chart-wide" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={svgLabel}>
       <defs>
@@ -88,7 +88,7 @@ const cEndH = 40;
       <text x={CW / 2} y={cEndY + cEndH / 2} dy="0.35em" text-anchor="middle" class="end-label">Obscura DP</text>
     </svg>
   </div>
-  <figcaption id="blockers-caption" class="note">Three blockers, one outcome, and the gap Obscura DP is built to fill.</figcaption>
+  <figcaption id="blockers-caption" class="frame-bar is-foot">Three blockers, one outcome, and the gap Obscura DP is built to fill.</figcaption>
 </figure>
 
 <style>
@@ -96,7 +96,7 @@ const cEndH = 40;
     margin: 0;
   }
   .blockers-plot {
-    padding-block: var(--s-1) var(--s-3);
+    padding: var(--s-4) var(--s-3);
   }
   .blockers svg {
     width: 100%;
@@ -152,5 +152,17 @@ const cEndH = 40;
   }
   .chart-compact .box-label {
     font-size: 1em;
+  }
+  .blockers figcaption {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    justify-content: flex-start;
+  }
+  @media (max-width: 559px) {
+    .blockers-plot {
+      padding: var(--s-3) var(--s-2);
+    }
   }
 </style>

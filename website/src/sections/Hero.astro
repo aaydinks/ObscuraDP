@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import HeroDemo from '../components/visuals/HeroDemo.astro';
 import Icon from '../components/Icon.astro';
+import Marquee from '../components/Marquee.astro';
 import { SITE } from '../lib/site';
 
 // The four selling points. Each must stay true of the repository: the status line above
@@ -14,13 +15,41 @@ const points: { title: string; text: string }[] = [
   { title: 'Learns across organizations', text: 'One shared model. Each site keeps its own data.' },
   { title: 'Checked, not promised', text: 'Published attack tests and a verify command you can run.' },
 ];
+
+// The headline comes in word by word on load (`hw-load` in base.css), so its words are
+// wrapped here, at build time: no script is needed and nothing flashes.
+const headline = 'Mathematically guaranteed privacy, free for every AI pipeline.';
+
+// The moving band under the headline. Every phrase restates something the page says in full below.
+const band = [
+  'Differential privacy',
+  'Federated learning',
+  'Secure sum',
+  'Free under Apache 2.0',
+  'A privacy report you can recheck',
+  'Published attack tests',
+  'Three studies replicated',
+  'Uploads 52–53% smaller per round',
+  'Research stage, not yet audited',
+  'Since 2025',
+];
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
-  <div class="wrap">
+  <div class="wrap hero-frame">
     <div class="hero-grid">
       <div class="hero-copy">
-        <h1 id="hero-title">Mathematically guaranteed privacy, free for every AI pipeline.</h1>
+        <h1 id="hero-title" class="hw-load">
+          {
+            headline.split(' ').map((word, i) => (
+              <>
+                <span class="hw" style={`--i: ${i}`}>
+                  {word}
+                </span>{' '}
+              </>
+            ))
+          }
+        </h1>
         <p class="lede">
           Train AI on sensitive data without exposing the people in it. Three proven protections, one privacy setting.
         </p>
@@ -41,6 +70,9 @@ const points: { title: string; text: string }[] = [
         <HeroDemo />
       </figure>
     </div>
+    <div class="hero-band">
+      <Marquee items={band} label="Obscura DP in short" />
+    </div>
     <ul class="points cols" aria-label="Why Obscura DP">
       {
         points.map((p) => (
@@ -55,7 +87,10 @@ const points: { title: string; text: string }[] = [
 </section>
 
 <style>
-  /* The opening screen: the headline and the demo side by side, four short facts under them. */
+  /* The opening screen: the headline and the demo side by side, the accent-colored band and
+     four short facts under them. On wide screens it stays put while the next section slides
+     over it (`is-curtain`, set by the script below), sinking back and darkening as it is
+     covered. */
   .hero {
     padding-block: var(--s-5) var(--section-y);
     background: var(--bg);
@@ -130,12 +165,13 @@ const points: { title: string; text: string }[] = [
     border: 0;
     background: none;
   }
-  /* Four facts in a row, under one rule. */
+  .hero-band {
+    margin-top: var(--s-6);
+  }
+  /* Four facts in a row under the band. */
   .points {
     --col-min: 14rem;
-    margin-top: var(--block-gap);
-    padding-top: var(--s-4);
-    border-top: 1px solid var(--line);
+    margin-top: var(--s-4);
   }
   .point {
     display: grid;
@@ -159,4 +195,103 @@ const points: { title: string; text: string }[] = [
       max-width: 430px;
     }
   }
+
+  @media screen {
+    .hero.is-curtain {
+      position: sticky;
+      top: var(--hero-top, var(--header-h));
+      z-index: 0;
+    }
+    .hero.is-curtain.is-covered {
+      position: relative;
+      top: auto;
+    }
+    .hero.is-curtain .hero-frame {
+      transform: scale(calc(1 - var(--p, 0) * 0.05));
+      transform-origin: 50% 30%;
+    }
+    .hero.is-curtain::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      opacity: calc(var(--p, 0) * 0.45);
+      pointer-events: none;
+    }
+    /* Everything after the opening screen rides over it. */
+    .hero.is-curtain ~ :global(*) {
+      position: relative;
+      z-index: 1;
+    }
+  }
 </style>
+
+<script>
+  // The opening screen stays in place while the next section slides over it. A screen taller
+  // than the window first scrolls until its last line shows, then holds. Off for narrow or
+  // very short windows and when the visitor has asked for reduced motion.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (hero) {
+    let on = false;
+    let queued = false;
+    let over = 0;
+    let room = 1;
+    const draw = () => {
+      queued = false;
+      if (!on) return;
+      const p = Math.max(0, Math.min(1, (window.scrollY - over) / room));
+      hero.style.setProperty('--p', p.toFixed(3));
+      // Once fully covered it goes back to its own place at the top of the page, so that
+      // find-in-page and anything else that scrolls to it can reach it.
+      hero.classList.toggle('is-covered', window.scrollY >= over + room);
+    };
+    const request = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(draw);
+    };
+    const fit = () => {
+      const header = document.getElementById('site-header')?.offsetHeight ?? 0;
+      room = Math.max(1, window.innerHeight - header);
+      over = Math.max(0, hero.offsetHeight - room);
+      on = !reduced.matches && window.innerWidth >= 900 && window.innerHeight >= 560;
+      hero.classList.toggle('is-curtain', on);
+      if (on) {
+        hero.style.setProperty('--hero-top', `${header - over}px`);
+      } else {
+        hero.classList.remove('is-covered');
+        hero.style.removeProperty('--hero-top');
+        hero.style.removeProperty('--p');
+      }
+      request();
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', fit, { passive: true });
+    reduced.addEventListener('change', fit);
+    document.fonts?.ready.then(fit);
+    // Focus that lands on something the next section covers (Tab or Shift+Tab into this
+    // screen) brings it back. The browser scrolls to a newly focused element after this runs,
+    // and takes its time over it where scrolling is smooth, so the look is taken a frame
+    // later and again once that scroll has come to rest.
+    const uncover = () => {
+      const el = document.activeElement;
+      if (!on || window.scrollY <= over || !el || !hero.contains(el)) return;
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!hit || !hero.contains(hit)) window.scrollTo({ top: over, behavior: 'instant' });
+    };
+    let looking = 0;
+    hero.addEventListener('focusin', () => {
+      requestAnimationFrame(uncover);
+      window.clearTimeout(looking);
+      window.removeEventListener('scrollend', uncover);
+      window.addEventListener('scrollend', uncover, { once: true });
+      looking = window.setTimeout(() => {
+        window.removeEventListener('scrollend', uncover);
+        uncover();
+      }, 900);
+    });
+    fit();
+  }
+</script>

@@ -21,9 +21,12 @@ const creators = [
 ].filter((c): c is typeof c & { src: ImageMetadata } => Boolean(c.src));
 ---
 
-<aside class="goals-week" aria-labelledby="goals-week-title">
+<aside class="goals-week frame" aria-labelledby="goals-week-title">
+  <p class="frame-bar">
+    <span>Took part in</span>
+    <span>Each September</span>
+  </p>
   <div class="gw-body">
-    <p class="gw-by">Took part in</p>
     <p class="gw-name" id="goals-week-title">
       <a href={week.href} rel="noopener">
         {
@@ -58,16 +61,13 @@ const creators = [
       }
     </ul>
   </div>
-  <p class="note gw-note">Logos belong to their owners and name the week's creators. They do not endorse this project.</p>
+  <p class="frame-bar is-foot gw-note">Logos belong to their owners and name the week's creators. They do not endorse this project.</p>
 </aside>
 
 <style>
-  /* A quiet aside: the week's name, one line, the logos of its creators and a note. */
+  /* A ruled frame with a label bar, like the figures. */
   .goals-week {
     display: grid;
-    gap: var(--s-2);
-    padding-left: var(--s-3);
-    border-left: 1px solid var(--line);
   }
   .goals-week p {
     max-width: none;
@@ -75,6 +75,7 @@ const creators = [
   .gw-body {
     display: grid;
     gap: var(--s-1);
+    padding: var(--s-3) var(--s-2);
   }
   .gw-body p + p {
     margin-top: 0;
@@ -98,12 +99,10 @@ const creators = [
     color: var(--text);
   }
   .gw-by {
-    font-size: var(--fs-micro);
-    font-weight: 500;
-    color: var(--muted);
-  }
-  .gw-text + .gw-by {
     margin-top: var(--s-2);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    color: var(--muted);
   }
   .gw-logos {
     list-style: none;
@@ -135,5 +134,13 @@ const creators = [
       border: 0;
       background: none;
     }
+  }
+  .gw-note {
+    min-height: 0;
+    padding-block: 0.625rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: var(--fs-small);
+    line-height: 1.5;
   }
 </style>
