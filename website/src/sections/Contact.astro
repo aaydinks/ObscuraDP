@@ -1,8 +1,8 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// The closing block of the page: three ways to take part, the contact form in a ruled frame,
-// and the closing line.
+// The closing block of the page: three ways to take part, the contact form and the closing
+// line.
 import Section from '../components/Section.astro';
 import ContactForm from '../components/ContactForm.astro';
 
@@ -16,7 +16,7 @@ const ways = [
 ];
 ---
 
-<Section id="contact" label="Get involved" meta="Contact" labelledBy="contact-title">
+<Section id="contact" label="Get involved" labelledBy="contact-title">
   <div class="split">
     <div class="ways-col">
       <h2 id="contact-title">Join the cause.</h2>
@@ -32,11 +32,8 @@ const ways = [
       </ol>
     </div>
 
-    <div class="frame form-frame">
-      <p class="frame-bar">
-        <span>Write to us</span>
-        <span class="keep-case">POST /api/contact</span>
-      </p>
+    <div class="form-col">
+      <h3>Write to us</h3>
       <ContactForm />
     </div>
   </div>
@@ -49,7 +46,7 @@ const ways = [
       </p>
       <footer>Suja Viswesan, VP Security &amp; Runtime Products, IBM</footer>
     </blockquote>
-    <p class="closing" data-lit>Privacy shouldn't be a privilege reserved for those who can afford it.</p>
+    <p class="closing">Privacy shouldn't be a privilege reserved for those who can afford it.</p>
   </div>
 </Section>
 
@@ -83,16 +80,14 @@ const ways = [
     line-height: 1.55;
     color: var(--muted);
   }
-  /* The form sits in a ruled frame, with a bar that names it. */
-  .form-frame {
+  .form-col {
+    display: grid;
+    gap: var(--s-2);
     min-width: 0;
-  }
-  .form-frame > .frame-bar {
-    max-width: none;
   }
 
   /* The close: the quote in a narrow column, then the last line of the page across the full
-     width, set large and lit word by word as it crosses the screen. */
+     width, set large. */
   .close {
     margin-top: var(--block-gap);
     padding-top: var(--s-4);
@@ -122,7 +117,7 @@ const ways = [
     max-width: 26ch;
     font-size: clamp(1.875rem, 4.6vw, 4rem);
     font-weight: 500;
-    line-height: 0.98;
+    line-height: 1.05;
     letter-spacing: -0.02em;
     color: var(--ink);
     text-wrap: balance;

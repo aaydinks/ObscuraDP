@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Behaviour checks against a running preview: nav links and hash updates, the
-// mobile menu, keyboard focus rings, the slider's arrow keys, chart keyboard
-// tooltips, the tabs and steppers, the sideways rows, the roadmap filter, the
-// moving band, scroll reveals with and without motion, the rows and the walkthrough
-// that hold still while the page scrolls, the detail bubbles, and the contact form's
-// validation, success and error states (with the network call mocked).
+// Behaviour checks against a running preview: nav links and hash updates, the mobile menu,
+// keyboard focus rings, the slider's arrow keys, chart keyboard tooltips, the privacy map,
+// the plain layout (no tabs, card rows, pop-up boxes, label lines or moving band, and
+// nothing that holds the page while it scrolls), the fade-in with and without motion, and
+// the contact form's validation, success and error states (with the network call mocked).
 // Usage: node scripts/e2e.mjs [baseUrl]
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -56,51 +55,16 @@ const browser = await chromium.launch();
   await page.waitForTimeout(900);
   check((await page.getAttribute('.primary-nav a[data-nav="roadmap"]', 'aria-current')) === 'true', 'current section marked in nav');
 
-  // Framework stepper: Next and Back walk through the five steps. While the walkthrough
-  // holds the page, the step shown follows the scroll position and each press moves the
-  // page, so start from step 1 and let the page come to rest after every press.
-  await page.click('.primary-nav a[data-nav="framework"]');
-  await settle(page);
-  await page.click('#framework-tabs-tab-0');
-  await settle(page);
-  await page.click('#framework-tabs [data-tabs-next]');
-  await settle(page);
-  check(await page.isVisible('#framework-tabs-panel-1'), 'framework Next shows step 2');
-  check((await page.textContent('#framework-tabs [data-tabs-count]')) === '2', 'framework step counter reads 2');
-  await page.click('#framework-tabs [data-tabs-prev]');
-  await settle(page);
-  check(await page.isVisible('#framework-tabs-panel-0'), 'framework Back returns to step 1');
-  // Next hides itself on the last step, so focus moves to Back instead of being lost.
-  await page.focus('#framework-tabs [data-tabs-next]');
-  const stepCount = await page.locator('#framework-tabs [role="tab"]').count();
-  for (let i = 1; i < stepCount; i++) {
-    await page.keyboard.press('Enter');
-    await settle(page);
-  }
-  const handedTo = await page.evaluate(() => document.activeElement?.matches('#framework-tabs [data-tabs-prev]'));
-  check(handedTo === true, 'framework Next hands focus to Back on the last step');
-  // Next pressed from the row of step buttons leaves the newly shown step on screen, below
-  // the header, whether the walkthrough is holding the page or laid out as plain tabs.
-  await page.click('#framework-tabs-tab-1');
-  await settle(page);
-  await page.click('#framework-tabs [data-tabs-next]');
-  await settle(page);
-  const stepAt = await page.evaluate(() => {
-    const panel = document.querySelector('#framework-tabs-panel-2').getBoundingClientRect();
-    return {
-      shown: !document.querySelector('#framework-tabs-panel-2').hidden,
-      top: panel.top,
-      header: document.getElementById('site-header').getBoundingClientRect().bottom,
-      screen: window.innerHeight,
-    };
+  // Framework: the five steps are all on the page at once, one under the other.
+  const steps = await page.evaluate(() => {
+    const panels = Array.from(document.querySelectorAll('#framework .fw-panel'));
+    const tops = panels.map((el) => el.getBoundingClientRect().top);
+    return { count: panels.length, shown: panels.filter((el) => el.offsetParent !== null).length, inOrder: tops.every((t, i) => i === 0 || t > tops[i - 1]) };
   });
-  check(
-    stepAt.shown && stepAt.top >= stepAt.header - 1 && stepAt.top < stepAt.screen * 0.6,
-    `framework Next leaves step 3 on screen below the header (${Math.round(stepAt.top)}px, header ${Math.round(stepAt.header)}px)`,
-  );
+  check(steps.count === 5 && steps.shown === 5 && steps.inOrder, `the framework shows its five steps one under the other (${steps.shown} of ${steps.count} shown)`);
 
-  // Slider arrow keys. The dial is the second step of the framework.
-  await page.click('#framework-tabs-tab-1');
+  // Slider arrow keys.
+  await page.locator('#eps-range').scrollIntoViewIfNeeded();
   await settle(page);
   await page.focus('#eps-range');
   const before = await page.inputValue('#eps-range');
@@ -114,25 +78,24 @@ const browser = await chromium.launch();
   check(errText?.startsWith('±'), `slider readout updates: ${errText?.trim()}`);
   await page.click('[data-redraw]');
 
-  // Hero demo toggle. The opening screen stays behind the page once scrolled past, so go
-  // back to the top first.
+  // Hero demo toggle.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.waitForTimeout(200);
   await page.click('.toggle-btn[data-mode="without"]');
   check((await page.getAttribute('.toggle-btn[data-mode="without"]', 'aria-pressed')) === 'true', 'hero demo toggle sets aria-pressed');
   check(await page.locator('[data-hero-demo].is-without').count() === 1, 'hero demo fades the You dot');
 
-  // Tabs.
-  await page.click('#research-tabs-tab-1');
-  check(await page.isVisible('#research-tabs-panel-1'), 'tab 2 panel shows on click');
-  check(await page.isHidden('#research-tabs-panel-0'), 'tab 1 panel hides');
-  await page.focus('#research-tabs-tab-1');
-  await page.keyboard.press('ArrowRight');
-  check(await page.isVisible('#research-tabs-panel-2'), 'tabs move with arrow keys');
-
-  // Why it matters: the two buttons switch the card.
-  await page.click('#stakes-tabs-tab-1');
-  check((await page.isVisible('#stakes-tabs-panel-1')) && (await page.isHidden('#stakes-tabs-panel-0')), 'stakes buttons switch to the blockers');
+  // Nothing is behind a tab, a card row, a pop-up box or a filter, and there is no label line
+  // and no moving band.
+  const hidden = await page.evaluate(() => ({
+    widgets: document.querySelectorAll('[role="tab"], [role="tablist"], [role="tabpanel"], [popover], [data-rail], [data-filter], [data-marquee-toggle], .chapter-bar, .frame-bar').length,
+    studies: Array.from(document.querySelectorAll('#research .study')).filter((el) => el.offsetParent !== null).length,
+    charts: Array.from(document.querySelectorAll('#research .study .chart-wide, #research .study .chart:not(.chart-compact)')).filter((el) => el.getBoundingClientRect().width > 0).length,
+    blockers: document.querySelector('#stakes .blockers')?.offsetParent !== null && document.querySelector('#stakes .cost')?.offsetParent !== null,
+  }));
+  check(hidden.widgets === 0, `no tabs, card rows, pop-up boxes, filters, label lines or band (${hidden.widgets} found)`);
+  check(hidden.studies === 3 && hidden.charts >= 3, `the three studies are all shown with their charts (${hidden.studies} studies, ${hidden.charts} charts)`);
+  check(hidden.blockers, 'the cost and the three blockers are both shown');
 
   // Privacy map: it starts with the three groups that have no law in force listed, and the
   // key's toggles add or remove a group from the map and the list.
@@ -183,79 +146,30 @@ const browser = await chromium.launch();
   });
   check(steady === 0, `a heading keeps its words while it comes in (${steady} changed frames)`);
 
-  // Sideways rows: the arrow button moves the goals, and a goal button jumps to its card.
-  await page.click('#goals-rail [data-rail-next]');
-  await page.waitForTimeout(700);
-  const railLeft = await page.locator('#goals-rail [data-rail-track]').evaluate((el) => el.scrollLeft);
-  check(railLeft > 50, `rail arrow scrolls the goals sideways (${Math.round(railLeft)}px)`);
-  const lastGoal = '[data-rail-go="4"][data-rail-target="goals-rail"]';
-  await page.click(lastGoal);
-  await page.waitForTimeout(900);
-  check((await page.getAttribute(lastGoal, 'aria-current')) === 'true', 'goal button jumps to its card and is marked');
-  const lastInRow = await page.evaluate(() => {
-    const row = document.querySelector('#goals-rail [data-rail-track]').getBoundingClientRect();
-    const card = Array.from(document.querySelectorAll('#goals-rail .goal')).pop().getBoundingClientRect();
-    return card.left >= row.left - 4 && card.right <= row.right + 4;
+  // The goals, the roadmap and the documents are plain lists: every item is shown, and
+  // nothing scrolls sideways inside the page.
+  const lists = await page.evaluate(() => {
+    const shown = (sel) => Array.from(document.querySelectorAll(sel)).filter((el) => el.offsetParent !== null).length;
+    const wide = Array.from(document.querySelectorAll('#community .goals, #roadmap .phases, #roadmap .streams, #results .numbers, #open-source .doc-list')).filter(
+      (el) => el.scrollWidth > el.clientWidth + 1,
+    ).length;
+    return {
+      goals: shown('#community .goal'),
+      lines: shown('#roadmap .phase-items li'),
+      streams: shown('#roadmap .ws'),
+      numbers: shown('#results .number'),
+      docs: shown('#open-source .doc'),
+      wide,
+    };
   });
-  check(lastInRow, 'the last goal card lies inside the row after the jump');
-
-  // Roadmap filter: pressing a status hides the lines of the others and says how many are left,
-  // pressing it again or pressing All shows everything.
-  const roadmapState = () =>
-    page.evaluate(() => {
-      const lines = Array.from(document.querySelectorAll('#roadmap [data-state]'));
-      const shown = (el) => getComputedStyle(el).display !== 'none';
-      return {
-        total: lines.length,
-        done: lines.filter((el) => el.dataset.state === 'done').length,
-        shownDone: lines.filter((el) => el.dataset.state === 'done' && shown(el)).length,
-        shownOther: lines.filter((el) => el.dataset.state !== 'done' && shown(el)).length,
-        shownAll: lines.filter(shown).length,
-        live: document.querySelector('#roadmap [data-roadmap-live]')?.textContent ?? '',
-        empties: Array.from(document.querySelectorAll('#roadmap [data-empty]')).filter(shown).length,
-      };
-    });
-  await page.click('#roadmap [data-filter="done"]');
-  check((await page.getAttribute('#roadmap [data-filter="done"]', 'aria-pressed')) === 'true', 'roadmap filter button is pressed');
-  let rs = await roadmapState();
-  check(rs.shownOther === 0 && rs.shownDone === rs.done, `roadmap filter hides the other lines (${rs.shownDone} shown, ${rs.shownOther} others left)`);
-  check(rs.live === `Showing ${rs.done} done items`, `roadmap filter says what it shows: "${rs.live}"`);
-  await page.click('#roadmap [data-filter="done"]');
-  rs = await roadmapState();
-  check(rs.shownAll === rs.total, `pressing the status again shows all (${rs.shownAll}/${rs.total})`);
-  await page.click('#roadmap [data-filter="planned"]');
-  rs = await roadmapState();
-  check(rs.empties > 0, `a phase with no planned lines says so (${rs.empties})`);
-  await page.click('#roadmap [data-filter="all"]');
-  rs = await roadmapState();
-  check(rs.shownAll === rs.total && rs.empties === 0 && rs.live === `Showing all ${rs.total} items`, `All shows everything again: "${rs.live}"`);
-  check((await page.getAttribute('#roadmap [data-filter="all"]', 'aria-pressed')) === 'true', 'All is pressed again');
-
-  // Open source: the last tab holds the documents row.
-  await page.click('#open-source-tabs [role="tab"]:last-child');
-  check(await page.locator('#open-source .doc').first().isVisible(), 'documents tab shows the document cards');
-
-  // The moving band stops and starts from its button, with the pointer moved away and the
-  // button no longer focused, so neither hover nor focus can be what holds it. The band is
-  // part of the opening screen, so start from the top of the page.
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.waitForTimeout(200);
-  const bandState = () => page.evaluate(() => getComputedStyle(document.querySelector('.marquee-track')).animationPlayState);
-  const leaveBand = async () => {
-    await page.mouse.move(2, 2);
-    await page.evaluate(() => document.activeElement?.blur());
-  };
-  await page.click('[data-marquee-toggle]');
-  await leaveBand();
-  check((await page.getAttribute('[data-marquee-toggle]', 'aria-pressed')) === 'true', 'moving band pauses from its button');
-  const paused = await bandState();
-  check(paused === 'paused', `moving band stays paused (${paused})`);
-  await page.click('[data-marquee-toggle]');
-  await leaveBand();
-  check((await page.getAttribute('[data-marquee-toggle]', 'aria-pressed')) === 'false', 'moving band starts again from its button');
-  const running = await bandState();
-  check(running === 'running', `moving band is running again (${running})`);
-  check((await page.getAttribute('[data-marquee-toggle]', 'aria-label')) === 'Pause the moving band', 'moving band button keeps one name');
+  check(lists.goals === 5, `all five goals are shown (${lists.goals})`);
+  check(lists.lines === 17 && lists.streams === 4, `every roadmap line and workstream is shown (${lists.lines} lines, ${lists.streams} workstreams)`);
+  check(lists.numbers === 4, `the four measured numbers are shown in one row (${lists.numbers})`);
+  check(lists.docs === 7, `the seven documents are listed (${lists.docs})`);
+  check(lists.wide === 0, `no list scrolls sideways (${lists.wide})`);
+  // Each measured number links to its conditions on the research page.
+  const condLinks = await page.evaluate(() => Array.from(document.querySelectorAll('#results .number-links a')).filter((a) => a.getAttribute('href') === '/research#headline-numbers').length);
+  check(condLinks === 4, `each number links to its conditions (${condLinks})`);
 
   // Colors: one page color. Every section has the body's own background, which is an
   // off-white and not pure white.
@@ -279,12 +193,9 @@ const browser = await chromium.launch();
     type.h1 === 'Newsreader Variable' && type.h2 === 'Newsreader Variable' && type.body === 'Public Sans Variable' && type.code === 'IBM Plex Mono' && type.forced === 0,
     `serif headings, sans text, monospaced code, no forced capitals (${type.h1}; ${type.body}; ${type.code}; ${type.forced})`,
   );
-  // The left-edge reading and the section numbers are gone.
-  const numbering = await page.evaluate(() => ({
-    hud: document.querySelectorAll('[data-hud], .hud').length,
-    bars: Array.from(document.querySelectorAll('.chapter-bar')).filter((b) => /\d{3}\s*\//.test(b.textContent)).length,
-  }));
-  check(numbering.hud === 0 && numbering.bars === 0, `no reading on the left edge and no section numbers (${numbering.hud}, ${numbering.bars})`);
+  // The left-edge reading is gone.
+  const hud = await page.evaluate(() => document.querySelectorAll('[data-hud], .hud').length);
+  check(hud === 0, `no reading on the left edge (${hud})`);
 
   // Reading progress line fills as the page scrolls.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
@@ -320,7 +231,7 @@ const browser = await chromium.launch();
     await vpage.close();
   }
 
-  // Scroll reveals: every block that starts hidden is shown once it has been scrolled to.
+  // Fade-in: every block that starts hidden is shown once it has been scrolled to.
   {
     const rpage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await rpage.goto(base + '/', { waitUntil: 'networkidle' });
@@ -333,17 +244,15 @@ const browser = await chromium.launch();
       }
       return Array.from(document.querySelectorAll('[data-reveal]:not(.is-in)')).filter(shown).length;
     });
-    check(total > 5 && left === 0, `scroll reveals: ${total} blocks, ${left} still hidden after scrolling`);
+    check(total > 5 && left === 0, `fade-in: ${total} blocks, ${left} still hidden after scrolling`);
     await rpage.close();
 
-    // With reduced motion nothing starts hidden and the band does not move.
+    // With reduced motion nothing starts hidden.
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const still = await ctx.newPage();
     await still.goto(base + '/', { waitUntil: 'networkidle' });
     const dim = await still.evaluate(() => Array.from(document.querySelectorAll('[data-reveal]')).filter((el) => getComputedStyle(el).opacity !== '1').length);
     check(dim === 0, `reduced motion: no block starts hidden (${dim})`);
-    const anim = await still.evaluate(() => getComputedStyle(document.querySelector('.marquee-track')).animationName);
-    check(anim === 'none', `reduced motion: the band does not move (${anim})`);
     await ctx.close();
   }
 
@@ -418,246 +327,63 @@ const browser = await chromium.launch();
   await page.close();
 }
 
-// ---------- Rows that hold still, bubbles, the opening screen ----------
+// ---------- Nothing holds the page ----------
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(base + '/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(600);
 
-  // The opening screen stays behind while the results slide over it.
-  check(await page.evaluate(() => document.querySelector('[data-hero]').classList.contains('is-curtain')), 'opening screen holds in place on a wide window');
-  await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
-  await page.waitForTimeout(300);
-  const covered = await page.evaluate(() => parseFloat(document.querySelector('[data-hero]').style.getPropertyValue('--p') || '0'));
-  check(covered > 0.1 && covered < 1, `opening screen darkens as it is covered (${covered.toFixed(2)})`);
-
-  // The results row: the page scrolls, the row stays under the header and its cards travel sideways.
-  const rail = '.results-rail';
-  check(await page.evaluate((sel) => document.querySelector(sel).classList.contains('is-pinned'), rail), 'results row holds the page at 1440px');
-  const at = (frac) =>
-    page.evaluate(
-      async ({ sel, frac }) => {
-        const root = document.querySelector(sel);
-        const stage = root.querySelector('[data-rail-stage]');
-        const track = root.querySelector('[data-rail-track]');
-        const header = document.getElementById('site-header').getBoundingClientRect().bottom;
-        const travel = root.offsetHeight - stage.offsetHeight;
-        const start = window.scrollY + root.getBoundingClientRect().top - header;
-        window.scrollTo({ top: start + travel * frac, behavior: 'instant' });
-        await new Promise((r) => setTimeout(r, 350));
-        return {
-          stageTop: Math.round(stage.getBoundingClientRect().top - header),
-          left: Math.round(track.scrollLeft),
-          max: Math.round(track.scrollWidth - track.clientWidth),
-          now: root.querySelector('[data-rail-now]')?.textContent?.trim(),
-          total: root.querySelector('[data-rail-total]')?.textContent?.trim(),
-        };
-      },
-      { sel: rail, frac },
-    );
-  const start = await at(0);
-  const mid = await at(0.5);
-  const end = await at(1);
-  check(Math.abs(start.stageTop) <= 2 && start.left <= 2, `results row starts at its first card (offset ${start.stageTop}px, moved ${start.left}px)`);
-  check(Math.abs(mid.stageTop) <= 2 && mid.left > 50 && mid.left < mid.max, `scrolling the page moves the results sideways while the row stays put (${mid.left} of ${mid.max}px)`);
-  check(Math.abs(end.stageTop) <= 2 && end.left >= end.max - 2 && end.now === end.total, `the results row ends on its last card (${end.left} of ${end.max}px, card ${end.now} of ${end.total})`);
-  await page.evaluate(() => window.scrollBy({ top: window.innerHeight, behavior: 'instant' }));
-  await page.waitForTimeout(300);
-  const released = await page.evaluate((sel) => document.querySelector(sel).getBoundingClientRect().bottom < window.innerHeight, rail);
-  check(released, 'past the last card the page scrolls down again');
-  // The arrow buttons move the page, and the row follows.
-  await at(0);
-  await page.click(`${rail} [data-rail-next]`);
-  await settle(page);
-  const stepped = await page.evaluate((sel) => document.querySelector(`${sel} [data-rail-track]`).scrollLeft, rail);
-  check(stepped > 50, `the results arrow moves to the next card (${Math.round(stepped)}px)`);
-
-  // A detail bubble opens over the page beside its button, and Escape closes it and returns focus.
-  await at(0);
-  const bubbleBtn = '[popovertarget="result-more-1"]';
-  await page.click(bubbleBtn);
-  await page.waitForTimeout(250);
-  const bubble = await page.evaluate(() => {
-    const el = document.getElementById('result-more-1');
-    const r = el.getBoundingClientRect();
-    return { open: el.matches(':popover-open'), inView: r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth, text: el.textContent.trim().length };
+  // Scrolling moves every section by the same distance as the page: no section is held in
+  // place, and the opening screen scrolls away like any other.
+  const held = await page.evaluate(async () => {
+    const sections = Array.from(document.querySelectorAll('main > section'));
+    const sticky = Array.from(document.querySelectorAll('main *')).filter((el) => getComputedStyle(el).position === 'sticky' && !el.closest('table, .table-wrap, .toc')).length;
+    const before = sections.map((el) => el.getBoundingClientRect().top + window.scrollY);
+    window.scrollTo({ top: 1200, behavior: 'instant' });
+    await new Promise((r) => setTimeout(r, 300));
+    const after = sections.map((el) => el.getBoundingClientRect().top + window.scrollY);
+    return {
+      sticky,
+      moved: before.filter((t, i) => Math.abs(t - after[i]) > 1).length,
+      heroBottom: document.querySelector('[data-hero]').getBoundingClientRect().bottom,
+      height: document.documentElement.scrollHeight,
+    };
   });
-  check(bubble.open && bubble.inView && bubble.text > 20, 'a detail bubble opens on screen with its text');
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(150);
-  const closed = await page.evaluate((sel) => !document.getElementById('result-more-1').matches(':popover-open') && document.activeElement === document.querySelector(sel), bubbleBtn);
-  check(closed, 'Escape closes the bubble and returns focus to its button');
+  check(held.sticky === 0 && held.moved === 0, `no section holds the page while it scrolls (${held.sticky} sticky, ${held.moved} shifted)`);
+  check(held.heroBottom < 100, `the opening screen scrolls away (bottom at ${Math.round(held.heroBottom)}px after 1200px)`);
 
-  // The framework walkthrough: the page scrolls, the section stays put and the steps advance.
-  const walk = await page.evaluate(async () => {
-    const outer = document.querySelector('#framework [data-tabs-pin]');
-    if (!outer || !outer.classList.contains('is-pinned')) return { pinned: false };
-    const root = document.getElementById('framework-tabs');
-    const header = document.getElementById('site-header').getBoundingClientRect().bottom;
-    const travel = outer.offsetHeight - root.offsetHeight;
-    const start = window.scrollY + outer.getBoundingClientRect().top - header;
-    const seen = [];
-    for (const frac of [0, 0.3, 0.5, 0.7, 1]) {
-      window.scrollTo({ top: start + travel * frac, behavior: 'instant' });
-      await new Promise((r) => setTimeout(r, 350));
-      const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
-      seen.push(tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true') + 1);
+  // A measured number is written out from the first frame: it does not count up.
+  const steadyNumber = await page.evaluate(async () => {
+    const el = document.querySelector('#impact .target-value span');
+    const text = el.textContent;
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    let changes = 0;
+    for (let i = 0; i < 30; i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      if (el.textContent !== text) changes++;
     }
-    return { pinned: true, seen, steps: root.querySelectorAll('[role="tab"]').length, top: Math.round(root.getBoundingClientRect().top - header) };
+    return changes;
   });
-  check(walk.pinned, 'framework walkthrough holds the page at 1440px');
-  if (walk.pinned) {
-    const rising = walk.seen.every((n, i) => i === 0 || n >= walk.seen[i - 1]);
-    check(walk.seen[0] === 1 && walk.seen.at(-1) === walk.steps && rising && Math.abs(walk.top) <= 2, `scrolling walks the steps in order (${walk.seen.join(', ')} of ${walk.steps})`);
-  }
-  await page.close();
-
-  // With reduced motion nothing holds the page: the rows are plain swipe rows and the walkthrough plain tabs.
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-  const still = await ctx.newPage();
-  await still.goto(base + '/', { waitUntil: 'networkidle' });
-  await still.waitForTimeout(400);
-  const calm = await still.evaluate(() => ({
-    held: document.querySelectorAll('.is-pinned, .is-curtain').length,
-    swipe: Array.from(document.querySelectorAll('[data-rail-track]')).every((t) => getComputedStyle(t).overflowX !== 'hidden' && getComputedStyle(t).overflowX !== 'visible'),
-  }));
-  check(calm.held === 0 && calm.swipe, `reduced motion: nothing holds the page (${calm.held}) and the rows can be swiped`);
-  // The roadmap's cards differ in width. The arrow keys still move one card at a time and
-  // reach the end of the row.
-  const roadTrack = still.locator('.roadmap-rail [data-rail-track]');
-  await roadTrack.focus();
-  const roadLefts = [];
-  for (let i = 0; i < 6; i++) {
-    await still.keyboard.press('ArrowRight');
-    await still.waitForTimeout(250);
-    roadLefts.push(await roadTrack.evaluate((t) => Math.round(t.scrollLeft)));
-  }
-  const roadEnd = await roadTrack.evaluate((t) => Math.round(t.scrollWidth - t.clientWidth));
-  check(
-    roadLefts.at(-1) >= roadEnd - 2 && new Set(roadLefts).size >= 3,
-    `arrow keys walk the roadmap card by card to its end (${[...new Set(roadLefts)].join(', ')} of ${roadEnd}px)`,
-  );
-  await ctx.close();
-
-  // A short laptop window still gets the held results row.
-  const small = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-  await small.goto(base + '/', { waitUntil: 'networkidle' });
-  await small.waitForTimeout(600);
-  check(await small.evaluate(() => document.querySelector('.results-rail').classList.contains('is-pinned')), 'results row holds the page at 1366x768');
-  // Focus that lands on the last line of the opening screen is not left under the section
-  // that slides over it.
-  await small.locator('.hero-scroll').focus();
-  await small.waitForTimeout(1300);
-  const uncovered = await small.evaluate(() => {
-    const el = document.activeElement;
-    const r = el.getBoundingClientRect();
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return Boolean(hit && el.contains(hit));
-  });
-  check(uncovered, 'a focused link at the foot of the opening screen is not covered at 1366x768');
-  await small.close();
-
-  // Keeping the reader's place. A window that changes size changes how tall the held
-  // sections are; the card or the step on screen has to stay the same one.
-  const keep = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await keep.goto(base + '/', { waitUntil: 'networkidle' });
-  await keep.waitForTimeout(600);
-  const holdAt = async (sel, frac) => {
-    await keep.evaluate(
-      ({ sel, frac }) => {
-        const root = document.querySelector(sel);
-        const travel = root.offsetHeight - root.firstElementChild.offsetHeight;
-        const header = document.getElementById('site-header').offsetHeight;
-        window.scrollTo({ top: window.scrollY + root.getBoundingClientRect().top - header + travel * frac, behavior: 'instant' });
-      },
-      { sel, frac },
-    );
-    await keep.waitForTimeout(450);
-  };
-  const where = () =>
-    keep.evaluate(() => {
-      const mid = window.innerHeight / 2;
-      const section = Array.from(document.querySelectorAll('main section[id]'))
-        .filter((x) => x.getBoundingClientRect().top <= mid && x.getBoundingClientRect().bottom >= mid)
-        .pop();
-      return {
-        section: section?.id,
-        card: document.querySelector('.roadmap-rail [data-rail-now]')?.textContent,
-        step: document.querySelector('#framework-tabs [role="tab"][aria-selected="true"]')?.id,
-      };
-    });
-  await holdAt('.roadmap-rail', 0.5);
-  const placed = await where();
-  await keep.setViewportSize({ width: 1280, height: 900 });
-  await keep.waitForTimeout(700);
-  const narrower = await where();
-  check(
-    narrower.section === 'roadmap' && narrower.card === placed.card,
-    `a narrower window keeps the roadmap card on screen (card ${placed.card} -> ${narrower.card}, in #${narrower.section})`,
-  );
-  await keep.setViewportSize({ width: 1440, height: 500 });
-  await keep.waitForTimeout(700);
-  const shorter = await where();
-  check(shorter.section === 'roadmap', `a window too short to hold the row leaves the reader in the roadmap (#${shorter.section})`);
-  await keep.setViewportSize({ width: 1440, height: 900 });
-  await keep.waitForTimeout(700);
-
-  // A bubble closes once its button has travelled out of the row.
-  await holdAt('.results-rail', 0.03);
-  await keep.click('[popovertarget="result-more-1"]');
-  await keep.waitForTimeout(300);
-  const bubbleOpened = await keep.evaluate(() => document.getElementById('result-more-1').matches(':popover-open'));
-  await keep.mouse.wheel(0, 700);
-  await keep.waitForTimeout(600);
-  const bubbleLeft = await keep.evaluate(() => document.getElementById('result-more-1').matches(':popover-open'));
-  check(bubbleOpened && !bubbleLeft, 'a bubble closes when its button travels out of the row');
+  check(steadyNumber === 0, `numbers do not count up (${steadyNumber} changed frames)`);
 
   // No nav link is marked inside a section that has none of its own.
-  await keep.evaluate(() => document.getElementById('video').scrollIntoView({ behavior: 'instant' }));
-  await keep.waitForTimeout(500);
-  const marked = await keep.locator('.primary-nav a[aria-current]').count();
+  await page.evaluate(() => document.getElementById('video').scrollIntoView({ behavior: 'instant' }));
+  await page.waitForTimeout(500);
+  const marked = await page.locator('.primary-nav a[aria-current]').count();
   check(marked === 0, `no nav link is marked inside the video section (${marked} marked)`);
+  await page.close();
 
-  // The statement at the foot of the page lights up all the way.
-  await keep.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await keep.waitForTimeout(600);
-  const lit = await keep.evaluate(() => {
-    const el = document.querySelector('#contact [data-lit]');
-    return [el.querySelectorAll('.lit-w.is-lit').length, el.querySelectorAll('.lit-w').length];
-  });
-  check(lit[1] > 0 && lit[0] === lit[1], `the closing line is fully lit at the foot of the page (${lit[0]} of ${lit[1]} words)`);
-
-  // In the walkthrough, focus follows the open step while the page scrolls.
-  await keep.click('.primary-nav a[data-nav="framework"]');
-  await settle(keep);
-  await keep.click('#framework-tabs-tab-0');
-  await settle(keep);
-  await keep.focus('#framework-tabs-tab-0');
-  await keep.keyboard.press('PageDown');
-  await settle(keep);
-  await keep.keyboard.press('PageDown');
-  await settle(keep);
-  const followed = await keep.evaluate(() => ({
-    focused: document.activeElement?.id,
-    selected: document.querySelector('#framework-tabs [role="tab"][aria-selected="true"]')?.id,
+  // The research page lists the conditions for the four numbers on the home page.
+  const rpage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await rpage.goto(base + '/research#headline-numbers', { waitUntil: 'networkidle' });
+  const conditions = await rpage.evaluate(() => ({
+    rows: document.querySelectorAll('#headline-numbers .conditions-list > div').length,
+    popovers: document.querySelectorAll('[popover]').length,
+    text: document.querySelector('#headline-numbers')?.textContent ?? '',
   }));
-  check(
-    followed.focused === followed.selected && followed.selected !== 'framework-tabs-tab-0',
-    `focus follows the open step while the page scrolls (focus on ${followed.focused}, open ${followed.selected})`,
-  );
-
-  // Switching on reduced motion lets go of the page without losing the step.
-  await keep.click('#framework-tabs-tab-2');
-  await settle(keep);
-  await keep.waitForTimeout(300);
-  await keep.emulateMedia({ reducedMotion: 'reduce' });
-  await keep.waitForTimeout(800);
-  const calmed = await where();
-  check(
-    calmed.section === 'framework' && calmed.step === 'framework-tabs-tab-2',
-    `switching on reduced motion keeps the framework step (#${calmed.section}, ${calmed.step})`,
-  );
-  await keep.close();
+  check(conditions.rows === 4 && /4 of 4 setups/.test(conditions.text), `the research page lists the conditions for the four numbers (${conditions.rows} rows)`);
+  check(conditions.popovers === 0, `no pop-up boxes on the research page (${conditions.popovers})`);
+  await rpage.close();
 }
 
 // ---------- Without scripts ----------

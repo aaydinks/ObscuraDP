@@ -9,6 +9,7 @@ import Exp3Spe from '../components/charts/Exp3Spe.astro';
 import Exp3AccuracyCurves from '../components/charts/Exp3AccuracyCurves.astro';
 import Exp1RecallCurve from '../components/charts/Exp1RecallCurve.astro';
 import Exp1MetricsPanel from '../components/charts/Exp1MetricsPanel.astro';
+import Results from '../sections/Results.astro';
 import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 import { headText } from '../lib/chart';
 import exp1 from '../data/exp1-results_multiseed.json';
@@ -83,6 +84,7 @@ const toc = [
   { id: 'experiment-3', label: 'What encryption costs', meta: 'Experiment 3' },
   { id: 'experiment-1', label: 'Catching rare cases in clinical data', meta: 'Experiment 1' },
   { id: 'next', label: 'The benchmark, now run', meta: 'Benchmark' },
+  { id: 'headline-numbers', label: 'Conditions for the headline numbers', meta: 'Home page' },
 ];
 const blob = `${SITE.github}/blob/main`;
 ---
@@ -95,10 +97,6 @@ const blob = `${SITE.github}/blob/main`;
   <div class="research">
     <header class="wrap research-head">
       <div class="head-frame">
-        <div class="head-bar">
-          <p class="head-id">Research</p>
-          <p class="head-meta">Experiments 1 to 3 · Benchmark</p>
-        </div>
         <div class="head-main">
           <h1>Full results and methods</h1>
           <p class="lede">
@@ -565,10 +563,7 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
 
         <!-- ============================ Next ============================ -->
         <article id="next" class="exp">
-          <p class="exp-bar">
-            <span>Benchmark</span>
-            <span class="status-pill is-done exp-status">Measured</span>
-          </p>
+          <p class="exp-bar">Benchmark, measured</p>
           <h2>The benchmark has been run</h2>
           <p>
             The benchmark of privacy against accuracy for the full stack (differential privacy, federated learning and
@@ -595,42 +590,22 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
             <a href={`${blob}/docs/PHASE5_BENCHMARK.md`} class="arrow-link" rel="noopener">The full benchmark report</a>
           </p>
         </article>
+
+        <Results conditions />
       </div>
     </div>
   </div>
 </Base>
 
 <style>
-  /* The page head: one ruled frame with a bar on top, the title, and in ruled rows the facts
-     that hold for the whole page. */
+  /* The page head: the title, and in ruled rows the facts that hold for the whole page. */
   .research-head {
     padding-block: var(--s-3) var(--s-8);
-  }
-  .head-frame {
-    border: 1px solid var(--line);
-  }
-  .head-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    padding: 0.625rem var(--s-2);
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  .head-bar p {
-    max-width: none;
-    margin: 0;
-  }
-  .head-id {
-    color: var(--ink);
   }
   .head-main {
     display: grid;
     gap: var(--s-3);
-    padding: var(--s-5) var(--s-2);
+    padding-block: var(--s-5);
   }
   .head-main h1 {
     max-width: 13ch;
@@ -640,7 +615,6 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     line-height: 1.65;
   }
   .head-spec {
-    margin-inline: var(--s-2);
     border-bottom: 0;
   }
   .head-spec dd {
@@ -722,12 +696,9 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     align-items: center;
     gap: 0.25rem 0.625rem;
     max-width: none;
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--ink);
-  }
-  .exp-status {
-    margin-left: auto;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--muted);
   }
   .exp h2 {
     max-width: 22ch;
@@ -905,14 +876,8 @@ python aggregate_seeds.py && python plot_multiseed.py</code></pre>
     min-height: 44px;
   }
   @media (min-width: 960px) {
-    .head-bar {
-      padding-inline: var(--s-3);
-    }
     .head-main {
-      padding: var(--s-8) var(--s-3) var(--s-6);
-    }
-    .head-spec {
-      margin-inline: var(--s-3);
+      padding-block: var(--s-8) var(--s-6);
     }
   }
   @media (min-width: 1024px) {

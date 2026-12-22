@@ -3,10 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import HeroDemo from '../components/visuals/HeroDemo.astro';
 import Icon from '../components/Icon.astro';
-import Marquee from '../components/Marquee.astro';
 import { SITE } from '../lib/site';
 
-// The four selling points. Each must stay true of the repository: the status line under
+// The four selling points. Each must stay true of the repository: the status line above
 // them says the code is at the research stage and not independently audited
 // (docs/WEBSITE_MISMATCHES.md, item 18).
 const points: { title: string; text: string }[] = [
@@ -15,128 +14,67 @@ const points: { title: string; text: string }[] = [
   { title: 'Learns across organizations', text: 'One shared model. Each site keeps its own data.' },
   { title: 'Checked, not promised', text: 'Published attack tests and a verify command you can run.' },
 ];
-
-// The moving band under the headline. Every phrase restates something the page says in full below.
-const band = [
-  'Differential privacy',
-  'Federated learning',
-  'Secure sum',
-  'Free under Apache 2.0',
-  'A privacy report you can recheck',
-  'Published attack tests',
-  'Three studies replicated',
-  'Uploads 52–53% smaller per round',
-  'Research stage, not yet audited',
-  'Since 2025',
-];
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
   <div class="wrap">
-    <div class="hero-frame">
-      <div class="hero-bar">
-        <p class="hero-id">Open-source privacy framework for AI</p>
-        <p class="hero-since"><strong>Since 2025</strong></p>
-      </div>
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1 id="hero-title">Mathematically guaranteed privacy, free for every AI pipeline.</h1>
-          <p class="lede">
-            Train AI on sensitive data without exposing the people in it. Three proven protections, one privacy setting.
-          </p>
-          <div class="hero-actions">
-            <a href="#framework" class="btn btn-primary">See how it works</a>
-            <a href="#research" class="icon-link">
-              <span class="icon-link-mark"><Icon name="paper" size={18} /></span>
-              <span>Read the research</span>
-            </a>
-            <a href="#video" class="icon-link">
-              <span class="icon-link-mark is-play"><Icon name="play" size={18} /></span>
-              <span>Watch the intro</span>
-            </a>
-          </div>
-        </div>
-        <figure class="hero-visual">
-          <figcaption class="frame-bar">One person, in or out</figcaption>
-          <HeroDemo />
-        </figure>
-      </div>
-      <Marquee items={band} label="Obscura DP in short" />
-      <ul class="points" aria-label="Why Obscura DP">
-        {
-          points.map((p) => (
-            <li class="point">
-              <span class="point-title">{p.title}</span>
-              <span class="point-text">{p.text}</span>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="hero-foot">
-        <p class="status">
-          <Icon name="alert" size={16} />
-          <span>{SITE.statusLine}</span>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">Mathematically guaranteed privacy, free for every AI pipeline.</h1>
+        <p class="lede">
+          Train AI on sensitive data without exposing the people in it. Three proven protections, one privacy setting.
         </p>
-        <a href="#results" class="hero-scroll">Scroll to explore <span aria-hidden="true">↓</span></a>
+        <div class="hero-actions">
+          <a href="#framework" class="btn btn-primary">See how it works</a>
+          <a href="#research" class="icon-link">
+            <span class="icon-link-mark"><Icon name="paper" size={18} /></span>
+            <span>Read the research</span>
+          </a>
+          <a href="#video" class="icon-link">
+            <span class="icon-link-mark is-play"><Icon name="play" size={18} /></span>
+            <span>Watch the intro</span>
+          </a>
+        </div>
+        <p class="note status">{SITE.statusLine}</p>
       </div>
+      <figure class="hero-visual">
+        <HeroDemo />
+      </figure>
     </div>
+    <ul class="points cols" aria-label="Why Obscura DP">
+      {
+        points.map((p) => (
+          <li class="point">
+            <span class="point-title">{p.title}</span>
+            <span class="point-text">{p.text}</span>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>
 
 <style>
-  /* The opening screen: one ruled frame holding the headline, the demo, the accent-colored band and
-     four short facts. On wide screens it stays put while the next section slides over it
-     (`is-curtain`, set by the script below), sinking back and darkening as it is covered. */
+  /* The opening screen: the headline and the demo side by side, four short facts under them. */
   .hero {
-    position: relative;
-    padding-block: var(--s-2) var(--s-4);
+    padding-block: var(--s-5) var(--section-y);
     background: var(--bg);
-  }
-  .hero-frame {
-    border: 1px solid var(--line);
-  }
-  .hero-bar,
-  .hero-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    padding: 0.625rem var(--s-2);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  .hero-bar {
-    border-bottom: 1px solid var(--line);
-  }
-  .hero-bar p,
-  .hero-foot p {
-    max-width: none;
-    margin: 0;
-  }
-  .hero-id {
-    color: var(--ink);
-  }
-  .hero-since {
-    white-space: nowrap;
-  }
-  .hero-since strong {
-    font-weight: 500;
   }
   .hero-grid {
     display: grid;
+    gap: var(--s-5) var(--gutter);
+    align-items: center;
   }
   .hero-copy {
     display: flex;
     flex-direction: column;
     gap: var(--s-3);
-    padding: var(--s-4) var(--s-2) var(--s-4);
   }
   .hero-copy h1 {
     font-size: clamp(2.25rem, 4.45vw, 4rem);
   }
   .hero-copy .lede {
-    max-width: 46ch;
+    max-width: 32em;
   }
   .hero-actions {
     display: flex;
@@ -151,9 +89,8 @@ const band = [
     align-items: center;
     gap: 0.625rem;
     min-height: 44px;
-    font-size: var(--fs-micro);
+    font-size: var(--fs-small);
     font-weight: 500;
-    letter-spacing: var(--track-label);
     color: var(--ink);
   }
   .icon-link-mark {
@@ -184,31 +121,28 @@ const band = [
   }
   .hero-visual {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--line);
     min-width: 0;
   }
   .hero-visual :global(.hero-demo) {
     max-width: 520px;
-    margin: auto;
+    margin-inline: auto;
+    padding: 0;
     border: 0;
     background: none;
   }
-  /* Four facts in ruled columns. */
+  /* Four facts in a row, under one rule. */
   .points {
-    list-style: none;
-    display: grid;
+    --col-min: 14rem;
+    margin-top: var(--block-gap);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
   }
   .point {
     display: grid;
     align-content: start;
     row-gap: 0.25rem;
-    padding: var(--s-2);
-    border-bottom: 1px solid var(--line);
   }
   .point-title {
-    font-size: var(--fs-small);
     font-weight: 500;
     color: var(--ink);
   }
@@ -217,172 +151,12 @@ const band = [
     line-height: 1.5;
     color: var(--muted);
   }
-  .hero-foot {
-    flex-wrap: wrap;
-  }
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .status :global(.icon) {
-    flex: none;
-    color: var(--status-progress);
-  }
-  .hero-scroll {
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .hero-scroll span {
-    display: inline-block;
-    color: var(--brand);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-scroll span {
-      animation: hero-bob 1.8s var(--ease) infinite;
-    }
-  }
-  @keyframes hero-bob {
-    50% {
-      transform: translateY(4px);
-    }
-  }
-  @media (min-width: 560px) {
-    .points {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .point:nth-child(odd) {
-      border-right: 1px solid var(--line);
-    }
-  }
   @media (min-width: 960px) {
-    .hero-bar,
-    .hero-foot {
-      padding-inline: var(--s-3);
-    }
     .hero-grid {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-    .hero-copy {
-      justify-content: center;
-      padding: var(--s-4) var(--s-3);
-    }
-    .hero-visual {
-      border-top: 0;
-      border-left: 1px solid var(--line);
     }
     .hero-visual :global(.hero-demo) {
       max-width: 430px;
     }
-    .point {
-      padding: var(--s-2) var(--s-3);
-    }
-  }
-  @media (min-width: 1100px) {
-    .points {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .point:not(:last-child) {
-      border-right: 1px solid var(--line);
-    }
-  }
-
-  @media screen {
-    .hero.is-curtain {
-      position: sticky;
-      top: var(--hero-top, var(--header-h));
-      z-index: 0;
-    }
-    .hero.is-curtain.is-covered {
-      position: relative;
-      top: auto;
-    }
-    .hero.is-curtain .hero-frame {
-      transform: scale(calc(1 - var(--p, 0) * 0.05));
-      transform-origin: 50% 30%;
-    }
-    .hero.is-curtain::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--ink);
-      opacity: calc(var(--p, 0) * 0.45);
-      pointer-events: none;
-    }
-    /* Everything after the opening screen rides over it. */
-    .hero.is-curtain ~ :global(*) {
-      position: relative;
-      z-index: 1;
-    }
   }
 </style>
-
-<script>
-  // The opening screen stays in place while the next section slides over it. A screen taller
-  // than the window first scrolls until its last line shows, then holds. Off for narrow or
-  // very short windows and when the visitor has asked for reduced motion.
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (hero) {
-    let on = false;
-    let queued = false;
-    let over = 0;
-    let room = 1;
-    const draw = () => {
-      queued = false;
-      if (!on) return;
-      const p = Math.max(0, Math.min(1, (window.scrollY - over) / room));
-      hero.style.setProperty('--p', p.toFixed(3));
-      // Once fully covered it goes back to its own place at the top of the page, so that
-      // find-in-page and anything else that scrolls to it can reach it.
-      hero.classList.toggle('is-covered', window.scrollY >= over + room);
-    };
-    const request = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(draw);
-    };
-    const fit = () => {
-      const header = document.getElementById('site-header')?.offsetHeight ?? 0;
-      room = Math.max(1, window.innerHeight - header);
-      over = Math.max(0, hero.offsetHeight - room);
-      on = !reduced.matches && window.innerWidth >= 900 && window.innerHeight >= 560;
-      hero.classList.toggle('is-curtain', on);
-      if (on) {
-        hero.style.setProperty('--hero-top', `${header - over}px`);
-      } else {
-        hero.classList.remove('is-covered');
-        hero.style.removeProperty('--hero-top');
-        hero.style.removeProperty('--p');
-      }
-      request();
-    };
-    window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', fit, { passive: true });
-    reduced.addEventListener('change', fit);
-    document.fonts?.ready.then(fit);
-    // Focus that lands on something the next section covers (Tab or Shift+Tab into this
-    // screen) brings it back. The browser scrolls to a newly focused element after this runs,
-    // and takes its time over it where scrolling is smooth, so the look is taken a frame
-    // later and again once that scroll has come to rest.
-    const uncover = () => {
-      const el = document.activeElement;
-      if (!on || window.scrollY <= over || !el || !hero.contains(el)) return;
-      const r = el.getBoundingClientRect();
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      if (!hit || !hero.contains(hit)) window.scrollTo({ top: over, behavior: 'instant' });
-    };
-    let looking = 0;
-    hero.addEventListener('focusin', () => {
-      requestAnimationFrame(uncover);
-      window.clearTimeout(looking);
-      window.removeEventListener('scrollend', uncover);
-      window.addEventListener('scrollend', uncover, { once: true });
-      looking = window.setTimeout(() => {
-        window.removeEventListener('scrollend', uncover);
-        uncover();
-      }, 900);
-    });
-    fit();
-  }
-</script>

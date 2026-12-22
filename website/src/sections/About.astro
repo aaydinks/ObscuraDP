@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 import Section from '../components/Section.astro';
-import Bubble from '../components/Bubble.astro';
 import SkillIcon, { type SkillIconName } from '../components/SkillIcon.astro';
 import { Picture } from 'astro:assets';
 import { SITE } from '../lib/site';
@@ -76,7 +75,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
 ];
 ---
 
-<Section id="about" label="About" meta="The next generation" labelledBy="about-title">
+<Section id="about" label="About" labelledBy="about-title">
   <div class="ab-head">
     <h2 id="about-title">Today's users. Tomorrow's builders.</h2>
     <ol class="ab-why">
@@ -92,15 +91,11 @@ const skills: { label: string; icon: SkillIconName }[] = [
   </div>
 
   <div class="ab-standard">
-    <p class="ab-standard-line" data-lit>Today's defaults become tomorrow's standard.</p>
+    <p class="ab-standard-line">Today's defaults become tomorrow's standard.</p>
     <p class="ab-standard-under">Teach privacy now, or raise a generation that gives personal data away without thinking.</p>
   </div>
 
-  <article class="frame founder" aria-labelledby="founder-name" data-reveal>
-    <p class="frame-bar">
-      <span>Who is behind it</span>
-      <span>Founder</span>
-    </p>
+  <article class="founder" aria-labelledby="founder-name" data-reveal>
     <div class="founder-grid">
       <figure class="portrait">
         {
@@ -127,59 +122,39 @@ const skills: { label: string; icon: SkillIconName }[] = [
             </div>
           )
         }
-        <figcaption class="portrait-cap">Aayush Dinker</figcaption>
       </figure>
 
       <div class="founder-main">
-        <h3 id="founder-name">Aayush Dinker</h3>
-        <dl class="spec founder-spec">
-          <div>
-            <dt>Role</dt>
-            <dd>Founder</dd>
-          </div>
-          <div>
-            <dt>Project</dt>
-            <dd>Single-author project</dd>
-          </div>
-          <div>
-            <dt>Background</dt>
-            <dd>
-              <Bubble id="about-background" label="Read the background" title="Background, Aayush Dinker" width="32rem">
-                {
-                  statement ? (
-                    <p>{statement}</p>
-                  ) : (
-                    <p>
-                      Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI
-                      models toward specific effects that can improve communities across the globe.
-                    </p>
-                  )
-                }
-              </Bubble>
-            </dd>
-          </div>
-          {
-            SITE.founderLinks.length > 0 && (
-              <div>
-                <dt>Links</dt>
-                <dd>
-                  <ul class="founder-links">
-                    {SITE.founderLinks.map((l) => (
-                      <li>
-                        <a href={l.href} rel="noopener me" class="arrow-link">
-                          {l.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            )
-          }
-        </dl>
+        <div class="founder-name">
+          <h3 id="founder-name">Aayush Dinker</h3>
+          <p class="founder-role">Founder. Obscura DP is a single-author project.</p>
+        </div>
+        {
+          statement ? (
+            <p class="founder-statement">{statement}</p>
+          ) : (
+            <p class="founder-statement">
+              Aayush is passionate about deploying and adapting AI models toward specific effects that can improve
+              communities across the globe.
+            </p>
+          )
+        }
+        {
+          SITE.founderLinks.length > 0 && (
+            <ul class="founder-links">
+              {SITE.founderLinks.map((l) => (
+                <li>
+                  <a href={l.href} rel="noopener me" class="arrow-link">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
 
         <div class="highlights">
-          <h4 class="micro">Highlights</h4>
+          <h4>Highlights</h4>
           <ol class="hl-rows">
             {
               highlights.map((h) => (
@@ -195,7 +170,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
     </div>
 
     <div class="skills-block">
-      <h4 class="frame-bar skills-bar">Skills</h4>
+      <h4>Skills</h4>
       <ul class="skills">
         {
           skills.map((s) => (
@@ -245,7 +220,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
     color: var(--muted);
   }
 
-  /* The one line of the section, lit word by word as it crosses the screen. */
+  /* The one line of the section. */
   .ab-standard {
     margin-top: var(--block-gap);
     display: grid;
@@ -266,21 +241,18 @@ const skills: { label: string; icon: SkillIconName }[] = [
     color: var(--muted);
   }
 
-  /* The founder: one ruled frame. Portrait and the facts side by side, skills along the foot. */
+  /* The founder: portrait and the facts side by side, skills along the foot. */
   .founder {
     margin-top: var(--block-gap);
-    background: var(--bg);
-  }
-  .founder > .frame-bar {
-    max-width: none;
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
   }
   .founder-grid {
     display: grid;
+    gap: var(--s-4) var(--s-6);
   }
   .portrait {
     margin: 0;
-    padding: var(--s-2);
-    border-bottom: 1px solid var(--line);
   }
   .portrait-img,
   .monogram {
@@ -309,17 +281,10 @@ const skills: { label: string; icon: SkillIconName }[] = [
     letter-spacing: -0.02em;
     color: var(--muted);
   }
-  .portrait-cap {
-    margin-top: 0.625rem;
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
   .founder-main {
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-3);
     align-content: start;
-    padding: var(--s-3) var(--s-2) var(--s-4);
     min-width: 0;
   }
   .founder-main h3 {
@@ -327,11 +292,9 @@ const skills: { label: string; icon: SkillIconName }[] = [
     line-height: var(--lh-heading);
     letter-spacing: var(--track-heading);
   }
-  .founder-spec dd {
-    color: var(--ink);
-  }
-  .founder-spec :global(.bubble-anchor) {
-    margin-top: -0.25rem;
+  .founder-role {
+    margin-top: 0.375rem;
+    color: var(--muted);
   }
   .founder-links {
     list-style: none;
@@ -354,37 +317,27 @@ const skills: { label: string; icon: SkillIconName }[] = [
     border-bottom: 0;
   }
 
-  /* Skills: a quiet ruled grid. The cells' right and bottom rules run under the frame's own
-     edge, so the grid never doubles a line. */
+  /* Skills: one quiet line of names with their marks. */
   .skills-block {
-    border-top: 1px solid var(--line);
-    overflow: hidden;
-  }
-  .skills-bar {
-    margin: 0;
-    font-weight: 400;
-    line-height: 1.5;
+    margin-top: var(--s-5);
+    display: grid;
+    gap: var(--s-2);
   }
   .skills {
     list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0 -1px -1px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem var(--s-4);
   }
   .skills li {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    min-height: 3.5rem;
-    padding: 0.75rem var(--s-2);
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    gap: 0.5rem;
     font-size: var(--fs-small);
-    line-height: 1.35;
     color: var(--ink);
   }
   .skills li :global(.skill-icon) {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     color: var(--muted);
   }
 
@@ -393,15 +346,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
       grid-template-columns: auto minmax(0, 1fr);
     }
     .portrait {
-      width: calc(280px + 2 * var(--s-2) + 1px);
-      border-bottom: 0;
-      border-right: 1px solid var(--line);
-    }
-    .founder-main {
-      padding: var(--s-3);
-    }
-    .skills {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 280px;
     }
   }
   @media (min-width: 900px) {
@@ -419,35 +364,16 @@ const skills: { label: string; icon: SkillIconName }[] = [
       padding-bottom: 0.375rem;
     }
     .portrait {
-      width: calc(320px + 2 * var(--s-3) + 1px);
-      padding: var(--s-3);
+      width: 320px;
     }
     .portrait-img,
     .monogram {
       max-width: 320px;
     }
-    .founder-main {
-      padding: var(--s-3) var(--s-4) var(--s-4);
-    }
     .hl-rows > li {
       grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
       column-gap: var(--s-3);
       align-items: baseline;
-    }
-    .skills {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1200px) {
-    .skills {
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-    }
-    .skills li {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: space-between;
-      min-height: 5.5rem;
-      padding: var(--s-2);
     }
   }
 </style>

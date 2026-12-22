@@ -34,8 +34,31 @@ step changes type and color only. The words and the layout are the same.
 - **Motion.** Headings no longer come in from scrambled letters: that effect needed a typeface
   in which every letter has the same width.
 
-Still to come: removing the label lines, frames and the moving band; a shorter home page; the
-other pages.
+## 7: fourth pass, the scaffolding (draft)
+
+The second of the six steps. It removes what stood between the reader and the content. The
+body text is the same. Labels that only repeated a heading are gone, and the notes that were in
+pop-up boxes are on the page.
+
+- **Gone:** the label line on top of every section, the caption bars on figures, the frame
+  around the opening screen, the moving band, "Scroll to explore", the pill badges and the
+  boxes around single sentences.
+- **No more hidden content.** The 4 sets of tabs, the 5 sideways card rows and the pop-up
+  boxes (43 on the home page, 13 on `/research`) are replaced by plain blocks, one under the
+  other. A source or a condition now sits
+  right under what it belongs to.
+- **Nothing holds the page.** The opening screen, the results, the framework, the roadmap and
+  the goals all used to stay put while the page scrolled. They scroll like everything else.
+- **Motion.** Numbers no longer count up and statements no longer light up word by word. One
+  gentle fade-in is left.
+- **The four measured numbers** are a plain row. Their full conditions are on `/research`, and
+  each number links there.
+
+The home page is 22,300 px tall on a laptop, close to the 23,500 px of scrolling measured in
+the third pass, when several sections held the page. All of it is now visible at once, which makes its
+length plain: the next step cuts it to six sections.
+
+Still to come: a shorter home page; the other pages.
 
 ## Findings
 

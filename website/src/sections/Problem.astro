@@ -1,9 +1,7 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// The gap in the law, and who falls into it. The groups are a deck of ruled cards under their
-// own heading: on tall enough screens each one holds under the header while the next slides up
-// over it, until their top bars, which carry the groups' names, sit in an even stack.
+// The gap in the law, and who falls into it: the map, then the three groups in one plain row.
 import Section from '../components/Section.astro';
 import WorldMap from '../components/visuals/WorldMap.astro';
 
@@ -14,29 +12,21 @@ const affected: { title: string; text: string }[] = [
 ];
 ---
 
-<Section id="problem" labelledBy="problem-title" label="The problem" meta="Law and reach">
+<Section id="problem" labelledBy="problem-title" label="The problem">
   <h2 id="problem-title">Privacy law is regional. AI models are global.</h2>
 
-  <div class="frame law" data-reveal>
-    <div class="frame-bar" aria-hidden="true">
-      <span>Data-privacy law by country</span>
-      <span>World, Equal Earth projection</span>
-    </div>
-    <div class="law-body">
-      <WorldMap />
-    </div>
+  <div class="law" data-reveal>
+    <WorldMap />
   </div>
 
-  <div class="affected">
-    <div class="affected-head">
-      <h3 class="affected-title">Who's affected</h3>
-    </div>
-    <ol class="deck" style={`--n: ${affected.length}`}>
+  <div class="part">
+    <h3>Who's affected</h3>
+    <ol class="cols affected">
       {
-        affected.map((a, i) => (
-          <li class="deck-card" style={`--i: ${i}`}>
-            <h4 class="deck-bar">{a.title}</h4>
-            <p class="deck-text">{a.text}</p>
+        affected.map((a) => (
+          <li>
+            <h4>{a.title}</h4>
+            <p>{a.text}</p>
           </li>
         ))
       }
@@ -48,104 +38,24 @@ const affected: { title: string; text: string }[] = [
   h2 {
     max-width: 18ch;
   }
-
   /* The share of countries with no law in force, beside the map of where they are. The
-     figure lays itself out; the frame gives it room, and on phones lets the map run to its
-     edges. */
+     figure lays itself out; on phones the map runs to the edges of the column. */
   .law {
     margin-top: var(--s-6);
   }
-  .law-body {
-    padding: var(--s-4) var(--s-3);
-  }
-  @media (max-width: 767px) {
-    .law-body {
-      --wm-bleed: var(--s-2);
-      padding: var(--s-3) var(--s-2);
-    }
-  }
-
-  /* Who's affected: a ruled heading row, then the deck at full width. */
-  .affected {
-    margin-top: var(--block-gap);
-  }
-  .affected-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-2);
-    padding-bottom: var(--s-2);
-    border-bottom: 1px solid var(--line);
-  }
-  .affected-title {
-    font-size: clamp(1.25rem, 2vw, 1.625rem);
-    letter-spacing: -0.02em;
-  }
-
-  /* The deck. Each card is a ruled block: the group's name in its top bar, then one sentence. */
-  .deck {
-    --bar: 2.5rem;
-    list-style: none;
+  /* Who's affected: three groups side by side, a name and one sentence each. */
+  .affected li {
     display: grid;
-    gap: var(--s-2);
-    margin-top: var(--s-3);
+    gap: 0.25rem;
+    align-content: start;
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
   }
-  .deck-card {
-    border: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .deck-bar {
-    display: flex;
-    align-items: center;
-    max-width: none;
-    height: var(--bar);
-    padding: 0 var(--s-2);
-    border-bottom: 1px solid var(--line);
+  .affected h4 {
     font-size: var(--fs-body);
-    white-space: nowrap;
-    overflow: hidden;
   }
-  .deck-text {
-    max-width: none;
-    padding: var(--s-2);
+  .affected p {
     font-size: var(--fs-small);
-    color: var(--text);
-  }
-  @media (min-width: 768px) {
-    .deck {
-      --bar: 3rem;
-    }
-    .deck-bar {
-      padding-inline: var(--s-3);
-      font-size: var(--fs-h3);
-      letter-spacing: -0.01em;
-    }
-    .deck-text {
-      padding: var(--s-3);
-      font-size: var(--fs-body);
-    }
-  }
-
-  /* Stacking: on screens tall enough for the deck, each card holds one bar lower than the one
-     before, and the next card slides up over it. A card keeps room below it for the bars still
-     to come, so all three reach the even stack together and then leave together. Short
-     screens, reduced motion and print get the plain list above. */
-  @media screen and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-    .deck {
-      gap: 0;
-    }
-    .deck-card {
-      position: sticky;
-      top: calc(var(--header-h) + var(--s-3) + var(--i) * var(--bar));
-      margin-bottom: calc((var(--n) - 1 - var(--i)) * var(--bar));
-    }
-    .deck-card + .deck-card {
-      margin-top: var(--s-2);
-    }
-    /* A short stretch of scroll where the finished stack holds before it moves on. */
-    .deck::after {
-      content: '';
-      height: 8vh;
-    }
+    color: var(--muted);
   }
 </style>

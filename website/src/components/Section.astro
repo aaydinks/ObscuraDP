@@ -2,39 +2,23 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
 // One section of the page, with a thin rule above it.
-// `label` draws the line on top, "The problem", and names the section for the nav marking.
 interface Props {
   id?: string;
   class?: string;
   labelledBy?: string;
   // Drops the padding on one edge, for a section that continues the one beside it.
   flush?: 'top' | 'bottom';
+  // Names the section for the header's menu, which marks the link of the section on screen.
+  // It is not drawn.
   label?: string;
-  // A few words at the right end of the line on top.
-  meta?: string;
   // `false` leaves out the centered column, for a section whose rows run the full width of
   // the screen. Its content then brings its own `.wrap` where it needs one.
   wrap?: boolean;
 }
-const { id, class: cls, labelledBy, flush, label, meta, wrap = true } = Astro.props;
+const { id, class: cls, labelledBy, flush, label, wrap = true } = Astro.props;
 ---
 
-<section
-  id={id}
-  class:list={['section', flush && `flush-${flush}`, cls]}
-  aria-labelledby={labelledBy}
-  data-chapter-name={label}
->
-  {
-    label && (
-      <div class="wrap">
-        <div class="chapter-bar">
-          <p class="chapter-id">{label}</p>
-          {meta && <p class="chapter-meta">{meta}</p>}
-        </div>
-      </div>
-    )
-  }
+<section id={id} class:list={['section', flush && `flush-${flush}`, cls]} aria-labelledby={labelledBy} data-chapter-name={label}>
   {
     wrap ? (
       <div class="wrap">
@@ -49,8 +33,6 @@ const { id, class: cls, labelledBy, flush, label, meta, wrap = true } = Astro.pr
 <style>
   .section {
     position: relative;
-    /* Its own block: the label line's margin must not slip out through the top of a section
-       that has no padding there. */
     display: flow-root;
     padding-block: var(--section-y);
     background: var(--bg);
@@ -63,36 +45,5 @@ const { id, class: cls, labelledBy, flush, label, meta, wrap = true } = Astro.pr
   }
   .flush-bottom {
     padding-bottom: var(--s-6);
-  }
-  /* The line on top. It sits in the section's top padding, on the rule. */
-  .chapter-bar {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-2);
-    margin-top: calc(var(--section-y) * -1 + 0.875rem);
-    margin-bottom: calc(var(--section-y) - 0.875rem - 1.0625rem);
-    font-size: var(--fs-micro);
-    line-height: 1.0625rem;
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  .chapter-bar p {
-    max-width: none;
-  }
-  .chapter-id {
-    color: var(--ink);
-  }
-  .chapter-meta {
-    text-align: right;
-  }
-  .flush-top .chapter-bar {
-    margin-top: 0.875rem;
-    margin-bottom: var(--s-5);
-  }
-  @media (max-width: 559px) {
-    .chapter-meta {
-      display: none;
-    }
   }
 </style>

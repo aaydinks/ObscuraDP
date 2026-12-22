@@ -25,7 +25,7 @@ The public website for Obscura DP. Built with Astro (static HTML, TypeScript isl
 | `npm run screens` | Run the README's first example with the library from `../src` and render its privacy report and `obscuradp report verify` output as terminal images in `src/assets/screens/` (Python from `$OBSCURADP_PYTHON` or `../.venv`). `-- --tests` also captures the fast test suite. |
 | `npm run pdf` | Build `public/downloads/obscuradp-technical-overview.pdf` from `scripts/pdf/template.html` with Playwright, and record its page count and size in `src/data/technical-overview.json`. Run `npm run screens` first. |
 | `npm run screenshots` | Playwright screenshots of every section at 1440×900 and 390×844 (needs a running preview). |
-| `npm run test:e2e` | Behaviour checks: navigation, mobile menu, keyboard, slider, tabs, form states (needs a running preview). |
+| `npm run test:e2e` | Behaviour checks: navigation, mobile menu, keyboard, slider, the plain layout, form states (needs a running preview). |
 
 The Playwright scripts use the globally installed Playwright when the package has none (`createRequire` + `NODE_PATH`).
 
@@ -37,9 +37,9 @@ src/
   assets/brand/    logo.png, mark.png, founder.jpg (add these; fallbacks render until then)
   assets/partners/ logos of the Global Goals Week creators (see CREDITS.md before replacing or adding one)
   styles/          tokens.css (design tokens), base.css, fonts.css
-  lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), motion.ts (scroll reveals, count-up, reading progress), scrub.ts (scroll position of a block, used by the held rows), rng.ts, laplace.ts
+  lib/             site.ts (constants and placeholders), founder.ts (founder statement), chart.ts (SVG helpers), motion.ts (the fade-in and the reading progress line), figures.ts (chart tooltips and the data tables), rng.ts, laplace.ts
   layouts/         Base.astro (head, header, footer, JSON-LD, Open Graph)
-  components/      Header, Footer, Section, Figure, Tabs, Rail, Bubble, Marquee, Math, Logo, ContactForm, visuals/, charts/
+  components/      Header, Footer, Section, Figure, Math, Logo, ContactForm, visuals/, charts/
   sections/        One file per home-page section
   pages/           index, research, credits, 404, api/contact.ts
 scripts/           sync-data, og/, extract-brand.py, make-icons, lint-copy, check-contrast, screenshots, e2e
@@ -55,19 +55,15 @@ Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared
 
 **The look.** One warm off-white page (`--bg`, never pure white) with off-black type (`--ink`, never pure black) and blue as the only accent (`--brand`). Headings are set in a serif (Newsreader, weight 500, sentence case, pulled a little tighter at large sizes), running text, labels, controls and chart labels in a sans (Public Sans, with weight 500 for labels and buttons), and code, commands and file names in a monospace (IBM Plex Mono). Nothing is forced into capitals by the stylesheet: write a heading or a label the way it should read. Text set large outside a heading (a statement, a big number) also takes the serif (`font-family: var(--font-serif)`); a heading set small takes the sans. A status needs no color of its own, because each one has its own mark and its own word: done takes the accent, in progress the ink, planned the gray. The five UN goal colors are `--sdg-3` to `--sdg-17`.
 
-**Sections.** `Section.astro` draws a thin rule and a small label line on top (`label="The problem"`, and an optional `meta` on the right). Every section has the page's own background. A colored plate (`.is-accent`) takes the accent. Use one colored plate per section at most.
+**Sections.** `Section.astro` draws a thin rule above each section. Every section has the page's own background. Its `label` only names the section for the header menu and is not drawn: a section says what it is in its heading, once. A colored plate (`.is-accent`) takes the accent. Use one colored plate per section at most.
 
 **The privacy-law map.** `visuals/WorldMap.astro` draws the map in "The problem" at build time from `src/data/privacy-laws.json`: UN Trade and Development's Global Cyberlaw Tracker, topic "Privacy and Data Protection", one status per country. `src/lib/privacy-laws.ts` works out everything the pages say from that file: the headline share (countries with no law or only a draft; the ones the source has no data for are counted on neither side), the key's counts, the lists of names, and the two lines in `Roadmap.astro` and `Community.astro` that quote the share. To update it, download the tracker's data file (the link is in the file's `source` block), rewrite `countries` from its "Privacy and Data Protection" column, and set `updated`, `retrieved`, `counts` and `total`; the build stops if the counts do not match the list or a status is unknown.
 
-**Shared classes.** `.label` and `.micro` (small labels), `.mega` (very large numbers), `.plate` (a ruled card), `.frame` with `.frame-bar` (a framed figure with a caption bar), `dl.spec` (ruled rows of name and value), `.btn` with `.btn-primary` or `.btn-outline`, `.arrow-link`, `.status-pill`.
+**Shared classes.** `.label` and `.micro` (small labels), `.mega` (a number set large), `.note` (a small note under a figure or a paragraph: a condition, a definition, a source), `.cols` (equal columns that wrap, `--col-min` sets their least width), `.part` (a block inside a section, led by its own `h3`), `.plate` (a ruled card), `.frame` (a thin rule around a picture), `dl.spec` (ruled rows of name and value), `.btn` with `.btn-primary` or `.btn-outline`, `.arrow-link`, `.status-word` (a status as its mark and its word).
 
-**Components.**
+**Plain layout.** Everything a section has to say is on the page, in reading order. There are no tabs, no rows of cards that scroll sideways, no pop-up boxes, no caption bars on figures and no blocks that hold still while the page scrolls. When a section has several parts, give each an `h3` and set them one under the other (`.part`), or side by side when they are short (`.cols`). A source or a condition goes right under what it belongs to, as a `.note`. If a detail is too long for the home page, put it on `/research` and link to it: the four measured numbers do this (`Results.astro` renders the row of numbers on the home page and, with `conditions`, the list of full conditions on `/research`).
 
-- `Rail.astro`: a row of cards, passed as `<li>` children, with arrow buttons and a progress line; a counter ("Card 3 of 5") is there for screen readers only. With `pin` the row holds still under the header while the page scrolls and its cards travel sideways; after the last card the page carries on down. A pinned row needs `wrap={false}` on its `Section`. It goes back to a plain row you can swipe when the cards do not fit the window, with reduced motion, without scripts and in print. While held, the cards cover one and a half pixels sideways for each pixel scrolled, and the arrows move one card at a time whatever the cards' widths. A button with `data-rail-go="2" data-rail-target="<rail id>"` jumps to the third card.
-- `Tabs.astro`: `variant="lines"`, `"pills"` or `"steps"`. `steps` with `pin` is a walkthrough: the section holds still while the page scrolls and the steps advance one by one. Every panel has to fit under the header for that; if one does not, the section stays a plain set of tabs. `stepper` adds Back and Next. Panels go in slots `tab-0` to `tab-5`. Without JavaScript every panel is shown.
-- Held rows and walkthroughs are as tall as the distance they travel, which depends on the window. `scrub.ts` notes the reader's place whenever the page comes to rest and puts it back after a resize, a rotated phone or reduced motion being switched on (`sizer`, `remeasure`), so the same card or step stays on screen. Sizes come from the stable screen height (`100svh`), so a phone's address bar sliding away changes nothing.
-- `Bubble.astro`: a small button that opens extra detail in a box laid over the page (a sheet from the bottom edge on phones). It uses the browser's own popover, prints in place, and needs its own `id`. Put it between blocks, never inside a paragraph. Use it for conditions, sources and notes: the page must still make sense with every bubble closed.
-- `Marquee.astro`: the band of phrases on the opening screen. It stops while the pointer rests on the phrases and from its own button. With reduced motion, without scripts and in print it stands still and wraps.
+**Figures.** `Figure.astro` sets a chart's title above it and its caption, notes and source below it. "View data" under the caption opens the same numbers as a table.
 
 **Charts on phones.** A chart is an SVG that scales with its box, so its text scales too. A chart that is too wide for a phone therefore carries two drawings: the wide one (class `chart-wide`) and a phone drawing (class `chart-compact`), which is 320 units wide and taller, with the same numbers. Rules for anyone adding or changing a chart:
 
@@ -78,7 +74,7 @@ Every color, size and spacing step is a token in `src/styles/tokens.css`. Shared
 - An interactive chart must update both drawings (see the scripts in `HeroDemo.astro` and `PrivacySlider.astro`).
 - Keep the data values, the `aria-label` and the `data-tip` texts the same in both drawings.
 
-**Motion.** All of it lives in `src/lib/motion.ts` and `src/lib/scrub.ts`, and is switched on with attributes: `data-reveal` (a block rises into place once; `wipe`, `line` and `fade` are variants), `data-countup` (a number counts up once), `data-lit` (the words of a statement light up as it crosses the screen), `data-scrub` (gives the element `--p`, a number from 0 to 1 that follows it across the screen, for use in `transform` or `opacity`). The opening screen stays in place while the next section slides over it. With the visitor's reduced-motion setting on, nothing moves, nothing holds the page and the band stands still.
+**Motion.** There is one effect: a block marked `data-reveal` fades in once, the first time it scrolls into view (`src/lib/motion.ts`), and a chart draws itself in once. Nothing counts up, lights up or follows the scroll. With the visitor's reduced-motion setting on, nothing moves at all.
 
 ## Brand assets
 

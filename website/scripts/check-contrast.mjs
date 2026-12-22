@@ -51,7 +51,7 @@ for (const s of surfaces) {
 add('brand', 'bg', 3, 'focus ring (non-text)');
 add('ink', 'brand-tint', 4.5, 'text on the accent tint');
 add('brand', 'brand-tint', 4.5, 'accent text on its tint');
-// Colored blocks: the main button, the moving band, the colored plate.
+// Colored blocks: the main button and the colored plate.
 add('on-brand', 'brand', 4.5, 'text on the accent');
 add('on-brand', 'brand-deep', 4.5, 'text on the accent, hover');
 // Status pills: the status color on its own tint.
