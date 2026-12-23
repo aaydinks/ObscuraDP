@@ -25,7 +25,7 @@ const shots = [
     name: 'privacy-report-summary',
     alt: 'Terminal output of print(result.report.summary()). Privacy unit: one record. Total budget for the whole run: epsilon 1, delta 1e-05. Spent: epsilon 0.9996, within budget, cross-checked at 0.9961 and 1.108. Worst case for an attacker guessing whether a record was used, as true-positive rate minus false-positive rate: at most 9.8% against these releases, 46.2% for any method with this budget. Spend per participant: north 0.9995, south 0.9996, east 0.9994. Then who is protected from whom, and a list of what the report does not cover.',
     caption:
-      "The privacy report from the README's first example: three participants, made-up data, one budget of ε = 1 for the whole run.",
+      "The privacy report: three participants, one budget of ε = 1 for the whole run.",
   },
   {
     name: 'privacy-report-verify',
@@ -37,7 +37,7 @@ const shots = [
     name: 'test-suite-summary',
     alt: 'Terminal output of pytest on the fast test suite: rows of dots for passing tests up to 100%, two tests skipped because the optional packages sklearn and pandas were not installed, and the summary line 720 passed, 2 skipped, 147 deselected.',
     caption:
-      'The fast test suite: 720 passed, 2 skipped (optional packages missing). Tests run offline; slow ones run nightly.',
+      'The fast test suite: 720 passed, 2 skipped (optional packages missing).',
   },
 ]
   .map((s) => ({ ...s, src: screen(s.name) }))
@@ -53,27 +53,27 @@ const docs: { title: string; href: string; meta: string; text: string; download?
     title: 'Technical overview',
     href: overview.file,
     meta: pdfMeta,
-    text: 'What the system does, the threat model, the privacy report, measured results with their conditions, limits and install steps.',
+    text: 'What it does, measured results, limits and install steps.',
     download: true,
   },
   {
     title: 'The mathematics and the models',
     href: mathDoc.file,
     meta: mathMeta,
-    text: 'The reasoning behind every number: privacy definition, budget counting, secure sum, attacker bound and the four models.',
+    text: 'The reasoning behind every number.',
     download: true,
   },
   {
     title: 'User guide',
     href: blob('docs/guide/index.md'),
     meta: 'On GitHub',
-    text: 'Choosing a privacy budget, what is not protected, two recipes, and a kit for partners.',
+    text: 'Choosing a budget, what is not protected, and a kit for partners.',
   },
   {
     title: 'Results at a glance',
     href: blob('docs/RESULTS_OVERVIEW.md'),
     meta: 'On GitHub',
-    text: 'What protection cost, what the attack tests found and how large the messages are, side by side.',
+    text: 'What protection cost and what the attack tests found.',
   },
   {
     title: 'Threat model',
@@ -97,19 +97,18 @@ const docs: { title: string; href: string; meta: string; text: string; download?
 
 // The documents stay the last tab: the browser checks open it as `:last-child`.
 const tabs = [
-  { label: 'What is open', meta: 'Library, research code, website' },
-  { label: 'Install', meta: 'From source' },
-  ...(screens.length ? [{ label: 'What a run prints', meta: `${screens.length} screenshots` }] : []),
-  { label: 'Documents', meta: `${docs.length} documents` },
+  { label: 'What is open' },
+  { label: 'Install' },
+  ...(screens.length ? [{ label: 'What a run prints' }] : []),
+  { label: 'Documents' },
 ];
 const docsSlot = `tab-${tabs.length - 1}`;
 ---
 
-<Section id="open-source" label="Open source" labelledBy="open-source-title" class="open-source">
+<Section id="open-source" label="Open source" labelledBy="open-source-title" class="open-source" flush="top">
   <div class="os-head">
     <div class="os-intro">
-      <h2 id="open-source-title">Open source. Check it yourself.</h2>
-      <p class="lede">The library, the research code and this website are on GitHub. Run it and recompute the numbers it prints.</p>
+      <h2 id="open-source-title">The repository</h2>
       <div class="os-actions">
         <a href={SITE.github} class="btn btn-primary" rel="noopener">
           <GitHubMark size={18} />
@@ -133,15 +132,15 @@ const docsSlot = `tab-${tabs.length - 1}`;
       <div>
         <dt>License</dt>
         <dd>
-          <a href={blob('LICENSE')} rel="noopener">Apache 2.0</a>. Use, change and share the code, including commercially.
+          <a href={blob('LICENSE')} rel="noopener">Apache 2.0</a>, commercial use included
         </dd>
       </div>
       <div>
         <dt>Languages</dt>
-        <dd>Python for the library and the research code. Astro for this website.</dd>
+        <dd>Python, with this website in Astro</dd>
       </div>
       <div>
-        <dt>Overview</dt>
+        <dt>Technical overview</dt>
         <dd>{pdfMeta}</dd>
       </div>
     </dl>
@@ -156,19 +155,18 @@ const docsSlot = `tab-${tabs.length - 1}`;
             <li>
               <strong class="row-title">The library, <code class="keep-case">obscuradp</code></strong>
               <span class="row-text">
-                Private training under one total budget, three ways to add noise, a secure sum and a recomputable report.
+                Private training, with a report anyone can recompute.
               </span>
             </li>
             <li>
               <strong class="row-title">The research code</strong>
               <span class="row-text">
-                The three paper replications and their pipeline, kept unchanged as the reference the library is checked
-                against.
+                The three paper replications, kept unchanged for comparison.
               </span>
             </li>
             <li>
               <strong class="row-title">This website</strong>
-              <span class="row-text">Astro source, with every chart drawn from the stored experiment results.</span>
+              <span class="row-text">Every chart is drawn from the stored results.</span>
             </li>
           </ol>
         </div>
@@ -277,17 +275,10 @@ const docsSlot = `tab-${tabs.length - 1}`;
     gap: var(--s-3);
     align-content: start;
   }
-  .os-intro .lede {
-    max-width: 48ch;
-  }
   .os-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
-    margin-top: var(--s-1);
-  }
-  .os-facts {
-    align-self: end;
   }
   .os-facts dd a:not(.gh-link) {
     color: var(--ink);

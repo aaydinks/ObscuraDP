@@ -1,6 +1,7 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
+import { Image } from 'astro:assets';
 import Section from '../components/Section.astro';
 import Rail from '../components/Rail.astro';
 import Bubble from '../components/Bubble.astro';
@@ -12,6 +13,14 @@ import { withoutLawShare } from '../lib/privacy-laws';
 // Goal names and target wording are from the United Nations (https://sdgs.un.org/goals).
 // Quotes are word for word; "..." marks where a long target was shortened.
 // Every "So far" line must stay true of the repository; every "Plan" line is a plan, not a result.
+//
+// The goal icons are the UN's own files (src/assets/sdg/). Its rules for them: never recolor,
+// crop, round, tint or cover an icon, and leave clear space around it. Anything that marks an
+// icon (the current goal, focus) sits outside its edge.
+const icons = import.meta.glob<{ default: ImageMetadata }>('../assets/sdg/goal-*.png', { eager: true });
+const iconOf = (num: string) => icons[`../assets/sdg/goal-${num.padStart(2, '0')}.png`].default;
+
+// `how` and `sofar` are on the card; the rest opens in its bubble.
 type Goal = {
   num: string;
   name: string;
@@ -19,6 +28,7 @@ type Goal = {
   how: string;
   who: string;
   sofar: string;
+  more?: string;
   plan: string;
 };
 
@@ -32,9 +42,10 @@ const goals: Goal[] = [
         text: 'By 2030, reduce by one third premature mortality from non-communicable diseases through prevention and treatment and promote mental health and well-being.',
       },
     ],
-    how: 'Stroke counts toward this target. One small clinic has too few patients to train a model; clinics can train one together.',
+    how: 'One small clinic has too few patients to train a model. Clinics can train one together.',
     who: 'Small and rural clinics that cannot share records, and their patients.',
-    sofar: 'Tested on a public stroke table across five simulated sites, with each setting’s accuracy cost published. No clinic uses it yet.',
+    sofar: 'Tested on public stroke data across five simulated sites. No clinic uses it yet.',
+    more: 'Stroke counts toward this target. The accuracy cost of each privacy setting is published.',
     plan: 'A clinic-network pilot that publishes the accuracy it gave up for privacy.',
   },
   {
@@ -46,9 +57,9 @@ const goals: Goal[] = [
         text: 'By 2030, substantially increase the number of youth and adults who have relevant skills, including technical and vocational skills, for employment, decent jobs and entrepreneurship.',
       },
     ],
-    how: 'Free code, a worked example and plain-English notes let students learn private AI by running it.',
+    how: 'Students can learn private AI by running free code.',
     who: 'High school and university students, and their teachers.',
-    sofar: 'Apache-2.0 code, a first example that runs offline on made-up data, and plain-English design notes.',
+    sofar: 'A first example that runs offline on made-up data, and plain-English notes.',
     plan: "Count students whose changes are merged, from the repository's public history.",
   },
   {
@@ -60,9 +71,10 @@ const goals: Goal[] = [
         text: 'Enhance scientific research, upgrade the technological capabilities of industrial sectors in all countries, in particular developing countries, ...',
       },
     ],
-    how: 'Small labs, startups and nonprofits rarely have a privacy team. One free library is designed to let them add a privacy limit.',
+    how: 'Small labs and nonprofits rarely have a privacy team. A free library is designed to fill that gap.',
     who: 'Researchers, startups and NGOs, especially where privacy experts are scarce.',
-    sofar: 'A Python library with hundreds of automated tests, and published attack tests, including where our own target was missed.',
+    sofar: 'Published attack tests, including where we missed our own target.',
+    more: 'The library has hundreds of automated tests.',
     // The benchmark ran on five datasets (benchmarks/PREREGISTRATION.md, docs/PHASE5_BENCHMARK.md).
     plan: 'Publish the five-dataset benchmark beside the plan written before it ran, then a first installable release.',
   },
@@ -75,9 +87,10 @@ const goals: Goal[] = [
         text: 'Ensure public access to information and protect fundamental freedoms, in accordance with national legislation and international agreements.',
       },
     ],
-    how: 'Privacy is one of those freedoms. Where no law protects it, a proven limit is designed to give people a floor anyway.',
+    how: 'Where no law protects privacy, a proven limit is designed to give people a floor.',
     who: `People in the ${withoutLawShare}% of countries with no data-privacy law in force.`,
-    sofar: 'Every run prints a privacy report anyone can recompute. In our attack tests, no protected run leaked more than its report states.',
+    sofar: 'In our attack tests, no protected run leaked more than its report states.',
+    more: 'Privacy is one of the fundamental freedoms this target names. Every run prints a privacy report anyone can recompute.',
     plan: 'An outside review of the code, published in full. None has been done yet.',
   },
   {
@@ -93,68 +106,58 @@ const goals: Goal[] = [
         text: 'Encourage and promote effective public, public-private and civil society partnerships, building on the experience and resourcing strategies of partnerships.',
       },
     ],
-    how: 'Partners pool what their data teaches, not the data, on written, checkable terms. Free to use across borders.',
+    how: 'Partners pool what their data teaches, not the data.',
     who: 'Hospitals, lenders or school systems that cannot safely or legally share records.',
-    sofar: 'Tested with five simulated partners on stroke and loan tables. Each sets its own budget, and a secure sum hides each update from the server.',
+    sofar: 'Tested with five simulated partners on stroke and loan data.',
+    more: "Each partner sets its own privacy budget, and the server never sees one partner's update. Free to use across borders.",
     plan: 'Count organizations running it together, only from what they tell us. The software sends nothing back.',
   },
 ];
+const alt = (g: Goal) => `Goal ${g.num}: ${g.name}`;
 const slug = (id: string) => id.replace('.', '-');
 ---
 
-<Section id="community" label="Who it's for" labelledBy="community-title" wrap={false}>
-  <div class="wrap">
+<Section id="goals" label="UN Global Goals" labelledBy="community-title" wrap={false}>
+  <div class="wrap" id="community">
     <div class="community-head">
       <div class="community-copy">
-        <h2 id="community-title">Who it's for, mapped to the UN Global Goals.</h2>
-        <p class="lede intro">Five UN Sustainable Development Goals for 2030 where Obscura DP is designed to help.</p>
-        <p class="honesty">
-          <Icon name="alert" size={16} />
-          <span>Designed to help. No organization uses it in production yet.</span>
-        </p>
+        <h2 id="community-title">The UN Global Goals it is designed to help</h2>
+        <Bubble id="goals-chosen" label="How we chose these">
+          <p>We list a goal only where the code itself does something toward a named target.</p>
+          <p>
+            "So far" is what the <a href={SITE.github} rel="noopener">public repository</a> holds today. "How we'll
+            know" is a plan; we will publish the result either way.
+          </p>
+          <p>
+            Goal and target wording from the United Nations,{' '}
+            <a href="https://sdgs.un.org/goals" rel="noopener">sdgs.un.org/goals</a>.
+          </p>
+        </Bubble>
       </div>
       <GoalsWeek />
     </div>
   </div>
 
-  <Rail id="goals-rail" label="UN goals" itemWidth="40rem" class="goals" pin>
+  <Rail id="goals-rail" label="UN goals" itemWidth="33rem" class="goals" pin>
     <div slot="head" class="goal-jump" role="group" aria-label="Jump to a goal">
       {
         goals.map((g, i) => (
-          <button type="button" class="goal-chip" data-rail-go={i} data-rail-target="goals-rail" style={`--goal: var(--sdg-${g.num})`}>
-            <span class="goal-swatch" aria-hidden="true" />
-            <span class="goal-chip-num">{g.num}</span>
-            <span class="goal-chip-name">{g.name}</span>
+          <button type="button" class="goal-chip" data-rail-go={i} data-rail-target="goals-rail">
+            <Image src={iconOf(g.num)} alt={alt(g)} width={56} height={56} densities={[1, 2, 3]} quality={90} />
           </button>
         ))
       }
     </div>
     {
       goals.map((g) => (
-        <li class="plate goal" style={`--goal: var(--sdg-${g.num})`}>
-          <p class="plate-bar">
-            <span class="goal-tag">
-              <span class="goal-swatch" aria-hidden="true" />
-              Goal {g.num}
-            </span>
-          </p>
-          <div class="goal-title">
-            <span class="stat goal-num" aria-hidden="true">
-              {g.num}
-            </span>
-            <h3>
-              <span class="visually-hidden">Goal {g.num}: </span>
-              {g.name}
-            </h3>
-          </div>
+        <li class="plate goal">
+          <h3 class="goal-icon">
+            <Image src={iconOf(g.num)} alt={alt(g)} width={112} height={112} densities={[1, 2, 3]} quality={90} loading="lazy" />
+          </h3>
           <dl class="facts">
             <div>
               <dt>How it connects</dt>
               <dd>{g.how}</dd>
-            </div>
-            <div>
-              <dt>Who benefits</dt>
-              <dd>{g.who}</dd>
             </div>
             <div>
               <dt>
@@ -165,17 +168,26 @@ const slug = (id: string) => id.replace('.', '-');
               </dt>
               <dd>{g.sofar}</dd>
             </div>
-            <div>
-              <dt>
-                <span class="mark is-planned">
-                  <Icon name="status-planned" size={14} />
-                </span>
-                How we'll know <span class="plan-tag">Plan</span>
-              </dt>
-              <dd>{g.plan}</dd>
-            </div>
           </dl>
           <div class="plate-end goal-end">
+            <Bubble id={`goal-more-${g.num}`} label="Who it helps, and the plan" title={alt(g)}>
+              <dl class="more-facts">
+                <div>
+                  <dt>Who benefits</dt>
+                  <dd>{g.who}</dd>
+                </div>
+                <div>
+                  <dt>How we'll know (a plan)</dt>
+                  <dd>{g.plan}</dd>
+                </div>
+                {g.more && (
+                  <div>
+                    <dt>Also</dt>
+                    <dd>{g.more}</dd>
+                  </div>
+                )}
+              </dl>
+            </Bubble>
             {g.targets.map((t) => (
               <Bubble id={`goal-target-${slug(t.id)}`} label={`UN target ${t.id}`} title={`Target ${t.id}, UN wording`}>
                 <blockquote class="un-quote">
@@ -192,18 +204,11 @@ const slug = (id: string) => id.replace('.', '-');
   </Rail>
 
   <div class="wrap">
-    <div class="note">
-      <h3>How we chose these</h3>
-      <p>We list a goal only where the code itself does something toward a named target.</p>
-      <p>
-        "So far" is what the <a href={SITE.github} rel="noopener">public repository</a> holds today. "How we'll know" is
-        a plan; we will publish the result either way.
-      </p>
-      <p class="source credit">
-        Goal and target wording from the United Nations,{' '}
-        <a href="https://sdgs.un.org/goals" rel="noopener">sdgs.un.org/goals</a>. The UN does not endorse this project.
-      </p>
-    </div>
+    <p class="source credit">
+      <a href="https://www.un.org/sustainabledevelopment/" rel="noopener">United Nations Sustainable Development Goals</a>.
+      The content of this publication has not been approved by the United Nations and does not reflect the views of the
+      United Nations or its officials or Member States.
+    </p>
   </div>
 </Section>
 
@@ -218,23 +223,10 @@ const slug = (id: string) => id.replace('.', '-');
   .community-copy h2 {
     max-width: 18ch;
   }
-  .intro {
-    margin-top: var(--s-3);
-    max-width: 44ch;
-  }
-  .honesty {
-    margin-top: var(--s-3);
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--ink);
-  }
-  .honesty :global(.icon) {
-    flex: none;
-    margin-top: 0.1em;
-    color: var(--status-progress);
+  .community-copy {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
   }
   @media (min-width: 1000px) {
     .community-head {
@@ -243,78 +235,59 @@ const slug = (id: string) => id.replace('.', '-');
     }
   }
 
-  /* One button per goal, in a ruled strip that stays with the row while it travels. Each
-     jumps the row to its card. The goal's own color is only the small square. */
+  /* A held row stands in the middle of a screen of its own, which brings enough room above and
+     below it. Its plates are as tall as the fullest one. */
+  :global(#goals .rail.is-pinned) {
+    margin-block: calc(-1 * var(--s-5));
+  }
+  :global(#goals .rail.is-pinned .rail-track) {
+    flex-grow: 0;
+  }
+
+  /* One button per goal, the UN's own icon, in a strip that stays with the row while it travels.
+     Each jumps the row to its card. The current goal gets an outline at a distance. */
   .goal-jump {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-left: -8px;
   }
   .goal-chip {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-width: 0;
-    min-height: 48px;
-    padding: 0.5rem 0.75rem;
-    border: 0;
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent;
-    color: var(--ink);
-    font-size: var(--fs-micro);
-    font-weight: 500;
-    letter-spacing: var(--track-label);
-    line-height: 1.3;
-    text-align: left;
+    flex: none;
+    padding: 6px;
+    border: 2px solid transparent;
+    background: none;
     cursor: pointer;
-    transition:
-      background-color var(--t-hover) var(--ease),
-      color var(--t-hover) var(--ease);
+    transition: border-color var(--t-hover) var(--ease);
   }
   .goal-chip:hover {
-    background: var(--paper-raised);
+    border-color: var(--line-strong);
   }
   .goal-chip[aria-current='true'] {
-    background: var(--ink);
-    color: var(--bg);
+    border-color: var(--ink);
   }
   .goal-chip:focus-visible {
-    outline-offset: -2px;
+    outline-offset: 0;
   }
-  .goal-swatch {
-    flex: none;
-    width: 0.625rem;
-    height: 0.625rem;
-    background: var(--goal);
+  .goal-chip :global(img) {
+    width: 56px;
+    height: auto;
   }
-  .goal-chip-num {
-    flex: none;
-    font-variant-numeric: tabular-nums;
-  }
-  .goal-chip-name {
-    min-width: 0;
-    color: inherit;
-  }
-  /* Narrow screens show only the goal number. The name stays for screen readers. */
-  @media (max-width: 899px) {
-    .goal-chip {
-      justify-content: center;
-      padding-inline: 0.25rem;
+  /* Phones: all five on one line, a little smaller where they have to be. */
+  @media (max-width: 479px) {
+    .goal-jump {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 4.5rem));
+      gap: 0;
+      margin-right: -8px;
     }
-    .goal-chip-name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+    .goal-chip :global(img) {
+      width: 100%;
     }
+  }
+  /* Without the page script the buttons would do nothing, so they are left out. */
+  :global(html:not(.js)) .goal-jump {
+    display: none;
   }
   @media print {
     .goal-jump {
@@ -322,57 +295,18 @@ const slug = (id: string) => id.replace('.', '-');
     }
   }
 
-  /* One plate per goal. A thin bar in the goal's color runs along its top edge. */
+  /* One plate per goal: its icon and two facts. */
   .goal {
-    container-type: inline-size;
-    border-top: 3px solid var(--goal);
-  }
-  .plate-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    max-width: none;
-    padding-bottom: 0.625rem;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  .goal-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--ink);
-  }
-  .goal-title {
-    display: flex;
-    align-items: flex-end;
     gap: var(--s-3);
   }
-  .goal-num {
-    font-size: clamp(2.75rem, 4.4vw, 4rem);
-    line-height: 0.9;
+  .goal-icon :global(img) {
+    width: 112px;
+    height: 112px;
   }
-  .goal h3 {
-    max-width: 24ch;
-    padding-bottom: 0.25rem;
-    font-size: var(--fs-h3);
-  }
-  /* The four facts: stacked on phones, two by two on a wide plate. */
   .facts {
     margin: 0;
     display: grid;
-    gap: 0 var(--s-3);
-  }
-  .facts > div {
-    padding-block: 0.625rem;
-    border-top: 1px solid var(--line);
-  }
-  @container (min-width: 32rem) {
-    .facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    gap: var(--s-2);
   }
   .facts dt {
     display: flex;
@@ -399,16 +333,17 @@ const slug = (id: string) => id.replace('.', '-');
   .mark.is-done :global(circle) {
     fill: var(--status-done-tint);
   }
-  .mark.is-planned {
-    color: var(--status-planned);
+  .more-facts {
+    margin: 0;
+    display: grid;
+    gap: var(--s-2);
   }
-  .mark.is-planned :global(circle) {
-    fill: var(--status-planned-accent);
-  }
-  .plan-tag {
-    padding: 0 0.375rem;
-    border: 1px solid var(--line-strong);
+  .more-facts dt {
+    font-weight: 500;
     color: var(--ink);
+  }
+  .more-facts dd {
+    margin: 0;
   }
   .goal-end {
     display: flex;
@@ -422,26 +357,7 @@ const slug = (id: string) => id.replace('.', '-');
     color: var(--ink);
   }
 
-  .note {
-    margin-top: var(--s-6);
-    padding-top: var(--s-3);
-    border-top: 1px solid var(--line);
-    display: grid;
-    gap: var(--s-2);
-  }
-  .note h3 {
-    grid-column: 1 / -1;
-  }
-  .note p {
-    font-size: var(--fs-small);
-  }
-  .note p + p {
-    margin-top: 0;
-  }
-  @media (min-width: 1100px) {
-    .note {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--s-6);
-    }
+  .credit {
+    margin-top: var(--s-5);
   }
 </style>

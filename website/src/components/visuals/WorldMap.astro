@@ -206,14 +206,11 @@ const PATTERNS: [string, number][] = [
       <span class="visually-hidden">{share} percent</span>
     </p>
     <p class="wm-lead">of countries have no data-privacy law in force.</p>
-    <p class="wm-count">
-      {withoutLaw} of {total}: {count('none')} with no law, {count('draft')} with only a draft. For {count('nodata')} more there is
-      no data.
-    </p>
-    <p class="wm-explain">There, no general data-protection law covers how personal data is used to train AI.</p>
+    <p class="wm-count">{withoutLaw} of {total}, counting those with only a draft.</p>
     <Bubble id="problem-source-law" label="Source" title={`Source, the ${share}%`}>
       <p>{source.name}, {source.topic}. Updated {source.updated}.</p>
       <p><a href={source.page} rel="noopener">The tracker's page</a>, and <a href={source.file} rel="noopener">its data file (CSV)</a>.</p>
+      <p>For {count('nodata')} countries there is no data. Countries too small to draw are shown as dots.</p>
       <p>Map boundaries are approximate, for illustration only, and imply no position on the status of any territory.</p>
     </Bubble>
   </div>
@@ -269,7 +266,7 @@ const PATTERNS: [string, number][] = [
   </div>
 
   <div class="wm-key">
-    <ul class="wm-keys" aria-label="Key" data-wm-keys>
+    <ul class="wm-keys" aria-label="Key" data-wm-keys data-not-prose>
       {
         GROUPS.map((g) => (
           <li>
@@ -286,15 +283,17 @@ const PATTERNS: [string, number][] = [
         ))
       }
     </ul>
-    <p class="wm-note">
+    <p class="wm-note" data-not-prose>
       <svg class="wm-sw" viewBox="0 0 14 14" aria-hidden="true">
         <rect x="0.5" y="0.5" width="13" height="13" data-s="unlisted" />
       </svg>
-      <span>Not listed by the source. Countries too small to draw are shown as dots.</span>
+      <span>Not listed by the source</span>
     </p>
   </div>
 
-  <div class="wm-names" data-wm-names>
+  <details class="more wm-list">
+    <summary>Show the countries by name</summary>
+  <div class="wm-names" data-wm-names data-not-prose>
     <p class="wm-empty" data-wm-empty hidden>Press an entry in the key to list its countries.</p>
     {
       GROUPS.map((g) => (
@@ -320,6 +319,7 @@ const PATTERNS: [string, number][] = [
       ))
     }
   </div>
+  </details>
   <p class="visually-hidden" aria-live="polite" data-wm-live></p>
 </div>
 
@@ -352,7 +352,7 @@ const PATTERNS: [string, number][] = [
     .wm-key {
       grid-area: key;
     }
-    .wm-names {
+    .wm-list {
       grid-area: names;
     }
   }
@@ -371,7 +371,7 @@ const PATTERNS: [string, number][] = [
   }
   .wm-lead {
     font-family: var(--font-serif);
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-size: clamp(var(--fs-h3), 2vw, 1.5rem);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -382,14 +382,6 @@ const PATTERNS: [string, number][] = [
     font-variant-numeric: tabular-nums;
     color: var(--ink);
   }
-  .wm-explain {
-    justify-self: stretch;
-    padding-top: var(--s-2);
-    border-top: 1px solid var(--line);
-    font-size: var(--fs-small);
-    color: var(--text);
-  }
-
   /* The map. On phones it runs to the frame's edges (the frame sets --wm-bleed). */
   .wm-map {
     position: relative;
@@ -681,12 +673,24 @@ const PATTERNS: [string, number][] = [
     transform: translateY(2px);
   }
 
-  /* The names, under small headings, one group per status shown. */
+  /* The names wait behind one link, so the map is not followed by forty of them. Opened, they
+     sit under small headings, one group per status shown. */
+  .wm-list {
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
+  }
+  .wm-list > summary {
+    min-height: 44px;
+  }
   .wm-names {
     display: grid;
     gap: var(--s-3);
-    padding-top: var(--s-3);
-    border-top: 1px solid var(--line);
+    padding-top: var(--s-2);
+  }
+  @media print {
+    .wm-list > .wm-names {
+      display: grid !important;
+    }
   }
   @media (min-width: 768px) {
     .wm-names {

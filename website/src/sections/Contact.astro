@@ -1,136 +1,47 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// The closing block of the page: three ways to take part, the contact form in a ruled frame,
-// and the closing line.
-import Section from '../components/Section.astro';
+// The contact block at the end of the home page: the email address and the form.
 import ContactForm from '../components/ContactForm.astro';
-
-const ways = [
-  { title: 'Build and adopt', text: 'Add provable privacy to your training. Watch the repository for the first release.' },
-  { title: 'Contribute', text: 'Students and researchers can help benchmark, audit and document the framework.' },
-  {
-    title: 'Partner and advocate',
-    text: 'Pilot it with a clinic, school or local AI startup, especially where no data-privacy law applies.',
-  },
-];
+import { SITE } from '../lib/site';
 ---
 
-<Section id="contact" label="Get involved" labelledBy="contact-title">
-  <div class="split">
-    <div class="ways-col">
-      <h2 id="contact-title">Join the cause.</h2>
-      <ol class="ways">
-        {
-          ways.map((w, i) => (
-            <li data-reveal style={`--reveal-delay: ${i * 100}ms`}>
-              <h3 class="row-title">{w.title}</h3>
-              <p class="row-text">{w.text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-
-    <div class="frame form-frame">
-      <p class="frame-bar">
-        <span>Write to us</span>
-      </p>
-      <ContactForm />
-    </div>
+<div class="contact" id="contact">
+  <div class="contact-copy">
+    <h3>Get in touch</h3>
+    <p><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></p>
   </div>
-
-  <div class="close">
-    <blockquote class="quote" data-reveal>
-      <p>
-        "AI security must be treated as foundational. The cost of inaction isn't just financial, it's the loss of trust,
-        transparency and control."
-      </p>
-      <footer>Suja Viswesan, VP Security &amp; Runtime Products, IBM</footer>
-    </blockquote>
-    <p class="closing" data-lit>Privacy shouldn't be a privilege reserved for those who can afford it.</p>
+  <div class="frame contact-frame">
+    <ContactForm />
   </div>
-</Section>
+</div>
 
 <style>
-  .split {
+  .contact {
     display: grid;
-    gap: var(--s-5);
-  }
-  .ways-col {
-    display: grid;
-    gap: var(--s-5);
-    align-content: start;
-  }
-  .ways {
-    list-style: none;
+    gap: var(--s-4);
+    margin-top: var(--block-gap);
+    padding-top: var(--s-5);
     border-top: 1px solid var(--line);
   }
-  .ways > li {
+  .contact-copy {
     display: grid;
-    row-gap: 0.375rem;
-    padding: var(--s-2) 0 var(--s-3);
-    border-bottom: 1px solid var(--line);
+    align-content: start;
+    gap: var(--s-1);
   }
-  .row-title {
-    font-family: var(--font-sans);
-    font-size: var(--fs-small);
-    line-height: 1.5;
+  .contact-copy h3 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
   }
-  .row-text {
-    font-size: var(--fs-small);
-    line-height: 1.55;
-    color: var(--muted);
+  .contact-copy p {
+    overflow-wrap: anywhere;
   }
-  /* The form sits in a ruled frame, with a bar that names it. */
-  .form-frame {
+  .contact-frame {
     min-width: 0;
   }
-  .form-frame > .frame-bar {
-    max-width: none;
-  }
-
-  /* The close: the quote in a narrow column, then the last line of the page across the full
-     width, set large and lit word by word as it crosses the screen. */
-  .close {
-    margin-top: var(--block-gap);
-    padding-top: var(--s-4);
-    border-top: 1px solid var(--line);
-    display: grid;
-    gap: var(--s-6);
-  }
-  .quote {
-    margin: 0;
-    max-width: 46ch;
-    padding-left: var(--s-2);
-    border-left: 1px solid var(--line-strong);
-  }
-  .quote p {
-    font-size: var(--fs-small);
-    line-height: 1.6;
-    color: var(--text);
-  }
-  .quote footer {
-    margin-top: var(--s-1);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  .closing {
-    font-family: var(--font-serif);
-    max-width: 26ch;
-    font-size: clamp(1.875rem, 4.6vw, 4rem);
-    font-weight: 500;
-    line-height: 0.98;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    text-wrap: balance;
-  }
   @media (min-width: 900px) {
-    .split {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: var(--s-8);
-      align-items: start;
+    .contact {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      column-gap: var(--s-6);
     }
   }
 </style>

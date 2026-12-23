@@ -6,23 +6,27 @@ The site uses one photograph. To add another, list it here and mirror it in `src
 
 | Where | File | Photographer | Source | License |
 |---|---|---|---|---|
-| Founder portrait, About section | `src/assets/brand/founder.jpg` | Supplied by Aayush Dinker | _n/a_ | All rights reserved |
+| Founder portrait, home page and About page | `src/assets/brand/founder.jpg` | Supplied by Aayush Dinker | _n/a_ | All rights reserved |
 
 ## Icons
 
-The founder skill badges in the About section use inline SVG icons from `src/components/SkillIcon.astro`. Mirrored in `ICON_CREDITS` in `src/lib/credits.ts`.
+The impact page shows the United Nations' own icons for Sustainable Development Goals 3, 4, 9, 16 and 17
+(`src/assets/sdg/`). Mirrored in `ICON_CREDITS` in `src/lib/credits.ts`.
 
-| Icons | Source | License |
+| Icons | Source | Terms |
 |---|---|---|
-| Python, C++ | [Simple Icons](https://simpleicons.org) 16.39.0, paths copied unchanged | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| JavaScript | [Simple Icons](https://simpleicons.org) 16.39.0, which takes it from [voodootikigod/logo.js](https://github.com/voodootikigod/logo.js) | [MIT](https://spdx.org/licenses/MIT) |
-| Machine learning, Web apps, Embedded systems, Soldering | Drawn for this site | Apache 2.0, like the rest of the repository |
+| SDG icons 3, 4, 9, 16 and 17 (English, 1536 px PNG) | [United Nations communications materials](https://www.un.org/sustainabledevelopment/news/communications-material/); the files are the copies held by Wikimedia Commons (`Sustainable Development Goal 3.png` and so on) | The UN's guidelines for the use of the SDG logo and the 17 icons |
 
-The logos are trademarks of their owners and are used only to name the skills.
+The icons are shown unaltered and only to name the goals. The UN's guidelines allow that use without asking
+when it is for information and not for fundraising or sales, and ask for a link to
+`un.org/sustainabledevelopment` and a sentence saying the content is not approved by the United Nations: the
+impact page carries both. Read the current guidelines before using the icons anywhere else, and never recolor,
+crop or otherwise change them. Every other icon on the site is drawn for it and shares the repository's Apache
+2.0 license.
 
 ## Logos of other organizations
 
-The Community section says the project took part in Global Goals Week and names the week's three creators by
+The impact page says the project took part in Global Goals Week and names the week's three creators by
 their logos. The files in `src/assets/partners/` were cropped from the "Created by" strip the owner supplied.
 Mirrored in `LOGO_CREDITS` in `src/lib/credits.ts`.
 
@@ -56,7 +60,7 @@ figure in them is a plot of the project's own stored results. Full details are i
 
 ## Fonts
 
-Newsreader (Production Type), Public Sans (U.S. General Services Administration), IBM Plex Mono (IBM) and Source Serif 4 (Adobe), all under the SIL Open Font License 1.1, self-hosted via Fontsource.
+Newsreader (Production Type), Public Sans (U.S. General Services Administration) and IBM Plex Mono (IBM), all under the SIL Open Font License 1.1, self-hosted via Fontsource.
 
 <!-- SPDX-FileCopyrightText: 2026 Obscura DP contributors -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -1,0 +1,91 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+// What the framework does: the three protections in one plain line each (the technical name and
+// the detail wait behind a button), the training cycle as one diagram, and the recorded
+// introduction for those who would rather listen.
+import Section from '../../components/Section.astro';
+import Bubble from '../../components/Bubble.astro';
+import Pipeline from '../../components/visuals/Pipeline.astro';
+import Video from '../Video.astro';
+
+const protections = [
+  {
+    title: 'Records never leave the place that holds them',
+    name: 'Federated learning',
+    detail: [
+      'The model goes to the data. Only model updates leave each site.',
+      "Whoever runs the training never receives raw data, so it can't be stolen from them or intercepted on the way.",
+    ],
+  },
+  {
+    title: 'Noise is added so no single record stands out',
+    name: 'Differential privacy',
+    detail: [
+      "Each record's effect on every training step is capped, then measured noise is added. The method is called DP-SGD.",
+      'Privacy accounting tracks how much of the privacy budget the whole run spends.',
+    ],
+  },
+  {
+    title: 'The server only ever sees the combined total',
+    name: 'Secure sum',
+    detail: [
+      "The server learns the sum of all updates, never one participant's update. Random masks hide each update and cancel only in the sum.",
+      'Encryption (CKKS) stays available as a research-only option for comparison, and it makes uploads larger.',
+    ],
+  },
+];
+---
+
+<Section id="framework" labelledBy="framework-title" label="What it does">
+  <h2 id="framework-title">Obscura DP protects people's records in three ways</h2>
+
+  <ul class="cols protections">
+    {
+      protections.map((p, i) => (
+        <li data-reveal style={`--reveal-delay: ${i * 100}ms`}>
+          <h3>{p.title}</h3>
+          <Bubble id={`framework-more-${i + 1}`} label={p.name} title={p.name}>
+            {p.detail.map((d) => (
+              <p>{d}</p>
+            ))}
+          </Bubble>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="cycle" data-reveal data-not-prose>
+    <Pipeline brief />
+  </div>
+  <p class="onward"><a href="/how-it-works" class="arrow-link">How it works, step by step</a></p>
+
+  <Video />
+</Section>
+
+<style>
+  h2 {
+    max-width: 18ch;
+  }
+  .protections {
+    --col-min: 17rem;
+    margin-top: var(--s-6);
+  }
+  .protections > li {
+    display: grid;
+    align-content: space-between;
+    justify-items: start;
+    gap: var(--s-2);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line-strong);
+  }
+  .protections h3 {
+    max-width: 22ch;
+  }
+  .cycle {
+    margin-top: var(--block-gap);
+  }
+  .onward {
+    margin-top: var(--s-4);
+  }
+</style>

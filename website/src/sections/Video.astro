@@ -1,11 +1,10 @@
 ---
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// The recorded project introduction. The poster is local and is a plain link
-// to YouTube, so nothing is requested from YouTube until a visitor presses
-// play. With JavaScript, pressing play swaps in the player from YouTube's
-// no-cookie domain instead of leaving the page.
-import Section from '../components/Section.astro';
+// The recorded project introduction, as a block inside "What it does". The poster is local and
+// is a plain link to YouTube, so nothing is requested from YouTube until a visitor presses
+// play. With JavaScript, pressing play swaps in the player from YouTube's no-cookie domain
+// instead of leaving the page.
 import Logo from '../components/Logo.astro';
 import { SITE } from '../lib/site';
 
@@ -13,23 +12,9 @@ const { id, url, title } = SITE.introVideo;
 const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
 ---
 
-<Section id="video" labelledBy="video-title" label="Video" flush="bottom">
-  <div class="video-head">
-    <h2 id="video-title">See the project explained.</h2>
-    <dl class="spec video-spec" data-reveal="fade">
-      <div>
-        <dt>Covers</dt>
-        <dd>A short talk on the problem, the framework and the research.</dd>
-      </div>
-      <div>
-        <dt>Player</dt>
-        <dd>Loads from YouTube's no-cookie domain only when you press play.</dd>
-      </div>
-      <div>
-        <dt>Elsewhere</dt>
-        <dd><a href={url} rel="noopener">Watch on YouTube</a></dd>
-      </div>
-    </dl>
+<div class="video">
+  <div class="video-copy">
+    <h3>Watch the introduction</h3>
   </div>
 
   <!-- The frame grows to full size as it comes up the screen (see the styles). -->
@@ -37,12 +22,8 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     <figure class="frame video-fig">
       <div class="video-frame" data-video data-embed={embed} data-title={title}>
         <a class="video-facade" href={url} rel="noopener" aria-label={`Play video: ${title}`}>
-          <span class="facade-top" aria-hidden="true">
-            <span class="facade-mark"><Logo variant="mark" height={28} /></span>
-            <span>Obscura DP</span>
-          </span>
-          <span class="facade-note" aria-hidden="true">Press to play</span>
-          <span class="facade-title">{title}</span>
+          <span class="facade-mark" aria-hidden="true"><Logo variant="mark" height={28} /></span>
+          <span class="facade-title" aria-hidden="true">Obscura DP</span>
           <span class="play" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
           </span>
@@ -50,39 +31,28 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
       </div>
     </figure>
   </div>
-</Section>
+</div>
 
 <style>
-  /* Heading on the left, the short spec on the right, the framed player under both. */
-  .video-head {
+  /* The words on the left, the framed player on the right. */
+  .video {
     display: grid;
-    gap: var(--s-4);
-    align-items: end;
-    margin-bottom: var(--s-5);
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--block-gap);
   }
-  .video-head h2 {
-    max-width: 14ch;
+  .video-copy {
+    align-self: center;
   }
-  .video-spec {
-    max-width: 40rem;
+  .video-copy h3 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
   }
-  .video-spec dd a {
-    color: var(--ink);
-  }
-  @media (min-width: 960px) {
-    .video-head {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      column-gap: var(--s-6);
+  @media (min-width: 900px) {
+    .video {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
     }
   }
-
-  /* On short laptop screens the player is narrowed so the whole frame fits under the header. */
   .video-fig {
-    margin: 0 auto;
-    max-width: max(20rem, calc((100svh - var(--header-h) - 5rem) * 16 / 9));
-  }
-  .video-bar-end {
-    white-space: nowrap;
+    margin: 0;
   }
   .video-frame {
     position: relative;
@@ -98,8 +68,8 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     height: 100%;
     border: 0;
   }
-  /* The poster: a quiet field with crop marks in two corners, the title set large along
-     the bottom and one square play button in the middle. */
+  /* The poster: a quiet field with crop marks in two corners, the name along the
+     bottom and one square play button in the middle. */
   .video-facade {
     position: absolute;
     inset: 0;
@@ -136,19 +106,6 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     color: var(--ink);
     text-decoration: none;
   }
-  .facade-top,
-  .facade-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  .facade-note {
-    justify-self: end;
-    color: var(--ink);
-  }
   .facade-mark {
     display: inline-flex;
   }
@@ -158,13 +115,12 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     grid-row: 3;
     align-self: end;
     max-width: 18ch;
-    font-size: clamp(1.5rem, 4.2vw, 4rem);
+    font-size: clamp(1.5rem, 3vw, 2.75rem);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.02em;
     color: var(--ink);
   }
-  /* The one accent-colored block of the section. */
   .play {
     position: absolute;
     top: 50%;
@@ -196,20 +152,16 @@ const embed = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     .video-facade {
       padding: var(--s-2);
     }
-    .facade-top,
-    .facade-note {
+    .facade-mark {
       display: none;
     }
     .facade-title {
-      font-size: 1.125rem;
+      font-size: var(--fs-h3);
     }
     .play {
       width: 3.5rem;
       height: 3.5rem;
       margin: -1.75rem 0 0 -1.75rem;
-    }
-    .video-bar-end {
-      display: none;
     }
   }
 

@@ -9,6 +9,8 @@ import Exp3Spe from '../components/charts/Exp3Spe.astro';
 import Exp3AccuracyCurves from '../components/charts/Exp3AccuracyCurves.astro';
 import Exp1RecallCurve from '../components/charts/Exp1RecallCurve.astro';
 import Exp1MetricsPanel from '../components/charts/Exp1MetricsPanel.astro';
+import PageHead from '../components/PageHead.astro';
+import DataTable from '../components/research/DataTable.astro';
 import { EXPERIMENT_FOLDERS, PAPERS, SITE } from '../lib/site';
 import { headText } from '../lib/chart';
 import exp1 from '../data/exp1-results_multiseed.json';
@@ -79,12 +81,15 @@ const expected = Object.keys(benchmark.expectations).length;
 
 // The parts of the page, in order.
 const toc = [
-  { id: 'experiment-2', label: 'What privacy costs in accuracy', meta: 'Experiment 2' },
-  { id: 'experiment-3', label: 'What encryption costs', meta: 'Experiment 3' },
-  { id: 'experiment-1', label: 'Catching rare cases in clinical data', meta: 'Experiment 1' },
-  { id: 'next', label: 'The benchmark, now run', meta: 'Benchmark' },
+  { id: 'experiment-2', label: 'Experiment 2: what privacy costs in accuracy' },
+  { id: 'experiment-3', label: 'Experiment 3: what encryption costs' },
+  { id: 'experiment-1', label: 'Experiment 1: catching rare cases' },
+  { id: 'next', label: 'The benchmark' },
 ];
 const blob = `${SITE.github}/blob/main`;
+
+const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
+const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 ---
 
 <Base
@@ -92,864 +97,503 @@ const blob = `${SITE.github}/blob/main`;
   description="Full results, methods, deviations and reproduction steps for the three paper replications behind Obscura DP: credit-risk accuracy under differential privacy, homomorphic-encryption overhead, and rare-case recall on clinical data."
   path="/research"
 >
-  <div class="research">
-    <header class="wrap research-head">
-      <div class="head-frame">
-        <div class="head-bar">
-          <p class="head-id">Research</p>
-          <p class="head-meta">Experiments 1 to 3 · Benchmark</p>
-        </div>
-        <div class="head-main">
-          <h1>Full results and methods</h1>
-          <p class="lede">
-            Three published studies, replicated end to end before anything new was built. All code and data are in the{' '}
-            <a href={SITE.github} rel="noopener">GitHub repository</a>.
-          </p>
-        </div>
-        <dl class="spec head-spec">
-          <div>
-            <dt>Library</dt>
-            <dd>
-              For the library built since, with its threat model, privacy report and attack tests, see the{' '}
-              <a href={overview.file} download>technical overview</a>{' '}
-              {`(PDF, ${overview.pages} pages, ${Math.round(overview.bytes / 1024)} KB)`} and{' '}
-              <a href={mathDoc.file} download>the mathematics and the models</a>{' '}
-              {`(PDF, ${mathDoc.pages} pages, ${(mathDoc.bytes / 1024 / 1024).toFixed(1)} MB).`}
-            </dd>
-          </div>
-          <div>
-            <dt>Statistics</dt>
-            <dd>Means ± population standard deviation over five seeds (42 to 46).</dd>
-          </div>
-          <div>
-            <dt>Benchmark plan</dt>
-            <dd>
-              Written before any run.{' '}
-              {SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">Read the research plan</a> : <span>Not public yet.</span>}
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </header>
+  <PageHead title="Full results and methods">
+    Three published studies, replicated end to end before anything new was built, and the benchmark that followed. All
+    code and data are <a href={SITE.github} rel="noopener">on GitHub</a>.
+  </PageHead>
 
-    <div class="wrap research-body">
-      <nav class="toc" aria-label="On this page">
-        <p class="label">On this page</p>
-        <ol>
+  <div class="wrap">
+    <div class="column">
+      <nav class="contents" aria-labelledby="contents-title">
+        <p id="contents-title" class="contents-title">On this page</p>
+        <ul>
           {
             toc.map((t) => (
               <li>
-                <a href={`#${t.id}`}>
-                  <span class="toc-meta">{t.meta}</span>
-                  <span class="toc-label">{t.label}</span>
-                </a>
+                <a href={`#${t.id}`}>{t.label}</a>
               </li>
             ))
           }
-        </ol>
+        </ul>
       </nav>
+      <p class="note spread">Every ± is one population standard deviation over five seeds (42 to 46).</p>
 
-      <div class="content">
-        <!-- ============================ Experiment 2 ============================ -->
-        <article id="experiment-2" class="exp">
-          <p class="exp-bar">Experiment 2</p>
-          <h2>What does privacy cost in accuracy, and what does encryption cost?</h2>
-          <p class="paper">
-            Replication of <a href={PAPERS.exp2.href} rel="noopener">Privacy-preserving federated learning for credit-risk assessment, {PAPERS.exp2.label}</a>.
-            Code: <a href={EXPERIMENT_FOLDERS.exp2} rel="noopener">Experiment 2 on GitHub</a>.
-          </p>
+      <article id="experiment-2" class="study" aria-labelledby="experiment-2-title">
+        <h2 id="experiment-2-title">What privacy and encryption cost on loan data</h2>
+        <p>
+          Experiment 2 replicates <a href={PAPERS.exp2.href} rel="noopener">Privacy-preserving federated learning for credit-risk assessment, {PAPERS.exp2.label}</a>.{' '}
+          <a href={EXPERIMENT_FOLDERS.exp2} rel="noopener">Code on GitHub</a>.
+        </p>
+        <p>
+          A small network, trained across 5 clients, predicts loan approval. DP-FL adds differential privacy (a
+          smaller ε is stricter); HE-FL encrypts the updates.
+        </p>
 
-          <h3>Setup</h3>
-          <p>Loan approval from 11 features, 4,269 rows across 5 clients; a 929-parameter network, 5 rounds, five seeds.</p>
-          <details class="more">
-            <summary>Full setup</summary>
-            <div class="table-scroll" data-table-scroll>
-              <div class="table-wrap" tabindex="0" role="region" aria-label="Experiment 2 setup">
-                <table class="setup">
-                  <caption class="visually-hidden">Experiment 2 setup</caption>
-                  <tbody>
-                    <tr><th scope="row">Task</th><td>Predict whether a loan is approved (two classes) from 11 applicant features.</td></tr>
-                    <tr><th scope="row">Data</th><td>Kaggle loan-approval dataset, 4,269 rows, 62.2% approved. Stratified 80/20 split: 3,415 train, 854 test.</td></tr>
-                    <tr><th scope="row">Clients</th><td>5, each with 683 training rows, drawn at random (identically distributed).</td></tr>
-                    <tr><th scope="row">Model</th><td>Small neural network, 11 → 32 → 16 → 1, 929 parameters.</td></tr>
-                    <tr><th scope="row">Training</th><td>5 rounds, 5 local epochs per round, Adam, learning rate 0.005, batch 64, unweighted averaging.</td></tr>
-                    <tr><th scope="row">Differential privacy</th><td>Opacus DP-SGD, clipping norm 1.0, δ = 10<sup>-5</sup>, RDP accounting. Noise multipliers 0.915, 1.194, 1.544 give cumulative ε of 14.13, 8.65 and 5.74 over 5 rounds.</td></tr>
-                    <tr><th scope="row">Encryption</th><td>TenSEAL CKKS, polynomial degree 8192 (4,096 slots), modulus chain [60, 40, 40, 60], scale 2<sup>40</sup>. The server sums ciphertexts and scales by 1/N; only the mean is decrypted.</td></tr>
-                    <tr><th scope="row">Seeds</th><td>42, 43, 44, 45, 46.</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <span class="table-cue is-left" aria-hidden="true">←</span>
-              <span class="table-cue is-right" aria-hidden="true">→</span>
-            </div>
-          </details>
-
-          <h3>Results</h3>
-          <Exp2AccuracyDots />
-          <div class="table-scroll" data-table-scroll>
-            <div class="table-wrap" tabindex="0" role="region" aria-label="Experiment 2 results, mean over five seeds">
-              <table>
-                <caption class="visually-hidden">Experiment 2 results, mean over five seeds</caption>
-                <thead>
+        <Exp2AccuracyDots />
+        <DataTable title="Results, mean over five seeds">
+          <thead>
+            <tr>
+              <th scope="col">Configuration</th>
+              <th scope="col" class="num">Accuracy</th>
+              <th scope="col" class="num">Loss</th>
+              <th scope="col" class="num">Actual ε</th>
+              <th scope="col" class="num">Aggregation / round (ms)</th>
+              <th scope="col" class="num">Ciphertext / client (MB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              exp2Rows.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  <td class="num pm"><span>{r.accMean}</span> <span class="pm-sd">{r.accSd}</span></td>
+                  <td class="num">{r.loss}</td>
+                  <td class="num">{r.eps}</td>
+                  <td class="num">{r.agg}</td>
+                  <td class="num">{r.ct}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </DataTable>
+        <details class="more">
+          <summary>Accuracy by seed</summary>
+          <DataTable title="Accuracy by seed">
+            <thead>
+              <tr>
+                <th scope="col">Seed</th>
+                {exp2Rows.map((r) => <th scope="col" class="num" set:html={headText(r.label)} />)}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                seeds2.map((s) => (
                   <tr>
-                    <th scope="col">Configuration</th>
-                    <th scope="col" class="num">Accuracy</th>
-                    <th scope="col" class="num">Loss</th>
-                    <th scope="col" class="num">Actual <span class="keep-case">ε</span></th>
-                    <th scope="col" class="num">Aggregation / round (ms)</th>
-                    <th scope="col" class="num">Ciphertext / client (MB)</th>
+                    <th scope="row">{s}</th>
+                    {['Standard FL', 'DP-FL (eps=14.13)', 'DP-FL (eps=8.65)', 'DP-FL (eps=5.74)', 'HE-FL'].map((k) => (
+                      <td class="num">{(perSeed2[String(s)][k].accuracy * 100).toFixed(2)}%</td>
+                    ))}
                   </tr>
-                </thead>
-                <tbody>
-                  {
-                    exp2Rows.map((r) => (
-                      <tr>
-                        <th scope="row">{r.label}</th>
-                        <td class="num pm"><span>{r.accMean}</span> <span class="pm-sd">{r.accSd}</span></td>
-                        <td class="num">{r.loss}</td>
-                        <td class="num">{r.eps}</td>
-                        <td class="num">{r.agg}</td>
-                        <td class="num">{r.ct}</td>
-                      </tr>
-                    ))
-                  }
-                </tbody>
-              </table>
-            </div>
-            <span class="table-cue is-left" aria-hidden="true">←</span>
-            <span class="table-cue is-right" aria-hidden="true">→</span>
-          </div>
-          <details class="more">
-            <summary>Accuracy by seed</summary>
-            <div class="table-scroll" data-table-scroll>
-              <div class="table-wrap" tabindex="0" role="region" aria-label="Per-seed accuracy, percent">
-                <table>
-                  <caption class="visually-hidden">Per-seed accuracy, percent</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Seed</th>
-                      {exp2Rows.map((r) => <th scope="col" class="num" set:html={headText(r.label)} />)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {
-                      seeds2.map((s) => (
-                        <tr>
-                          <th scope="row">{s}</th>
-                          {['Standard FL', 'DP-FL (eps=14.13)', 'DP-FL (eps=8.65)', 'DP-FL (eps=5.74)', 'HE-FL'].map((k) => (
-                            <td class="num">{(perSeed2[String(s)][k].accuracy * 100).toFixed(2)}%</td>
-                          ))}
-                        </tr>
-                      ))
-                    }
-                  </tbody>
-                </table>
-              </div>
-              <span class="table-cue is-left" aria-hidden="true">←</span>
-              <span class="table-cue is-right" aria-hidden="true">→</span>
-            </div>
-          </details>
-          <p class="caption">
-            Encrypted and standard accuracy are identical at every seed. Differential privacy is not monotone in ε at
-            every seed, only in the means: seed 44 drops to 76.46% at ε = 5.74.
-          </p>
-          <Exp2OverheadBars />
+                ))
+              }
+            </tbody>
+          </DataTable>
+        </details>
+        <Exp2OverheadBars />
 
-          <h3>Deviations from the paper</h3>
-          <ul class="dev">
-            <li>Standard and encrypted accuracy land near 93% versus the paper's roughly 91%, because the paper does not state every hyperparameter.</li>
-            <li>The federation is simulated in one process rather than with the Flower framework, for determinism.</li>
-            <li>Training dominates time per round at 929 parameters, so encryption cost is reported as aggregation latency and ciphertext size.</li>
-            <li>The learning rate was raised from the paper-style 0.001 to 0.005 for every arm; at 0.001 the DP arms collapse to predicting the 62% majority class.</li>
-          </ul>
+        <h3>Findings</h3>
+        <ul class="points">
+          <li>Encrypted and standard accuracy are identical at every seed.</li>
+          <li>With differential privacy, mean accuracy falls as ε gets smaller, but not at every seed. Seed 44 drops to 76.46% at ε = 5.74.</li>
+        </ul>
 
-          <h3>Reproduce it</h3>
-          <details class="more">
-            <summary>Show the commands</summary>
-            <pre><code>cd "Experiment 2"
+        <h3>Differences from the paper</h3>
+        <DataTable title="Experiment 2 against the paper" kind="compare" hideTitle>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">The paper</th>
+              <th scope="col">This replication</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Standard and encrypted accuracy</th><td>Roughly 91%</td><td>Near 93%</td></tr>
+            <tr><th scope="row">Federation</th><td>Flower framework</td><td>Simulated in one process, for determinism</td></tr>
+            <tr><th scope="row">Learning rate</th><td>0.001 (paper-style)</td><td>0.005 for every arm</td></tr>
+          </tbody>
+        </DataTable>
+        <ul class="points">
+          <li>The paper does not state every hyperparameter, which explains the higher accuracy.</li>
+          <li>At a learning rate of 0.001 the DP arms collapse to predicting the 62% majority class.</li>
+          <li>Training dominates time per round at 929 parameters, so encryption cost is reported as aggregation latency and ciphertext size.</li>
+        </ul>
+
+        <h3>Settings</h3>
+        <DataTable title="Settings of Experiment 2" kind="settings" hideTitle>
+          <tbody>
+            <tr><th scope="row">Task</th><td>Predict whether a loan is approved (two classes) from 11 applicant features.</td></tr>
+            <tr><th scope="row">Data</th><td>Kaggle loan-approval dataset, 4,269 rows, 62.2% approved. Stratified 80/20 split: 3,415 train, 854 test.</td></tr>
+            <tr><th scope="row">Clients</th><td>5, each with 683 training rows, drawn at random (identically distributed).</td></tr>
+            <tr><th scope="row">Model</th><td>Small neural network, 11 → 32 → 16 → 1, 929 parameters.</td></tr>
+            <tr><th scope="row">Training</th><td>5 rounds, 5 local epochs per round, Adam, learning rate 0.005, batch 64, unweighted averaging.</td></tr>
+            <tr><th scope="row">Differential privacy</th><td>Opacus DP-SGD, clipping norm 1.0, δ = 10<sup>-5</sup>, RDP accounting. Noise multipliers 0.915, 1.194, 1.544 give cumulative ε of 14.13, 8.65 and 5.74 over 5 rounds.</td></tr>
+            <tr><th scope="row">Encryption</th><td>TenSEAL CKKS, polynomial degree 8192 (4,096 slots), modulus chain [60, 40, 40, 60], scale 2<sup>40</sup>. The server sums ciphertexts and scales by 1/N; only the mean is decrypted.</td></tr>
+            <tr><th scope="row">Seeds</th><td>42, 43, 44, 45, 46.</td></tr>
+          </tbody>
+        </DataTable>
+        <details class="more">
+          <summary>Commands</summary>
+          <pre><code>cd "Experiment 2"
 python3.11 -m venv ../fedprox_env && source ../fedprox_env/bin/activate
 pip install -r requirements.txt
 python smoke_test.py          # 1-round sanity check plus CKKS exactness
 python run_experiments.py     # single seed  -> results/results.json
 python run_multiseed.py       # 5 seeds      -> results/results_multiseed.json
 python plot_results.py</code></pre>
-          </details>
-        </article>
+        </details>
+      </article>
 
-        <!-- ============================ Experiment 3 ============================ -->
-        <article id="experiment-3" class="exp">
-          <p class="exp-bar">Experiment 3</p>
-          <h2>How does encryption cost scale with model size, and can it be cut?</h2>
-          <p class="paper">
-            Replication of <a href={PAPERS.exp3.href} rel="noopener">FedML-HE: An Efficient Homomorphic-Encryption-Based Privacy-Preserving Federated Learning System, arXiv:2303.10837</a>.
-            Code: <a href={EXPERIMENT_FOLDERS.exp3} rel="noopener">Experiment 3 on GitHub</a>.
-          </p>
+      <article id="experiment-3" class="study" aria-labelledby="experiment-3-title">
+        <h2 id="experiment-3-title">How encryption cost grows with model size, and how to cut it</h2>
+        <p>
+          Experiment 3 replicates <a href={PAPERS.exp3.href} rel="noopener">FedML-HE: An Efficient Homomorphic-Encryption-Based Privacy-Preserving Federated Learning System, arXiv:2303.10837</a>.{' '}
+          <a href={EXPERIMENT_FOLDERS.exp3} rel="noopener">Code on GitHub</a>.
+        </p>
+        <p>Six models, from 0.28M to 86M parameters, are encrypted with CKKS and averaged across 5 clients, on CPU.</p>
 
-          <h3>Setup</h3>
-          <p>CKKS encryption with TenSEAL across 5 clients, for six models from 0.28M to 86M parameters, on CPU.</p>
-          <details class="more">
-            <summary>Full setup</summary>
-            <div class="table-scroll" data-table-scroll>
-              <div class="table-wrap" tabindex="0" role="region" aria-label="Experiment 3 setup">
-                <table class="setup">
-                  <caption class="visually-hidden">Experiment 3 setup</caption>
-                  <tbody>
-                    <tr><th scope="row">Question 1</th><td>Overhead of encrypting and aggregating a full model update, for six models from 0.28M to 86M parameters.</td></tr>
-                    <tr><th scope="row">Question 2</th><td>Overhead when only a chosen share of parameters (10% to 100%) is encrypted, for LSTM, ResNet-18 and ResNet-50.</td></tr>
-                    <tr><th scope="row">Question 3</th><td>Whether encryption changes the trained model: ResNet-18 on CIFAR-10, 6 rounds, 5,000 training images, 2,000 test images.</td></tr>
-                    <tr><th scope="row">Clients</th><td>5, identically distributed, FedAvg, one local epoch.</td></tr>
-                    <tr><th scope="row">Encryption</th><td>TenSEAL CKKS, polynomial degree 8192 (4,096 slots), modulus chain [60, 40, 60], scale 2<sup>40</sup>. Each model is split into ceil(n / 4096) ciphertexts.</td></tr>
-                    <tr><th scope="row">Hardware</th><td>Pure-Python TenSEAL on CPU. The paper used an optimized C++ and GPU stack, so absolute times are not comparable.</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <span class="table-cue is-left" aria-hidden="true">←</span>
-              <span class="table-cue is-right" aria-hidden="true">→</span>
-            </div>
-          </details>
-
-          <h3>Results</h3>
-          <Exp3OverheadScaling measure="time" />
-          <Exp3OverheadScaling measure="bytes" />
-          <div class="table-scroll" data-table-scroll>
-            <div class="table-wrap" tabindex="0" role="region" aria-label="Overhead by model">
-              <table>
-                <caption class="visually-hidden">Overhead by model</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Model</th>
-                    <th scope="col" class="num">Parameters</th>
-                    <th scope="col" class="num">Plaintext (s)</th>
-                    <th scope="col" class="num">Encrypted (s)</th>
-                    <th scope="col" class="num">Time ratio</th>
-                    <th scope="col" class="num">Plaintext (MB)</th>
-                    <th scope="col" class="num">Encrypted (MB)</th>
-                    <th scope="col" class="num">Size ratio</th>
-                    <th scope="col" class="num">Ciphertexts</th>
-                  </tr>
-                </thead>
+        <Exp3OverheadScaling measure="time" />
+        <Exp3OverheadScaling measure="bytes" />
+        <DataTable title="Cost by model">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col" class="num">Parameters</th>
+              <th scope="col" class="num">Plaintext (s)</th>
+              <th scope="col" class="num">Encrypted (s)</th>
+              <th scope="col" class="num">Time ratio</th>
+              <th scope="col" class="num">Plaintext (MB)</th>
+              <th scope="col" class="num">Encrypted (MB)</th>
+              <th scope="col" class="num">Size ratio</th>
+              <th scope="col" class="num">Ciphertexts</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              o3.map((r) => (
+                <tr>
+                  <th scope="row">{r.model}</th>
+                  <td class="num">{r.n_params.toLocaleString('en-US')}</td>
+                  <td class="num">{(r.plain_ms / 1000).toFixed(3)}</td>
+                  <td class="num">{(r.he_ms / 1000).toFixed(2)}</td>
+                  <td class="num">{r.time_ratio.toFixed(0)}×</td>
+                  <td class="num">{(r.plain_payload_bytes / 1e6).toFixed(1)}</td>
+                  <td class="num">{(r.he_ciphertext_bytes / 1e6).toFixed(0)}</td>
+                  <td class="num">{r.payload_ratio.toFixed(2)}×</td>
+                  <td class="num">{r.n_chunks.toLocaleString('en-US')}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </DataTable>
+        <Exp3Spe />
+        <div>
+          <DataTable title="Cost by share encrypted">
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col" class="num">Share encrypted</th>
+                <th scope="col" class="num">Time per round (s)</th>
+                <th scope="col" class="num">Upload per client (MB)</th>
+                <th scope="col" class="num">Time vs full</th>
+                <th scope="col" class="num">Upload vs full</th>
+              </tr>
+            </thead>
+            {
+              Object.entries(s3).map(([name, m]) => (
                 <tbody>
-                  {
-                    o3.map((r) => (
-                      <tr>
-                        <th scope="row">{r.model}</th>
-                        <td class="num">{r.n_params.toLocaleString('en-US')}</td>
-                        <td class="num">{(r.plain_ms / 1000).toFixed(3)}</td>
-                        <td class="num">{(r.he_ms / 1000).toFixed(2)}</td>
-                        <td class="num">{r.time_ratio.toFixed(0)}×</td>
-                        <td class="num">{(r.plain_payload_bytes / 1e6).toFixed(1)}</td>
-                        <td class="num">{(r.he_ciphertext_bytes / 1e6).toFixed(0)}</td>
-                        <td class="num">{r.payload_ratio.toFixed(2)}×</td>
-                        <td class="num">{r.n_chunks.toLocaleString('en-US')}</td>
-                      </tr>
-                    ))
-                  }
+                  {m.sweep.map((s, i) => (
+                    <tr>
+                      {i === 0 && <th scope="rowgroup" rowspan={m.sweep.length}>{name}</th>}
+                      <td class="num">{Math.round(s.p * 100)}%</td>
+                      <td class="num">{(s.he_ms / 1000).toFixed(2)}</td>
+                      <td class="num">{(s.payload_bytes / 1e6).toFixed(0)}</td>
+                      <td class="num">{(s.he_ms_vs_naive * 100).toFixed(0)}%</td>
+                      <td class="num">{(s.payload_vs_naive * 100).toFixed(0)}%</td>
+                    </tr>
+                  ))}
                 </tbody>
-              </table>
-            </div>
-            <span class="table-cue is-left" aria-hidden="true">←</span>
-            <span class="table-cue is-right" aria-hidden="true">→</span>
-          </div>
-          <p class="caption">
-            Encryption time alone (before aggregation): 0.55–0.60 µs per parameter for all six models. Time ratios fall
-            with size only because plaintext averaging of large tensors is itself slow.
-          </p>
-          <Exp3Spe />
-          <div class="table-scroll" data-table-scroll>
-            <div class="table-wrap" tabindex="0" role="region" aria-label="Selective encryption, ResNet-18">
-              <table>
-                <caption class="visually-hidden">Selective encryption, ResNet-18</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Model</th>
-                    <th scope="col" class="num">Share encrypted</th>
-                    <th scope="col" class="num">Time per round (s)</th>
-                    <th scope="col" class="num">Upload per client (MB)</th>
-                    <th scope="col" class="num">Time vs full</th>
-                    <th scope="col" class="num">Upload vs full</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {
-                    Object.entries(s3).flatMap(([name, m]) =>
-                      m.sweep.map((s) => (
-                        <tr>
-                          <th scope="row">{name}</th>
-                          <td class="num">{Math.round(s.p * 100)}%</td>
-                          <td class="num">{(s.he_ms / 1000).toFixed(2)}</td>
-                          <td class="num">{(s.payload_bytes / 1e6).toFixed(0)}</td>
-                          <td class="num">{(s.he_ms_vs_naive * 100).toFixed(0)}%</td>
-                          <td class="num">{(s.payload_vs_naive * 100).toFixed(0)}%</td>
-                        </tr>
-                      )),
-                    )
-                  }
-                </tbody>
-              </table>
-            </div>
-            <span class="table-cue is-left" aria-hidden="true">←</span>
-            <span class="table-cue is-right" aria-hidden="true">→</span>
-          </div>
-          <p class="caption">
+              ))
+            }
+          </DataTable>
+          <p class="note after">
             This sweep is a separate run, so its 100% ResNet-18 row ({(s3['ResNet-18'].sweep[4].he_ms / 1000).toFixed(2)} s)
             differs slightly from the table above ({(o3[2].he_ms / 1000).toFixed(2)} s).
           </p>
-          <Exp3AccuracyCurves />
-          <div class="table-scroll" data-table-scroll>
-            <div class="table-wrap" tabindex="0" role="region" aria-label="Agreement between encrypted and plaintext aggregation">
-              <table class="names-wrap">
-                <caption class="visually-hidden">Agreement between encrypted and plaintext aggregation</caption>
-                <tbody>
-                  <tr><th scope="row">Final accuracy, plaintext</th><td class="num">{(a3.final['plaintext'] * 100).toFixed(1)}%</td></tr>
-                  <tr><th scope="row">Final accuracy, full encryption</th><td class="num">{(a3.final['full HE'] * 100).toFixed(1)}%</td></tr>
-                  <tr><th scope="row">Final accuracy, selective (25%)</th><td class="num">{(a3.final['SPE (p=0.25)'] * 100).toFixed(1)}%</td></tr>
-                  <tr><th scope="row">Max difference, encrypted vs plaintext aggregate</th><td class="num">{a3.agreement.he_vs_plain_max_abs.toExponential(2)}</td></tr>
-                  <tr><th scope="row">Max difference, selective vs plaintext aggregate</th><td class="num">{a3.agreement.spe_vs_plain_max_abs.toExponential(2)}</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <span class="table-cue is-left" aria-hidden="true">←</span>
-            <span class="table-cue is-right" aria-hidden="true">→</span>
-          </div>
+        </div>
+        <Exp3AccuracyCurves />
+        <DataTable title="Agreement between encrypted and plaintext averaging" wrapNames>
+          <tbody>
+            <tr><th scope="row">Final accuracy, plaintext</th><td class="num">{(a3.final['plaintext'] * 100).toFixed(1)}%</td></tr>
+            <tr><th scope="row">Final accuracy, full encryption</th><td class="num">{(a3.final['full HE'] * 100).toFixed(1)}%</td></tr>
+            <tr><th scope="row">Final accuracy, selective (25%)</th><td class="num">{(a3.final['SPE (p=0.25)'] * 100).toFixed(1)}%</td></tr>
+            <tr><th scope="row">Max difference, encrypted vs plaintext aggregate</th><td class="num">{a3.agreement.he_vs_plain_max_abs.toExponential(2)}</td></tr>
+            <tr><th scope="row">Max difference, selective vs plaintext aggregate</th><td class="num">{a3.agreement.spe_vs_plain_max_abs.toExponential(2)}</td></tr>
+          </tbody>
+        </DataTable>
 
-          <h3>Deviations from the paper</h3>
-          <ul class="dev">
-            <li>The 5-client federation is simulated in one process with TenSEAL and torchvision, not through the full FedML framework.</li>
-            <li>The time penalty is 37× to 176×, not the paper's roughly 15×: pure-Python TenSEAL on CPU here, an optimized C++ and GPU stack there.</li>
-            <li>The size blow-up is 14.4× rather than roughly 15×; a longer modulus chain ([60, 40, 40, 60]) gives about 20×.</li>
-            <li>The accuracy run has 6 rounds on 5,000 training and 2,000 test images, not the paper's 100 rounds. Each round takes about 70 s of encrypted aggregation.</li>
-            <li>Final accuracies differ by 1.4 points between the three modes. The aggregates agree to 10<sup>-7</sup>, so the gap is floating-point nondeterminism in training (about 28 predictions flip between runs), not encryption.</li>
-          </ul>
+        <h3>Findings</h3>
+        <ul class="points">
+          <li>Encryption alone, before aggregation, takes 0.55–0.60 µs per parameter for all six models.</li>
+          <li>The time ratio falls with size only because plaintext averaging of large tensors is itself slow.</li>
+          <li>The 1.4-point spread in final accuracy comes from about 28 predictions that flip between training runs, not from encryption.</li>
+        </ul>
 
-          <h3>Reproduce it</h3>
-          <details class="more">
-            <summary>Show the commands</summary>
-            <pre><code>cd "Experiment 3"
+        <h3>Differences from the paper</h3>
+        <DataTable title="Experiment 3 against the paper" kind="compare" hideTitle>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">The paper</th>
+              <th scope="col">This replication</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Federation</th><td>Full FedML framework</td><td>5 clients simulated in one process with TenSEAL and torchvision</td></tr>
+            <tr><th scope="row">Encryption stack</th><td>Optimized C++ and GPU</td><td>Pure-Python TenSEAL on CPU</td></tr>
+            <tr><th scope="row">Time penalty</th><td>Roughly 15×</td><td>37× to 176×</td></tr>
+            <tr><th scope="row">Size blow-up</th><td>Roughly 15×</td><td>14.4×; about 20× with a longer modulus chain ([60, 40, 40, 60])</td></tr>
+            <tr><th scope="row">Accuracy run</th><td>100 rounds</td><td>6 rounds on 5,000 training and 2,000 test images; each round takes about 70 s of encrypted aggregation</td></tr>
+          </tbody>
+        </DataTable>
+
+        <h3>Settings</h3>
+        <DataTable title="Settings of Experiment 3" kind="settings" hideTitle>
+          <tbody>
+            <tr><th scope="row">Question 1</th><td>Overhead of encrypting and aggregating a full model update, for six models from 0.28M to 86M parameters.</td></tr>
+            <tr><th scope="row">Question 2</th><td>Overhead when only a chosen share of parameters (10% to 100%) is encrypted, for LSTM, ResNet-18 and ResNet-50.</td></tr>
+            <tr><th scope="row">Question 3</th><td>Whether encryption changes the trained model: ResNet-18 on CIFAR-10, 6 rounds, 5,000 training images, 2,000 test images.</td></tr>
+            <tr><th scope="row">Clients</th><td>5, identically distributed, FedAvg, one local epoch.</td></tr>
+            <tr><th scope="row">Encryption</th><td>TenSEAL CKKS, polynomial degree 8192 (4,096 slots), modulus chain [60, 40, 60], scale 2<sup>40</sup>. Each model is split into ceil(n / 4096) ciphertexts.</td></tr>
+            <tr><th scope="row">Hardware</th><td>Pure-Python TenSEAL on CPU. The paper used an optimized C++ and GPU stack, so absolute times are not comparable.</td></tr>
+          </tbody>
+        </DataTable>
+        <details class="more">
+          <summary>Commands</summary>
+          <pre><code>cd "Experiment 3"
 python3.11 -m venv ../fedprox_env && source ../fedprox_env/bin/activate
 pip install -r requirements.txt
 python smoke_test.py
 python run_overhead.py        # -> results/overhead.json  (about 2.5 min, including ViT)
 python run_spe.py             # -> results/spe.json       (about 1.5 min)
-python run_accuracy.py        # -> results/accuracy.json  (needs CIFAR-10 in data/)
+# For the accuracy run, first place
+# cifar-10-python.tar.gz from the CIFAR-10 site in data/.
+# Without it, the script falls back to
+# a synthetic 10-class dataset.
+python run_accuracy.py        # -> results/accuracy.json
 python plot_results.py</code></pre>
-            <p class="caption">
-              For the accuracy run, place <code>cifar-10-python.tar.gz</code> from the CIFAR-10 site in <code>data/</code> first.
-              Without it, the script falls back to a synthetic 10-class dataset.
-            </p>
-          </details>
-        </article>
+        </details>
+      </article>
 
-        <!-- ============================ Experiment 1 ============================ -->
-        <article id="experiment-1" class="exp">
-          <p class="exp-bar">Experiment 1</p>
-          <h2>Can a private model still catch rare cases in uneven clinical data?</h2>
-          <p class="paper">
-            Replication of <a href={PAPERS.exp1.href} rel="noopener">SMOTETomek + FedProx for privacy-preserving federated learning on imbalanced clinical data, {PAPERS.exp1.label}</a>.
-            Code: <a href={EXPERIMENT_FOLDERS.exp1} rel="noopener">Experiment 1 on GitHub</a>.
-          </p>
+      <article id="experiment-1" class="study" aria-labelledby="experiment-1-title">
+        <h2 id="experiment-1-title">Catching rare cases in uneven clinical data</h2>
+        <p>
+          Experiment 1 replicates <a href={PAPERS.exp1.href} rel="noopener">SMOTETomek + FedProx for privacy-preserving federated learning on imbalanced clinical data, {PAPERS.exp1.label}</a>.{' '}
+          <a href={EXPERIMENT_FOLDERS.exp1} rel="noopener">Code on GitHub</a>.
+        </p>
+        <p>
+          The model predicts stroke, which 4.87% of the patients had, across {cfg1.num_clients} uneven clients,{' '}
+          {cfg1.rounds} rounds and five seeds. ε is a budget per round, so cumulative privacy over all {cfg1.rounds}{' '}
+          rounds is looser than the labelled ε.
+        </p>
 
-          <h3>Setup</h3>
-          <p>Stroke prediction (4.87% positive) across {cfg1.num_clients} uneven clients, {cfg1.rounds} rounds, per-round ε, five seeds.</p>
-          <details class="more">
-            <summary>Full setup</summary>
-            <div class="table-scroll" data-table-scroll>
-              <div class="table-wrap" tabindex="0" role="region" aria-label="Experiment 1 setup">
-                <table class="setup">
-                  <caption class="visually-hidden">Experiment 1 setup</caption>
-                  <tbody>
-                    <tr><th scope="row">Task</th><td>Predict stroke (yes or no) from 15 patient features. Only 4.87% of patients had a stroke, so the model has to find rare cases.</td></tr>
-                    <tr><th scope="row">Data</th><td>Public stroke-prediction dataset, 5,110 rows; 4,908 after dropping rows with missing BMI and one unusable row. Stratified 80/20 split: {meta1.data_info.n_train.toLocaleString('en-US')} train ({meta1.data_info.train_pos} strokes), balanced test set of {meta1.data_info.n_test_balanced} ({meta1.data_info.test_pos} strokes, {meta1.data_info.test_pos} non-strokes).</td></tr>
-                    <tr><th scope="row">Clients</th><td>{cfg1.num_clients}, split unevenly (Dirichlet, α = {cfg1.dirichlet_alpha}) like hospitals of different sizes: {meta1.partition.sizes.join(', ')} patients with {meta1.partition.pos_counts.join(', ')} strokes each. Every client has at least 12 of both classes.</td></tr>
-                    <tr><th scope="row">Rebalancing</th><td>SMOTETomek, applied on each client separately: it creates synthetic examples of the rare class and removes borderline pairs.</td></tr>
-                    <tr><th scope="row">Methods</th><td>FedProx (μ = {cfg1.mu}, a term that keeps each client near the shared model) and FedAvg, both with rebalancing; FedAvg without rebalancing as the baseline.</td></tr>
-                    <tr><th scope="row">Model</th><td>Feed-forward network 15 → 64 → 32 → 1.</td></tr>
-                    <tr><th scope="row">Training</th><td>{cfg1.rounds} rounds, {cfg1.local_epochs} local epochs, Adam, learning rate {cfg1.lr}, batch {cfg1.batch_size}, decision threshold 0.5.</td></tr>
-                    <tr><th scope="row">Differential privacy</th><td>Opacus DP-SGD, clipping norm {cfg1.max_grad_norm}, δ = 10<sup>-5</sup>. ε is a per-round budget across {eps1.join(', ')}.</td></tr>
-                    <tr><th scope="row">Seeds</th><td>{exp1.seeds.join(', ')}.</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <span class="table-cue is-left" aria-hidden="true">←</span>
-              <span class="table-cue is-right" aria-hidden="true">→</span>
-            </div>
-          </details>
-
-          <h3>Results</h3>
-          <Exp1RecallCurve />
-          <Exp1MetricsPanel />
-          <div class="table-scroll" data-table-scroll>
-            <div class="table-wrap" tabindex="0" role="region" aria-label="Experiment 1 results, mean ± std over five seeds">
-              <table class="names-wrap">
-                <caption class="visually-hidden">Experiment 1 results, mean ± std over five seeds</caption>
-                <thead>
+        <Exp1RecallCurve />
+        <Exp1MetricsPanel />
+        <DataTable title="Results, mean ± standard deviation over five seeds" wrapNames>
+          <thead>
+            <tr>
+              <th scope="col">ε</th>
+              <th scope="col" class="num">FedProx recall</th>
+              <th scope="col" class="num">FedAvg recall</th>
+              <th scope="col" class="num">FedProx precision</th>
+              <th scope="col" class="num">FedAvg precision</th>
+              <th scope="col" class="num">FedProx F1</th>
+              <th scope="col" class="num">FedAvg F1</th>
+              <th scope="col" class="num">FedProx AUC</th>
+              <th scope="col" class="num">FedAvg AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              eps1.map((e) => {
+                const k = e.toFixed(1);
+                const fp = sweep1.FedProx[k];
+                const fa = sweep1.FedAvg[k];
+                return (
                   <tr>
-                    <th scope="col"><span class="keep-case">ε</span></th>
-                    <th scope="col" class="num">FedProx recall</th>
-                    <th scope="col" class="num">FedAvg recall</th>
-                    <th scope="col" class="num">FedProx precision</th>
-                    <th scope="col" class="num">FedAvg precision</th>
-                    <th scope="col" class="num">FedProx F1</th>
-                    <th scope="col" class="num">FedAvg F1</th>
-                    <th scope="col" class="num">FedProx AUC</th>
-                    <th scope="col" class="num">FedAvg AUC</th>
+                    <th scope="row">{k}</th>
+                    <td class="num pm"><span>{pm(fp.recall).mean}</span> <span class="pm-sd">{pm(fp.recall).sd}</span></td>
+                    <td class="num pm"><span>{pm(fa.recall).mean}</span> <span class="pm-sd">{pm(fa.recall).sd}</span></td>
+                    <td class="num pm"><span>{pm(fp.precision).mean}</span> <span class="pm-sd">{pm(fp.precision).sd}</span></td>
+                    <td class="num pm"><span>{pm(fa.precision).mean}</span> <span class="pm-sd">{pm(fa.precision).sd}</span></td>
+                    <td class="num pm"><span>{pm(fp.f1).mean}</span> <span class="pm-sd">{pm(fp.f1).sd}</span></td>
+                    <td class="num pm"><span>{pm(fa.f1).mean}</span> <span class="pm-sd">{pm(fa.f1).sd}</span></td>
+                    <td class="num pm"><span>{pm(fp.auc).mean}</span> <span class="pm-sd">{pm(fp.auc).sd}</span></td>
+                    <td class="num pm"><span>{pm(fa.auc).mean}</span> <span class="pm-sd">{pm(fa.auc).sd}</span></td>
                   </tr>
-                </thead>
-                <tbody>
-                  {
-                    eps1.map((e) => {
-                      const k = e.toFixed(1);
-                      const fp = sweep1.FedProx[k];
-                      const fa = sweep1.FedAvg[k];
-                      return (
-                        <tr>
-                          <th scope="row">{k}</th>
-                          <td class="num pm"><span>{pm(fp.recall).mean}</span> <span class="pm-sd">{pm(fp.recall).sd}</span></td>
-                          <td class="num pm"><span>{pm(fa.recall).mean}</span> <span class="pm-sd">{pm(fa.recall).sd}</span></td>
-                          <td class="num pm"><span>{pm(fp.precision).mean}</span> <span class="pm-sd">{pm(fp.precision).sd}</span></td>
-                          <td class="num pm"><span>{pm(fa.precision).mean}</span> <span class="pm-sd">{pm(fa.precision).sd}</span></td>
-                          <td class="num pm"><span>{pm(fp.f1).mean}</span> <span class="pm-sd">{pm(fp.f1).sd}</span></td>
-                          <td class="num pm"><span>{pm(fa.f1).mean}</span> <span class="pm-sd">{pm(fa.f1).sd}</span></td>
-                          <td class="num pm"><span>{pm(fp.auc).mean}</span> <span class="pm-sd">{pm(fp.auc).sd}</span></td>
-                          <td class="num pm"><span>{pm(fa.auc).mean}</span> <span class="pm-sd">{pm(fa.auc).sd}</span></td>
-                        </tr>
-                      );
-                    })
-                  }
-                  <tr>
-                    <th scope="row">No rebalancing (ε = 9)</th>
-                    <td class="num pm"><span>{pm(base1.recall).mean}</span> <span class="pm-sd">{pm(base1.recall).sd}</span></td>
-                    <td class="num"></td>
-                    <td class="num pm"><span>{pm(base1.precision).mean}</span> <span class="pm-sd">{pm(base1.precision).sd}</span></td>
-                    <td class="num"></td>
-                    <td class="num pm"><span>{pm(base1.f1).mean}</span> <span class="pm-sd">{pm(base1.f1).sd}</span></td>
-                    <td class="num"></td>
-                    <td class="num pm"><span>{pm(base1.auc).mean}</span> <span class="pm-sd">{pm(base1.auc).sd}</span></td>
-                    <td class="num"></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <span class="table-cue is-left" aria-hidden="true">←</span>
-            <span class="table-cue is-right" aria-hidden="true">→</span>
-          </div>
-          <p class="caption">
-            In all 45 paired comparisons (5 seeds × 9 ε), FedProx had higher recall than FedAvg in 27, tied in 18, lower
-            in none. The gaps (0.005 to 0.043) are small next to the seed-to-seed spread (±0.09 to ±0.15).
-          </p>
-          <p class="caption">With 42 stroke cases in the test set, recall moves in steps of about 0.024.</p>
+                );
+              })
+            }
+            <tr>
+              <th scope="row">No rebalancing (ε&nbsp;=&nbsp;9)</th>
+              <td class="num pm"><span>{pm(base1.recall).mean}</span> <span class="pm-sd">{pm(base1.recall).sd}</span></td>
+              <td class="num"></td>
+              <td class="num pm"><span>{pm(base1.precision).mean}</span> <span class="pm-sd">{pm(base1.precision).sd}</span></td>
+              <td class="num"></td>
+              <td class="num pm"><span>{pm(base1.f1).mean}</span> <span class="pm-sd">{pm(base1.f1).sd}</span></td>
+              <td class="num"></td>
+              <td class="num pm"><span>{pm(base1.auc).mean}</span> <span class="pm-sd">{pm(base1.auc).sd}</span></td>
+              <td class="num"></td>
+            </tr>
+          </tbody>
+        </DataTable>
 
-          <h3>Deviations from the paper</h3>
-          <ul class="dev">
-            <li>The federation is simulated in one process rather than with the Flower framework.</li>
-            <li>The FedProx term is added to the gradient after Opacus clips and noises it, not to the loss, where the DP step would silently discard it. This does not weaken privacy: the term uses only the public shared weights.</li>
-            <li>ε is a per-round budget, so cumulative privacy over 20 rounds is looser than the labelled ε. The noise multiplier is computed once and reused.</li>
-            <li>SMOTETomek is computed once per client and cached, not re-run every round.</li>
-            <li>The dataset comes from a public mirror, because Kaggle requires a login.</li>
-            <li>The paper has recall rising toward a knee near ε ≈ 9. Here it declines smoothly as ε rises, because the model flags fewer patients as positive (FedProx predicted-positive rate 0.46 to 0.32).</li>
-            <li>Precision stays roughly flat across ε in the five-seed means, though it rises in the single seed-42 run.</li>
-            <li>The no-rebalancing baseline ran at ε = 9 for all five seeds (recall 0.0 at every seed) and at ε = 0.5, 9 and 50 for one seed (recall 0.0 at each).</li>
-          </ul>
+        <h3>Findings</h3>
+        <ul class="points">
+          <li>In 45 paired comparisons (5 seeds × 9 ε), FedProx recall was higher than FedAvg in 27, tied in 18 and lower in none. The gaps (0.005 to 0.043) are small next to the seed-to-seed spread (±0.09 to ±0.15).</li>
+          <li>With 42 stroke cases in the test set, recall moves in steps of about 0.024.</li>
+          <li>In the single seed-42 run, unlike the five-seed means, precision rises with ε.</li>
+          <li>Without rebalancing, recall was 0.0 in every run: at ε = 9 for all five seeds, and at ε = 0.5, 9 and 50 for one seed.</li>
+        </ul>
 
-          <h3>Reproduce it</h3>
-          <details class="more">
-            <summary>Show the commands</summary>
-            <pre><code>cd "Experiment 1"
+        <h3>Differences from the paper</h3>
+        <DataTable title="Experiment 1 against the paper" kind="compare" hideTitle>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">The paper</th>
+              <th scope="col">This replication</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Federation</th><td>Flower framework</td><td>Simulated in one process</td></tr>
+            <tr><th scope="row">FedProx term</th><td>Added to the loss</td><td>Added to the gradient after Opacus clips and noises it</td></tr>
+            <tr><th scope="row">SMOTETomek</th><td>Run every round</td><td>Run once per client, then cached</td></tr>
+            <tr><th scope="row">Dataset source</th><td>Kaggle</td><td>A public mirror, because Kaggle requires a login</td></tr>
+            <tr><th scope="row">Recall as ε rises</th><td>Rises toward a knee near ε ≈ 9</td><td>Declines smoothly</td></tr>
+          </tbody>
+        </DataTable>
+        <ul class="points">
+          <li>In the loss, the DP step would silently discard the FedProx term. Moving it does not weaken privacy: it uses only the public shared weights.</li>
+          <li>Recall declines because the model flags fewer patients as positive (FedProx predicted-positive rate 0.46 to 0.32).</li>
+        </ul>
+
+        <h3>Settings</h3>
+        <DataTable title="Settings of Experiment 1" kind="settings" hideTitle>
+          <tbody>
+            <tr><th scope="row">Task</th><td>Predict stroke (yes or no) from 15 patient features. Only 4.87% of patients had a stroke, so the model has to find rare cases.</td></tr>
+            <tr><th scope="row">Data</th><td>Public stroke-prediction dataset, 5,110 rows; 4,908 after dropping rows with missing BMI and one unusable row. Stratified 80/20 split: {meta1.data_info.n_train.toLocaleString('en-US')} train ({meta1.data_info.train_pos} strokes), balanced test set of {meta1.data_info.n_test_balanced} ({meta1.data_info.test_pos} strokes, {meta1.data_info.test_pos} non-strokes).</td></tr>
+            <tr><th scope="row">Clients</th><td>{cfg1.num_clients}, split unevenly (Dirichlet, α = {cfg1.dirichlet_alpha}) like hospitals of different sizes: {meta1.partition.sizes.join(', ')} patients with {meta1.partition.pos_counts.join(', ')} strokes each. Every client has at least 12 of both classes.</td></tr>
+            <tr><th scope="row">Rebalancing</th><td>SMOTETomek, applied on each client separately: it creates synthetic examples of the rare class and removes borderline pairs.</td></tr>
+            <tr><th scope="row">Methods</th><td>FedProx (μ = {cfg1.mu}, a term that keeps each client near the shared model) and FedAvg, both with rebalancing; FedAvg without rebalancing as the baseline.</td></tr>
+            <tr><th scope="row">Model</th><td>Feed-forward network 15 → 64 → 32 → 1.</td></tr>
+            <tr><th scope="row">Training</th><td>{cfg1.rounds} rounds, {cfg1.local_epochs} local epochs, Adam, learning rate {cfg1.lr}, batch {cfg1.batch_size}, decision threshold 0.5.</td></tr>
+            <tr><th scope="row">Differential privacy</th><td>Opacus DP-SGD, clipping norm {cfg1.max_grad_norm}, δ = 10<sup>-5</sup>. ε is a per-round budget across {eps1.join(', ')}. The noise multiplier is computed once and reused.</td></tr>
+            <tr><th scope="row">Seeds</th><td>{exp1.seeds.join(', ')}.</td></tr>
+          </tbody>
+        </DataTable>
+        <details class="more">
+          <summary>Commands</summary>
+          <pre><code>cd "Experiment 1"
 python3.11 -m venv fedprox_env && source fedprox_env/bin/activate
 pip install -r requirements.txt
 python run_sweep.py                       # single seed (42) plus baselines, about 14 min
 python plot_results.py
 for s in 42 43 44 45 46; do python run_one_seed.py $s & done; wait   # five seeds, about 20 min
 python aggregate_seeds.py && python plot_multiseed.py</code></pre>
-          </details>
-        </article>
+        </details>
+      </article>
 
-        <!-- ============================ Next ============================ -->
-        <article id="next" class="exp">
-          <p class="exp-bar">
-            <span>Benchmark</span>
-            <span class="status-pill is-done exp-status">Measured</span>
-          </p>
-          <h2>The benchmark has been run</h2>
-          <p>
-            The benchmark of privacy against accuracy for the full stack (differential privacy, federated learning and
-            the secure sum) has been run under non-IID conditions: each participant's data looks different. The plan was
-            written before any run.
-          </p>
-          <div class="table-scroll" data-table-scroll>
-            <div class="table-wrap" tabindex="0" role="region" aria-label="The benchmark">
-              <table class="setup">
-                <caption class="visually-hidden">The benchmark</caption>
-                <tbody>
-                  <tr><th scope="row">Datasets</th><td>FEMNIST (handwritten characters split by writer), Shakespeare (next-character prediction split by role), synthetic health data, and the stroke and loan tables.</td></tr>
-                  <tr><th scope="row">Conditions</th><td>Non-IID client splits, several ε values, five seeds each (three for Shakespeare, at one ε).</td></tr>
-                  <tr><th scope="row">Runs</th><td>{benchmark.reported_runs} runs; {confirmed} of its {expected} written expectations were confirmed.</td></tr>
-                  <tr><th scope="row">Design</th><td>{SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">Research plan, written before any run</a> : 'Research plan written before any run. Not public yet.'}</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <span class="table-cue is-left" aria-hidden="true">←</span>
-            <span class="table-cue is-right" aria-hidden="true">→</span>
-          </div>
-          <p class="exp-links">
-            <a href={`${blob}/docs/RESULTS_OVERVIEW.md`} class="arrow-link" rel="noopener">Results at a glance</a>
-            <a href={`${blob}/docs/PHASE5_BENCHMARK.md`} class="arrow-link" rel="noopener">The full benchmark report</a>
-          </p>
-        </article>
-      </div>
+      <article id="next" class="study" aria-labelledby="next-title">
+        <h2 id="next-title">The benchmark of the full stack</h2>
+        <p>
+          Differential privacy, federated learning and the secure sum were then measured together under non-IID
+          conditions: each participant's data looks different.
+        </p>
+        <DataTable title="The benchmark" kind="settings" hideTitle>
+          <tbody>
+            <tr><th scope="row">Datasets</th><td>FEMNIST (handwritten characters split by writer), Shakespeare (next-character prediction split by role), synthetic health data, and the stroke and loan tables.</td></tr>
+            <tr><th scope="row">Conditions</th><td>Non-IID client splits, several ε values, five seeds each (three for Shakespeare, at one ε).</td></tr>
+            <tr><th scope="row">Runs</th><td>{benchmark.reported_runs} runs; {confirmed} of its {expected} written expectations were confirmed.</td></tr>
+            <tr><th scope="row">Design</th><td>{SITE.preregistrationUrl ? <a href={SITE.preregistrationUrl} rel="noopener">Research plan, written before any run</a> : 'Research plan written before any run. Not public yet.'}</td></tr>
+          </tbody>
+        </DataTable>
+        <h3>Read more</h3>
+        <ul class="points">
+          <li><a href={`${blob}/docs/RESULTS_OVERVIEW.md`} rel="noopener">Results at a glance</a></li>
+          <li><a href={`${blob}/docs/PHASE5_BENCHMARK.md`} rel="noopener">The full benchmark report</a></li>
+          <li>
+            <a href={overview.file} download>Technical overview of the library</a>: threat model, privacy report, attack
+            tests {`(PDF, ${overview.pages} pages, ${kb(overview.bytes)})`}
+          </li>
+          <li>
+            <a href={mathDoc.file} download>The mathematics and the models</a> {`(PDF, ${mathDoc.pages} pages, ${mb(mathDoc.bytes)})`}
+          </li>
+        </ul>
+      </article>
     </div>
   </div>
 </Base>
 
 <style>
-  /* The page head: one ruled frame with a bar on top, the title, and in ruled rows the facts
-     that hold for the whole page. */
-  .research-head {
-    padding-block: var(--s-3) var(--s-8);
-  }
-  .head-frame {
-    border: 1px solid var(--line);
-  }
-  .head-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    padding: 0.625rem var(--s-2);
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  .head-bar p {
-    max-width: none;
-    margin: 0;
-  }
-  .head-id {
-    color: var(--ink);
-  }
-  .head-main {
-    display: grid;
-    gap: var(--s-3);
-    padding: var(--s-5) var(--s-2);
-  }
-  .head-main h1 {
-    max-width: 13ch;
-  }
-  .head-main .lede {
-    font-size: 1rem;
-    line-height: 1.65;
-  }
-  .head-spec {
-    margin-inline: var(--s-2);
-    border-bottom: 0;
-  }
-  .head-spec dd {
-    max-width: var(--measure);
-    font-size: var(--fs-body);
-    line-height: 1.65;
-  }
-  @media (max-width: 559px) {
-    .head-meta {
-      display: none;
-    }
-  }
-
-  .research-body {
-    display: grid;
-    gap: var(--s-8);
+  /* One reading column. Charts and tables take its full width, about the width the charts were
+     drawn for; text keeps the line length of `p`. */
+  .column {
+    max-width: 52rem;
     padding-bottom: var(--s-16);
   }
-  /* Contents: ruled rows. On wide screens it stays beside the text. */
-  .toc ol {
+  .contents-title {
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .contents ul {
     list-style: none;
     margin-top: var(--s-1);
-    border-top: 1px solid var(--line);
   }
-  .toc li {
-    border-bottom: 1px solid var(--line);
-  }
-  .toc a {
-    display: grid;
-    gap: 0.125rem;
-    min-height: 44px;
-    padding: 0.75rem 0;
-    color: var(--ink);
-  }
-  .toc a:hover {
-    text-decoration: none;
-  }
-  .toc-meta {
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  .toc-label {
-    font-size: var(--fs-small);
-    font-weight: 500;
-    line-height: 1.4;
-    transition: color var(--t-hover) var(--ease);
-  }
-  .toc a:hover .toc-label {
-    color: var(--brand-deep);
+  .contents a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    text-decoration: underline;
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 1px;
   }
 
-  .content {
+  /* A study: its blocks one under the other, with more room around a chart or a table than
+     between two paragraphs. */
+  .study {
     display: grid;
-    gap: var(--s-14);
-    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    margin-top: var(--s-10);
   }
-  /* One part of the page: a bar on a rule, a heading, then the long read. */
-  .exp {
+  .study > p + p {
+    margin-top: calc(var(--s-2) - var(--s-5));
+  }
+  .study > h2 + p {
+    margin-top: calc(var(--s-3) - var(--s-5));
+  }
+  .study h2 {
+    max-width: 24ch;
+  }
+  .study h3 {
+    margin-top: var(--s-2);
+  }
+  .study > :global(h3 + *) {
+    margin-top: calc(var(--s-2) - var(--s-5));
+  }
+  /* A disclosure belongs to the table above it. */
+  .study > .more {
+    margin-top: calc(var(--s-1) - var(--s-5));
+  }
+  .spread {
+    margin-top: var(--s-3);
+  }
+  .after {
+    margin-top: var(--s-2);
+  }
+  .points {
     display: grid;
-    gap: var(--s-3);
-    min-width: 0;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line-strong);
-  }
-  .exp > * {
-    min-width: 0;
-  }
-  .exp > p + p {
-    margin-top: 0;
-  }
-  /* Charts keep about the width they were drawn for, so their labels stay small. */
-  .exp :global(.figure) {
-    max-width: 52rem;
-  }
-  .exp-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.625rem;
-    max-width: none;
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--ink);
-  }
-  .exp-status {
-    margin-left: auto;
-  }
-  .exp h2 {
-    max-width: 22ch;
-    margin-block: var(--s-3) var(--s-1);
-    font-size: clamp(1.5rem, 3.3vw, 2.75rem);
-  }
-  /* Sub-heads are small labels on a rule. */
-  .exp h3 {
-    margin-top: var(--s-4);
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
-    font-family: var(--font-sans);
-    font-size: var(--fs-micro);
-    font-weight: 500;
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
-  /* The long read keeps a comfortable line length, about 65 characters. */
-  .exp > p:not(.exp-bar, .exp-links),
-  .dev li {
+    gap: var(--s-1);
     max-width: var(--measure);
-    font-size: var(--fs-body);
-    line-height: 1.7;
-    color: var(--text);
+    padding-left: 1.25em;
   }
-  .exp .paper {
-    color: var(--muted);
-  }
-  .exp .caption {
-    font-size: var(--fs-small);
-    line-height: 1.6;
+  .points li::marker {
     color: var(--muted);
   }
 
-  /* Tables. The ruled frame holds still; the table scrolls sideways inside it when it is wider
-     than the column, which on wide screens none of them are. The scroller can be reached with
-     Tab and scrolled with the arrow keys. While there is more to one side, a strip with an
-     arrow stands at that edge of the frame. */
-  .table-scroll {
-    position: relative;
-    border: 1px solid var(--line);
-  }
-  .table-wrap {
-    overflow-x: auto;
-  }
-  .table-wrap:focus-visible {
-    outline-offset: 1px;
-  }
-  .table-wrap tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-  /* Column names wrap onto several lines rather than widen their column, and sit on the rule
-     above the first row. */
-  .table-wrap thead th {
-    white-space: normal;
-    vertical-align: bottom;
-    border-bottom-color: var(--line-strong);
-  }
-  /* Number columns are kept tight; the outer columns keep the frame's inset. */
-  .table-wrap :is(th, td) {
-    padding-inline: 0.625rem;
-  }
-  .table-wrap :is(th, td):first-child {
-    padding-left: 0.75rem;
-  }
-  .table-wrap :is(th, td):last-child {
-    padding-right: 0.75rem;
-  }
-  .table-wrap td {
-    color: var(--text);
-  }
-  /* A mean and its spread: on one line when the column has room, the spread under the mean
-     when it does not. */
-  .table-wrap td.pm {
-    white-space: normal;
-  }
-  .table-wrap td.pm > span {
-    white-space: nowrap;
-  }
-  .pm-sd {
-    color: var(--muted);
-  }
-  /* In the results tables the row names are model and setting names, so they keep their case.
-     The setup tables keep the small gray labels. */
-  .table-wrap table:not(.setup) tbody th {
-    font-size: var(--fs-small);
-    letter-spacing: 0;
-    text-transform: none;
-    white-space: nowrap;
-  }
-  .table-wrap table.names-wrap tbody th {
-    white-space: normal;
-    min-width: 12ch;
-  }
-  .setup th[scope='row'] {
-    white-space: nowrap;
-    width: 11rem;
-    color: var(--muted);
-  }
-  .setup td {
-    max-width: 68ch;
-    font-size: var(--fs-small);
-    line-height: 1.6;
-  }
-  /* On a phone the setup tables put each name over its text, so the text gets the full width. */
-  @media (max-width: 559.98px) {
-    .setup :is(th, td) {
-      display: block;
-      width: auto;
-    }
-    .setup th[scope='row'] {
-      padding-bottom: 0;
-      border-bottom: 0;
-    }
-    .setup td {
-      padding-top: 0.25rem;
-    }
-  }
-  .table-cue {
-    display: none;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2rem;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg);
-    color: var(--ink);
-    font-size: 1.125rem;
-    line-height: 1;
-    pointer-events: none;
-  }
-  .table-cue.is-left {
-    left: 0;
-    border-right: 1px solid var(--line-strong);
-  }
-  .table-cue.is-right {
-    right: 0;
-    border-left: 1px solid var(--line-strong);
-  }
-  .table-scroll[data-more~='left'] .table-cue.is-left,
-  .table-scroll[data-more~='right'] .table-cue.is-right {
-    display: flex;
-  }
-  @media print {
-    .table-cue {
-      display: none !important;
-    }
-  }
-  .dev {
-    list-style: none;
-    display: grid;
-    gap: var(--s-2);
-  }
-  .dev li {
-    position: relative;
-    padding-left: 1.5rem;
-  }
-  /* The marker is a character, not a drawn rule, so it lands on the text's own pixel grid and
-     every item's dash looks the same. All are gray: the marker carries no meaning. */
-  .dev li::before {
-    content: '–';
-    position: absolute;
-    left: 0;
-    top: 0;
-    color: var(--muted);
-  }
-  .exp-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--s-4);
-    max-width: none;
-  }
-  .exp-links a {
-    min-height: 44px;
-  }
   @media (min-width: 960px) {
-    .head-bar {
-      padding-inline: var(--s-3);
-    }
-    .head-main {
-      padding: var(--s-8) var(--s-3) var(--s-6);
-    }
-    .head-spec {
-      margin-inline: var(--s-3);
-    }
-  }
-  @media (min-width: 1024px) {
-    .research-body {
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: var(--s-8);
-      align-items: start;
-    }
-    .toc {
-      position: sticky;
-      top: calc(var(--header-h) + 24px);
+    .study {
+      margin-top: var(--s-14);
     }
   }
 </style>
-
-<script>
-  // Each table's frame shows an arrow at an edge while there is more of the table past it.
-  // A table that fits is taken out of the Tab order, since there is nothing to scroll.
-  function watch(frame: HTMLElement) {
-    const box = frame.querySelector<HTMLElement>('.table-wrap');
-    if (!box) return;
-    const update = () => {
-      const over = box.scrollWidth - box.clientWidth;
-      const more: string[] = [];
-      if (over > 1 && box.scrollLeft > 1) more.push('left');
-      if (over > 1 && box.scrollLeft < over - 1) more.push('right');
-      if (more.length) frame.dataset.more = more.join(' ');
-      else delete frame.dataset.more;
-      if (over > 1) box.setAttribute('tabindex', '0');
-      else box.removeAttribute('tabindex');
-    };
-    box.addEventListener('scroll', update, { passive: true });
-    const sizes = new ResizeObserver(update);
-    sizes.observe(box);
-    const table = box.querySelector('table');
-    if (table) sizes.observe(table);
-    update();
-  }
-  document.querySelectorAll<HTMLElement>('[data-table-scroll]').forEach(watch);
-</script>

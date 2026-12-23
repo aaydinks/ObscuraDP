@@ -1,0 +1,24 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import OpenSource from '../sections/OpenSource.astro';
+---
+
+<Base
+  title="Code · Obscura DP"
+  description="The open-source library, research code and documents of Obscura DP: what is open, how to install it, and what a run prints."
+  path="/code"
+>
+  <PageHead title="Code and documents">
+    Run the library yourself and recompute the numbers it prints.
+  </PageHead>
+  <OpenSource />
+  <Section label="Where to go next">
+    <p class="lede">
+      Next, see <a href="/how-it-works">how it works</a> or read <a href="/research">the measured results</a>.
+    </p>
+  </Section>
+</Base>

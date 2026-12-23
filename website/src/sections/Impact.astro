@@ -26,7 +26,7 @@ const targets: {
   {
     value: '1M',
     spoken: '1 million',
-    text: 'records protected under mathematical privacy guarantees.',
+    text: 'records protected with a mathematical guarantee.',
     state: { key: 'planned', label: 'Not counted yet' },
     note: partnerNote,
   },
@@ -37,44 +37,41 @@ const targets: {
     state: { key: 'progress', label: 'Not yet met' },
     measured: {
       value: '0–9%',
-      text: 'for our strongest attack. No table meets it as a whole yet.',
+      text: 'for our strongest attack.',
       source: 'docs/KPI_MAPPING.md',
     },
     explain:
-      'The target covers the whole training run. The measured advantage depends on the table and on the kind of row. Advantage is the true-positive rate minus the false-positive rate; 0 is a coin flip. An advantage of 5% means the attacker is right 52.5% of the time. Proven limits at ε = 1, also as advantage: 46.2% for any method, 10.6% to 10.7% for the noise we add.',
+      'No table meets the target as a whole yet. The target covers the whole training run. The measured advantage depends on the table and on the kind of row. Advantage is the true-positive rate minus the false-positive rate; 0 is a coin flip. An advantage of 5% means the attacker is right 52.5% of the time. Proven limits at ε = 1, also as advantage: 46.2% for any method, 10.6% to 10.7% for the noise we add.',
   },
   {
     value: '25–50',
     spoken: '25 to 50',
-    text: 'organizations or institutions onboarded and running the framework.',
+    text: 'organizations running the framework.',
     state: { key: 'planned', label: 'Not counted yet' },
     note: partnerNote,
   },
   {
     value: '≥ 50%',
     spoken: 'at least 50%',
-    text: 'smaller uploads per participant per round than plain 32-bit numbers.',
+    text: 'smaller uploads than plain 32‑bit numbers.',
     state: { key: 'done', label: 'Met for the default' },
     measured: {
       value: '52–53%',
-      text: 'smaller with the default secure sum (five participants).',
+      text: 'smaller with the default setup and five participants.',
       source: 'docs/GATE_PHASE2.md',
     },
-    explain: 'The research-only encryption option makes uploads larger, not smaller.',
+    explain: 'Measured per participant, per round, with the default secure sum. The research-only encryption option makes uploads larger, not smaller.',
   },
 ];
 
 const outcomes = [
-  { title: 'A reproducible benchmark', text: 'The first for the full stack under non-IID conditions.' },
-  { title: 'A working library', text: 'Free for any developer to install, across borders.' },
+  { title: 'A reproducible benchmark', text: "The first for the full stack when each participant's data differs." },
+  { title: 'A working library', text: 'Free for any developer, in any country.' },
 ];
 ---
 
-<Section id="impact" label="Impact" labelledBy="impact-title">
-  <div class="impact-head">
-    <h2 id="impact-title">Measure impact. Then make it the baseline.</h2>
-    <p class="impact-note">Our targets, with measured results where we have them.</p>
-  </div>
+<Section id="impact" label="Impact" labelledBy="impact-title" flush="top">
+  <h2 id="impact-title">Four targets and where each one stands</h2>
 
   <ol class="targets" aria-label="Targets">
     {
@@ -124,7 +121,7 @@ const outcomes = [
   </ol>
 
   <div class="outcomes">
-    <h3>Expected outcomes</h3>
+    <h2>Expected outcomes</h2>
     <ol class="outcome-list">
       {
         outcomes.map((o) => (
@@ -139,26 +136,8 @@ const outcomes = [
 </Section>
 
 <style>
-  .impact-head {
-    display: grid;
-    gap: var(--s-2);
-    align-items: end;
-  }
-  .impact-head h2 {
-    max-width: 20ch;
-  }
-  .impact-note {
-    max-width: 34ch;
-    font-size: var(--fs-small);
-    color: var(--muted);
-  }
-  @media (min-width: 1100px) {
-    .impact-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .impact-note {
-      padding-bottom: 0.5rem;
-    }
+  h2 {
+    max-width: 24ch;
   }
 
   /* The targets in a ruled grid: one cell each, four across on wide screens. The rules are

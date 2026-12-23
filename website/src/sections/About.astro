@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Section from '../components/Section.astro';
 import Bubble from '../components/Bubble.astro';
-import SkillIcon, { type SkillIconName } from '../components/SkillIcon.astro';
 import { Picture } from 'astro:assets';
 import { SITE } from '../lib/site';
 import { founderStatement } from '../lib/founder';
@@ -38,53 +37,36 @@ if (founderSrc) {
 
 const statement = founderStatement.trim();
 
-// Why the next generation: two ruled rows beside the heading.
+// Why it starts with young people: two ruled rows beside the heading.
 const why = [
-  {
-    title: "Right now, they're the data.",
-    text: 'Young people are the heaviest users of AI tutors, wellness and study apps, where data rules are least mature.',
-  },
-  {
-    title: "Next, they're the builders.",
-    text: "High schoolers and undergrads already build ML models. Soon they'll ship what comes next.",
-  },
+  'Young people are the heaviest users of AI tutors, wellness and study apps, where data rules are least mature.',
+  'High schoolers and undergrads already build AI models.',
 ];
 
 const highlights = [
   {
     title: 'AWS internship',
-    text: 'Team lead for a team of six. Trained ML models on AWS GPUs and gained hands-on experience with scalable cloud infrastructure.',
+    text: 'Led a team of six and trained AI models on AWS.',
   },
   {
-    title: 'Urban heat island ML research',
-    text: 'Built an ML model linking urban heat islands to poverty, with 98% prediction accuracy, the highest so far.',
+    title: 'Urban heat island research',
+    text: 'Linked heat islands to poverty with 98% prediction accuracy, the highest so far.',
   },
   {
     title: 'Stanford Math Tournament 2026',
-    text: "4th out of 800 in Stanford's annual national math tournament.",
+    text: "4th out of 800.",
   },
-];
-
-const skills: { label: string; icon: SkillIconName }[] = [
-  { label: 'Python', icon: 'python' },
-  { label: 'C++', icon: 'cplusplus' },
-  { label: 'JavaScript', icon: 'javascript' },
-  { label: 'Machine learning', icon: 'ml' },
-  { label: 'Web apps', icon: 'web' },
-  { label: 'Embedded systems', icon: 'chip' },
-  { label: 'Soldering', icon: 'solder' },
 ];
 ---
 
-<Section id="about" label="About" labelledBy="about-title">
+<Section id="about" label="About" labelledBy="about-title" flush="top">
   <div class="ab-head">
-    <h2 id="about-title">Today's users. Tomorrow's builders.</h2>
+    <h2 id="about-title">Why it starts with young people</h2>
     <ol class="ab-why">
       {
         why.map((w, i) => (
           <li data-reveal style={`--reveal-delay: ${i * 120}ms`}>
-            <h3 class="row-title">{w.title}</h3>
-            <p class="row-text">{w.text}</p>
+            {w}
           </li>
         ))
       }
@@ -92,8 +74,7 @@ const skills: { label: string; icon: SkillIconName }[] = [
   </div>
 
   <div class="ab-standard">
-    <p class="ab-standard-line" data-lit>Today's defaults become tomorrow's standard.</p>
-    <p class="ab-standard-under">Teach privacy now, or raise a generation that gives personal data away without thinking.</p>
+    <p class="ab-standard-line" data-lit>Teach privacy now, or raise a generation that gives personal data away without thinking.</p>
   </div>
 
   <article class="frame founder" aria-labelledby="founder-name" data-reveal>
@@ -123,59 +104,39 @@ const skills: { label: string; icon: SkillIconName }[] = [
             </div>
           )
         }
-        <figcaption class="portrait-cap">Aayush Dinker</figcaption>
       </figure>
 
       <div class="founder-main">
-        <h3 id="founder-name">Aayush Dinker</h3>
-        <dl class="spec founder-spec">
-          <div>
-            <dt>Role</dt>
-            <dd>Founder</dd>
-          </div>
-          <div>
-            <dt>Project</dt>
-            <dd>Single-author project</dd>
-          </div>
-          <div>
-            <dt>Background</dt>
-            <dd>
-              <Bubble id="about-background" label="Read the background" title="Background, Aayush Dinker" width="32rem">
-                {
-                  statement ? (
-                    <p>{statement}</p>
-                  ) : (
-                    <p>
-                      Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI
-                      models toward specific effects that can improve communities across the globe.
-                    </p>
-                  )
-                }
-              </Bubble>
-            </dd>
-          </div>
+        <h2 id="founder-name">Aayush Dinker</h2>
+        <p class="founder-role">Founder and sole author</p>
+        <Bubble id="about-background" label="Read the background" title="Background, Aayush Dinker" width="32rem">
           {
-            SITE.founderLinks.length > 0 && (
-              <div>
-                <dt>Links</dt>
-                <dd>
-                  <ul class="founder-links">
-                    {SITE.founderLinks.map((l) => (
-                      <li>
-                        <a href={l.href} rel="noopener me" class="arrow-link">
-                          {l.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
+            statement ? (
+              <p>{statement}</p>
+            ) : (
+              <p>
+                Obscura DP is currently a single-author project. Aayush is passionate about deploying and adapting AI models
+                toward specific effects that can improve communities across the globe.
+              </p>
             )
           }
-        </dl>
+        </Bubble>
+        {
+          SITE.founderLinks.length > 0 && (
+            <ul class="founder-links">
+              {SITE.founderLinks.map((l) => (
+                <li>
+                  <a href={l.href} rel="noopener me" class="arrow-link">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
 
         <div class="highlights">
-          <h4 class="micro">Highlights</h4>
+          <h3 class="micro">Highlights</h3>
           <ol class="hl-rows">
             {
               highlights.map((h) => (
@@ -188,20 +149,6 @@ const skills: { label: string; icon: SkillIconName }[] = [
           </ol>
         </div>
       </div>
-    </div>
-
-    <div class="skills-block">
-      <h4 class="frame-bar skills-bar">Skills</h4>
-      <ul class="skills">
-        {
-          skills.map((s) => (
-            <li>
-              <SkillIcon name={s.icon} />
-              <span>{s.label}</span>
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </article>
 </Section>
@@ -219,14 +166,17 @@ const skills: { label: string; icon: SkillIconName }[] = [
     list-style: none;
     border-top: 1px solid var(--line);
   }
-  .ab-why > li,
+  .ab-why > li {
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
   .hl-rows > li {
     display: grid;
     row-gap: 0.375rem;
     padding: var(--s-2) 0 var(--s-3);
     border-bottom: 1px solid var(--line);
   }
-  .row-title,
   .hl-title {
     font-family: var(--font-sans);
     font-size: var(--fs-small);
@@ -234,7 +184,6 @@ const skills: { label: string; icon: SkillIconName }[] = [
     line-height: 1.5;
     color: var(--ink);
   }
-  .row-text,
   .hl-text {
     font-size: var(--fs-small);
     line-height: 1.55;
@@ -244,31 +193,22 @@ const skills: { label: string; icon: SkillIconName }[] = [
   /* The one line of the section, lit word by word as it crosses the screen. */
   .ab-standard {
     margin-top: var(--block-gap);
-    display: grid;
-    gap: var(--s-2);
   }
   .ab-standard-line {
     font-family: var(--font-serif);
-    max-width: 22ch;
-    font-size: clamp(1.75rem, 4.4vw, 3.5rem);
+    max-width: 30ch;
+    text-wrap: balance;
+    font-size: clamp(1.5rem, 2.8vw, 2.375rem);
     font-weight: 500;
-    line-height: 1.05;
+    line-height: 1.15;
     letter-spacing: -0.02em;
     color: var(--ink);
   }
-  .ab-standard-under {
-    max-width: 44ch;
-    font-size: var(--fs-small);
-    color: var(--muted);
-  }
 
-  /* The founder: one ruled frame. Portrait and the facts side by side, skills along the foot. */
+  /* The founder: one ruled frame. Portrait and the facts side by side. */
   .founder {
     margin-top: var(--block-gap);
     background: var(--bg);
-  }
-  .founder > .frame-bar {
-    max-width: none;
   }
   .founder-grid {
     display: grid;
@@ -305,12 +245,6 @@ const skills: { label: string; icon: SkillIconName }[] = [
     letter-spacing: -0.02em;
     color: var(--muted);
   }
-  .portrait-cap {
-    margin-top: 0.625rem;
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-label);
-    color: var(--muted);
-  }
   .founder-main {
     display: grid;
     gap: var(--s-4);
@@ -318,16 +252,12 @@ const skills: { label: string; icon: SkillIconName }[] = [
     padding: var(--s-3) var(--s-2) var(--s-4);
     min-width: 0;
   }
-  .founder-main h3 {
-    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
-    line-height: var(--lh-heading);
-    letter-spacing: var(--track-heading);
+  .highlights h3 {
+    font-family: var(--font-sans);
   }
-  .founder-spec dd {
-    color: var(--ink);
-  }
-  .founder-spec :global(.bubble-anchor) {
-    margin-top: -0.25rem;
+  .founder-role {
+    margin-top: calc(-1 * var(--s-2));
+    color: var(--muted);
   }
   .founder-links {
     list-style: none;
@@ -350,40 +280,6 @@ const skills: { label: string; icon: SkillIconName }[] = [
     border-bottom: 0;
   }
 
-  /* Skills: a quiet ruled grid. The cells' right and bottom rules run under the frame's own
-     edge, so the grid never doubles a line. */
-  .skills-block {
-    border-top: 1px solid var(--line);
-    overflow: hidden;
-  }
-  .skills-bar {
-    margin: 0;
-    font-weight: 400;
-    line-height: 1.5;
-  }
-  .skills {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0 -1px -1px 0;
-  }
-  .skills li {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 3.5rem;
-    padding: 0.75rem var(--s-2);
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-small);
-    line-height: 1.35;
-    color: var(--ink);
-  }
-  .skills li :global(.skill-icon) {
-    font-size: 1.25rem;
-    color: var(--muted);
-  }
-
   @media (min-width: 560px) {
     .founder-grid {
       grid-template-columns: auto minmax(0, 1fr);
@@ -396,23 +292,12 @@ const skills: { label: string; icon: SkillIconName }[] = [
     .founder-main {
       padding: var(--s-3);
     }
-    .skills {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
   @media (min-width: 900px) {
     .ab-head {
       grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
       column-gap: var(--s-8);
       align-items: start;
-    }
-    .ab-standard {
-      grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
-      column-gap: var(--s-6);
-      align-items: end;
-    }
-    .ab-standard-under {
-      padding-bottom: 0.375rem;
     }
     .portrait {
       width: calc(320px + 2 * var(--s-3) + 1px);
@@ -429,21 +314,6 @@ const skills: { label: string; icon: SkillIconName }[] = [
       grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
       column-gap: var(--s-3);
       align-items: baseline;
-    }
-    .skills {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1200px) {
-    .skills {
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-    }
-    .skills li {
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: space-between;
-      min-height: 5.5rem;
-      padding: var(--s-2);
     }
   }
 </style>

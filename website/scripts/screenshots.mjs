@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Obscura DP contributors
 // SPDX-License-Identifier: Apache-2.0
-// Full-page and per-section screenshots at 1440x900 and 390x844.
+// Full-page screenshots of every page, and per-section ones of the home page, at 1440x900
+// and 390x844.
 // Usage: node scripts/screenshots.mjs [baseUrl] [outDir]
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -18,8 +19,13 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
 ];
 const pages = [
-  { path: '/', name: 'home', sections: ['hero', 'results', 'video', 'stakes', 'problem', 'mission', 'framework', 'research', 'roadmap', 'impact', 'community', 'about', 'open-source', 'contact', 'footer'] },
+  { path: '/', name: 'home', sections: ['hero', 'problem', 'framework', 'results', 'roadmap', 'about', 'footer'] },
+  { path: '/how-it-works', name: 'how-it-works', sections: [] },
   { path: '/research', name: 'research', sections: [] },
+  { path: '/roadmap', name: 'roadmap', sections: [] },
+  { path: '/impact', name: 'impact', sections: [] },
+  { path: '/about', name: 'about', sections: [] },
+  { path: '/code', name: 'code', sections: [] },
   { path: '/credits', name: 'credits', sections: [] },
   { path: '/does-not-exist', name: '404', sections: [] },
 ];

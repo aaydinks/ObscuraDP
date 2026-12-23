@@ -6,7 +6,7 @@
 // The default slot goes above the dial (a heading and a line of text), the `notes` slot goes
 // beside the note on worst cases at the bottom. Wide enough (its own width, not the
 // screen's), the text and the dial sit on the left and the chart on the right, with the
-// three readings in one ruled row underneath.
+// two readings in one ruled row underneath.
 import Bubble from '../Bubble.astro';
 import { mulberry32 } from '../../lib/rng';
 import { releaseCount, attackerCeiling, advantageCeiling } from '../../lib/laplace';
@@ -78,7 +78,11 @@ const letter = (name: string) => name.replace('Clinic ', '');
       <div class="dial-notes">
         <Bubble id="dial-worst-case" label="Worst cases" title="What the readings mean">
           <p>
-            Proven worst cases for any method at this ε. Our target: at most 5% advantage at ε = 1; measured 0 to 9% by
+            Proven worst cases for any method at this ε. The attacker's limit as an advantage over a coin flip:{' '}
+            <span class="mono" data-readout="advantage">{(advCeiling * 100).toFixed(0)}%</span> at most.
+          </p>
+          <p>
+            Our target: at most 5% advantage at ε = 1; measured 0 to 9% by
             table, not yet met everywhere.
           </p>
         </Bubble>
@@ -171,10 +175,6 @@ const letter = (name: string) => name.replace('Clinic ', '');
         <span class="mono reading" data-readout="attacker">{(ceiling * 100).toFixed(0)}%</span> of the time (coin flip: 50%)
       </dd>
     </div>
-    <div>
-      <dt>The same limit as advantage over a coin flip</dt>
-      <dd><span class="mono reading" data-readout="advantage">{(advCeiling * 100).toFixed(0)}%</span> at most (coin flip: 0%)</dd>
-    </div>
   </dl>
 
 </div>
@@ -213,6 +213,8 @@ const letter = (name: string) => name.replace('Clinic ', '');
     color: var(--muted);
   }
   .dial-value {
+    font-family: var(--font-serif);
+    font-variant-numeric: lining-nums tabular-nums;
     font-size: 1.75rem;
     line-height: 1;
     letter-spacing: -0.01em;
@@ -404,7 +406,7 @@ const letter = (name: string) => name.replace('Clinic ', '');
     }
   }
 
-  /* The three readings: ruled columns, a small gray name over a large value. */
+  /* The two readings: ruled columns, a small gray name over a large value. */
   .readouts {
     margin: 0;
     display: grid;
@@ -431,7 +433,9 @@ const letter = (name: string) => name.replace('Clinic ', '');
   }
   .reading {
     margin-right: 0.25rem;
-    font-size: 1.25rem;
+    font-family: var(--font-serif);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-size: 1.5rem;
     letter-spacing: -0.01em;
     color: var(--ink);
     font-weight: 500;
@@ -450,7 +454,7 @@ const letter = (name: string) => name.replace('Clinic ', '');
       align-items: start;
     }
     .readouts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       border-bottom: 1px solid var(--line);
     }
     .readouts > div {
@@ -516,7 +520,7 @@ const letter = (name: string) => name.replace('Clinic ', '');
       out.value = fmt(eps);
       range.setAttribute('aria-valuenow', eps.toFixed(2));
       range.setAttribute('aria-valuetext', `epsilon ${fmt(eps)}, ${words(eps)}`);
-      const rng = mulberry32(fresh ? seed++ : seed);
+      const rng = mulberry32(fresh ? ++seed : seed);
       trueCounts.forEach((t, i) => {
         const r = releaseCount(t, eps, rng);
         for (const plot of plots) {

@@ -14,47 +14,40 @@ export interface Credit {
 
 export const CREDITS: Credit[] = [
   {
-    where: 'About section (founder portrait)',
+    where: 'Home page and About page (founder portrait)',
     file: 'src/assets/brand/founder.jpg',
     description: 'Portrait of Aayush Dinker, supplied by the founder.',
   },
 ];
 
-// Third-party icons. Mirrored in CREDITS.md. The other skill icons in
-// SkillIcon.astro (machine learning, web apps, embedded systems, soldering)
-// are drawn for this site.
+// Third-party icons. Mirrored in CREDITS.md.
 export interface IconCredit {
   where: string;
   file: string;
   icons: string;
   source: string;
   sourceUrl: string;
+  // The terms the icons are used under, and where to read them.
   license: string;
   licenseUrl: string;
 }
 
+// The UN's own icons for the Sustainable Development Goals. They are shown unaltered, to name
+// the goals, which the UN's guidelines allow without asking for information purposes. The
+// impact page carries the link and the sentence those guidelines ask for.
 export const ICON_CREDITS: IconCredit[] = [
   {
-    where: 'About section (founder skill badges)',
-    file: 'src/components/SkillIcon.astro',
-    icons: 'Python, C++',
-    source: 'Simple Icons 16.39.0',
-    sourceUrl: 'https://simpleicons.org',
-    license: 'CC0 1.0',
-    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
-  },
-  {
-    where: 'About section (founder skill badges)',
-    file: 'src/components/SkillIcon.astro',
-    icons: 'JavaScript',
-    source: 'Simple Icons 16.39.0, from the logo.js project (voodootikigod/logo.js)',
-    sourceUrl: 'https://github.com/voodootikigod/logo.js',
-    license: 'MIT',
-    licenseUrl: 'https://spdx.org/licenses/MIT',
+    where: 'Impact page, beside each of the five goals',
+    file: 'src/assets/sdg/',
+    icons: 'Sustainable Development Goal icons 3, 4, 9, 16 and 17',
+    source: 'United Nations, communications materials for the Sustainable Development Goals',
+    sourceUrl: 'https://www.un.org/sustainabledevelopment/news/communications-material/',
+    license: "the UN's guidelines for the use of the SDG logo and the 17 icons",
+    licenseUrl: 'https://www.un.org/sustainabledevelopment/news/communications-material/',
   },
 ];
 
-// Logos of other organizations (src/assets/partners/), shown in the Community section to
+// Logos of other organizations (src/assets/partners/), shown on the impact page to
 // name the creators of Global Goals Week. Mirrored in CREDITS.md.
 export interface LogoCredit {
   owner: string;

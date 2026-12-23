@@ -1,0 +1,153 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+// Who is behind the project, the contact block, and the closing line of the page.
+import { Picture } from 'astro:assets';
+import Section from '../../components/Section.astro';
+import Contact from '../Contact.astro';
+
+// The portrait is read from src/assets/brand/founder.* the way About.astro does it: the first
+// type in PREFERRED wins, it is cropped to 4:5 at build time without upscaling, and a monogram
+// keeps its place while there is no file.
+const PREFERRED = ['jpg', 'jpeg', 'webp', 'avif', 'png'];
+const RATIO = 5 / 4; // height / width
+const MAX_WIDTH = 960; // 3x the largest display width
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/brand/founder.{jpg,jpeg,webp,avif,png}', { eager: true });
+const rank = (path: string) => PREFERRED.indexOf(path.split('.').pop()!.toLowerCase());
+const src = Object.entries(files).sort(([a], [b]) => rank(a) - rank(b))[0]?.[1].default;
+const width = src ? Math.min(src.width, Math.floor(src.height / RATIO), MAX_WIDTH) : 0;
+const widths = [...new Set([320, 480, 640, 800].filter((w) => w < width).concat(width))];
+
+const highlights = [
+  'Led a team of six in an AWS internship',
+  'Built a model linking urban heat islands to poverty, with 98% prediction accuracy',
+  '4th of 800 at the Stanford Math Tournament 2026',
+];
+---
+
+<Section id="about" labelledBy="about-title" label="About">
+  <div class="founder">
+    <div class="portrait" data-reveal>
+      {
+        src ? (
+          <Picture
+            src={src}
+            alt="Aayush Dinker, founder of Obscura DP."
+            width={width}
+            height={Math.round(width * RATIO)}
+            widths={widths}
+            sizes="(min-width: 900px) 320px, 240px"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            fit="cover"
+            position="attention"
+            quality={82}
+            class="portrait-img"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div class="monogram" aria-hidden="true">
+            <span>AD</span>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="founder-main">
+      <h2 id="about-title">Aayush Dinker founded Obscura DP</h2>
+      <p>A single-author project so far.</p>
+      <ul class="highlights">
+        {
+          highlights.map((h, i) => (
+            <li data-reveal style={`--reveal-delay: ${i * 100}ms`}>
+              {h}
+            </li>
+          ))
+        }
+      </ul>
+      <p><a href="/about" class="arrow-link">About the founder</a></p>
+    </div>
+  </div>
+
+  <Contact />
+
+  <p class="closing" data-lit>Privacy shouldn't be a privilege reserved for those who can afford it.</p>
+</Section>
+
+<style>
+  .founder {
+    display: grid;
+    gap: var(--s-4) var(--s-6);
+  }
+  .portrait {
+    max-width: 240px;
+  }
+  .portrait :global(.portrait-img),
+  .monogram {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .portrait :global(.portrait-img) {
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .monogram {
+    display: grid;
+    place-items: center;
+  }
+  .monogram span {
+    font-family: var(--font-serif);
+    font-size: var(--fs-mega);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .founder-main {
+    display: grid;
+    align-content: center;
+    gap: var(--s-3);
+  }
+  .founder-main p {
+    margin: 0;
+  }
+  .highlights {
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .highlights > li {
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+    color: var(--ink);
+  }
+  /* The last line of the page, set large and lit word by word as it crosses the screen. */
+  .closing {
+    max-width: 24ch;
+    margin-top: var(--section-y);
+    font-family: var(--font-serif);
+    font-size: var(--fs-h1);
+    font-weight: 500;
+    line-height: var(--lh-heading);
+    letter-spacing: var(--track-heading);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  @media (min-width: 600px) {
+    .founder {
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 900px) {
+    .founder {
+      grid-template-columns: 320px minmax(0, 1fr);
+    }
+    .portrait {
+      max-width: 320px;
+    }
+  }
+</style>

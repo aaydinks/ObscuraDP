@@ -22,19 +22,18 @@ export const SITE = {
   },
 };
 
-// The header links follow the project's story in time order: the problem, what was built,
-// the research, what it measured, then what comes next. The page itself keeps its own
-// order (results come right after the hero), so `featured` marks the link that jumps back up.
-export const NAV: { id: string; label: string; featured?: boolean }[] = [
-  { id: 'problem', label: 'Problem' },
-  { id: 'framework', label: 'Framework' },
-  { id: 'research', label: 'Research' },
-  { id: 'results', label: 'Results', featured: true },
-  { id: 'roadmap', label: 'Roadmap' },
-  { id: 'impact', label: 'Impact' },
-  { id: 'community', label: 'Community' },
-  { id: 'about', label: 'About' },
-  { id: 'open-source', label: 'Open source' },
+// The header links: one per page, in the order a first-time reader would want them.
+export const NAV: { href: string; label: string }[] = [
+  { href: '/how-it-works', label: 'How it works' },
+  { href: '/research', label: 'Research' },
+  { href: '/roadmap', label: 'Roadmap' },
+  { href: '/about', label: 'About' },
+];
+
+// Pages that are reached from the text and the footer, not from the header.
+export const MORE: { href: string; label: string }[] = [
+  { href: '/impact', label: 'Impact' },
+  { href: '/code', label: 'Code' },
 ];
 
 export const EXPERIMENT_FOLDERS = {

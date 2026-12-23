@@ -10,15 +10,44 @@ import { frame, scaleLinear, scalePoint, r2, markPath, SHAPE_FOR, dataTable } fr
 import data from '../../data/exp2-results_multiseed.json';
 import { EXPERIMENT_FOLDERS } from '../../lib/site';
 
+// With `plain`, the labels are everyday words in place of the technical ones, for a page read
+// by people who do not know the field. The numbers are the same.
+interface Props {
+  plain?: boolean;
+}
+const { plain = false } = Astro.props;
+
 type Agg = { accuracy: { mean: number; std: number } };
 const agg = data.aggregate as unknown as Record<string, Agg>;
-const configs: { key: string; label: string; short: string; kind: 'base' | 'dp' | 'he' }[] = [
+const technical: { key: string; label: string; short: string; kind: 'base' | 'dp' | 'he' }[] = [
   { key: 'Standard FL', label: 'Standard federated learning', short: 'Standard FL', kind: 'base' },
   { key: 'DP-FL (eps=14.13)', label: 'DP, ε = 14.13', short: 'DP ε=14.13', kind: 'dp' },
   { key: 'DP-FL (eps=8.65)', label: 'DP, ε = 8.65', short: 'DP ε=8.65', kind: 'dp' },
   { key: 'DP-FL (eps=5.74)', label: 'DP, ε = 5.74', short: 'DP ε=5.74', kind: 'dp' },
   { key: 'HE-FL', label: 'HE (encrypted)', short: 'HE', kind: 'he' },
 ];
+// The three privacy settings from loosest to strictest: a smaller ε is stricter.
+const everyday = [
+  { label: 'No privacy protection', short: 'No privacy' },
+  { label: 'Light privacy (ε = 14.13)', short: 'Light' },
+  { label: 'Medium privacy (ε = 8.65)', short: 'Medium' },
+  { label: 'Strict privacy (ε = 5.74)', short: 'Strict' },
+  { label: 'Encrypted, no privacy noise', short: 'Encrypted' },
+];
+const configs = plain ? technical.map((c, i) => ({ ...c, ...everyday[i] })) : technical;
+const text = plain
+  ? {
+      title: 'Accuracy on loan data at each privacy setting',
+      caption: 'Each dot is the average of five runs and its bar shows how far they spread. The scale starts at 80%.',
+      baseline: ['No privacy', ''],
+      axis: 'Accuracy',
+    }
+  : {
+      title: 'Test accuracy by configuration (mean ± std over 5 seeds)',
+      caption: 'Axis starts at 80%. Error bars: one standard deviation over seeds 42 to 46.',
+      baseline: ['Standard FL', 'mean'],
+      axis: 'Test accuracy',
+    };
 const pts = configs.map((c) => ({
   ...c,
   mean: agg[c.key].accuracy.mean * 100,
@@ -51,8 +80,8 @@ const table = dataTable({
 <Figure
   id="fig-exp2-accuracy"
   tag="Experiment 2"
-  title="Test accuracy by configuration (mean ± std over 5 seeds)"
-  caption="Axis starts at 80%. Error bars: one standard deviation over seeds 42 to 46."
+  title={text.title}
+  caption={text.caption}
   source={`Source: Experiment 2, <code>results/results_multiseed.json</code>. <a href="${EXPERIMENT_FOLDERS.exp2}" rel="noopener">Code and data on GitHub</a>.`}
   table={table}
 >
@@ -70,8 +99,8 @@ const table = dataTable({
       }
       <line class="stroke-muted" x1="0" x2={f.innerW} y1={r2(y(base))} y2={r2(y(base))} stroke-dasharray="3 4" stroke-width="1" />
       <text class="value-label fill-muted" x={f.innerW + 6} y={r2(y(base))}>
-        <tspan x={f.innerW + 6} dy="-0.25em">Standard FL</tspan>
-        <tspan x={f.innerW + 6} dy="1.15em">mean</tspan>
+        <tspan x={f.innerW + 6} dy={text.baseline[1] ? '-0.25em' : '0.32em'}>{text.baseline[0]}</tspan>
+        {text.baseline[1] && <tspan x={f.innerW + 6} dy="1.15em">{text.baseline[1]}</tspan>}
       </text>
       {
         pts.map((p) => {
@@ -97,7 +126,7 @@ const table = dataTable({
         })
       }
       <line class="axis-line" x1="0" x2={f.innerW} y1={f.innerH} y2={f.innerH} />
-      <text class="axis-title" transform={`translate(-40,${f.innerH / 2}) rotate(-90)`} text-anchor="middle">Test accuracy</text>
+      <text class="axis-title" transform={`translate(-40,${f.innerH / 2}) rotate(-90)`} text-anchor="middle">{text.axis}</text>
     </g>
   </svg>
 
@@ -140,7 +169,7 @@ const table = dataTable({
         })
       }
       {yTicks.map((t) => <text class="tick" x={r2(cx(t))} y={cLast + 30} text-anchor="middle">{t}%</text>)}
-      <text class="axis-title" x={cInnerW / 2} y={cLast + 50} text-anchor="middle">Test accuracy</text>
+      <text class="axis-title" x={cInnerW / 2} y={cLast + 50} text-anchor="middle">{text.axis}</text>
       <line class="stroke-muted" x1="4" x2="4" y1={cLast + 58} y2={cLast + 76} stroke-dasharray="3 3" stroke-width="1" />
       <text class="value-label fill-muted" x="14" y={cLast + 72}>Standard FL mean</text>
     </g>

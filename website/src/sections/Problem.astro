@@ -3,19 +3,35 @@
 // SPDX-License-Identifier: Apache-2.0
 // The gap in the law, and who falls into it. The groups are a deck of ruled cards under their
 // own heading: on tall enough screens each one holds under the header while the next slides up
-// over it, until their top bars, which carry the groups' names, sit in an even stack.
+// over it, until the three sit in an even stack.
 import Section from '../components/Section.astro';
+import Bubble from '../components/Bubble.astro';
 import WorldMap from '../components/visuals/WorldMap.astro';
 
-const affected: { title: string; text: string }[] = [
-  { title: 'Patients and students', text: 'Their own records train the models that judge them.' },
-  { title: 'Under-resourced organizations', text: 'Startups, labs and NGOs with no privacy team.' },
-  { title: 'Unprotected populations', text: 'No law means no floor to stand on.' },
+const affected = [
+  'Patients and students whose records train the models',
+  'Startups, labs and nonprofits with no privacy team',
+  'People in countries with no privacy law',
 ];
 ---
 
 <Section id="problem" labelledBy="problem-title" label="The problem">
-  <h2 id="problem-title">Privacy law is regional. AI models are global.</h2>
+  <div class="problem-head">
+    <h2 id="problem-title">Many countries have no privacy law for the data AI learns from</h2>
+    <div class="problem-copy" data-reveal>
+      <p>
+        AI models can memorize personal data and reveal it. The average data breach cost $4.44 million in 2025. One leak of
+        health data, at Blue Shield of California, went unnoticed for 2.75 years.
+      </p>
+      <Bubble id="problem-source-cost" label="Sources" title="Sources, breaches and leaks">
+        <p>
+          Cost of a breach: IBM, <em>Cost of a Data Breach Report 2025</em>, as cited in Accountable, "Healthcare Data Breach
+          Statistics 2025". In healthcare the average was $7.42 million.
+        </p>
+        <p>The 2.75 years: Healthcare Dive. No hacking was involved.</p>
+      </Bubble>
+    </div>
+  </div>
 
   <div class="frame law" data-reveal>
     <div class="law-body">
@@ -31,8 +47,7 @@ const affected: { title: string; text: string }[] = [
       {
         affected.map((a, i) => (
           <li class="deck-card" style={`--i: ${i}`}>
-            <h4 class="deck-bar">{a.title}</h4>
-            <p class="deck-text">{a.text}</p>
+            <h4 class="deck-title">{a}</h4>
           </li>
         ))
       }
@@ -41,8 +56,24 @@ const affected: { title: string; text: string }[] = [
 </Section>
 
 <style>
+  /* The heading on the left, what is at stake on the right. */
+  .problem-head {
+    display: grid;
+    gap: var(--s-4) var(--s-6);
+  }
   h2 {
     max-width: 18ch;
+  }
+  .problem-copy {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--s-2);
+  }
+  @media (min-width: 960px) {
+    .problem-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
   }
 
   /* The share of countries with no law in force, beside the map of where they are. The
@@ -78,47 +109,34 @@ const affected: { title: string; text: string }[] = [
     letter-spacing: -0.02em;
   }
 
-  /* The deck. Each card is a ruled block: the group's name in its top bar, then one sentence. */
+  /* The deck. Each card is a ruled block with one line in its top part, the part that stays in
+     sight (`--bar`) once the next card has slid over the rest. */
   .deck {
-    --bar: 2.5rem;
+    --bar: 4rem;
     list-style: none;
     display: grid;
     gap: var(--s-2);
     margin-top: var(--s-3);
   }
   .deck-card {
+    min-height: calc(var(--bar) + var(--s-3));
     border: 1px solid var(--line);
-    background: var(--bg);
+    background: var(--paper);
   }
-  .deck-bar {
+  .deck-title {
     display: flex;
     align-items: center;
-    max-width: none;
     height: var(--bar);
     padding: 0 var(--s-2);
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-body);
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .deck-text {
-    max-width: none;
-    padding: var(--s-2);
-    font-size: var(--fs-small);
-    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: var(--fs-h3);
+    line-height: 1.2;
   }
   @media (min-width: 768px) {
-    .deck {
-      --bar: 3rem;
-    }
-    .deck-bar {
+    .deck-title {
       padding-inline: var(--s-3);
-      font-size: var(--fs-h3);
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
       letter-spacing: -0.01em;
-    }
-    .deck-text {
-      padding: var(--s-3);
-      font-size: var(--fs-body);
     }
   }
 

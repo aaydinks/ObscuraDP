@@ -1,0 +1,26 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Impact from '../sections/Impact.astro';
+import Community from '../sections/Community.astro';
+---
+
+<Base
+  title="Impact · Obscura DP"
+  description="The four targets Obscura DP sets itself, what has been measured so far, and the five UN Global Goals it is designed to help."
+  path="/impact"
+>
+  <PageHead title="Impact">
+    No organization uses Obscura DP in production yet. Every number here is a target unless it is marked as measured.
+  </PageHead>
+  <Impact />
+  <Community />
+  <Section label="Where to go next">
+    <p class="lede">
+      Next, see <a href="/roadmap">what is planned and when</a>, or <a href="/#contact">get in touch</a>.
+    </p>
+  </Section>
+</Base>

@@ -1,0 +1,139 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+// A table of the research page: its title above it, quiet ruled rows, numbers on the right.
+// Put the <thead> and <tbody> in the slot. A table wider than the column scrolls sideways
+// inside its own box, which can be reached with Tab and scrolled with the arrow keys; a faint
+// shade at an edge says there is more past it.
+//
+// `kind="settings"` is for rows of a name and a text: on a phone the name goes over its text.
+// `kind="compare"` is for rows of a name and two texts side by side.
+// `wrapNames` lets long row names run onto a second line. `hideTitle` keeps the title for screen
+// readers only, for a table whose heading already says it.
+interface Props {
+  title: string;
+  kind?: 'numbers' | 'settings' | 'compare';
+  wrapNames?: boolean;
+  hideTitle?: boolean;
+}
+const { title, kind = 'numbers', wrapNames = false, hideTitle = false } = Astro.props;
+---
+
+<div class="table-wrap data-table" tabindex="0" role="region" aria-label={title} data-table-scroll>
+  <table class:list={[kind, wrapNames && 'wrap-names']}>
+    <caption class:list={[hideTitle && 'visually-hidden']}>{title}</caption>
+    <slot />
+  </table>
+</div>
+
+<style is:global>
+  /* The two page-colored covers move with the table and hide the shade at the edge it has been
+     scrolled to. */
+  .data-table {
+    --cover: linear-gradient(var(--bg), var(--bg));
+    overflow-x: auto;
+    background:
+      var(--cover) left / var(--s-2) 100% no-repeat local,
+      var(--cover) right / var(--s-2) 100% no-repeat local,
+      linear-gradient(to right, var(--line), transparent) left / var(--s-2) 100% no-repeat scroll,
+      linear-gradient(to left, var(--line), transparent) right / var(--s-2) 100% no-repeat scroll;
+  }
+  .data-table caption {
+    padding-bottom: var(--s-1);
+    text-align: left;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .data-table tbody tr:nth-child(even) {
+    background: none;
+  }
+  .data-table :is(th, td) {
+    padding: 0.5rem 0.625rem;
+    color: var(--text);
+  }
+  .data-table :is(th, td):first-child {
+    padding-left: 0;
+  }
+  .data-table :is(th, td):last-child {
+    padding-right: 0;
+  }
+  /* Column names wrap onto several lines rather than widen their column. */
+  .data-table thead :is(th, td) {
+    white-space: normal;
+    vertical-align: bottom;
+    border-bottom-color: var(--line-strong);
+    color: var(--muted);
+  }
+  .data-table tbody th {
+    font-size: var(--fs-small);
+    font-weight: 400;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .data-table .wrap-names tbody th {
+    min-width: 12ch;
+    white-space: normal;
+  }
+  /* The first row of a group of rows that share a name. */
+  .data-table tbody + tbody tr:first-child > * {
+    border-top: 1px solid var(--line-strong);
+  }
+  /* A mean and its spread: on one line when the column has room, the spread under the mean
+     when it does not. */
+  .data-table td.pm {
+    white-space: normal;
+  }
+  .data-table td.pm > span {
+    white-space: nowrap;
+  }
+  .data-table .pm-sd {
+    color: var(--muted);
+  }
+  .data-table :is(.settings, .compare) tbody th {
+    width: 11rem;
+    color: var(--muted);
+  }
+  .data-table :is(.settings, .compare) td {
+    line-height: 1.55;
+  }
+  .data-table .compare tbody th {
+    white-space: normal;
+  }
+  .data-table .compare :is(td, thead th):nth-child(2) {
+    width: 32%;
+  }
+  @media (max-width: 559.98px) {
+    .data-table .compare tbody th {
+      width: 30%;
+    }
+    .data-table .settings :is(th, td) {
+      display: block;
+      width: auto;
+      padding-inline: 0;
+    }
+    .data-table .settings th {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .data-table .settings td {
+      padding-top: 0.125rem;
+    }
+  }
+</style>
+
+<script>
+  // A table that fits is taken out of the Tab order, since there is nothing to scroll.
+  document.querySelectorAll<HTMLElement>('[data-table-scroll]').forEach((box) => {
+    const update = () => {
+      if (box.scrollWidth - box.clientWidth > 1) box.setAttribute('tabindex', '0');
+      else box.removeAttribute('tabindex');
+    };
+    const sizes = new ResizeObserver(update);
+    sizes.observe(box);
+    const table = box.querySelector('table');
+    if (table) sizes.observe(table);
+    update();
+  });
+</script>

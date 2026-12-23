@@ -1,0 +1,24 @@
+---
+// SPDX-FileCopyrightText: 2026 Obscura DP contributors
+// SPDX-License-Identifier: Apache-2.0
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import Framework from '../sections/Framework.astro';
+---
+
+<Base
+  title="How it works · Obscura DP"
+  description="How Obscura DP combines federated learning, differential privacy and a secure sum in one training pipeline, explained in five steps."
+  path="/how-it-works"
+>
+  <PageHead title="How it works">
+    Many participants train one model together without handing over their records. The framework is still in development.
+  </PageHead>
+  <Framework />
+  <Section label="Where to go next">
+    <p class="lede">
+      Next, read <a href="/research">the measured results</a> or look at <a href="/code">the code</a>.
+    </p>
+  </Section>
+</Base>

@@ -11,6 +11,14 @@
 // that matters most, the server receiving only the total. Four columns, left to right, when
 // the figure is at least 600 px wide (its own width, not the screen's); one column below that.
 
+//
+// With `brief`, only the names of the steps are shown, for a page that wants the shape of
+// the cycle and not its detail.
+interface Props {
+  brief?: boolean;
+}
+const { brief = false } = Astro.props;
+
 type Step = { title: string; text: string; key?: boolean };
 const stages: { name: string; where: string; steps: Step[] }[] = [
   {
@@ -62,7 +70,7 @@ const stages: { name: string; where: string; steps: Step[] }[] = [
             {s.steps.map((st) => (
               <li class:list={['pl-step', st.key && 'is-key']}>
                 <span class="pl-title">{st.title}</span>
-                <span class="pl-text">{st.text}</span>
+                {!brief && <span class="pl-text">{st.text}</span>}
               </li>
             ))}
           </ul>

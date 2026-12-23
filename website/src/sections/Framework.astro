@@ -22,24 +22,25 @@ const compare = [
   { tool: 'Obscura DP', status: 'In development', dp: true, fl: true, hide: true, oss: true, us: true },
 ];
 
+// The plain name is the title; the method's own name is in the bubble.
 const protections = [
   {
-    title: 'Federated learning',
-    text: 'The model goes to the data. Only model updates leave each site.',
+    title: 'Records stay on site',
+    text: 'The model goes to the data. Only updates to the model leave.',
     detail:
-      "Whoever runs the training never receives raw data, so it can't be stolen from them or intercepted on the way.",
+      "This is called federated learning. Whoever runs the training never receives raw data, so it can't be stolen from them or intercepted on the way.",
   },
   {
-    title: 'DP-SGD with calibrated noise',
-    text: "Each record's effect on every training step is capped, then measured noise is added.",
+    title: 'Noise hides each record',
+    text: "Each record's effect is capped, then measured noise is added.",
     detail:
-      'DP-SGD is the standard way to train a model with differential privacy. Privacy accounting tracks how much of the budget the whole run spends.',
+      'The method is DP-SGD, the standard way to train a model with differential privacy. The library tracks how much of the privacy budget the whole run spends.',
   },
   {
-    title: 'Secure sum',
-    text: "The server learns only the combined total of all updates, never one participant's update.",
+    title: 'The server sees only the total',
+    text: "It never sees one participant's update.",
     detail:
-      'The default is pairwise masking: random masks that cancel only in the sum. Encryption (CKKS) stays available as a research-only option for comparison, and it makes uploads larger. In the original research code one program held the key and also did the adding; the library keeps these roles apart.',
+      'This is called a secure sum. The default method is random masks that cancel only in the sum. Encryption (CKKS) stays available as a research-only option for comparison, and it makes uploads larger. In the original research code one program held the key and also did the adding; the library keeps these roles apart.',
   },
 ];
 
@@ -56,12 +57,11 @@ const steps = [
 ];
 ---
 
-<Section id="framework" labelledBy="framework-title" label="The framework">
+<Section id="framework" labelledBy="framework-title" label="The framework" flush="top">
   <div class="fw-tabs">
     <Tabs id="framework-tabs" variant="steps" stepper pin label="The framework in five steps" tabs={steps}>
       <div slot="head">
-        <h2 id="framework-title">Three protections, one pipeline.</h2>
-        <p class="lede fw-lede">Five short steps, one idea each.</p>
+        <h2 id="framework-title">The framework in five steps</h2>
       </div>
 
       <div slot="tab-0" class="fw-panel">
@@ -96,7 +96,7 @@ const steps = [
             </div>
           </div>
           <div class="frame fw-visual">
-            <div class="frame-bar"><span>The definition</span><span class="keep-case">(ε, δ)</span></div>
+            <div class="frame-bar"><span>The same promise as a formula</span></div>
             <div class="fw-math">
               <Math
                 display
@@ -107,11 +107,7 @@ const steps = [
             <dl class="spec fw-spec">
               <div>
                 <dt><span class="keep-case">ε</span> (epsilon)</dt>
-                <dd>The privacy budget: how far apart the two results may be.</dd>
-              </div>
-              <div>
-                <dt>Bounded</dt>
-                <dd>Not absolute: <span class="keep-case">ε</span> sets how much any one record can change the result.</dd>
+                <dd>The privacy budget: a limit on how much one record can change the result, not zero.</dd>
               </div>
               <div>
                 <dt>Lower</dt>
@@ -129,11 +125,11 @@ const steps = [
       <div slot="tab-1" class="fw-panel">
         <PrivacySlider>
           <h3>The privacy dial</h3>
-          <p>One dial, set per use. Each participant can set its own budget.</p>
+          <p>Each participant can set its own budget.</p>
           <Bubble slot="notes" id="fw-dial-low" label="Below 1" title="A total budget below 1">
             <p>
-              A total budget below 1 is possible. At 0.5 (logistic regression): loan table AUC 0.96, almost no cost; small
-              stroke table 0.74 against 0.85 unprotected.
+              A total budget below 1 is possible. At 0.5, with logistic regression, the loan table scores an AUC of 0.96 (1
+              is perfect), almost no cost. The small stroke table scores 0.74, against 0.85 unprotected.
             </p>
             <p><a href={`${blob}/docs/GATE_PHASE2.md`} rel="noopener">Source</a></p>
           </Bubble>
@@ -162,24 +158,19 @@ const steps = [
           <div class="fw-head-title">
             <h3>The pipeline</h3>
             <Bubble id="fw-masking" label="Masking" title="Masking">
-              <p>Masking is the secure sum, switched on with one setting.</p>
+              <p>Random masks hide each update and cancel only in the sum. One setting switches this on.</p>
             </Bubble>
           </div>
-          <p>
-            The library's default plan, still in development. Each participant adds its own noise before its update
-            leaves.
-          </p>
         </div>
-        <Pipeline />
+        <div data-not-prose>
+          <Pipeline />
+        </div>
       </div>
 
       <div slot="tab-4" class="fw-panel">
         <div class="fw-head">
           <div class="fw-head-title">
             <h3>How it compares</h3>
-            <Bubble id="fw-compare-default" label="Our default" title="Secure sum or encryption">
-              <p>Obscura DP uses a secure sum by default; CKKS encryption is a research-only option.</p>
-            </Bubble>
           </div>
           <p>Check marks show referenced capabilities; a blank does not mean a tool lacks one.</p>
         </div>
@@ -228,6 +219,12 @@ const steps = [
 </Section>
 
 <style>
+  /* While the walkthrough holds the page it stands in the middle of a screen of its own, which
+     brings enough room above and below it. */
+  :global(#framework:has(.is-pinned)) {
+    margin-top: calc(-1 * var(--s-5));
+    padding-bottom: var(--s-3);
+  }
   h2 {
     max-width: 20ch;
   }
@@ -237,10 +234,6 @@ const steps = [
     h2 {
       font-size: clamp(1.75rem, 2.4vw, 2.375rem);
     }
-  }
-  .fw-lede {
-    margin-top: var(--s-2);
-    max-width: 34ch;
   }
   .fw-panel {
     container-type: inline-size;
@@ -252,7 +245,7 @@ const steps = [
      pipeline), so the frame and Back and Next stay in one place while the steps change. */
   @media (min-width: 960px) {
     :global(.tabs-outer.is-pinned) .fw-panel {
-      min-height: 27rem;
+      min-height: 24.5rem;
     }
   }
   .fw-panel h3 {
@@ -298,7 +291,7 @@ const steps = [
     border-bottom: 0;
   }
   .fw-spec > div {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
     padding: 0.5rem 0.875rem;
   }
   .fw-symbols {
@@ -334,15 +327,16 @@ const steps = [
     border-bottom: 1px solid var(--line);
   }
   .fw-prot h4 {
-    font-size: var(--fs-body);
-    line-height: 1.3;
+    font-family: var(--font-serif);
+    font-size: var(--fs-h3);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
   }
   .fw-prot-text {
     color: var(--text);
-    font-size: var(--fs-small);
   }
 
-  /* A panel whose figure needs the full width: the heading and its line side by side on top. */
+  /* A panel whose figure needs the full width: the heading on top, its button at the far end. */
   .fw-head {
     display: grid;
     gap: 0.75rem;
@@ -410,15 +404,6 @@ const steps = [
     }
     .fw-math {
       --math-size: min(1.1rem, calc((100cqw - 19.5rem) / 23));
-    }
-    .fw-head {
-      grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
-      column-gap: var(--s-4);
-      align-items: start;
-    }
-    .fw-head-title {
-      flex-direction: column;
-      align-items: flex-start;
     }
     thead th:first-child {
       width: 36%;

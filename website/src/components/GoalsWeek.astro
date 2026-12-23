@@ -22,10 +22,6 @@ const creators = [
 ---
 
 <aside class="goals-week frame" aria-labelledby="goals-week-title">
-  <p class="frame-bar">
-    <span>Took part in</span>
-    <span>Each September</span>
-  </p>
   <div class="gw-body">
     <p class="gw-name" id="goals-week-title">
       <a href={week.href} rel="noopener">
@@ -40,7 +36,7 @@ const creators = [
         }
       </a>
     </p>
-    <p class="gw-text">The yearly week of action for the UN Global Goals, held each September.</p>
+    <p class="gw-text">We took part in this yearly week of action, held each September.</p>
     <p class="gw-by">The week is created by</p>
     <ul class="gw-logos">
       {
@@ -65,7 +61,7 @@ const creators = [
 </aside>
 
 <style>
-  /* A ruled frame with a label bar, like the figures. */
+  /* A ruled frame, like the figures. */
   .goals-week {
     display: grid;
   }
@@ -138,7 +134,6 @@ const creators = [
   .gw-note {
     min-height: 0;
     padding-block: 0.625rem;
-    text-transform: none;
     letter-spacing: 0;
     font-size: var(--fs-small);
     line-height: 1.5;
