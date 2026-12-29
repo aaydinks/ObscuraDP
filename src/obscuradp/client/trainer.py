@@ -36,6 +36,7 @@ from obscuradp.mechanisms.dpsgd import (
     CLIP_MARGIN,
     Gradients,
     LossFunction,
+    _HandedOver,
     check_per_record_model,
     clipped_records,
     clipped_sum,
@@ -240,7 +241,9 @@ def clipped_sum_step(
     indices = poisson_sample(n_records, sampling_rate, sampling_generator)
     chosen = indices.to(features.device)
     total = clipped_sum(
-        per_record_gradients(model, loss_fn, features[chosen], targets[chosen]),
+        _HandedOver(
+            per_record_gradients(model, loss_fn, features[chosen], targets[chosen])
+        ),
         clip_norm,
         None if clip_scale is None else clip_scale(targets[chosen]),
     )
@@ -414,7 +417,8 @@ def integer_sum_step(
     )
     if rows.shape[1] != step.dimension:
         raise ValueError('the grid was planned for a model of another size')
-    scaled = (rows * (step.scale / clip_norm)).cpu().numpy()
+    # ``rows`` is a fresh array of this call, so it is scaled where it stands.
+    scaled = rows.mul_(step.scale / clip_norm).cpu().numpy()
     total = round_records(scaled, step.l2_squared, rounding_generator).sum(axis=0)
     if sum_bound is not None:
         if diagnostics is not None:

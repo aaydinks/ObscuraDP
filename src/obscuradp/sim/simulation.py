@@ -25,6 +25,7 @@ What it guarantees for a private plan:
 
 from __future__ import annotations
 
+import logging
 import math
 import time
 import warnings
@@ -157,6 +158,11 @@ class RoundRecord:
 
 
 RoundObserver = Callable[[RoundRecord], None]
+# Called with each new entry of a run's history: the round's number and the measures on the
+# pooled validation rows.
+ProgressObserver = Callable[[Mapping[str, Any]], None]
+
+_LOG = logging.getLogger('obscuradp.sim')
 
 
 @dataclass(frozen=True)
@@ -320,6 +326,7 @@ class Simulation:
     participation: float = 1.0
     crypto_in_loop: bool = True
     _flags: UnsafeFlags = field(init=False, repr=False)
+    _progress: ProgressObserver | None = field(init=False, repr=False, default=None)
     _missing: dict[int, frozenset[str]] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -739,8 +746,19 @@ class Simulation:
 
     # ------------------------------------------------------------------ running
 
-    def run(self, seed: int, observer: RoundObserver | None = None) -> SimulationResult:
+    def run(
+        self,
+        seed: int,
+        observer: RoundObserver | None = None,
+        progress: ProgressObserver | None = None,
+    ) -> SimulationResult:
         """Run all rounds and return the final model, its scores and the privacy report.
+
+        A run also writes a few lines to Python's ``logging`` under the name ``obscuradp``:
+        when the noise levels are found (the slow part of a short run), each scored round,
+        and the end. Nothing is printed unless the program switches that logger on, for
+        example with ``logging.basicConfig(level=logging.INFO)``. The lines hold only what
+        the result holds as well: settings, times and scores on validation rows.
 
         Args:
             seed: The run's seed.
@@ -748,12 +766,26 @@ class Simulation:
                 everything that was sent in that round. It is meant for audits, which play
                 an attacker; it must not change anything it is given. The run itself is
                 the same with and without it.
+            progress: Optional function called each time a round has been scored, with that
+                entry of ``SimulationResult.history``: the round's number and the measures
+                on the pooled validation rows (see ``evaluate_every``). It gets nothing
+                else, and the run is the same with and without it. Use it to show progress
+                or to keep the scores of a long run as they arrive.
 
         Raises:
             BudgetExceeded: If the run cannot fit the policy's budget. Nothing is trained.
             ValueError: If no noise level can meet the budget.
         """
         started = time.perf_counter()
+        self._progress = progress
+        _LOG.info(
+            'run started: %d participants, %d rounds, %s',
+            len(self.clients),
+            self.rounds,
+            'no privacy protection'
+            if self.plan.dp is None
+            else type(self.plan.dp).__name__,
+        )
         torch.manual_seed(derive_seed(seed, 'init'))
         shared = self.model_fn()
         worker = self.model_fn()
@@ -768,7 +800,13 @@ class Simulation:
         calibrations: dict[str, Calibration | SkellamCalibration] = {}
         if self.policy is not None:
             ledger = PrivacyLedger(self.policy)
+            searching = time.perf_counter()
             calibrations = self._calibrate(sizes)
+            _LOG.info(
+                'noise levels for a total budget of %g found in %.1f s',
+                self.policy.epsilon,
+                time.perf_counter() - searching,
+            )
             # Reserve the whole run first. A run that cannot fit never touches the data.
             for scope, calibration in calibrations.items():
                 ledger.plan(scope, [calibration.event])
@@ -906,7 +944,7 @@ class Simulation:
             if (due or last) and self._has_rows('validation'):
                 set_state(shared, state)
                 scores = self._score(shared, 'validation', from_logits)
-                history.append({'round': round_index + 1, **scores[0]})
+                self._scored(history, round_index + 1, scores[0])
 
         set_state(shared, state)
         validation: dict[str, float] = {}
@@ -935,6 +973,8 @@ class Simulation:
                 caveats=self._caveats(),
                 mode=mode,
             )
+        self._progress = None
+        _LOG.info('run finished in %.1f s', time.perf_counter() - started)
         return SimulationResult(
             report=report,
             history=tuple(history),
@@ -951,6 +991,23 @@ class Simulation:
             config=self.config(),
             seconds=time.perf_counter() - started,
         )
+
+    def _scored(
+        self, history: list[dict[str, Any]], completed: int, scores: Mapping[str, float]
+    ) -> None:
+        """Keep a scored round in the history, and tell the log and the caller about it."""
+        entry = {'round': completed, **scores}
+        history.append(entry)
+        if _LOG.isEnabledFor(logging.INFO):
+            _LOG.info(
+                'round %d of %d on validation rows: %s',
+                completed,
+                self.rounds,
+                ', '.join(f'{name} {value:.4f}' for name, value in scores.items()),
+            )
+        if self._progress is not None:
+            # A copy: whatever the caller does with it, the history stays as it is.
+            self._progress(dict(entry))
 
     def _train_one(
         self,
@@ -1222,7 +1279,7 @@ class Simulation:
             scored = bool(history) and history[-1]['round'] == completed
             if (due or last) and not scored and self._has_rows('validation'):
                 scores = self._score(shared, 'validation', from_logits)
-                history.append({'round': completed, **scores[0]})
+                self._scored(history, completed, scores[0])
 
         if isinstance(dp, DistributedDPSGD):
             assert grid is not None
@@ -1422,7 +1479,7 @@ class Simulation:
             scored = bool(history) and history[-1]['round'] == completed
             if (due or last) and not scored and self._has_rows('validation'):
                 scores = self._score(shared, 'validation', from_logits)
-                history.append({'round': completed, **scores[0]})
+                self._scored(history, completed, scores[0])
 
         shared_noise = grid is not None
         mode = ModeReport(

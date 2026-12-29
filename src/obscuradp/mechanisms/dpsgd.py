@@ -106,9 +106,12 @@ def per_record_gradients(
 
 def record_norms(gradients: Mapping[str, torch.Tensor]) -> torch.Tensor:
     """Length of each record's gradient over all parameters together (64-bit)."""
-    squares = [
-        value.double().flatten(1).pow(2).sum(dim=1) for value in gradients.values()
-    ]
+    squares = []
+    for value in gradients.values():
+        wide = value.double()
+        # A 64-bit copy made here is squared in place: the same numbers, one array less.
+        squared = wide.pow(2) if wide is value else wide.pow_(2)
+        squares.append(squared.flatten(1).sum(dim=1))
     if not squares:
         raise ValueError('the model has no trainable parameter')
     return torch.stack(squares).sum(dim=0).sqrt()
@@ -132,12 +135,45 @@ def clipped_sum(
             unchanged; this only lets some records count less than others (see
             ``obscuradp.imbalance.ClassWeighted``).
     """
+    return _clipped_sum(
+        gradients, clip_norm, clip_scale, reuse=isinstance(gradients, _HandedOver)
+    )
+
+
+class _HandedOver(dict[str, torch.Tensor]):
+    """Per-record gradients whose maker has no further use for them.
+
+    ``clipped_sum`` may overwrite the arrays of such a mapping while it works, which saves
+    one array of the size of all per-record gradients per step. The sum it returns is the
+    same number for number. A mapping of any other type is never changed.
+    """
+
+
+def _clipped_sum(
+    gradients: Mapping[str, torch.Tensor],
+    clip_norm: float,
+    clip_scale: torch.Tensor | None,
+    *,
+    reuse: bool,
+) -> Gradients:
+    """``clipped_sum``; with ``reuse`` the per-record gradients are overwritten on the way.
+
+    The result is the same either way, number for number.
+    """
     factors, finite = _clip_factors(gradients, clip_norm, clip_scale)
+    # Almost always every record is finite, and then nothing has to be replaced by zeros.
+    all_finite = bool(finite.all())
     total: Gradients = {}
     for name, value in gradients.items():
         shape = (-1, *([1] * (value.dim() - 1)))
-        kept = torch.where(finite.view(shape), value, torch.zeros_like(value))
-        total[name] = (kept * factors.to(value.dtype).view(shape)).sum(dim=0)
+        kept = value
+        if not all_finite:
+            kept = torch.where(finite.view(shape), value, torch.zeros_like(value))
+        scale = factors.to(value.dtype).view(shape)
+        if reuse and not value.requires_grad:
+            total[name] = kept.mul_(scale).sum(dim=0)
+        else:
+            total[name] = (kept * scale).sum(dim=0)
     return total
 
 
@@ -180,8 +216,10 @@ def clipped_records(
     rows = torch.cat(
         [value.detach().double().flatten(1) for value in gradients.values()], dim=1
     )
-    rows = torch.where(finite.view(-1, 1), rows, torch.zeros_like(rows))
-    return rows * factors.view(-1, 1)
+    if not bool(finite.all()):
+        rows = torch.where(finite.view(-1, 1), rows, torch.zeros_like(rows))
+    # ``rows`` was made by ``torch.cat`` above and belongs to this function.
+    return rows.mul_(factors.view(-1, 1))
 
 
 def private_gradient(
@@ -218,7 +256,9 @@ def private_gradient(
     if not expected_batch_size > 0.0:
         raise ValueError('expected_batch_size must be positive')
     total = clipped_sum(
-        per_record_gradients(model, loss_fn, features, targets), clip_norm, clip_scale
+        _HandedOver(per_record_gradients(model, loss_fn, features, targets)),
+        clip_norm,
+        clip_scale,
     )
     noisy: Gradients = {}
     for name, value in total.items():

@@ -31,6 +31,7 @@ one for you. Everything not listed in ``__all__`` may change without notice befo
 Importing the package never opens a network connection and never reads or sends any data.
 """
 
+import logging
 from importlib.metadata import PackageNotFoundError, version
 
 try:
@@ -53,6 +54,10 @@ from obscuradp.policy import PrivacyPolicy
 from obscuradp.report import PrivacyReport, load_report, verify_report
 from obscuradp.sim import Simulation, SimulationResult
 from obscuradp.unsafe import UnsafeConfiguration
+
+# The library reports progress under this name and stays silent until a program asks for it,
+# for example with ``logging.basicConfig(level=logging.INFO)``.
+logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 __all__ = [
     'BudgetExceeded',

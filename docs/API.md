@@ -182,6 +182,23 @@ run that cannot fit its budget raises `BudgetExceeded` or `ValueError` before tr
 does not guarantee**: it plays every role in one process, so nothing is hidden from the machine that
 runs it. It is a tool for research and for trying a setup, not a deployment.
 
+**Watching a run.** `run(seed, progress=fn)` calls `fn` each time a round has been scored, with that
+entry of `SimulationResult.history` (the round's number and the scores on validation rows, see
+`evaluate_every`) and nothing else. The run is the same with and without it. A run also writes a
+few lines to Python's `logging` under the name `obscuradp`: when the noise levels are found, each
+scored round, and the end. Nothing is printed unless the program switches that on:
+
+```python
+import logging
+
+logging.basicConfig(level=logging.INFO)
+result = simulation.run(
+    seed=0, progress=lambda entry: print(entry['round'], entry['auc'])
+)
+```
+
+The lines hold only what the result holds as well. Nothing about training rows is logged.
+
 ### `SimulationResult`
 
 | Field | Meaning |
