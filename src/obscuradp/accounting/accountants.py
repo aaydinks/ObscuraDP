@@ -46,19 +46,30 @@ _FINEST_DISCRETIZATION = 2e-6
 MEANINGLESS_EPSILON = 200.0
 
 
+class _RoutineMessages(logging.Filter):
+    """Drops what dp-accounting logs below the level of an error, and nothing else."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        routine = record.levelno < logging.ERROR and 'dp_accounting' in record.pathname
+        return not routine
+
+
+_ROUTINE_MESSAGES = _RoutineMessages()
+
+
 @contextmanager
 def _quiet_library_logging() -> Iterator[None]:
-    """dp-accounting reports routine choices through the root logger; keep them out of user logs."""
-    root = logging.getLogger()
-    absl = logging.getLogger('absl')
-    before = (root.level, absl.level)
-    root.setLevel(logging.ERROR)
-    absl.setLevel(logging.ERROR)
-    try:
-        yield
-    finally:
-        root.setLevel(before[0])
-        absl.setLevel(before[1])
+    """dp-accounting reports routine choices through the root logger; keep them out of user logs.
+
+    Only records that come from dp-accounting's own files are dropped. The level of the
+    root logger is never changed, so a program's own log lines pass at all times, also
+    those of another thread while an accountant is at work.
+    """
+    for name in (None, 'absl'):
+        logger = logging.getLogger(name)
+        if _ROUTINE_MESSAGES not in logger.filters:
+            logger.addFilter(_ROUTINE_MESSAGES)
+    yield
 
 
 def _event_parts(event: Event) -> tuple[float, float, int]:
@@ -184,8 +195,44 @@ def _beyond_meaning(events: Sequence[Event], delta: float) -> bool:
 
     The PLD accountant needs memory in proportion to the size of the budget. A run whose RDP
     limit is above ``MEANINGLESS_EPSILON`` is reported as unbounded without running it.
+
+    For one kind of release the RDP limit only falls as the noise grows. An answer for one
+    noise level therefore settles the question for every larger level (if it was within the
+    limit) or every smaller one (if it was beyond), and the search for a noise level, which
+    asks about many levels close together, computes the RDP limit once instead of every time.
     """
-    return epsilon_rdp(events, delta) > MEANINGLESS_EPSILON
+    merged = merge_events(events)
+    if len(merged) != 1 or isinstance(merged[0], SkellamEvent):
+        return epsilon_rdp(merged, delta) > MEANINGLESS_EPSILON
+    sigma, rate, repetitions = _event_parts(merged[0])
+    known = _GUARD_KNOWN.setdefault((rate, repetitions, delta), [0.0, math.inf])
+    if sigma <= known[0]:
+        return True
+    if sigma >= known[1]:
+        return False
+    beyond = epsilon_rdp(merged, delta) > MEANINGLESS_EPSILON
+    _note_guard(merged, delta, beyond)
+    return beyond
+
+
+# For releases of one kind (sampling rate, repetitions, delta): the largest noise level known
+# to be beyond ``MEANINGLESS_EPSILON`` and the smallest one known to be within it.
+_GUARD_KNOWN: dict[tuple[float, int, float], list[float]] = {}
+_GUARD_KINDS = 4096
+
+
+def _note_guard(merged: Sequence[Event], delta: float, beyond: bool) -> None:
+    """Remember on which side of ``MEANINGLESS_EPSILON`` a single kind of release fell."""
+    if len(merged) != 1 or isinstance(merged[0], SkellamEvent):
+        return
+    if len(_GUARD_KNOWN) >= _GUARD_KINDS:
+        _GUARD_KNOWN.clear()
+    sigma, rate, repetitions = _event_parts(merged[0])
+    known = _GUARD_KNOWN.setdefault((rate, repetitions, delta), [0.0, math.inf])
+    if beyond:
+        known[0] = max(known[0], sigma)
+    else:
+        known[1] = min(known[1], sigma)
 
 
 def epsilon_rdp(events: Sequence[Event], delta: float) -> float:
@@ -194,7 +241,9 @@ def epsilon_rdp(events: Sequence[Event], delta: float) -> float:
     merged = merge_events(events)
     if not merged:
         return 0.0
-    return _epsilon_rdp(merged, delta)
+    value = _epsilon_rdp(merged, delta)
+    _note_guard(merged, delta, value > MEANINGLESS_EPSILON)
+    return value
 
 
 def _rdp_curve(merged: Sequence[Event]) -> tuple[list[float], list[float]]:

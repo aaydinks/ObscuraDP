@@ -72,6 +72,7 @@ nav:
       - Further attacks: PHASE4_MORE_ATTACKS.md
       - Ways to add the noise, compared: PHASE3_RESULTS.md
       - Corrected re-runs: GATE_PHASE2.md
+      - Speed: SPEED.md
   - Background:
       - Threat model: THREAT_MODEL.md
       - Shared noise: SHARED_NOISE.md

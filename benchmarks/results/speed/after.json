@@ -1,0 +1,111 @@
+{
+ "config": {
+  "quick": false,
+  "step_batch": 256,
+  "threads": 1
+ },
+ "data": {
+  "calibration": {
+   "noise_levels": [
+    [
+     11.219246318850779,
+     0.9996102748823767
+    ],
+    [
+     8.353226566243592,
+     0.9991413048954512
+    ],
+    [
+     3.3852338941148266,
+     0.9994654382227157
+    ],
+    [
+     6.393435556305806,
+     0.9996990786612616
+    ]
+   ],
+   "seconds": 3.442983025999979
+  },
+  "first_run": {
+   "fingerprint": "3d2fb955e0653e96",
+   "noise_levels": [
+    2.170772584013514,
+    2.654778201290537,
+    3.154022271375241
+   ],
+   "seconds": 4.887653926999974
+  },
+  "integer_step": {
+   "fingerprint": "816c9460e8f42ef5",
+   "milliseconds": 260.21794899986617
+  },
+  "private_step": {
+   "logistic, 20 columns": {
+    "fingerprint": "741d38bafe95e3c9",
+    "milliseconds": 1.0437974999604194
+   },
+   "network 100-256-128": {
+    "fingerprint": "ce4c6998e39d0a15",
+    "milliseconds": 96.60123549997479
+   },
+   "network 20-64-32": {
+    "fingerprint": "137a75e4507d7bc8",
+    "milliseconds": 3.4925009999255963
+   }
+  },
+  "report_verify": {
+   "problems": 0,
+   "seconds": 0.7719598280000355
+  },
+  "second_run": {
+   "fingerprint": "3d2fb955e0653e96",
+   "noise_levels": [
+    2.170772584013514,
+    2.654778201290537,
+    3.154022271375241
+   ],
+   "seconds": 0.34624120599983144
+  },
+  "shared_noise_run": {
+   "fingerprint": "fad1a85f277c1081",
+   "noise_levels": [
+    1.6761978091137852,
+    1.6761978091137852,
+    1.6761978091137852,
+    1.6761978091137852,
+    1.6761978091137852
+   ],
+   "seconds": 4.376440738000156
+  }
+ },
+ "kind": "speed",
+ "manifest": {
+  "config_sha256": "28bf178c5e74f0190c7cf8f938aa2f6bac03dc8c014808f625a2e8d290e2f860",
+  "cpu_count": 4,
+  "created_utc": "2026-12-29T01:33:44+00:00",
+  "git_commit": "986bfdd3c0ec4c5cd99624603974b0f30a3fcced+dirty",
+  "implementation": "cpython",
+  "machine": "x86_64",
+  "packages": {
+   "cryptography": "51.0.1",
+   "dp-accounting": "0.6.0",
+   "flwr": null,
+   "imbalanced-learn": null,
+   "numpy": "2.5.4",
+   "obscuradp": "0.1.0a1",
+   "opacus": null,
+   "pandas": null,
+   "scikit-learn": null,
+   "scipy": "1.18.1",
+   "tenseal": null,
+   "torch": "2.15.0+cpu"
+  },
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "seeds": [
+   0
+  ],
+  "torch_threads": 1
+ },
+ "schema": "obscuradp.result/1"
+}
