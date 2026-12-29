@@ -198,6 +198,12 @@ public interface.
 - `constraints/flower.txt`: pinned versions for the adapter, which needs one package older than the
   development tools take. A "Flower adapter" job in the checks and a nightly job against the newest
   Flower in the tested range.
+- Progress during a run: `Simulation.run(seed, progress=fn)` calls `fn` with every new entry of the
+  history, and a run writes a few lines to Python's `logging` under the name `obscuradp` (silent
+  unless a program switches it on). Only what the result holds as well is passed on or logged.
+- A speed benchmark on made-up data (`python -m benchmarks.speed.run --label NAME`), with stored
+  results before and after this change and a test that both computed the same numbers
+  (`docs/SPEED.md`).
 
 ### Changed
 
@@ -216,6 +222,13 @@ public interface.
 - `obscuradp.imbalance`, `obscuradp.models` and `obscuradp.tasks` declare their public names in
   `__all__`. Docstrings of the public classes and functions now say what each one protects and what
   it does not.
+- Faster, with every result unchanged number for number: a private training step no longer builds
+  arrays it does not need (about half the time for networks, measured in `docs/SPEED.md`), and
+  the search for a noise level works out the limit that guards against meaningless budgets once
+  instead of at every step of the search.
+- The accountants no longer change the level of Python's root logger while they work. They now
+  drop only the routine messages of the accounting dependency itself, so a program's own log lines
+  always pass.
 
 ### Security
 

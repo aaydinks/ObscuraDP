@@ -54,6 +54,13 @@ check of the whole repository on this day found the library in good order and no
 lists what is missing and proposes sessions S23 to S36 up to version 1.0. It is a proposal until the
 owner accepts it; S23 is the release itself and starts with the owner's one-time setup.
 
+**Update (2026-12-29, speed and progress).** Outside the numbered stages, at the owner's request to
+improve the library and its speed: a speed benchmark with stored results (`docs/SPEED.md`), a
+private training step that takes about half the time for networks, a shorter search for the noise
+level, and progress during a run (item 12 of `docs/ROADMAP_V1.md`, the first part of S27). Every
+computed number is unchanged, and a test checks that. Nothing was published; S23 still waits for the
+owner. The log is below the checklist.
+
 ## Decisions (Phase 0 gate, answered by the owner on 2026-11-10)
 
 | # | Decision | Answer |
@@ -170,6 +177,47 @@ results are a record of what was run and are not rewritten.
       `3f530f2`
 - [ ] S22, Phase 6: release engineering and website sync. **GATE** before publishing. Prepared in the
       draft pull request aaydinks/ObscuraDP#54; waiting for the owner (`docs/GATE_RELEASE.md`)
+
+## Speed and progress log (2026-12-29)
+
+### What was done
+
+- **A speed benchmark** (`benchmarks/speed/run.py`): nine times on made-up data, stored with the
+  numbers each case computed. Results for the code before and after this step are in
+  `benchmarks/results/speed/`; the table of `docs/SPEED.md` is built from them.
+- **The private step** (`obscuradp.mechanisms.dpsgd`): rows are replaced by zeros only when one is
+  not a finite number, the 64-bit copy is squared where it stands, and the block of per-row
+  gradients is scaled where it stands when it was made for this step only.
+- **The search for a noise level** (`obscuradp.accounting.accountants`): the guard against
+  meaningless budgets remembers on which side a noise level fell.
+- **Progress** (`Simulation.run(seed, progress=fn)`, log lines under the name `obscuradp`), and
+  the accountants no longer change the root logger's level.
+- **Tests**: 31 more, 1 of them slow.
+
+### What was verified and how
+
+- **Same numbers**: the two stored results hold equal noise levels and equal fingerprints of every
+  gradient, message and trained model; a test compares them. Further tests compare the new sum with
+  the plain formula, also with rows that are not finite and with per-row factors.
+- **The times**: measured twice on a quiet machine, and the private step once more on the old and
+  the new code one after the other (8.4 against 3.5 ms and 214 against 100 ms).
+- **A test with a planted defect caught a mistake of this step.** The first version called a new
+  private function from the private step, so the test that replaces `clipped_sum` by a version
+  that clips too little no longer planted anything and failed. The step now calls `clipped_sum` as
+  before.
+- `ruff check`, `ruff format --check`, `mypy`, `tools/check_gitignore.py` pass. The test files of
+  every changed module pass (492 tests). The whole suite was left to the checks of the pull request.
+
+### Deviations and open items
+
+- **The request named "performance metrics of the stack".** This step took that as speed. What a
+  model learns at a given budget, the attack figures and the bytes sent are fixed by the written
+  benchmark plan and were not touched.
+- **Not built: keeping found noise levels in a file between programs.** It would remove most of the
+  remaining time of repeated short runs. It writes to the user's disk, which is a decision for the
+  owner.
+- **S27 is not finished**: a task for outcomes that are numbers and plain messages for common
+  mistakes are still to do.
 
 ## S22 log (2026-12-02): prepared, waiting at the gate
 
